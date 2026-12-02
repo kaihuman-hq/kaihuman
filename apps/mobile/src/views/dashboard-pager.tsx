@@ -467,23 +467,6 @@ export function DashboardPager({
             {dateLine(now)}
           </Text>
           <SyncIndicator />
-          {editing ? null : (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Search"
-              testID="dashboard-search"
-              onPress={() => onNavigate('/search')}
-              // The box itself is the 44pt target (no hitSlop): slop would reach into the title row below.
-              style={{
-                width: metrics.hitTarget,
-                height: metrics.hitTarget,
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
-              <Icon name="search" size={22} />
-            </Pressable>
-          )}
           {canEdit && editing ? (
             <Button
               label="Dashboards"

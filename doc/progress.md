@@ -4,6 +4,7 @@
 
 - Merged the Search-tab and Board+Tasks branches. Tab bar: Today · Board · ＋ · Search · More; the bar stays on every screen except login, onboarding, reminders, auth and demo. Board is a hub with a Streams · Tasks · Board switch (default Streams); `/tasks` redirects to `/board?mode=tasks` and is not a tab.
 - Removed the no-op `pullSearch` prop from `Screen` and its uses, the header search icon on board/tasks, and `search-button.tsx` with its test (search is the tab only).
+- Removed the search icon from the Today (dashboard) header too.
 - Fixed the date-dependent `todo-detail` recurring test by pinning `Date` with fake timers.
 
 ## 2026-11-27 — Console tasks: due picker on new tasks, picker stays visible, inline text edit
