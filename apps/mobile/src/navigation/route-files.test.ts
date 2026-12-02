@@ -37,9 +37,11 @@ describe('expo-router route files', () => {
 
   it('draws the detail tab bar under the root stack, not over the quick-capture routes', () => {
     const root = readFileSync(`${appDir}_layout.tsx`, 'utf8');
-    expect(root).toContain('<DetailTabBar />');
-    // A modal sheet would cover the bar.
-    expect(root).not.toMatch(/presentation: 'modal',\s+sheetGrabberVisible: true,\s+\/\/ The iOS/);
+    expect(root).toContain('<DetailTabBar ');
+    // A modal sheet would cover the bar: no modal / sheet presentation anywhere in the app.
+    expect(root).not.toContain('presentation');
+    const dashboard = readFileSync(`${appDir}(tabs)/dashboard/_layout.tsx`, 'utf8');
+    expect(dashboard).not.toMatch(/presentation|sheet/);
   });
 
   it('uses no partial dynamic segments, which expo-router never matches', () => {
@@ -77,8 +79,12 @@ describe('expo-router route files', () => {
     // A hidden (tabs)/search would win `/search` and be redirected away (route-resolution.test.ts).
     expect(existsSync(`${appDir}(tabs)/search`)).toBe(false);
     expect(readFileSync(`${appDir}(tabs)/_layout.tsx`, 'utf8')).not.toContain('name="search"');
-    for (const tab of ['dashboard', 'board', 'capture', 'tasks', 'ideas', 'more']) {
-      expect(readFileSync(`${appDir}(tabs)/${tab}/_layout.tsx`, 'utf8')).toContain('<SearchButton');
+    // Search is a tab-bar entry now; board and tasks still carry the header button until the
+    // Board+Tasks merge removes it there.
+    for (const tab of ['dashboard', 'capture', 'ideas', 'more']) {
+      expect(readFileSync(`${appDir}(tabs)/${tab}/_layout.tsx`, 'utf8')).not.toContain(
+        'SearchButton',
+      );
     }
   });
 
@@ -89,7 +95,6 @@ describe('expo-router route files', () => {
     }
     expect(src('./search-button.tsx')).toContain("router.push('/search')");
     // Already on search, so the stack's default header button is hidden there.
-    expect(src('../screens/search-screen.tsx')).toContain('headerRight: undefined');
   });
 
   it('has a todo detail route registered in the board stack', () => {

@@ -189,7 +189,7 @@ export function FileBrowserView({
   };
 
   return (
-    <Screen title="Files" pullSearch>
+    <Screen title="Files">
       {/* At the root the title already says where you are. */}
       {folder ? (
         <Breadcrumbs

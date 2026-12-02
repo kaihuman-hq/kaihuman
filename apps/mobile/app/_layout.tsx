@@ -96,13 +96,9 @@ export default function RootLayout() {
             name="business/client/[slug]"
             options={{ title: 'Client', ...webBack('/business') }}
           />
-          {/* Forms open as sheets with their own Cancel / Save row, like the quick-capture sheets. */}
+          {/* Forms have their own Cancel / Save row; pushed, not modal, so the tab bar stays. */}
           {['business/time', 'business/payment'].map((name) => (
-            <Stack.Screen
-              key={name}
-              name={name}
-              options={{ presentation: 'modal', sheetGrabberVisible: true, headerShown: false }}
-            />
+            <Stack.Screen key={name} name={name} options={{ headerShown: false }} />
           ))}
           <Stack.Screen name="scan" options={{ title: 'Scan', ...webBack('/capture') }} />
           <Stack.Screen
@@ -141,7 +137,9 @@ export default function RootLayout() {
           />
           <Stack.Screen name="files/[...path]" options={{ title: 'File', ...webBack('/files') }} />
         </Stack>
-        {showsDetailTabBar(segments) ? <DetailTabBar /> : null}
+        {showsDetailTabBar(segments) ? (
+          <DetailTabBar searchActive={segments[0] === 'search'} />
+        ) : null}
       </View>
     </GestureRoot>
   );

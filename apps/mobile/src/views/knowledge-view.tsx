@@ -93,7 +93,7 @@ export function KnowledgeView({ controller }: { controller: KnowledgeScreenContr
   const processed = controller.processed().length;
 
   return (
-    <Screen keyboard pullSearch>
+    <Screen keyboard>
       <Section header="New raw note" footer="Notes land in the inbox until /kb-ingest files them.">
         <View style={{ padding: pad, gap: spacing.md }}>
           <TextField

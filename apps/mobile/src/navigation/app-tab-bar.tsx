@@ -6,12 +6,12 @@ import { haptics, Icon, type IconName, Text } from '../ui/index.js';
 
 /** Tabs left and right of the raised ＋ (docs/redesign decision 6). `capture` and `ideas` stay hidden routes so their links resolve. */
 const LEFT = ['dashboard', 'board'] as const;
-const RIGHT = ['tasks', 'more'] as const;
+const RIGHT = ['search', 'more'] as const;
 
 const ICONS: Record<(typeof LEFT)[number] | (typeof RIGHT)[number], IconName> = {
   dashboard: 'home',
   board: 'board',
-  tasks: 'checkbox',
+  search: 'search',
   more: 'more',
 };
 
@@ -46,10 +46,13 @@ export interface AppTabBarProps extends BottomTabBarProps {
   onRepeatLast: () => void;
   /** Quick menu progress (0 closed … 1 open); the ＋ hides while the menu's own ＋ is travelling. */
   menuProgress: SharedValue<number>;
+  /** Search is a root-stack screen, not a tab route: the bar opens it and marks it when it is on top. */
+  searchActive: boolean;
+  onOpenSearch: () => void;
 }
 
 /**
- * The app's tab bar on every platform: Today · Board · ＋ · Tasks · More, drawn as a UITabBar on iOS
+ * The app's tab bar on every platform: Today · Board · ＋ · Search · More, drawn as a UITabBar on iOS
  * and an M3 NavigationBar on Android. `NativeTabs` cannot raise a centre button or report a long-press.
  */
 export function AppTabBar({
@@ -62,27 +65,31 @@ export function AppTabBar({
   onCloseMenu,
   onRepeatLast,
   menuProgress,
+  searchActive,
+  onOpenSearch,
 }: AppTabBarProps) {
   const { colors, platform } = useTheme();
   const ios = platform === 'ios';
 
   const tab = (name: keyof typeof ICONS) => {
+    const isSearch = name === 'search';
     const index = state.routes.findIndex((r) => r.name === name);
     const route = state.routes[index];
-    if (!route) return null;
-    const focused = state.index === index && !menuOpen;
-    const label = descriptors[route.key]?.options.title ?? route.name;
+    if (!route && !isSearch) return null;
+    const focused = (isSearch ? searchActive : state.index === index) && !menuOpen;
+    const label = isSearch ? 'Search' : (descriptors[route?.key ?? '']?.options.title ?? name);
     const icon = ICONS[name];
     return (
       <Pressable
-        key={route.key}
+        key={name}
         testID={`tab-${name}`}
         accessibilityRole="tab"
         accessibilityState={{ selected: focused }}
         accessibilityLabel={label}
         onPress={() => {
           if (menuOpen) onCloseMenu();
-          navigateToTab(route.key);
+          if (isSearch) onOpenSearch();
+          else if (route) navigateToTab(route.key);
         }}
         style={{
           flex: 1,
