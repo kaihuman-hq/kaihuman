@@ -99,6 +99,10 @@ export interface KanbanViewProps {
   focus?: FocusSessionController;
   /** Opens the detail screen for a card, addressed `<path>#<index>`. */
   onOpenTodo?: (id: string) => void;
+  /** Controls the streams/board layout from outside (the Board hub); hides the built-in toggle. */
+  view?: BoardView;
+  /** Rendered first inside the screen, e.g. the hub's mode switch. */
+  header?: React.ReactNode;
 }
 
 function BoardFile({ paths }: { paths: readonly string[] }) {
@@ -121,7 +125,14 @@ function BoardFile({ paths }: { paths: readonly string[] }) {
   );
 }
 
-export function KanbanView({ controller, onAddTodo, focus, onOpenTodo }: KanbanViewProps) {
+export function KanbanView({
+  controller,
+  onAddTodo,
+  focus,
+  onOpenTodo,
+  view: controlledView,
+  header,
+}: KanbanViewProps) {
   const { colors, spacing, metrics } = useTheme();
   // The controller is mutable, not signal-based: bump to re-read after load/moves.
   const [, setVersion] = useState(0);
@@ -135,7 +146,8 @@ export function KanbanView({ controller, onAddTodo, focus, onOpenTodo }: KanbanV
   useFocusRefresh();
   const [status, setStatus] = useState<TodoStatus>('backlog');
   const [tag, setTag] = useState<string | undefined>();
-  const [view, setView] = useState<BoardView>('board');
+  const [ownView, setView] = useState<BoardView>('board');
+  const view = controlledView ?? ownView;
   const [search, setSearch] = useState('');
   // Seeds the controller too, so the default "2W" limit on finished columns applies from the start.
   const [options, setOptions] = useState<BoardOptions>(() => {
@@ -436,6 +448,7 @@ export function KanbanView({ controller, onAddTodo, focus, onOpenTodo }: KanbanV
   return (
     <View style={{ flex: 1 }}>
       <Screen title="Board" pullSearch>
+        {header}
         {loading || loadError ? null : <BoardFile paths={controller.paths} />}
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
           <View style={{ flex: 1 }}>
@@ -450,22 +463,24 @@ export function KanbanView({ controller, onAddTodo, focus, onOpenTodo }: KanbanV
               <Text variant="headline">Streams</Text>
             )}
           </View>
-          <Pressable
-            testID="board-view-toggle"
-            accessibilityRole="button"
-            accessibilityLabel={view === 'board' ? 'Show streams' : 'Show board'}
-            onPress={() => setView(view === 'board' ? 'streams' : 'board')}
-            android_ripple={{ color: colors.pressed, borderless: true, radius: 24 }}
-            style={({ pressed }) => ({
-              width: metrics.hitTarget,
-              height: metrics.hitTarget,
-              alignItems: 'center',
-              justifyContent: 'center',
-              opacity: pressed ? 0.5 : 1,
-            })}
-          >
-            <Icon name={view === 'board' ? 'list' : 'board'} size={22} color={colors.label} />
-          </Pressable>
+          {controlledView ? null : (
+            <Pressable
+              testID="board-view-toggle"
+              accessibilityRole="button"
+              accessibilityLabel={view === 'board' ? 'Show streams' : 'Show board'}
+              onPress={() => setView(view === 'board' ? 'streams' : 'board')}
+              android_ripple={{ color: colors.pressed, borderless: true, radius: 24 }}
+              style={({ pressed }) => ({
+                width: metrics.hitTarget,
+                height: metrics.hitTarget,
+                alignItems: 'center',
+                justifyContent: 'center',
+                opacity: pressed ? 0.5 : 1,
+              })}
+            >
+              <Icon name={view === 'board' ? 'list' : 'board'} size={22} color={colors.label} />
+            </Pressable>
+          )}
           <Pressable
             testID="board-filters-toggle"
             accessibilityRole="button"

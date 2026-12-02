@@ -1,5 +1,5 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { Pressable } from 'react-native';
 import { KaihumanShared } from '../../../modules/kaihuman-shared/index.js';
 import { searchHeaderRight } from '../../../src/navigation/search-button.js';
@@ -8,14 +8,22 @@ import { KanbanBoardController } from '../../../src/screens/kanban-board.js';
 import { todoDetailHref } from '../../../src/screens/todo-detail.js';
 import { useTheme } from '../../../src/theme/theme.js';
 import { Icon } from '../../../src/ui/index.js';
-import { KanbanView } from '../../../src/views/kanban-view.js';
+import { BoardHub, parseBoardMode } from '../../../src/views/board-hub.js';
 
 export default function Board() {
   const params = useLocalSearchParams<{
     milestone?: string | string[];
     item?: string | string[];
+    mode?: string | string[];
   }>();
   const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
+  const [mode, setMode] = useState(() => parseBoardMode(params.mode));
+  // A later deep link (`?mode=tasks`) wins over the last tapped mode.
+  const [seen, setSeen] = useState(params.mode);
+  if (seen !== params.mode) {
+    setSeen(params.mode);
+    setMode(parseBoardMode(params.mode));
+  }
   const milestoneId = first(params.milestone);
   const itemId = first(params.item);
   const controller = useMemo(() => {
@@ -49,7 +57,9 @@ export default function Board() {
           ),
         }}
       />
-      <KanbanView
+      <BoardHub
+        mode={mode}
+        onModeChange={setMode}
         controller={controller}
         focus={focus}
         onOpenTodo={(id) => router.push(todoDetailHref(id))}
