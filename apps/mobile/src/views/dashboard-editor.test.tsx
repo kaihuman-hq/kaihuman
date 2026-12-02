@@ -64,9 +64,9 @@ describe('dashboard edit mode', () => {
     expect(screen.queryByTestId('dashboard-edit')).toBeNull();
   });
 
-  it('keeps only search in the top bar until editing starts', () => {
+  it('keeps the top bar free of edit controls until editing starts', () => {
     setup();
-    expect(screen.getByTestId('dashboard-search')).toBeTruthy();
+    expect(screen.queryByTestId('dashboard-search')).toBeNull();
     expect(screen.queryByTestId('dashboard-edit')).toBeNull();
     expect(screen.queryByTestId('dashboard-done')).toBeNull();
   });
@@ -87,13 +87,6 @@ describe('dashboard edit mode', () => {
     const tile = screen.getByTestId('square-.kh/a.habit.csv');
     longPress(within(tile).getAllByRole('button')[0] as HTMLElement);
     expect(screen.getByTestId('dashboard-edit-tiles')).toBeTruthy();
-  });
-
-  it('offers search from the Today header', () => {
-    const onNavigate = vi.fn();
-    render(<DashboardPager pages={PAGES} now={NOW} onWrite={vi.fn()} onNavigate={onNavigate} />);
-    fireEvent.click(screen.getByTestId('dashboard-search'));
-    expect(onNavigate).toHaveBeenCalledWith('/search');
   });
 
   it('removes a tile', async () => {
