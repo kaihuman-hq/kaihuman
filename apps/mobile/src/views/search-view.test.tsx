@@ -1,5 +1,6 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { PLUS_LIFT } from '../navigation/app-tab-bar.js';
 import type { SearchDoc } from '../search/documents.js';
 import type { SearchGroup } from '../search/search.js';
 import { PILL_HEIGHT, PILL_RADIUS, SearchView, type SearchViewProps } from './search-view.js';
@@ -81,6 +82,12 @@ describe('SearchView', () => {
     expect(results.compareDocumentPosition(input) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(screen.getByTestId('search-bar')).toBeTruthy();
     expect(PILL_RADIUS).toBe(PILL_HEIGHT / 2);
+  });
+
+  it('docks the pill above the raised ＋ so the button never covers it', () => {
+    render(<SearchView {...props()} />);
+    const dock = getComputedStyle(screen.getByTestId('search-pill-dock'));
+    expect(Number.parseFloat(dock.paddingBottom)).toBeGreaterThanOrEqual(PLUS_LIFT);
   });
 
   it('clears the query from the pill', () => {
