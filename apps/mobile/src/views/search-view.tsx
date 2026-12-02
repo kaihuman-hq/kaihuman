@@ -13,6 +13,8 @@ export interface SearchViewProps {
   onOpen: (doc: SearchDoc) => void;
   onPickRecent: (query: string) => void;
   onClearRecents: () => void;
+  /** The keyboard's Search key. */
+  onSubmit: (query: string) => void;
 }
 
 const KIND_ICON: Record<SearchKind, IconName> = {
@@ -98,9 +100,11 @@ export const PILL_RADIUS = PILL_HEIGHT / 2;
 function SearchPill({
   query,
   onQueryChange,
+  onSubmit,
 }: {
   query: string;
   onQueryChange: (query: string) => void;
+  onSubmit: (query: string) => void;
 }) {
   const { colors, spacing, metrics, type, fontFamily } = useTheme();
   return (
@@ -131,6 +135,7 @@ function SearchPill({
           placeholder="Search kaihuman"
           placeholderTextColor={colors.tertiaryLabel}
           returnKeyType="search"
+          onSubmitEditing={() => onSubmit(query)}
           autoCapitalize="none"
           autoCorrect={false}
           autoFocus
@@ -171,6 +176,7 @@ export function SearchView({
   onOpen,
   onPickRecent,
   onClearRecents,
+  onSubmit,
 }: SearchViewProps) {
   const { spacing } = useTheme();
   const trimmed = query.trim();
@@ -241,7 +247,7 @@ export function SearchView({
           ))
         )}
       </Screen>
-      <SearchPill query={query} onQueryChange={onQueryChange} />
+      <SearchPill query={query} onQueryChange={onQueryChange} onSubmit={onSubmit} />
     </KeyboardLift>
   );
 }

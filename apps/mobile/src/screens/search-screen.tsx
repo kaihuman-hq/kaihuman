@@ -58,6 +58,7 @@ export function SearchScreen() {
       onOpen={open}
       onPickRecent={pickRecent}
       onClearRecents={clearRecentSearches}
+      onSubmit={rememberSearch}
     />
   );
 }

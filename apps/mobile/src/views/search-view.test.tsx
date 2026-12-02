@@ -56,6 +56,7 @@ const props = (over: Partial<SearchViewProps> = {}): SearchViewProps => ({
   onOpen: vi.fn(),
   onPickRecent: vi.fn(),
   onClearRecents: vi.fn(),
+  onSubmit: vi.fn(),
   ...over,
 });
 
@@ -153,6 +154,13 @@ describe('SearchView', () => {
   it('shows the no-results state', () => {
     render(<SearchView {...props({ query: 'zzz', groups: [] })} />);
     expect(screen.getByText('No results for “zzz”')).toBeTruthy();
+  });
+
+  it('reports the query when the keyboard Search key is pressed', () => {
+    const onSubmit = vi.fn();
+    render(<SearchView {...props({ onSubmit })} />);
+    fireEvent.keyDown(screen.getByLabelText('Search'), { key: 'Enter' });
+    expect(onSubmit).toHaveBeenCalledWith('fix');
   });
 
   it('reports typed text', () => {
