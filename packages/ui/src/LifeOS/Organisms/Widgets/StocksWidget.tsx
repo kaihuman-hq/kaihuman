@@ -9,6 +9,7 @@ import {
   getStats,
   type PeriodPoint,
   parseStocks,
+  projectYearEnd,
   type StockPeriod,
 } from './StocksLogic';
 
@@ -799,6 +800,7 @@ export const StocksWidget = ({ content, mode, onChange }: StocksWidgetProps) => 
   const stats = getStats(entries);
   const aggregated = aggregateByPeriod(entries, period);
   const periodForecast = buildPeriodForecast(aggregated, period);
+  const yearEnd = projectYearEnd(entries);
 
   // Yearly breakdowns for stat tiles
   const currentYear = new Date().getFullYear();
@@ -985,16 +987,12 @@ export const StocksWidget = ({ content, mode, onChange }: StocksWidgetProps) => 
               positive={periodForecast.avgGrowthPct >= 0}
             />
           )}
-          {periodForecast?.yearEndValue !== null && periodForecast?.yearEndValue !== undefined && (
+          {yearEnd && (
             <StatTile
               label={`Projected year-end (${new Date().getFullYear()})`}
-              value={fmtNum(periodForecast.yearEndValue)}
-              sub={
-                periodForecast.yearEndProfit !== null
-                  ? `profit ${fmtNum(periodForecast.yearEndProfit)}`
-                  : undefined
-              }
-              positive={periodForecast.yearEndValue >= (stats?.latestValue ?? 0)}
+              value={fmtNum(yearEnd.yearEndValue)}
+              sub={`profit ${fmtNum(yearEnd.yearEndProfit)}`}
+              positive={yearEnd.yearEndValue >= (stats?.latestValue ?? 0)}
             />
           )}
         </div>
