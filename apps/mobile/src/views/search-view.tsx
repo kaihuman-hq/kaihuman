@@ -1,8 +1,9 @@
-import { Pressable, Text as RNText, View } from 'react-native';
+import { Pressable, Text as RNText, TextInput, View } from 'react-native';
 import type { SearchDoc, SearchKind } from '../search/documents.js';
 import type { SearchGroup, Segment } from '../search/search.js';
 import { useTheme } from '../theme/theme.js';
-import { EmptyState, Icon, type IconName, Screen, Section, Text, TextField } from '../ui/index.js';
+import { EmptyState, Icon, type IconName, Screen, Section, Text } from '../ui/index.js';
+import { KeyboardLift } from '../ui/keyboard.js';
 
 export interface SearchViewProps {
   query: string;
@@ -12,8 +13,8 @@ export interface SearchViewProps {
   onOpen: (doc: SearchDoc) => void;
   onPickRecent: (query: string) => void;
   onClearRecents: () => void;
-  /** An in-view field, for platforms without a native header search bar. */
-  showField: boolean;
+  /** The keyboard's Search key. */
+  onSubmit: (query: string) => void;
 }
 
 const KIND_ICON: Record<SearchKind, IconName> = {
@@ -91,6 +92,82 @@ function ResultRow({
   );
 }
 
+export const PILL_HEIGHT = 44;
+/** Fully rounded: the radius is always half the height. */
+export const PILL_RADIUS = PILL_HEIGHT / 2;
+
+/** Thumb-reach field pinned above the tab bar; the screen's KeyboardLift raises it with the keyboard. */
+function SearchPill({
+  query,
+  onQueryChange,
+  onSubmit,
+}: {
+  query: string;
+  onQueryChange: (query: string) => void;
+  onSubmit: (query: string) => void;
+}) {
+  const { colors, spacing, metrics, type, fontFamily } = useTheme();
+  return (
+    <View
+      style={{
+        paddingHorizontal: metrics.screenMargin,
+        paddingVertical: spacing.sm,
+        backgroundColor: colors.background,
+      }}
+    >
+      <View
+        testID="search-bar"
+        style={{
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: spacing.sm,
+          height: PILL_HEIGHT,
+          borderRadius: PILL_RADIUS,
+          paddingHorizontal: spacing.md,
+          backgroundColor: colors.fill,
+        }}
+      >
+        <Icon name="search" size={18} color={colors.secondaryLabel} />
+        <TextInput
+          accessibilityLabel="Search"
+          value={query}
+          onChangeText={onQueryChange}
+          placeholder="Search kaihuman"
+          placeholderTextColor={colors.tertiaryLabel}
+          returnKeyType="search"
+          onSubmitEditing={() => onSubmit(query)}
+          autoCapitalize="none"
+          autoCorrect={false}
+          autoFocus
+          selectionColor={colors.accent}
+          cursorColor={colors.accent}
+          style={[
+            type.body,
+            {
+              flex: 1,
+              color: colors.label,
+              fontFamily: fontFamily.system,
+              paddingVertical: 0,
+              outlineWidth: 0,
+              outlineStyle: 'solid',
+            },
+          ]}
+        />
+        {query ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Clear search"
+            hitSlop={12}
+            onPress={() => onQueryChange('')}
+          >
+            <Icon name="close" size={16} color={colors.secondaryLabel} />
+          </Pressable>
+        ) : null}
+      </View>
+    </View>
+  );
+}
+
 export function SearchView({
   query,
   onQueryChange,
@@ -99,85 +176,78 @@ export function SearchView({
   onOpen,
   onPickRecent,
   onClearRecents,
-  showField,
+  onSubmit,
 }: SearchViewProps) {
   const { spacing } = useTheme();
   const trimmed = query.trim();
 
   return (
-    <Screen keyboard syncStatus={false} title="Search" scrollToTopKey={trimmed}>
-      {showField ? (
-        <TextField
-          label="Search"
-          value={query}
-          onChangeText={onQueryChange}
-          placeholder="Search kaihuman"
-          returnKeyType="search"
-          autoFocus
-        />
-      ) : null}
-      {trimmed === '' ? (
-        recents.length > 0 ? (
-          <View style={{ gap: spacing.sm }}>
-            <View
-              style={{
-                flexDirection: 'row',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                paddingHorizontal: spacing.xs,
-              }}
-            >
-              <Text variant="footnote" tone="secondary" accessibilityRole="header">
-                Recent searches
-              </Text>
-              <Pressable accessibilityRole="button" hitSlop={8} onPress={onClearRecents}>
-                <Text variant="footnote" tone="accent">
-                  Clear
+    <KeyboardLift>
+      <Screen syncStatus={false} title="Search" scrollToTopKey={trimmed}>
+        {trimmed === '' ? (
+          recents.length > 0 ? (
+            <View style={{ gap: spacing.sm }}>
+              <View
+                style={{
+                  flexDirection: 'row',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  paddingHorizontal: spacing.xs,
+                }}
+              >
+                <Text variant="footnote" tone="secondary" accessibilityRole="header">
+                  Recent searches
                 </Text>
-              </Pressable>
-            </View>
-            <Section>
-              {recents.map((q) => (
-                <Pressable
-                  key={q}
-                  accessibilityRole="button"
-                  accessibilityLabel={`Search ${q}`}
-                  onPress={() => onPickRecent(q)}
-                  style={{
-                    flexDirection: 'row',
-                    gap: spacing.md,
-                    alignItems: 'center',
-                    padding: spacing.md,
-                  }}
-                >
-                  <Icon name="clock" size={16} />
-                  <Text>{q}</Text>
+                <Pressable accessibilityRole="button" hitSlop={8} onPress={onClearRecents}>
+                  <Text variant="footnote" tone="accent">
+                    Clear
+                  </Text>
                 </Pressable>
-              ))}
-            </Section>
-          </View>
-        ) : (
+              </View>
+              <Section>
+                {recents.map((q) => (
+                  <Pressable
+                    key={q}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Search ${q}`}
+                    onPress={() => onPickRecent(q)}
+                    style={{
+                      flexDirection: 'row',
+                      gap: spacing.md,
+                      alignItems: 'center',
+                      padding: spacing.md,
+                    }}
+                  >
+                    <Icon name="clock" size={16} />
+                    <Text>{q}</Text>
+                  </Pressable>
+                ))}
+              </Section>
+            </View>
+          ) : (
+            <EmptyState
+              icon="search"
+              title="Search todos, ideas, wiki, files…"
+              message="Everything cached on this device is searched, even offline."
+            />
+          )
+        ) : groups.length === 0 ? (
           <EmptyState
             icon="search"
-            title="Search todos, ideas, wiki, files…"
-            message="Everything cached on this device is searched, even offline."
+            title={`No results for “${trimmed}”`}
+            message="Try fewer words. Files you have not opened yet match by name only."
           />
-        )
-      ) : groups.length === 0 ? (
-        <EmptyState
-          icon="search"
-          title={`No results for “${trimmed}”`}
-          message="Try fewer words. Files you have not opened yet match by name only."
-        />
-      ) : (
-        groups.map((g) => (
-          <Section key={g.kind} header={`${g.label} (${g.total})`}>
-            {g.results.map((r) => (
-              <ResultRow key={r.doc.id} result={r} onOpen={onOpen} />
-            ))}
-          </Section>
-        ))
-      )}
-    </Screen>
+        ) : (
+          groups.map((g) => (
+            <Section key={g.kind} header={`${g.label} (${g.total})`}>
+              {g.results.map((r) => (
+                <ResultRow key={r.doc.id} result={r} onOpen={onOpen} />
+              ))}
+            </Section>
+          ))
+        )}
+      </Screen>
+      <SearchPill query={query} onQueryChange={onQueryChange} onSubmit={onSubmit} />
+    </KeyboardLift>
   );
 }
