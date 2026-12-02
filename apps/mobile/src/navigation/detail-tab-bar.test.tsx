@@ -16,6 +16,10 @@ describe('showsDetailTabBar', () => {
     [['scan']],
     [['quick-todo']],
     [['quick-entry']],
+    [['quick-inbox']],
+    [['business', 'time']],
+    [['business', 'payment']],
+    [['files', 'index']],
   ])('keeps the bar on %j', (segments) => {
     expect(showsDetailTabBar(segments)).toBe(true);
   });
@@ -26,8 +30,6 @@ describe('showsDetailTabBar', () => {
     [['reminders']],
     [['auth', 'callback']],
     [['(tabs)', 'dashboard']],
-    [['business', 'time']],
-    [['business', 'payment']],
     [[]],
   ])('hides the bar on %j', (segments) => {
     expect(showsDetailTabBar(segments)).toBe(false);
@@ -39,7 +41,7 @@ describe('detailBarProps', () => {
     const navigate = vi.fn();
     const props = detailBarProps(navigate, { top: 0, right: 0, bottom: 0, left: 0 });
     expect(props.state.index).toBe(-1);
-    expect(props.state.routes.map((r) => r.name)).toEqual(['dashboard', 'board', 'tasks', 'more']);
+    expect(props.state.routes.map((r) => r.name)).toEqual(['dashboard', 'board', 'more']);
     const key = (n: string) => props.state.routes.find((r) => r.name === n)?.key ?? '';
     (props.navigateToTab as (k: string) => void)(key('dashboard'));
     (props.navigateToTab as (k: string) => void)(key('more'));

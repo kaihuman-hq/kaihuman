@@ -10,25 +10,20 @@ import { AppTabBar, type AppTabBarProps, tabBarHeight } from './app-tab-bar.js';
 const TABS = [
   { name: 'dashboard', title: 'Today', href: '/dashboard' },
   { name: 'board', title: 'Board', href: '/board' },
-  { name: 'tasks', title: 'Tasks', href: '/tasks' },
   { name: 'more', title: 'More', href: '/more' },
 ] as const;
 
-/** Full-screen first-run flows and deep-link plumbing: no tab bar. */
+/** Sign-in and first-run flows (reminder prompt included), before the app has anywhere to navigate to: no tab bar. */
 const BARE_ROOTS = new Set(['login', 'onboarding', 'reminders', 'auth', 'demo']);
-/** Cancel / Save form sheets that cover the whole screen. */
-const BARE_FORMS = new Set(['time', 'payment']);
 
 /**
  * Whether the root layout draws its own tab bar under `segments`. Screens inside `(tabs)` already
- * have the real one; the first-run flows and the business form sheets stay full-screen.
+ * have the real one; every other screen, forms and search included, keeps the bar (forms are pushed
+ * cards, not modals, which would cover it). Only sign-in and first-run stay bare.
  */
 export function showsDetailTabBar(segments: readonly string[]): boolean {
-  const [root, child] = segments;
-  if (root === undefined || root === '(tabs)' || root === 'index' || BARE_ROOTS.has(root)) {
-    return false;
-  }
-  return !(root === 'business' && child !== undefined && BARE_FORMS.has(child));
+  const [root] = segments;
+  return !(root === undefined || root === '(tabs)' || root === 'index' || BARE_ROOTS.has(root));
 }
 
 /** `BottomTabBarProps` for a bar that sits outside the tab navigator: no tab is focused. */
@@ -52,7 +47,7 @@ export function detailBarProps(
 }
 
 /** The tab bar and ＋ menu under every pushed screen of the root stack. */
-export function DetailTabBar() {
+export function DetailTabBar({ searchActive = false }: { searchActive?: boolean }) {
   const { platform } = useTheme();
   const router = useRouter();
   const insets = useInsets();
@@ -69,6 +64,8 @@ export function DetailTabBar() {
         onCloseMenu={quick.close}
         onRepeatLast={quick.repeatLast}
         menuProgress={menuProgress}
+        searchActive={searchActive}
+        onOpenSearch={() => router.navigate('/search' as never)}
       />
       <QuickMenu
         {...quick.menu}

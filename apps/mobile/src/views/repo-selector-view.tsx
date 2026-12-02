@@ -48,7 +48,7 @@ export function RepoSelectorView({
   };
 
   return (
-    <Screen title="Repositories" scroll syncStatus={false} pullSearch>
+    <Screen title="Repositories" scroll syncStatus={false}>
       {error ? (
         <Card>
           <View style={{ gap: spacing.sm }} accessibilityRole="alert">

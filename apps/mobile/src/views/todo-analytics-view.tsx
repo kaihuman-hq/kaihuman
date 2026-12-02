@@ -104,7 +104,7 @@ export function TodoAnalyticsView({ controller }: { controller: TodoAnalyticsCon
   const milestones = controller.milestoneProgress();
 
   return (
-    <Screen pullSearch>
+    <Screen>
       {error ? (
         <EmptyState
           icon="warning"

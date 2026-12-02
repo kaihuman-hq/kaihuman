@@ -13,7 +13,6 @@ vi.mock('expo-router', async () => {
 });
 
 import { SearchButton, searchHeaderRight } from './search-button.js';
-import { useStackScreenOptions } from './stack-options.js';
 
 afterEach(() => {
   cleanup();
@@ -32,21 +31,6 @@ describe('search entry point', () => {
     const Right = searchHeaderRight(() => <button type="button">Extra</button>);
     render(<Right />);
     expect(screen.getByText('Extra')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Search' })).toBeTruthy();
-  });
-
-  it('is in the shared stack header options and runs no hooks when the navigator calls it', () => {
-    // The navigator calls headerRight as a plain function; a component there (hooks) made the
-    // tile screen crash with "Rendered fewer hooks than expected" once it set its own header.
-    // The hook only reads theme context, which has a default.
-    let options: ReturnType<typeof useStackScreenOptions> | undefined;
-    const Probe = () => {
-      options = useStackScreenOptions();
-      return null;
-    };
-    render(<Probe />);
-    const Right = options?.headerRight as () => React.ReactNode;
-    render(<div>{Right()}</div>);
     expect(screen.getByRole('button', { name: 'Search' })).toBeTruthy();
   });
 });

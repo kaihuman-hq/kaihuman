@@ -54,7 +54,7 @@ export function BusinessClientView(props: BusinessClientViewProps) {
   const detail = state.status === 'ready' ? clientDetail(state.repo, slug, today) : null;
   if (state.status !== 'ready' || !detail) {
     return (
-      <Screen pullSearch>
+      <Screen>
         <EmptyState
           icon="empty"
           title="Client not found"
@@ -78,7 +78,7 @@ export function BusinessClientView(props: BusinessClientViewProps) {
   };
 
   return (
-    <Screen pullSearch keyboard>
+    <Screen keyboard>
       <FailedNotice failed={state.failed} />
       <View style={{ gap: spacing.xs, paddingHorizontal: spacing.xs }}>
         <Text variant="title1" accessibilityRole="header">
