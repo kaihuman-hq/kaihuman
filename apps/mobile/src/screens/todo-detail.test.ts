@@ -305,6 +305,9 @@ describe('TodoDetailController recurring todos', () => {
   });
 
   it('completing a recurring todo moves it to the next occurrence instead of done', async () => {
+    // The fixture's due date is 2026-11-20; the next occurrence depends on "today", so pin it.
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-11-20T09:00:00'));
     const { mem, items } = setup();
     const c = await ready(`${INBOX}#1`, mem);
     await c.setRepeat({ unit: 'week', interval: 1, weekdays: [4] }); // 2026-11-20 is a Friday
@@ -313,5 +316,6 @@ describe('TodoDetailController recurring todos', () => {
     expect(item?.status).toBe('backlog');
     expect(item?.dueDate).toBe('2026-11-27');
     expect(item?.doneLog).toHaveLength(1);
+    vi.useRealTimers();
   });
 });

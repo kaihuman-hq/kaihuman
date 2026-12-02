@@ -82,7 +82,7 @@ export function TasksView({
 
   return (
     <View style={{ flex: 1 }}>
-      <Screen title="Tasks" pullSearch>
+      <Screen title="Tasks">
         {header}
         <SegmentedControl
           testID="tasks-view"

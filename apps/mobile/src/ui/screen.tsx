@@ -33,8 +33,6 @@ export interface ScreenProps {
   scroll?: boolean;
   title?: string;
   inset?: ScreenInset;
-  /** @deprecated No-op: pull-to-search is gone (search is a tab). Remove from kanban/tasks views when the Board+Tasks merge lands. */
-  pullSearch?: boolean;
   /** Pinned below the content (e.g. a primary action). */
   footer?: ReactNode;
   /**

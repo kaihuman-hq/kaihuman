@@ -79,9 +79,8 @@ describe('expo-router route files', () => {
     // A hidden (tabs)/search would win `/search` and be redirected away (route-resolution.test.ts).
     expect(existsSync(`${appDir}(tabs)/search`)).toBe(false);
     expect(readFileSync(`${appDir}(tabs)/_layout.tsx`, 'utf8')).not.toContain('name="search"');
-    // Search is a tab-bar entry now; board and tasks still carry the header button until the
-    // Board+Tasks merge removes it there.
-    for (const tab of ['dashboard', 'capture', 'ideas', 'more']) {
+    // Search is a tab-bar entry now; no tab root carries a header search button.
+    for (const tab of ['dashboard', 'capture', 'ideas', 'more', 'board', 'tasks']) {
       expect(readFileSync(`${appDir}(tabs)/${tab}/_layout.tsx`, 'utf8')).not.toContain(
         'SearchButton',
       );
@@ -90,10 +89,9 @@ describe('expo-router route files', () => {
 
   it('leaves search by back: search is pushed and nothing in its flow replaces the origin route', () => {
     const src = (f: string) => readFileSync(fileURLToPath(new URL(f, import.meta.url)), 'utf8');
-    for (const f of ['../screens/search-screen.tsx', '../search/open.ts', './search-button.tsx']) {
+    for (const f of ['../screens/search-screen.tsx', '../search/open.ts']) {
       expect(src(f), f).not.toMatch(/\.replace\(/);
     }
-    expect(src('./search-button.tsx')).toContain("router.push('/search')");
     // Already on search, so the stack's default header button is hidden there.
   });
 

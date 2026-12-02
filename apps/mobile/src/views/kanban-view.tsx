@@ -447,7 +447,7 @@ export function KanbanView({
 
   return (
     <View style={{ flex: 1 }}>
-      <Screen title="Board" pullSearch>
+      <Screen title="Board">
         {header}
         {loading || loadError ? null : <BoardFile paths={controller.paths} />}
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>

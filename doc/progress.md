@@ -1,5 +1,11 @@
 # Progress
 
+## 2026-12-02 — Mobile: Search tab, Board hub (Streams · Tasks · Board), cleanup after merge
+
+- Merged the Search-tab and Board+Tasks branches. Tab bar: Today · Board · ＋ · Search · More; the bar stays on every screen except login, onboarding, reminders, auth and demo. Board is a hub with a Streams · Tasks · Board switch (default Streams); `/tasks` redirects to `/board?mode=tasks` and is not a tab.
+- Removed the no-op `pullSearch` prop from `Screen` and its uses, the header search icon on board/tasks, and `search-button.tsx` with its test (search is the tab only).
+- Fixed the date-dependent `todo-detail` recurring test by pinning `Date` with fake timers.
+
 ## 2026-11-27 — Console tasks: due picker on new tasks, picker stays visible, inline text edit
 
 - `/tasks` add form: the bare date input is replaced by the same due menu rows use (quick options, No date, date picker); the chosen date shows on the trigger. `RescheduleMenu` generalised to `DueMenu`.
