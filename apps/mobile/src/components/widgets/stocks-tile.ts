@@ -136,6 +136,20 @@ export const barGroups = (points: readonly PeriodPoint[]): StockBarGroup[] =>
 export const changeValues = (points: readonly PeriodPoint[]): number[] =>
   points.map((p) => p.profitPct ?? 0);
 
+/** Periods the forecast regresses over; mirrors the formats package so both averages cover the same window. */
+const LOOKBACK: Record<StockPeriod, number> = { weekly: 52, monthly: 24, yearly: 999 };
+
+/** Mean absolute value change per period, the money counterpart of `avgGrowthPct`. */
+export const avgChangeAbs = (points: readonly PeriodPoint[], period: StockPeriod): number => {
+  const recent = points.slice(-LOOKBACK[period]);
+  const deltas: number[] = [];
+  for (let i = 1; i < recent.length; i++) {
+    const prev = recent[i - 1] as PeriodPoint;
+    if (prev.value > 0) deltas.push((recent[i] as PeriodPoint).value - prev.value);
+  }
+  return deltas.length > 0 ? deltas.reduce((a, b) => a + b, 0) / deltas.length : 0;
+};
+
 /** At most ~8 labels along the x axis, always including the last slot. */
 export const axisLabels = (labels: readonly string[]): string[] => {
   const step = Math.max(Math.ceil(labels.length / 8), 1);

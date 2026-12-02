@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  avgChangeAbs,
   axisLabels,
   BAR_LIMIT,
   barGroups,
@@ -79,6 +80,12 @@ describe('chart series', () => {
     const change = changeValues(points);
     expect(change[0]).toBe(0);
     expect(change[1]).toBeCloseTo(10);
+  });
+
+  it('averages the absolute change per period over the same pairs as the growth percent', () => {
+    // values 1000,1100,1300,1400,1600 → deltas 100,200,100,200
+    expect(avgChangeAbs(points, 'monthly')).toBeCloseTo(150);
+    expect(avgChangeAbs(points.slice(0, 1), 'monthly')).toBe(0);
   });
 
   it('joins history and projection at the last observed value', () => {
