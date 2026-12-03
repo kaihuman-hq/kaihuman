@@ -22,7 +22,14 @@ import { DueSheet } from './due-sheet.js';
 type TaskView = (typeof TASK_VIEW_OPTIONS)[number]['value'];
 
 /** The console's /tasks view: smart views, tasks grouped by due bucket, one-tap reschedule. */
-export function TasksView({ controller }: { controller: KanbanBoardController }) {
+export function TasksView({
+  controller,
+  header,
+}: {
+  controller: KanbanBoardController;
+  /** Rendered first inside the screen, e.g. the Board hub's mode switch. */
+  header?: React.ReactNode;
+}) {
   const { colors, spacing, metrics } = useTheme();
   const [, setVersion] = useState(0);
   const [view, setView] = useState<TaskView>('today');
@@ -75,7 +82,8 @@ export function TasksView({ controller }: { controller: KanbanBoardController })
 
   return (
     <View style={{ flex: 1 }}>
-      <Screen title="Tasks" pullSearch>
+      <Screen title="Tasks">
+        {header}
         <SegmentedControl
           testID="tasks-view"
           options={TASK_VIEW_OPTIONS}

@@ -78,7 +78,7 @@ export function BusinessView(props: BusinessViewProps) {
   }
   if (state.status === 'disabled') {
     return (
-      <Screen pullSearch>
+      <Screen>
         <EmptyState
           icon="wallet"
           title="Business is not set up"
@@ -97,7 +97,7 @@ export function BusinessView(props: BusinessViewProps) {
   const clients = clientRows(repo, today);
 
   return (
-    <Screen pullSearch>
+    <Screen>
       <FailedNotice failed={state.failed} />
       {timer ? (
         <Card title="Timer running" icon="timer">

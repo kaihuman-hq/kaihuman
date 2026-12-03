@@ -197,7 +197,7 @@ export function WikiPageView({
   const { title, blocks } = withoutTitleHeading(page.title, wikiBlocks(controller.render(path)));
   const backlinks = controller.backlinks(path);
   return (
-    <Screen pullSearch>
+    <Screen>
       <View style={{ gap: spacing.sm, paddingHorizontal: spacing.xs }}>
         <Text variant="title1" accessibilityRole="header">
           {title}
@@ -268,7 +268,7 @@ export function WikiView({ controller }: { controller: WikiScreenController }) {
   const tags = controller.allTags();
 
   return (
-    <Screen pullSearch>
+    <Screen>
       <TextField
         label="Search pages"
         value={query}

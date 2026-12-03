@@ -2,8 +2,8 @@
 // Do not edit manually
 
 export const VERSION = {
-  version: '0.1.113',
-  buildTime: '2026-11-27T07:28:57.624Z',
-  gitHash: '6a6f41a',
-  full: 'v0.1.113-6a6f41a'
+  version: '0.1.114',
+  buildTime: '2026-12-02T07:08:37.397Z',
+  gitHash: 'f8c6551',
+  full: 'v0.1.114-f8c6551'
 } as const;

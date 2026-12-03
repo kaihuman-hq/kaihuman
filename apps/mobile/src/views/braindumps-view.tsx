@@ -38,7 +38,7 @@ export function BraindumpsView({
 
   const items = controller.items();
   return (
-    <Screen pullSearch>
+    <Screen>
       <Section>
         <ListRow
           testID="braindump-new"

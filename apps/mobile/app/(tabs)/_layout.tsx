@@ -32,6 +32,8 @@ export default function TabsLayout() {
             onCloseMenu={quick.close}
             onRepeatLast={quick.repeatLast}
             menuProgress={menuProgress}
+            searchActive={false}
+            onOpenSearch={() => router.push('/search')}
           />
         )}
       >
@@ -39,8 +41,9 @@ export default function TabsLayout() {
         <Tabs.Screen name="board" options={{ title: 'Board' }} />
         {/* Kept as a route so /capture links still resolve; the ＋ menu replaced its tab. */}
         <Tabs.Screen name="capture" options={{ title: 'Capture', href: null }} />
-        <Tabs.Screen name="tasks" options={{ title: 'Tasks' }} />
-        {/* Kept as a route so /ideas links still resolve; More lists it since Tasks took its tab. */}
+        {/* Kept as a route (links resolve, the Board+Tasks merge owns it); Search took its tab. */}
+        <Tabs.Screen name="tasks" options={{ title: 'Tasks', href: null }} />
+        {/* Kept as a route so /ideas links still resolve; More lists it. */}
         <Tabs.Screen name="ideas" options={{ title: 'Ideas', href: null }} />
         <Tabs.Screen name="more" options={{ title: 'More' }} />
       </Tabs>

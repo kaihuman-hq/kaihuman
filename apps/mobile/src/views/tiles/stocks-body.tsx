@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import {
   addStockValue,
+  avgChangeAbs,
   axisLabels,
   barGroups,
   changeValues,
@@ -23,6 +24,8 @@ const signed = (n: number, digits = 2) => `${n > 0 ? '+' : ''}${n.toFixed(digits
 /** Short figure for tables, as the web's `fmtNum`: `12.3k` from a thousand up. */
 const short = (v: number) =>
   Math.abs(v) >= 1000 ? `${(v / 1000).toFixed(1)}k` : String(Math.round(v));
+
+const signedShort = (v: number) => `${v > 0 ? '+' : ''}${short(v)}`;
 
 const PERIODS: readonly { value: StockPeriod; label: string }[] = [
   { value: 'weekly', label: 'Week' },
@@ -265,7 +268,7 @@ export function Stocks({ view, ctx }: { view: StocksView | null; ctx: Ctx }) {
         {forecast ? (
           <Stat
             label={`Avg ${period.replace('ly', '')} growth`}
-            value={`${signed(forecast.avgGrowthPct, 1)}%`}
+            value={`${signedShort(avgChangeAbs(points, period))} · ${signed(forecast.avgGrowthPct, 1)}%`}
             tone={forecast.avgGrowthPct >= 0 ? 'success' : 'danger'}
           />
         ) : null}

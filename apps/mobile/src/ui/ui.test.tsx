@@ -115,9 +115,9 @@ describe('Screen', () => {
     expect(screen.queryByRole('heading', { name: 'Repositories' })).toBeNull();
   });
 
-  it('renders with pullSearch and has no refresh control to sync from', () => {
+  it('has no refresh control to sync from', () => {
     const { container } = render(
-      <Screen pullSearch>
+      <Screen>
         <Text>content</Text>
       </Screen>,
     );

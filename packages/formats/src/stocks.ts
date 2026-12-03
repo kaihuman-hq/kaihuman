@@ -477,3 +477,55 @@ export function forecastYearEnd(entries: StockEntry[]): ForecastResult | null {
 
   return { yearEndValue, r2 };
 }
+
+// ─── Year-end projection (period-independent) ────────────────────────────────
+
+export interface YearEndProjection {
+  yearEndValue: number;
+  /** Projected value minus everything invested so far. */
+  yearEndProfit: number;
+}
+
+const DAY_MS = 86_400_000;
+
+/**
+ * Projects the value on Dec 31 of `now`'s year from raw entries, so it does not change with the
+ * weekly/monthly/yearly view. Takes the market growth of the trailing 6 months (chain-linked, so
+ * deposits are not counted as growth), turns it into a daily compound rate and applies it to the
+ * latest value. Uses whatever history exists if shorter than 6 months; null below two points.
+ */
+export function projectYearEnd(
+  entries: StockEntry[],
+  now: Date = new Date(),
+): YearEndProjection | null {
+  if (entries.length < 2) return null;
+
+  const cutoff = new Date(now);
+  cutoff.setMonth(cutoff.getMonth() - 6);
+
+  let baseIdx = 0;
+  entries.forEach((e, i) => {
+    if (e.timestamp.getTime() <= cutoff.getTime()) baseIdx = i;
+  });
+  const window = entries.slice(baseIdx);
+  if (window.length < 2) return null;
+
+  // An entry's invest is assumed deposited before its value is read.
+  let growth = 1;
+  for (let i = 1; i < window.length; i++) {
+    const base = (window[i - 1] as StockEntry).value + (window[i] as StockEntry).invest;
+    if (base > 0) growth *= (window[i] as StockEntry).value / base;
+  }
+
+  const first = window[0] as StockEntry;
+  const latest = window[window.length - 1] as StockEntry;
+  const elapsedDays = (latest.timestamp.getTime() - first.timestamp.getTime()) / DAY_MS;
+  if (elapsedDays <= 0) return null;
+
+  const yearEnd = new Date(now.getFullYear(), 11, 31).getTime();
+  const remainingDays = Math.max(0, (yearEnd - latest.timestamp.getTime()) / DAY_MS);
+  const yearEndValue = latest.value * growth ** (remainingDays / elapsedDays);
+  const invested = entries.reduce((s, e) => s + e.invest, 0);
+
+  return { yearEndValue, yearEndProfit: yearEndValue - invested };
+}

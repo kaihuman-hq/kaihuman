@@ -1,8 +1,6 @@
-import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { openBrowserAsync } from 'expo-web-browser';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Platform } from 'react-native';
-import type { SearchBarCommands } from 'react-native-screens';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { SearchDoc } from '../search/documents.js';
 import { openTarget } from '../search/open.js';
 import {
@@ -31,20 +29,14 @@ export function SearchScreen() {
   const { q } = useLocalSearchParams<{ q?: string | string[] }>();
   const initial = (Array.isArray(q) ? q[0] : q) ?? '';
   const [query, setQuery] = useState(initial);
-  const bar = useRef<SearchBarCommands>(null);
   const version = useSearchIndex();
   const recents = useSignalValue(recentSearches);
   const debounced = useDebounced(query, DEBOUNCE_MS);
-  const web = Platform.OS === 'web';
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: `version` signals a changed index
   const groups = useMemo(() => searchIndex.search(debounced), [debounced, version]);
 
-  const pickRecent = useCallback((recent: string) => {
-    setQuery(recent);
-    // The native bar owns its text, so it has to be told.
-    bar.current?.setText(recent);
-  }, []);
+  const pickRecent = useCallback((recent: string) => setQuery(recent), []);
 
   const open = useCallback(
     (doc: SearchDoc) => {
@@ -58,36 +50,15 @@ export function SearchScreen() {
   );
 
   return (
-    <>
-      <Stack.Screen
-        options={{
-          // Explicit so the iOS large "Search" title survives the native search bar.
-          title: 'Search',
-          // Already here; the stack's default search button would be a dead end.
-          headerRight: undefined,
-          headerLargeTitle: Platform.OS === 'ios',
-          headerSearchBarOptions: web
-            ? undefined
-            : {
-                ref: bar,
-                placeholder: 'Search kaihuman',
-                autoFocus: true,
-                hideWhenScrolling: false,
-                onChangeText: (e) => setQuery(e.nativeEvent.text),
-                onSearchButtonPress: (e) => rememberSearch(e.nativeEvent.text),
-              },
-        }}
-      />
-      <SearchView
-        query={query}
-        onQueryChange={setQuery}
-        groups={groups}
-        recents={recents}
-        onOpen={open}
-        onPickRecent={pickRecent}
-        onClearRecents={clearRecentSearches}
-        showField={web}
-      />
-    </>
+    <SearchView
+      query={query}
+      onQueryChange={setQuery}
+      groups={groups}
+      recents={recents}
+      onOpen={open}
+      onPickRecent={pickRecent}
+      onClearRecents={clearRecentSearches}
+      onSubmit={rememberSearch}
+    />
   );
 }

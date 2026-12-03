@@ -1,8 +1,9 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { PLUS_LIFT } from '../navigation/app-tab-bar.js';
 import type { SearchDoc } from '../search/documents.js';
 import type { SearchGroup } from '../search/search.js';
-import { SearchView, type SearchViewProps } from './search-view.js';
+import { PILL_HEIGHT, PILL_RADIUS, SearchView, type SearchViewProps } from './search-view.js';
 
 afterEach(cleanup);
 
@@ -56,7 +57,7 @@ const props = (over: Partial<SearchViewProps> = {}): SearchViewProps => ({
   onOpen: vi.fn(),
   onPickRecent: vi.fn(),
   onClearRecents: vi.fn(),
-  showField: false,
+  onSubmit: vi.fn(),
   ...over,
 });
 
@@ -72,6 +73,35 @@ vi.mock('react-native', async (orig) => {
 });
 
 describe('SearchView', () => {
+  it('autofocuses a bottom pill field below the results', () => {
+    render(<SearchView {...props()} />);
+    const input = screen.getByLabelText('Search') as HTMLInputElement;
+    expect(document.activeElement).toBe(input);
+    const results = screen.getByText('Todos (12)');
+    // The field follows the results in layout order, so it sits at the bottom above the tab bar.
+    expect(results.compareDocumentPosition(input) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.getByTestId('search-bar')).toBeTruthy();
+    expect(PILL_RADIUS).toBe(PILL_HEIGHT / 2);
+  });
+
+  it('docks the pill above the raised ＋ so the button never covers it', () => {
+    render(<SearchView {...props()} />);
+    const dock = getComputedStyle(screen.getByTestId('search-pill-dock'));
+    expect(Number.parseFloat(dock.paddingBottom)).toBeGreaterThanOrEqual(PLUS_LIFT);
+  });
+
+  it('clears the query from the pill', () => {
+    const onQueryChange = vi.fn();
+    render(<SearchView {...props({ onQueryChange })} />);
+    fireEvent.click(screen.getByLabelText('Clear search'));
+    expect(onQueryChange).toHaveBeenCalledWith('');
+  });
+
+  it('hides the clear button for an empty query', () => {
+    render(<SearchView {...props({ query: '' })} />);
+    expect(screen.queryByLabelText('Clear search')).toBeNull();
+  });
+
   it('scrolls back to the top when the query changes', () => {
     scrollTo.mockClear();
     const { rerender } = render(<SearchView {...props({ query: 'f' })} />);
@@ -133,11 +163,16 @@ describe('SearchView', () => {
     expect(screen.getByText('No results for “zzz”')).toBeTruthy();
   });
 
-  it('renders the in-view field only when asked to', () => {
+  it('reports the query when the keyboard Search key is pressed', () => {
+    const onSubmit = vi.fn();
+    render(<SearchView {...props({ onSubmit })} />);
+    fireEvent.keyDown(screen.getByLabelText('Search'), { key: 'Enter' });
+    expect(onSubmit).toHaveBeenCalledWith('fix');
+  });
+
+  it('reports typed text', () => {
     const onQueryChange = vi.fn();
-    const { rerender } = render(<SearchView {...props({ onQueryChange })} />);
-    expect(screen.queryByLabelText('Search')).toBeNull();
-    rerender(<SearchView {...props({ onQueryChange, showField: true })} />);
+    render(<SearchView {...props({ onQueryChange })} />);
     fireEvent.change(screen.getByLabelText('Search'), { target: { value: 'abc' } });
     expect(onQueryChange).toHaveBeenCalledWith('abc');
   });

@@ -166,7 +166,7 @@ export function IdeaDetailView({
     if (await run(() => controller.log(slug, note))) setText('');
   };
   return (
-    <Screen keyboard pullSearch>
+    <Screen keyboard>
       <View style={{ gap: spacing.sm, paddingHorizontal: spacing.xs }}>
         <Text variant="title1" accessibilityRole="header">
           {idea.title}
@@ -337,7 +337,7 @@ export function IdeasView({ controller }: { controller: IdeasScreenController })
 
   return (
     <View style={{ flex: 1 }}>
-      <Screen title="Ideas" keyboard pullSearch>
+      <Screen title="Ideas" keyboard>
         <TextField
           label="Search ideas"
           value={controller.filters.query}

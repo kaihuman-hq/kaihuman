@@ -23,6 +23,8 @@ const renderBar = (over: Partial<AppTabBarProps> = {}) => {
     navigateToTab: vi.fn(),
     insets: { top: 0, right: 0, bottom: 0, left: 0 },
     menuOpen: false,
+    searchActive: false,
+    onOpenSearch: vi.fn(),
     onToggleMenu: vi.fn(),
     onCloseMenu: vi.fn(),
     onRepeatLast: vi.fn(),
@@ -42,7 +44,7 @@ const longPress = (el: HTMLElement) => {
 };
 
 describe('AppTabBar', () => {
-  it('shows Today · Board · ＋ · Tasks · More and hides the capture and ideas routes', () => {
+  it('shows Today · Board · ＋ · Search · More and hides the capture and ideas routes', () => {
     renderBar();
     const slots = screen
       .getByRole('tablist')
@@ -51,7 +53,7 @@ describe('AppTabBar', () => {
       'tab-dashboard',
       'tab-board',
       'tab-plus',
-      'tab-tasks',
+      'tab-search',
       'tab-more',
     ]);
     expect(screen.queryByText('Capture')).toBeNull();
@@ -60,9 +62,18 @@ describe('AppTabBar', () => {
 
   it('navigates to a tab and closes an open menu first', () => {
     const p = renderBar({ menuOpen: true });
-    fireEvent.click(screen.getByTestId('tab-tasks'));
+    fireEvent.click(screen.getByTestId('tab-more'));
     expect(p.onCloseMenu).toHaveBeenCalledOnce();
-    expect(p.navigateToTab).toHaveBeenCalledWith('tasks-k');
+    expect(p.navigateToTab).toHaveBeenCalledWith('more-k');
+  });
+
+  it('opens search without a tab route', () => {
+    const p = renderBar({ searchActive: true });
+    const tab = screen.getByRole('tab', { name: 'Search' });
+    fireEvent.click(tab);
+    expect(p.onOpenSearch).toHaveBeenCalledOnce();
+    expect(p.navigateToTab).not.toHaveBeenCalled();
+    expect(screen.queryByText('Tasks')).toBeNull();
   });
 
   it('opens the quick menu on tap and reads as a close control while open', () => {

@@ -364,6 +364,8 @@ const doneItem = (now: Date, text: string, doneOff: number, createdOff: number):
 };
 
 function projectsTodos(now: Date): string {
+  // Due dates are offsets from `now` so the Tasks views (Today, Next 7 Days) are never empty.
+  const due = (dayOff: number) => ` ::due:: ${isoDate(addDays(now, dayOff))}`;
   const m1 = isoDate(addDays(now, 21));
   const m2 = isoDate(addDays(now, 60));
   const created = (dayOff: number) => addDays(now, dayOff).toISOString();
@@ -390,15 +392,15 @@ function projectsTodos(now: Date): string {
     ...doneItem(now, 'Set up error reporting #dev', -11, -15),
     ...doneItem(now, 'Create the landing page #marketing !v1', -5, -14),
     `- [>] Implement demo mode #dev !v1`,
-    `::created:: ${created(-4)}`,
+    `::created:: ${created(-4)}${due(0)}`,
     `- [>] Record the product video #marketing`,
-    `::created:: ${created(-2)}`,
+    `::created:: ${created(-2)}${due(-2)}`,
     `- [ ] Write launch announcement #marketing !v2`,
-    `::created:: ${created(-1)}`,
+    `::created:: ${created(-1)}${due(2)}`,
     `- [ ] Set up analytics tracking #dev !v2`,
-    `::created:: ${created(-1)}`,
+    `::created:: ${created(-1)}${due(5)}`,
     `- [ ] Gather beta tester feedback #research !v2`,
-    `::created:: ${created(0)}`,
+    `::created:: ${created(0)}${due(6)}`,
     `- [-] Migrate to a custom backend #dev`,
     '  > Decided against — GitHub-as-backend is the core value prop.',
     '',

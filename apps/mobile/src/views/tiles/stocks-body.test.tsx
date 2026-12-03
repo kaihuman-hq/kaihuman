@@ -52,6 +52,7 @@ describe('Stocks charts', () => {
     ).toBeTruthy();
     expect(screen.getByText('Projected year-end')).toBeTruthy();
     expect(screen.getByText(/^Avg month growth$/)).toBeTruthy();
+    expect(screen.getByText(/^\+150 · \+\d+\.\d%$/)).toBeTruthy();
   });
 
   it('switches the period and says when there is too little data to forecast', () => {
