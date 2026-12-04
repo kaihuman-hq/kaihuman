@@ -1,10 +1,12 @@
+import { type ComponentRef, useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, Text as RNText, TextInput, View } from 'react-native';
 import { PLUS_LIFT } from '../navigation/app-tab-bar.js';
 import type { SearchDoc, SearchKind } from '../search/documents.js';
 import type { SearchGroup, Segment } from '../search/search.js';
 import { useTheme } from '../theme/theme.js';
 import { EmptyState, Icon, type IconName, Screen, Section, Text } from '../ui/index.js';
-import { KeyboardLift } from '../ui/keyboard.js';
+import { keyboardDockPadding } from '../ui/keyboard.js';
+import { useKeyboardTop } from '../ui/use-keyboard.js';
 
 export interface SearchViewProps {
   query: string;
@@ -97,15 +99,20 @@ export const PILL_HEIGHT = 44;
 /** Fully rounded: the radius is always half the height. */
 export const PILL_RADIUS = PILL_HEIGHT / 2;
 
-/** Thumb-reach field pinned above the tab bar; the screen's KeyboardLift raises it with the keyboard. */
+/**
+ * Thumb-reach field pinned above the tab bar. With the keyboard up it rests right on the keyboard,
+ * as in iOS Settings: `bottomInset` replaces the clearance for the ＋, which the keyboard hides.
+ */
 function SearchPill({
   query,
   onQueryChange,
   onSubmit,
+  bottomInset,
 }: {
   query: string;
   onQueryChange: (query: string) => void;
   onSubmit: (query: string) => void;
+  bottomInset: number | null;
 }) {
   const { colors, spacing, metrics, type, fontFamily } = useTheme();
   return (
@@ -114,7 +121,7 @@ function SearchPill({
         paddingHorizontal: metrics.screenMargin,
         paddingTop: spacing.sm,
         // The tab bar's raised ＋ pokes PLUS_LIFT above the bar; keep the pill clear of it.
-        paddingBottom: spacing.sm + PLUS_LIFT,
+        paddingBottom: bottomInset ?? spacing.sm + PLUS_LIFT,
         backgroundColor: colors.background,
       }}
       testID="search-pill-dock"
@@ -184,9 +191,23 @@ export function SearchView({
 }: SearchViewProps) {
   const { spacing } = useTheme();
   const trimmed = query.trim();
+  const keyboardTop = useKeyboardTop();
+  // A KeyboardAvoidingView offset guessed the header and missed the tab bar below this screen,
+  // floating the pill far above the keyboard; measuring the real container bottom cannot miss.
+  const containerRef = useRef<ComponentRef<typeof View>>(null);
+  const [containerBottom, setContainerBottom] = useState<number | null>(null);
+  const measure = useCallback(() => {
+    containerRef.current?.measureInWindow((_x, y, _w, h) => setContainerBottom(y + h));
+  }, []);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: remeasure each time the keyboard moves
+  useEffect(measure, [keyboardTop]);
+  const bottomInset =
+    keyboardTop !== null && containerBottom !== null
+      ? keyboardDockPadding(containerBottom, keyboardTop, spacing.sm)
+      : null;
 
   return (
-    <KeyboardLift>
+    <View ref={containerRef} onLayout={measure} style={{ flex: 1 }}>
       <Screen syncStatus={false} title="Search" scrollToTopKey={trimmed}>
         {trimmed === '' ? (
           recents.length > 0 ? (
@@ -251,7 +272,12 @@ export function SearchView({
           ))
         )}
       </Screen>
-      <SearchPill query={query} onQueryChange={onQueryChange} onSubmit={onSubmit} />
-    </KeyboardLift>
+      <SearchPill
+        query={query}
+        onQueryChange={onQueryChange}
+        onSubmit={onSubmit}
+        bottomInset={bottomInset}
+      />
+    </View>
   );
 }

@@ -1,5 +1,9 @@
 # Progress
 
+## 2026-12-04 — Mobile: search pill sits right on the keyboard
+
+- Mobile search: with the keyboard up, the bottom pill now rests 8pt above the keyboard (iOS Settings style) instead of floating ~120pt above it. The old `KeyboardLift` offset counted the header and ignored the tab bar the keyboard already covers. `SearchView` now measures its container in the window (`measureInWindow`) against the keyboard top (`useKeyboardTop`, iOS `keyboardWillShow`, Android `keyboardDidShow`) and pads by `keyboardDockPadding` (pure, tested); the ＋ clearance is dropped while the keyboard is up. Other `KeyboardLift` screens are unchanged.
+
 ## 2026-12-02 — Mobile: bottom search pill, demo tasks, stocks abs change; Console: stable year-end projection
 
 - Mobile search: the Search tab opens with a rounded pill field at the bottom (thumb reach), above the raised ＋, focused on open; results sit above it. The keyboard Search key still saves recents.
