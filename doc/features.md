@@ -22,6 +22,7 @@
 |---------|---------------|-------|
 | System notifications for due todos (toggle on `/tasks`): each due todo notifies once, a click opens `/tasks`; fires only while the app or its service worker runs (no push server) | `/tasks`, `notification-sw.js` | 2026-11-13 |
 | Due date picker in the tasks quick-add form: set the due date while creating a task | `/tasks` | 2026-11-15 |
+| Quick due presets `+2 weeks`, `+4 weeks`, `+12 weeks` in every due menu (console and mobile) | `/tasks`, `/board`, mobile quick-due | 2026-12-04 |
 | Search all tasks on the tasks board: one field filters every list, case-insensitive | `/tasks` | 2026-11-15 |
 | Quick reschedule on every task row: Today, Tomorrow, Next Saturday, Next Monday, No date, or a date picker; popover stays inside the viewport | `/tasks` | 2026-11-19 |
 | Safe cross-device saves: a save that hits a newer remote version is three-way merged (todos, read-it-later and action logs item by item, other files line by line) or shown in the conflict dialog, never overwritten; unsaved edits survive a reload; the editor autosaves 3 s after the last keystroke and when the app is hidden | all file editing, `doc/sync-analysis.md` | 2026-11-05 |
@@ -149,6 +150,7 @@
 |---------|----------|-------|
 | Tasks view grouped by due (overdue, today, tomorrow, later) like the console board, with a due sheet offering Tomorrow, Day after tomorrow, Next Saturday, Next Monday or any date; replaces Ideas in the bottom bar (Ideas is now in More) | `/tasks` (bottom bar) | 2026-11-13 |
 | Mobile vacation research: `.vacation.json` tile (time window, status filter, price, rating, Maps link) and ＋ Add destination | `apps/mobile/src/components/widgets/vacation-tile.ts`, `src/views/tiles/vacation-body.tsx` | 2026-11-18 |
+| Prompts/commands tile: one-tap copy button per row (clipboard + haptic + "Copied"), parameter rows open with fields focused, list sorted by on-device copy/share count | `apps/mobile/src/views/tiles/templates-body.tsx`, `template-usage.ts` | 2026-12-04 |
 | Mobile search: a Search tab in the bar (Today · Board · ＋ · Search · More), pushed so back returns to where you came from; the bar shows on every screen except sign-in/first-run | `apps/mobile/src/navigation/app-tab-bar.tsx`, `src/navigation/detail-tab-bar.tsx` | 2026-12-02 |
 | Mobile Board hub: Streams · Tasks · Board switch in the Board tab (default Streams); `/tasks` links land on its Tasks mode. Settings → Sync now forces a full sync with progress and result | `apps/mobile/src/views/board-hub.tsx`, `apps/mobile/app/(tabs)/board/index.tsx` | 2026-12-02 |
 | Mobile braindumps: create from the ＋ menu, list under More → Braindumps | `apps/mobile/src/views/braindumps-view.tsx`, `app/braindumps.tsx` | 2026-11-18 |

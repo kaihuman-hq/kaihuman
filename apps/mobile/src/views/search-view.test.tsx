@@ -1,4 +1,5 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { Keyboard } from 'react-native';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { PLUS_LIFT } from '../navigation/app-tab-bar.js';
 import type { SearchDoc } from '../search/documents.js';
@@ -88,6 +89,32 @@ describe('SearchView', () => {
     render(<SearchView {...props()} />);
     const dock = getComputedStyle(screen.getByTestId('search-pill-dock'));
     expect(Number.parseFloat(dock.paddingBottom)).toBeGreaterThanOrEqual(PLUS_LIFT);
+  });
+
+  it('rests the pill on the keyboard and drops the ＋ clearance while it is up', async () => {
+    const handlers: Record<string, (e: unknown) => void> = {};
+    const spy = vi.spyOn(Keyboard, 'addListener').mockImplementation(((
+      name: string,
+      fn: (e: unknown) => void,
+    ) => {
+      handlers[name] = fn;
+      return { remove: () => {} };
+    }) as typeof Keyboard.addListener);
+    const measure = vi
+      .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+      .mockReturnValue({ x: 0, y: 0, top: 0, left: 0, width: 390, height: 760 } as DOMRect);
+    render(<SearchView {...props()} />);
+    act(() => handlers.keyboardDidShow?.({ endCoordinates: { screenY: 508 }, duration: 0 }));
+    const dock = () =>
+      Number.parseFloat(getComputedStyle(screen.getByTestId('search-pill-dock')).paddingBottom);
+    // Container bottom 760 − keyboard top 508 = 252 overlap, plus a small gap and no ＋ clearance.
+    await waitFor(() => expect(dock()).toBeGreaterThan(252));
+    expect(dock()).toBeLessThan(252 + PLUS_LIFT);
+    act(() => handlers.keyboardDidHide?.({ duration: 0 }));
+    expect(dock()).toBeGreaterThanOrEqual(PLUS_LIFT);
+    expect(dock()).toBeLessThan(252);
+    spy.mockRestore();
+    measure.mockRestore();
   });
 
   it('clears the query from the pill', () => {

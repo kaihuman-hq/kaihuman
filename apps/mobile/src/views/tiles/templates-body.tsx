@@ -1,5 +1,6 @@
-import { useState } from 'react';
-import { ScrollView, Share, View } from 'react-native';
+import * as Clipboard from 'expo-clipboard';
+import { useEffect, useState } from 'react';
+import { Pressable, ScrollView, Share, View } from 'react-native';
 import {
   addCommandEntry,
   addPromptEntry,
@@ -14,6 +15,9 @@ import { useTheme } from '../../theme/theme.js';
 import { Badge, Button, Chip, haptics, Icon, Text, TextField } from '../../ui/index.js';
 import type { AddFormProps, Ctx } from './bodies.js';
 import { EmptyLine, FormButtons, ItemRow, Rows } from './parts.js';
+import { recordTemplateUse, sortByUsage, templateUsage, usageKey } from './template-usage.js';
+
+const COPIED_MS = 1500;
 
 export type TemplateKind = 'prompt' | 'command';
 type Kind = TemplateKind;
@@ -67,6 +71,9 @@ export function Templates({ ctx, kind }: { ctx: Ctx; kind: Kind }) {
   // The dispatcher's view is unfiltered, so search and the tag filter re-run the presenter here.
   const view = (kind === 'prompt' ? promptsView : commandsView)(ctx.content, { text: query, tag });
   const filtering = query.trim() !== '' || tag !== undefined;
+  // Counts as of opening: re-sorting on copy would move the row out from under the finger.
+  const [usage] = useState(() => templateUsage.value);
+  const rows = sortByUsage(view.rows, usage, (r) => usageKey(ctx.path, r.title));
   return (
     <>
       <TextField
@@ -91,12 +98,12 @@ export function Templates({ ctx, kind }: { ctx: Ctx; kind: Kind }) {
           </View>
         </ScrollView>
       ) : null}
-      {view.rows.length === 0 ? (
+      {rows.length === 0 ? (
         <EmptyLine>{filtering ? `No matching ${kind}s.` : `No ${kind}s yet.`}</EmptyLine>
       ) : (
         <Rows>
-          {view.rows.map((r) => (
-            <TemplateItem key={r.title} row={r} />
+          {rows.map((r) => (
+            <TemplateItem key={r.title} row={r} usageId={usageKey(ctx.path, r.title)} />
           ))}
         </Rows>
       )}
@@ -104,47 +111,99 @@ export function Templates({ ctx, kind }: { ctx: Ctx; kind: Kind }) {
   );
 }
 
-function TemplateItem({ row }: { row: TemplateRow }) {
+function TemplateItem({ row, usageId }: { row: TemplateRow; usageId: string }) {
   const [values, setValues] = useState<Record<string, string>>({});
   const [open, setOpen] = useState(false);
-  const { colors, spacing, shape } = useTheme();
+  // Set when the copy button opened the row: the first parameter field takes focus.
+  const [focusFields, setFocusFields] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const { colors, spacing, shape, metrics } = useTheme();
   const missing = missingParameters(row, values);
-  // There is no clipboard module; the share sheet offers Copy without a new dependency.
+  const text = interpolateTemplate(row.template, values);
+  useEffect(() => {
+    if (!copied) return;
+    const t = setTimeout(() => setCopied(false), COPIED_MS);
+    return () => clearTimeout(t);
+  }, [copied]);
   const copy = () => {
+    // Unfilled parameters would copy raw `{{name}}` placeholders; ask for values first.
+    if (missing.length > 0) {
+      haptics.selection();
+      setFocusFields(true);
+      setOpen(true);
+      return;
+    }
+    Clipboard.setStringAsync(text).then(
+      () => {
+        haptics.success();
+        recordTemplateUse(usageId);
+        setCopied(true);
+      },
+      () => haptics.error(),
+    );
+  };
+  const share = () => {
     haptics.selection();
-    void Share.share({ message: interpolateTemplate(row.template, values) }).catch(() => {});
+    recordTemplateUse(usageId);
+    void Share.share({ message: text }).catch(() => {});
   };
   return (
     <View>
-      <ItemRow
-        title={row.title}
-        subtitle={
-          row.parameters.length > 0 ? `Needs ${row.parameters.join(', ')}` : 'No parameters'
-        }
-        expanded={open}
-        trailing={
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
-            {row.tags.slice(0, 2).map((t) => (
-              <Badge key={t} tone="neutral" label={t} />
-            ))}
-            <Icon
-              name={open ? 'chevronDown' : 'chevronRight'}
-              size={14}
-              color={colors.tertiaryLabel}
-              weight="semibold"
-            />
-          </View>
-        }
-        onPress={() => setOpen(!open)}
-      />
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.xs }}>
+        <View style={{ flex: 1 }}>
+          <ItemRow
+            title={row.title}
+            subtitle={
+              row.parameters.length > 0 ? `Needs ${row.parameters.join(', ')}` : 'No parameters'
+            }
+            expanded={open}
+            trailing={
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
+                {copied ? (
+                  <Text variant="footnote" tone="secondary">
+                    Copied
+                  </Text>
+                ) : (
+                  row.tags.slice(0, 2).map((t) => <Badge key={t} tone="neutral" label={t} />)
+                )}
+                <Icon
+                  name={open ? 'chevronDown' : 'chevronRight'}
+                  size={14}
+                  color={colors.tertiaryLabel}
+                  weight="semibold"
+                />
+              </View>
+            }
+            onPress={() => {
+              setFocusFields(false);
+              setOpen(!open);
+            }}
+          />
+        </View>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`Copy ${row.title}`}
+          onPress={copy}
+          style={({ pressed }) => ({
+            width: metrics.hitTarget,
+            height: metrics.hitTarget,
+            alignItems: 'center',
+            justifyContent: 'center',
+            opacity: pressed ? 0.5 : 1,
+          })}
+        >
+          <Icon name={copied ? 'check' : 'copy'} size={20} color={colors.accent} />
+        </Pressable>
+      </View>
       {open ? (
         <View style={{ gap: spacing.sm, paddingBottom: spacing.md }}>
-          {row.parameters.map((p) => (
+          {row.parameters.map((p, i) => (
             <TextField
               key={p}
               label={`${row.title}: ${p}`}
               value={values[p] ?? ''}
               onChangeText={(v) => setValues({ ...values, [p]: v })}
+              autoFocus={focusFields && i === 0}
             />
           ))}
           <View
@@ -152,18 +211,18 @@ function TemplateItem({ row }: { row: TemplateRow }) {
             style={{ backgroundColor: colors.fill, borderRadius: shape.md, padding: spacing.md }}
           >
             <Text variant="footnote" mono>
-              {interpolateTemplate(row.template, values)}
+              {text}
             </Text>
           </View>
           {missing.length > 0 ? (
             <Text variant="footnote" tone="secondary">{`Missing: ${missing.join(', ')}`}</Text>
           ) : null}
           <Button
-            label={`Copy ${row.title}`}
+            label={`Share ${row.title}`}
             icon="share"
             size="medium"
             variant="tinted"
-            onPress={copy}
+            onPress={share}
           />
         </View>
       ) : null}

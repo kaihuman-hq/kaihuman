@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { addTodoEntry } from './entries.js';
 import {
   addDays,
+  DUE_QUICK_PICK_LABELS,
   dueQuickPick,
   isTodoView,
   todoViewCounts,
@@ -44,6 +45,19 @@ describe('dueQuickPick', () => {
   });
   it('next week from a Monday is the following Monday', () => {
     expect(dueQuickPick('next-week', new Date('2026-11-16T08:00:00').getTime())).toBe('2026-11-23');
+  });
+});
+
+describe('dueQuickPick week offsets', () => {
+  it('adds 14/28/84 days with labels', () => {
+    expect(dueQuickPick('plus-2-weeks', NOW)).toBe('2026-11-26');
+    expect(dueQuickPick('plus-4-weeks', NOW)).toBe('2026-12-10');
+    expect(dueQuickPick('plus-12-weeks', NOW)).toBe('2027-02-04');
+    expect(Object.values(DUE_QUICK_PICK_LABELS).slice(-3)).toEqual([
+      '+2 weeks',
+      '+4 weeks',
+      '+12 weeks',
+    ]);
   });
 });
 

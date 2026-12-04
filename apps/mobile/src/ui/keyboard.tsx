@@ -53,3 +53,10 @@ export function KeyboardLift({
     </KeyboardAvoidingView>
   );
 }
+
+/**
+ * Bottom padding that rests a docked field `gap` above the keyboard: how far the keyboard reaches
+ * into its container (whose bottom may sit above a tab bar the keyboard also covers), plus the gap.
+ */
+export const keyboardDockPadding = (containerBottom: number, keyboardTop: number, gap: number) =>
+  Math.max(0, containerBottom - keyboardTop) + gap;

@@ -39,6 +39,8 @@ vi.mock('expo-haptics', () => ({
   NotificationFeedbackType: { Success: 'success', Warning: 'warning', Error: 'error' },
 }));
 
+vi.mock('expo-clipboard', () => ({ setStringAsync: vi.fn(async () => true) }));
+
 vi.mock('react-native-safe-area-context', () => ({
   SafeAreaInsetsContext: createContext(null),
 }));

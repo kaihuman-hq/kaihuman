@@ -78,7 +78,20 @@ describe('next weekday presets', () => {
       'Tomorrow',
       'Next Saturday',
       'Next Monday',
+      '+2 weeks',
+      '+4 weeks',
+      '+12 weeks',
     ]);
+  });
+
+  it('week presets add 14/28/84 days across DST', () => {
+    expect(dueFromPreset('plus-2-weeks', new Date(2026, 10, 12, 8))).toEqual({
+      date: '2026-11-26',
+    });
+    expect(dueFromPreset('plus-4-weeks', new Date(2026, 9, 20, 8))).toEqual({ date: '2026-11-17' });
+    expect(dueFromPreset('plus-12-weeks', new Date(2026, 1, 20, 8))).toEqual({
+      date: '2026-05-15',
+    });
   });
 });
 
