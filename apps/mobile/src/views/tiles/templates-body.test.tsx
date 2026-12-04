@@ -106,8 +106,8 @@ describe('Templates', () => {
     expect(templateUsage.value['Prompts.md#Serve']).toBe(1);
   });
 
-  it('lists the most copied entries first', async () => {
-    render(<Templates ctx={ctx(PROMPTS)} kind="prompt" />);
+  it('lists the most copied entries first from the next open, not under the finger', async () => {
+    const { unmount } = render(<Templates ctx={ctx(PROMPTS)} kind="prompt" />);
     const order = () =>
       screen.getAllByRole('button', { name: /^Copy / }).map((b) => b.getAttribute('aria-label'));
     expect(order()).toEqual(['Copy Review', 'Copy Poem']);
@@ -115,6 +115,9 @@ describe('Templates', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Copy Poem' }));
     });
     expect(templateUsage.value['Prompts.md#Poem']).toBe(1);
+    expect(order()).toEqual(['Copy Review', 'Copy Poem']);
+    unmount();
+    render(<Templates ctx={ctx(PROMPTS)} kind="prompt" />);
     expect(order()).toEqual(['Copy Poem', 'Copy Review']);
   });
 

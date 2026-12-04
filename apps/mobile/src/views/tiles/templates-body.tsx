@@ -13,7 +13,6 @@ import {
 } from '../../components/widgets/tile-controllers.js';
 import { useTheme } from '../../theme/theme.js';
 import { Badge, Button, Chip, haptics, Icon, Text, TextField } from '../../ui/index.js';
-import { useSignalValue } from '../use-signal.js';
 import type { AddFormProps, Ctx } from './bodies.js';
 import { EmptyLine, FormButtons, ItemRow, Rows } from './parts.js';
 import { recordTemplateUse, sortByUsage, templateUsage, usageKey } from './template-usage.js';
@@ -72,7 +71,8 @@ export function Templates({ ctx, kind }: { ctx: Ctx; kind: Kind }) {
   // The dispatcher's view is unfiltered, so search and the tag filter re-run the presenter here.
   const view = (kind === 'prompt' ? promptsView : commandsView)(ctx.content, { text: query, tag });
   const filtering = query.trim() !== '' || tag !== undefined;
-  const usage = useSignalValue(templateUsage);
+  // Counts as of opening: re-sorting on copy would move the row out from under the finger.
+  const [usage] = useState(() => templateUsage.value);
   const rows = sortByUsage(view.rows, usage, (r) => usageKey(ctx.path, r.title));
   return (
     <>

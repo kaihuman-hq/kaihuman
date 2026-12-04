@@ -3,7 +3,7 @@
 ## 2026-12-04 — Mobile: one-tap copy for prompts and commands, most used first
 
 - Mobile prompts/commands tile: every row has a trailing copy button (`Copy <title>`, hit target ≥ `metrics.hitTarget`) that copies to the clipboard (new runtime dep `expo-clipboard` ~58.0.4) with a success haptic and a brief "Copied", without expanding. Rows with unfilled parameters open instead, with the first field focused; once filled, the same button copies. Tapping the row body still expands the full text and parameters; the expanded view's button now shares (`Share <title>`).
-- Each copy/share bumps a per-entry count stored on the device (`kh.mobile.template-usage`, keyed by file path + title); the list sorts by count, ties in file order. Pure helpers in `src/views/tiles/template-usage.ts` (tested).
+- Each copy/share bumps a per-entry count stored on the device (`kh.mobile.template-usage`, keyed by file path + title); the list sorts by count when the tile opens (not on each copy, so a row never jumps away under the finger), ties in file order. Pure helpers in `src/views/tiles/template-usage.ts` (tested).
 
 ## 2026-12-04 — Mobile: search pill sits right on the keyboard
 
