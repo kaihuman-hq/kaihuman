@@ -48,13 +48,17 @@ describe('rescheduleChoices', () => {
     rescheduleChoices(time)
       .find((c) => c.id === id)
       ?.due(now);
-  it('offers the four quick options, next occurrence strictly after today', () => {
+  it('offers the quick options, next occurrence strictly after today', () => {
     expect(rescheduleChoices().map((c) => c.label)).toEqual([
       'Tomorrow',
       'Day after tomorrow',
       'Next Saturday',
       'Next Monday',
+      '+2 weeks',
+      '+4 weeks',
+      '+12 weeks',
     ]);
+    expect(due('plus-2-weeks')).toEqual({ date: '2026-11-27' });
     expect(due('tomorrow')).toEqual({ date: '2026-11-14' });
     expect(due('day-after')).toEqual({ date: '2026-11-15' });
     expect(due('saturday')).toEqual({ date: '2026-11-14' });

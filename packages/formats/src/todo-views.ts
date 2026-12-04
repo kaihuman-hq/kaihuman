@@ -1,4 +1,5 @@
 import { localDate } from './dates.js';
+import { WEEK_OFFSETS, type WeekOffsetId, weekOffsetDays } from './reschedule.js';
 import { compareDue, dueStatus, type TodoItem } from './todos.js';
 
 // Date-based views over one todo list, shared by the console's todo tiles and the inbox.
@@ -16,13 +17,14 @@ export const TODO_VIEW_LABELS: Record<TodoView, string> = {
 export const isTodoView = (value: unknown): value is TodoView =>
   typeof value === 'string' && (TODO_VIEWS as readonly string[]).includes(value);
 
-export type DueQuickPick = 'today' | 'tomorrow' | 'next-week';
+export type DueQuickPick = 'today' | 'tomorrow' | 'next-week' | WeekOffsetId;
 
 export const DUE_QUICK_PICK_LABELS: Record<DueQuickPick, string> = {
   today: 'Today',
   tomorrow: 'Tomorrow',
   'next-week': 'Next week',
-};
+  ...Object.fromEntries(WEEK_OFFSETS.map((w) => [w.id, w.label])),
+} as Record<DueQuickPick, string>;
 
 /** `YYYY-MM-DD` shifted by whole local days; noon avoids DST edges. */
 export const addDays = (date: string, days: number): string => {
@@ -35,6 +37,7 @@ export const dueQuickPick = (pick: DueQuickPick, now = Date.now()): string => {
   const today = localDate(new Date(now));
   if (pick === 'today') return today;
   if (pick === 'tomorrow') return addDays(today, 1);
+  if (pick !== 'next-week') return addDays(today, weekOffsetDays(pick));
   const weekday = new Date(now).getDay(); // 0 = Sunday
   return addDays(today, (8 - weekday) % 7 || 7);
 };

@@ -1,5 +1,9 @@
 # Progress
 
+## 2026-12-04 — Quick due presets: +2 / +4 / +12 weeks
+
+- Every quick due list (console due chips and tasks-board menu, reschedule menus, mobile quick-due menu) gets `+2 weeks`, `+4 weeks`, `+12 weeks` after the existing choices (today + 14/28/84 local calendar days, DST-safe). One shared `WEEK_OFFSETS` in `packages/formats/src/reschedule.ts`; a recurring or timed todo keeps its time of day as before. Tests cover labels, order and DST-spanning dates.
+
 ## 2026-12-04 — Mobile: one-tap copy for prompts and commands, most used first
 
 - Mobile prompts/commands tile: every row has a trailing copy button (`Copy <title>`, hit target ≥ `metrics.hitTarget`) that copies to the clipboard (new runtime dep `expo-clipboard` ~58.0.4) with a success haptic and a brief "Copied", without expanding. Rows with unfilled parameters open instead, with the first field focused; once filled, the same button copies. Tapping the row body still expands the full text and parameters; the expanded view's button now shares (`Share <title>`).

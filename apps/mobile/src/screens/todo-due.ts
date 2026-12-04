@@ -14,10 +14,13 @@ import {
   type TodoDue,
   type TodoItem,
   type TodoRepeat,
+  WEEK_OFFSETS,
   type Weekday,
+  type WeekOffsetId,
+  weekOffsetDays,
 } from '@kaihuman/formats';
 
-export type DuePreset = 'today' | 'tomorrow' | 'next-saturday' | 'next-monday';
+export type DuePreset = 'today' | 'tomorrow' | 'next-saturday' | 'next-monday' | WeekOffsetId;
 
 /** Quick due choices in menu order. */
 export const DUE_PRESETS: readonly { preset: DuePreset; label: string }[] = [
@@ -25,6 +28,7 @@ export const DUE_PRESETS: readonly { preset: DuePreset; label: string }[] = [
   { preset: 'tomorrow', label: 'Tomorrow' },
   { preset: 'next-saturday', label: 'Next Saturday' },
   { preset: 'next-monday', label: 'Next Monday' },
+  ...WEEK_OFFSETS.map(({ id, label }) => ({ preset: id, label })),
 ];
 
 /** A quick-due menu entry; `due` is computed at tap time from the injected clock. */
@@ -79,6 +83,9 @@ const PRESET_DAYS: Record<DuePreset, (now: Date) => number> = {
   tomorrow: () => 1,
   'next-saturday': (now) => daysUntil(now, 6),
   'next-monday': (now) => daysUntil(now, 1),
+  'plus-2-weeks': () => weekOffsetDays('plus-2-weeks'),
+  'plus-4-weeks': () => weekOffsetDays('plus-4-weeks'),
+  'plus-12-weeks': () => weekOffsetDays('plus-12-weeks'),
 };
 
 export const dueFromPreset = (preset: DuePreset, now: Date): TodoDue => ({

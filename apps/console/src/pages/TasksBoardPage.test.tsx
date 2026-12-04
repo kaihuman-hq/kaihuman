@@ -101,7 +101,16 @@ describe('TasksBoardPage', () => {
       act(() => (host.querySelector(`[aria-label="Reschedule ${label}"]`) as HTMLElement).click());
     open('Standup');
     const items = [...host.querySelectorAll('[role="menuitem"]')].map((b) => b.textContent);
-    expect(items).toEqual(['Today', 'Tomorrow', 'Next Saturday', 'Next Monday', 'No date']);
+    expect(items).toEqual([
+      'Today',
+      'Tomorrow',
+      'Next Saturday',
+      'Next Monday',
+      '+2 weeks',
+      '+4 weeks',
+      '+12 weeks',
+      'No date',
+    ]);
     act(() => (host.querySelectorAll('[role="menuitem"]')[2] as HTMLElement).click());
     expect(store.updateFileContent).toHaveBeenCalledWith(
       WORK,
@@ -113,7 +122,7 @@ describe('TasksBoardPage', () => {
   it('clears the due date with "No date"', () => {
     act(() => (host.querySelector('[aria-label="Reschedule Standup"]') as HTMLElement).click());
     const items = [...host.querySelectorAll('[role="menuitem"]')];
-    act(() => (items[4] as HTMLElement).click());
+    act(() => (items[7] as HTMLElement).click());
     const written = store.updateFileContent.mock.calls.at(-1)?.[1] as string;
     expect(written).toContain('- [ ] Standup\n::updated::');
     expect(written).not.toContain('T15:00');
@@ -164,7 +173,16 @@ describe('TasksBoardPage', () => {
     const trigger = host.querySelector('[aria-label="New task due date"]') as HTMLElement;
     act(() => trigger.click());
     const items = [...host.querySelectorAll('[role="menuitem"]')].map((b) => b.textContent);
-    expect(items).toEqual(['Today', 'Tomorrow', 'Next Saturday', 'Next Monday', 'No date']);
+    expect(items).toEqual([
+      'Today',
+      'Tomorrow',
+      'Next Saturday',
+      'Next Monday',
+      '+2 weeks',
+      '+4 weeks',
+      '+12 weeks',
+      'No date',
+    ]);
     const date = host.querySelector('input[aria-label="Custom due date"]') as HTMLInputElement;
     act(() => {
       date.value = '2026-12-01';

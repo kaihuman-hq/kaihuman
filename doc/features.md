@@ -22,6 +22,7 @@
 |---------|---------------|-------|
 | System notifications for due todos (toggle on `/tasks`): each due todo notifies once, a click opens `/tasks`; fires only while the app or its service worker runs (no push server) | `/tasks`, `notification-sw.js` | 2026-11-13 |
 | Due date picker in the tasks quick-add form: set the due date while creating a task | `/tasks` | 2026-11-15 |
+| Quick due presets `+2 weeks`, `+4 weeks`, `+12 weeks` in every due menu (console and mobile) | `/tasks`, `/board`, mobile quick-due | 2026-12-04 |
 | Search all tasks on the tasks board: one field filters every list, case-insensitive | `/tasks` | 2026-11-15 |
 | Quick reschedule on every task row: Today, Tomorrow, Next Saturday, Next Monday, No date, or a date picker; popover stays inside the viewport | `/tasks` | 2026-11-19 |
 | Safe cross-device saves: a save that hits a newer remote version is three-way merged (todos, read-it-later and action logs item by item, other files line by line) or shown in the conflict dialog, never overwritten; unsaved edits survive a reload; the editor autosaves 3 s after the last keystroke and when the app is hidden | all file editing, `doc/sync-analysis.md` | 2026-11-05 |
