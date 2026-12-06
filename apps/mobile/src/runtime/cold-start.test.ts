@@ -213,11 +213,11 @@ describe('cold start', () => {
     // Regression: only access_token was kept, so the session ended once its 8 hours were up.
     const first = await launch();
     first.core.githubProfileStore.currentRepo.value = repo as never;
-    expect(
-      first.core.authStore.handleCallbackUrl(
-        'kaihuman://auth/callback?access_token=ghu_old&refresh_token=ghr_old&expires_in=60',
-      ),
-    ).toBe(true);
+    first.core.authStore.setSession({
+      accessToken: 'ghu_old',
+      refreshToken: 'ghr_old',
+      expiresIn: 60,
+    });
     await flush();
     first.background();
     first.stop();
@@ -259,9 +259,11 @@ describe('cold start', () => {
     // read failed, the token read as "none" and the user found the login screen when opening it.
     const first = await launch();
     first.core.githubProfileStore.currentRepo.value = repo as never;
-    first.core.authStore.handleCallbackUrl(
-      'kaihuman://auth/callback?access_token=ghu_saved&refresh_token=ghr_saved&expires_in=28800',
-    );
+    first.core.authStore.setSession({
+      accessToken: 'ghu_saved',
+      refreshToken: 'ghr_saved',
+      expiresIn: 28800,
+    });
     await flush();
     first.background();
     first.stop();

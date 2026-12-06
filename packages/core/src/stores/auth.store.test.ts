@@ -4,8 +4,8 @@ import { InMemoryStorageAdapter } from '../storage/memory-adapter.js';
 import { AuthStore } from './auth.store.js';
 
 const NOW = 1_700_000_000_000;
-const CALLBACK =
-  'kaihuman://auth/callback?access_token=ghu_a&refresh_token=ghr_r&expires_in=28800&refresh_token_expires_in=15897600';
+/** The session a sign-in redemption gives: an expiring GitHub App token and its refresh token. */
+const SIGNED_IN = { accessToken: 'ghu_a', refreshToken: 'ghr_r', expiresIn: 28800 };
 
 let storage: InMemoryStorageAdapter;
 
@@ -22,12 +22,12 @@ beforeEach(() => {
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 describe('AuthStore expiring tokens', () => {
-  it('keeps the refresh token and expiry from the sign-in callback across a restart', async () => {
+  it('keeps the refresh token and expiry from the sign-in across a restart', async () => {
     // Regression: only access_token was kept, so a GitHub App session ended after 8 hours.
     vi.spyOn(Date, 'now').mockReturnValue(NOW);
     const first = new AuthStore();
     await first.ready;
-    expect(first.handleCallbackUrl(CALLBACK)).toBe(true);
+    first.setSession(SIGNED_IN);
     expect(first.token.value).toBe('ghu_a');
     expect(first.refreshToken.value).toBe('ghr_r');
     expect(first.tokenExpiresAt.value).toBe(NOW + 28_800_000);
@@ -44,7 +44,7 @@ describe('AuthStore expiring tokens', () => {
   it('saves the rotated refresh token of a renewal', async () => {
     const store = new AuthStore();
     await store.ready;
-    store.handleCallbackUrl(CALLBACK);
+    store.setSession(SIGNED_IN);
     store.setSession({ accessToken: 'ghu_b', refreshToken: 'ghr_s', expiresIn: 60 }, NOW);
     await flush();
 
@@ -58,12 +58,12 @@ describe('AuthStore expiring tokens', () => {
   it('a non-expiring token and logout clear the refresh state', async () => {
     const store = new AuthStore();
     await store.ready;
-    store.handleCallbackUrl(CALLBACK);
+    store.setSession(SIGNED_IN);
     store.setSession({ accessToken: 'ghp_pat' });
     expect(store.refreshToken.value).toBeNull();
     expect(store.tokenExpiresAt.value).toBeNull();
 
-    store.handleCallbackUrl(CALLBACK);
+    store.setSession(SIGNED_IN);
     store.logout();
     await flush();
     expect(store.refreshToken.value).toBeNull();
@@ -119,7 +119,7 @@ describe('AuthStore profile fetch', () => {
     );
     const store = new AuthStore();
     await store.ready;
-    store.handleCallbackUrl(CALLBACK);
+    store.setSession(SIGNED_IN);
     await flush();
     expect(store.token.value).toBe('ghu_a');
     expect(store.refreshToken.value).toBe('ghr_r');
@@ -243,5 +243,28 @@ describe('AuthStore native callback (PKCE)', () => {
     );
     expect(tokenCalls(fetchSpy)).toHaveLength(1);
     expect(store.token.value).toBe('ghu_N');
+  });
+  it('redeems at the token endpoint the native caller names when VITE_GH_LOGIN is unset', async () => {
+    // The mobile bundle has no Vite env; it knows the worker from its own config.
+    vi.stubEnv('VITE_GH_LOGIN', '');
+    const store = new AuthStore();
+    await store.ready;
+    const fetchSpy = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) =>
+      Response.json({ access_token: 'ghu_M' }),
+    );
+    vi.stubGlobal('fetch', fetchSpy);
+    expect(
+      await store.redeemCallbackUrl(
+        'kaihuman://auth/callback?code=x',
+        'v'.repeat(43),
+        'https://auth.mobile.test/token',
+      ),
+    ).toBe(true);
+    expect(String(tokenCalls(fetchSpy)[0]?.[0])).toBe('https://auth.mobile.test/token');
+    expect(store.token.value).toBe('ghu_M');
+  });
+
+  it('has no path that takes a session from a URL token', () => {
+    expect('handleCallbackUrl' in AuthStore.prototype).toBe(false);
   });
 });

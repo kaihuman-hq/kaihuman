@@ -105,6 +105,24 @@ export function parseDeepLink(url: string): Route | null {
   return null;
 }
 
+/** Tile files carry their kind before the extension (`x.budget.csv`, `.kh/a.todos.md`). */
+const TILE_FILE = /[^/]\.[a-z][a-z-]*\.(md|csv|json)$/;
+const BAD_CHARS = /[\\:\0]/;
+
+/**
+ * Whether a quick-entry sheet may write to `path`: a tile file in the repo, in no hidden folder
+ * but `.kh`, never `..`. A link names this path, so it must not reach workflows or dotfiles (N4).
+ */
+export function isQuickEntryPath(path: string): boolean {
+  if (!TILE_FILE.test(path) || BAD_CHARS.test(path)) return false;
+  return path
+    .split('/')
+    .every(
+      (segment, i) =>
+        segment !== '' && (!segment.startsWith('.') || (i === 0 && segment === '.kh')),
+    );
+}
+
 const withQuery = (base: string, params: Record<string, string | undefined>): string => {
   const query = Object.entries(params)
     .flatMap(([k, v]) => (v ? [`${k}=${encodeURIComponent(v)}`] : []))

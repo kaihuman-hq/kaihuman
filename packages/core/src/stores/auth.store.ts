@@ -252,43 +252,27 @@ export class AuthStore {
 
   /**
    * Native variant of `handleCallback` for `kaihuman://auth/callback?code=...`. The caller keeps
-   * the verifier of the login it started and passes it in.
+   * the verifier of the login it started and passes it in. A native bundle has no Vite env, so it
+   * names the worker's `/token` itself.
    */
-  async redeemCallbackUrl(url: string, verifier: string | null): Promise<boolean> {
+  async redeemCallbackUrl(
+    url: string,
+    verifier: string | null,
+    tokenUrl?: string,
+  ): Promise<boolean> {
     let params: URLSearchParams;
     try {
       params = new URL(url).searchParams;
     } catch {
       return false;
     }
-    return this.redeemCallbackParams(params, verifier);
-  }
-
-  /**
-   * Legacy native callback that takes the token from the URL. Kept only until the mobile app moves
-   * to `redeemCallbackUrl` (task B3), which deletes it; the web never calls it.
-   */
-  handleCallbackUrl(url: string): boolean {
-    let params: URLSearchParams;
-    try {
-      params = new URL(url).searchParams;
-    } catch {
-      return false;
-    }
-    const accessToken = params.get('access_token');
-    if (!accessToken) return false;
-    const expiresIn = Number(params.get('expires_in'));
-    this.setSession({
-      accessToken,
-      refreshToken: params.get('refresh_token'),
-      expiresIn: Number.isFinite(expiresIn) && expiresIn > 0 ? expiresIn : null,
-    });
-    return true;
+    return this.redeemCallbackParams(params, verifier, tokenUrl);
   }
 
   private async redeemCallbackParams(
     params: URLSearchParams,
     verifier: string | null,
+    tokenEndpoint?: string,
   ): Promise<boolean> {
     const code = params.get('code');
     if (!code) return false;
@@ -296,7 +280,7 @@ export class AuthStore {
       this.signInError.value = SIGN_IN_ELSEWHERE;
       return false;
     }
-    const tokenUrl = this.tokenEndpoint();
+    const tokenUrl = tokenEndpoint ?? this.tokenEndpoint();
     if (!tokenUrl) return false;
     try {
       const res = await fetch(tokenUrl, {

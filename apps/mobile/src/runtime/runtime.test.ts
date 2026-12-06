@@ -178,14 +178,14 @@ describe('links', () => {
   it('kaihuman://demo enters demo mode once and opens the dashboard', () => {
     const nav = vi.fn();
     expect(routeToHref({ name: 'demo' })).toBe('/dashboard');
-    handleUrl('kaihuman://demo', nav);
+    handleUrl('kaihuman://demo', nav, 'link');
     expect(demoMode.value).toBe(true);
     expect(authStore.token.value).toBeTruthy();
     expect(nav).toHaveBeenCalledWith('/dashboard');
     const token = authStore.token.value;
     enterDemoOnce();
     expect(authStore.token.value).toBe(token);
-    handleUrl('kaihuman://demo/extra', nav);
+    handleUrl('kaihuman://demo/extra', nav, 'link');
     expect(nav).toHaveBeenCalledTimes(1);
     demoMode.value = false;
   });
@@ -202,7 +202,7 @@ describe('links', () => {
     expect(nav).toHaveBeenCalledWith('/quick-inbox');
   });
 
-  it('handles initial url, url events (auth callback) and foreground', async () => {
+  it('handles initial url, url events and foreground; a callback link never signs in', async () => {
     const nav = vi.fn();
     let onUrl: (u: string) => void = () => {};
     let onFg: () => void = () => {};
@@ -224,10 +224,10 @@ describe('links', () => {
     await flush();
     expect(nav).toHaveBeenCalledWith('/board');
     expect(nav).toHaveBeenCalledWith('/quick-note');
-    onUrl('kaihuman://auth/callback?access_token=abc');
-    expect(authStore.token.value).toBe('abc');
-    expect(nav).toHaveBeenLastCalledWith('/');
     nav.mockClear();
+    // Only the login screen holding the PKCE verifier redeems a callback (H2).
+    onUrl('kaihuman://auth/callback?access_token=abc');
+    expect(authStore.token.value).not.toBe('abc');
     onUrl('kaihuman://auth/callback');
     expect(nav).not.toHaveBeenCalled();
     pending.mockReturnValueOnce('kaihuman://quick-log');
