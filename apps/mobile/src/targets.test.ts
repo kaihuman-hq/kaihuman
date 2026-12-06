@@ -11,6 +11,7 @@ import withKaihumanWidgets, {
   type AndroidManifest,
   APP_INTENTS_DIR,
   APP_LOCALIZATIONS,
+  addBackupRestrictions,
   addComposeCompilerClasspath,
   addGlanceDependencies,
   addIosWidgetTarget,
@@ -19,9 +20,11 @@ import withKaihumanWidgets, {
   addWorkManagerKeepRules,
   applyComposePlugin,
   appSourceGroups,
+  BACKUP_RULES_XML,
   CAPTURE_KINDS,
   type CopyFs,
   copyAndroidWidgetSources,
+  DATA_EXTRACTION_RULES_XML,
   deriveIosIds,
   IOS_QUICK_ACTIONS,
   IOS_WIDGET_TARGET,
@@ -1037,5 +1040,63 @@ describe('app.config', () => {
     expect(
       withIosAppGroup(base).ios?.entitlements?.['com.apple.security.application-groups'],
     ).toContain(IOS_WIDGET_TARGET.appGroup);
+  });
+});
+
+describe('Android release gate (G2)', () => {
+  const moduleKt = read(
+    'modules/kaihuman-shared/android/src/main/java/com/kaihuman/shared/KaihumanSharedModule.kt',
+  );
+
+  it('turns Android backup off in the manifest produced for a fixture', async () => {
+    const config = withKaihumanWidgets({ android: { package: 'com.kaihuman.app' } });
+    const manifest = {
+      manifest: { application: [{ $: { 'android:allowBackup': 'true' } }] },
+    } as AndroidManifest;
+    const out = await (config.mods?.android?.manifest as ModFn)({ modResults: manifest });
+    const app = (out.modResults as AndroidManifest).manifest.application?.[0];
+    expect(app?.$?.['android:allowBackup']).toBe('false');
+    expect(app?.$?.['android:dataExtractionRules']).toBe('@xml/kh_data_extraction_rules');
+    expect(app?.$?.['android:fullBackupContent']).toBe('@xml/kh_backup_rules');
+  });
+
+  it('adds backup restrictions to an application without attributes, repeatably', () => {
+    const m: AndroidManifest = { manifest: { application: [{}] } };
+    addBackupRestrictions(addBackupRestrictions(m));
+    expect(m.manifest.application?.[0]?.$?.['android:allowBackup']).toBe('false');
+  });
+
+  it('excludes every backup domain in both rule files', () => {
+    for (const xml of [DATA_EXTRACTION_RULES_XML, BACKUP_RULES_XML]) {
+      for (const domain of ['root', 'file', 'database', 'sharedpref', 'external']) {
+        expect(xml).toContain(`<exclude domain="${domain}" path="." />`);
+      }
+    }
+    expect(DATA_EXTRACTION_RULES_XML).toContain('<device-transfer>');
+  });
+
+  it('keeps the widget token encrypted with a Keystore key in both modules', () => {
+    const widget = kotlin('TodoCommit.kt');
+    for (const source of [moduleKt, widget]) {
+      expect(source).toContain('"AndroidKeyStore"');
+      expect(source).toContain('"AES/GCM/NoPadding"');
+      expect(source).toContain('"kaihuman_widget_token"');
+      expect(source).toContain('"github-token-enc"');
+    }
+    expect(widget).not.toMatch(/getString\(GITHUB_TOKEN_KEY/);
+    expect(moduleKt).not.toMatch(/putString\(GITHUB_TOKEN_KEY/);
+  });
+
+  it('allowlists the shared file names', () => {
+    const list = /ALLOWED_SHARED_FILES = setOf\(([^)]*)\)/.exec(moduleKt)?.[1] ?? '';
+    const names = [...list.matchAll(/"([^"]+)"/g)].map((m) => m[1]);
+    expect(names).toContain(WIDGET_TODOS_FILE);
+    expect(names).toContain(PENDING_WIDGET_MUTATIONS_FILE);
+    expect(names).not.toContain('github-token');
+    expect(names).not.toContain('github-token-enc');
+    expect(moduleKt).toMatch(/readSharedFile"\) \{ name: String ->\s+requireAllowedFile\(name\)/);
+    expect(moduleKt).toMatch(
+      /writeSharedFile"\) \{ name: String, content: String ->\s+requireAllowedFile\(name\)/,
+    );
   });
 });
