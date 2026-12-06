@@ -171,6 +171,12 @@ describe('dashboard edit mode', () => {
   });
 
   it('manages dashboards: add, rename, move and confirm delete', async () => {
+    // Rows stay disabled until the previous edit's onEdit promise settles; a click before that is
+    // ignored, which made this test fail on slow CI runners.
+    const enabled = (testId: string) =>
+      waitFor(() =>
+        expect(screen.getByTestId(testId).getAttribute('aria-disabled')).not.toBe('true'),
+      );
     const editor = setup();
     startEditing();
     fireEvent.click(screen.getByTestId('dashboard-manage'));
@@ -181,6 +187,7 @@ describe('dashboard edit mode', () => {
         { type: 'addDashboard', id: 'd42', name: 'Reading' },
       ]),
     );
+    await enabled('rename-fin');
 
     fireEvent.click(screen.getByTestId('rename-fin'));
     fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Money' } });
@@ -191,11 +198,13 @@ describe('dashboard edit mode', () => {
       ]),
     );
 
+    await enabled('dashboard-up-fin');
     fireEvent.click(screen.getByTestId('dashboard-up-fin'));
     await waitFor(() =>
       expect(editor.onEdit).toHaveBeenCalledWith([{ type: 'moveDashboard', id: 'fin', to: 0 }]),
     );
 
+    await enabled('dashboard-delete-main');
     fireEvent.click(screen.getByTestId('dashboard-delete-main'));
     expect(editor.onEdit).not.toHaveBeenCalledWith([{ type: 'deleteDashboard', id: 'main' }]);
     fireEvent.click(screen.getByRole('button', { name: 'Confirm delete Main' }));
