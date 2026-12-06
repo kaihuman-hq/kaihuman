@@ -1,6 +1,7 @@
 import { githubFileStore, githubProfileStore } from '@kaihuman/core';
 import { newIdea, parseActionLog, parseIdea, parseTodos } from '@kaihuman/formats';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { setSyncActions } from '../sync/actions.js';
 import { repoReady, whenRepoReady } from '../sync/repo-ready.js';
 import { KanbanBoardController } from './kanban-board.js';
 import {
@@ -316,7 +317,30 @@ describe('githubRepoFiles adapter', () => {
     expect(flush).toHaveBeenCalled();
     expect(save).not.toHaveBeenCalled();
     await githubRepoFiles.write('.kh/b.todos.md', 'x');
-    expect(create).toHaveBeenCalledWith('.kh/b.todos.md', 'x');
+    expect(create).toHaveBeenCalledWith('.kh/b.todos.md', 'x', { push: 'defer' });
+  });
+
+  it('creates a new file without waiting for the network and schedules the push', async () => {
+    githubProfileStore.currentRepo.value = {
+      full_name: 'o/r',
+      name: 'r',
+      owner: { login: 'o' },
+      default_branch: 'main',
+    } as never;
+    const notifyLocalWrite = vi.fn();
+    setSyncActions({ refreshAll: vi.fn(async () => undefined), notifyLocalWrite });
+    const push = vi
+      .spyOn(githubFileStore, 'saveFile')
+      .mockImplementation(() => new Promise(() => {}));
+    try {
+      await githubRepoFiles.write('.kh/new.todos.md', '- [ ] x\n');
+      expect(push).not.toHaveBeenCalled();
+      expect(notifyLocalWrite).toHaveBeenCalled();
+      expect(githubFileStore.dirtyFiles.value.has('.kh/new.todos.md')).toBe(true);
+    } finally {
+      githubProfileStore.currentRepo.value = null;
+      setSyncActions({ refreshAll: async () => undefined, notifyLocalWrite: () => undefined });
+    }
   });
 
   it('does not throw when the push is merely queued (offline)', async () => {

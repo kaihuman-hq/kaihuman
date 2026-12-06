@@ -57,10 +57,17 @@ const dbPromise = Promise.resolve({
   getAll: async (store: 'files'): Promise<any[]> =>
     demoMode.value ? [] : cached(storage().listRecords(store), `Cache scan ${store}`, []),
   // `files` records carry their own key (`path`), mirroring the old keyPath store.
-  put: async (store: 'trees' | 'files', value: any, key?: string): Promise<void> => {
-    if (demoMode.value) return;
+  /** True once the record is on disk; false when skipped (demo mode) or timed out. */
+  put: async (store: 'trees' | 'files', value: any, key?: string): Promise<boolean> => {
+    if (demoMode.value) return false;
     const k = store === 'files' ? value.path : (key as string);
-    await cached(storage().putRecord(store, k, value), `Cache write ${k}`, undefined);
+    return cached(
+      storage()
+        .putRecord(store, k, value)
+        .then(() => true),
+      `Cache write ${k}`,
+      false,
+    );
   },
   delete: async (store: 'trees' | 'files', key: string): Promise<void> => {
     if (demoMode.value) return;
@@ -1084,7 +1091,16 @@ export class GithubFileStore {
     }
   }
 
-  async createFile(path: string, content: string) {
+  /**
+   * `push: 'defer'` returns once the new file is on disk and leaves the push to the outbox (the
+   * caller schedules it); without a durable record it falls back to awaiting the push. The
+   * default awaits the push, so a failed one leaves the path dirty for the caller to inspect.
+   */
+  async createFile(
+    path: string,
+    content: string,
+    options: { push: 'await' | 'defer' } = { push: 'await' },
+  ) {
     this.clearTombstone(path);
     if (this.openFiles.value[path]) {
       throw new Error(`File already exists: ${path} `);
@@ -1123,11 +1139,12 @@ export class GithubFileStore {
     //    network save.  This ensures the smart-merge in loadTree() can recover the
     //    new file if the browser closes while the GitHub request is in flight.
     const repo = githubProfileStore.currentRepo.value;
+    let persisted = false;
     if (repo) {
       try {
         const db = await dbPromise;
         const cacheKey = `${repo.full_name}:${path}`;
-        await db.put('files', {
+        const wroteFile = await db.put('files', {
           path: cacheKey,
           content,
           sha: '',
@@ -1135,12 +1152,15 @@ export class GithubFileStore {
           dirty: true,
           baseContent: '',
         });
-        await db.put('trees', newTree, `tree:${repo.full_name} `);
+        const wroteTree = await db.put('trees', newTree, `tree:${repo.full_name} `);
+        persisted = wroteFile && wroteTree;
       } catch (e) {
         logger.error('Failed to persist new file to cache before save', e);
       }
     }
 
+    // Deferring without a durable record would lose the file if the process dies before the push.
+    if (options.push === 'defer' && persisted) return;
     await this.saveFile(path);
   }
 
