@@ -2,8 +2,28 @@
  * Web Crypto API utilities for AES-GCM encryption/decryption
  */
 
+const LEGACY_ITERATIONS = 100_000;
+
+// Bounds on the iteration count a kh2 header may ask for: below this the file is weaker than the
+// legacy format; above it a hostile file could pin the CPU (worst on mobile, where PBKDF2 is pure JS).
+const KH2_MIN_ITERATIONS = 100_000;
+const KH2_MAX_ITERATIONS = 5_000_000;
+const KH2_KDF = 'pbkdf2-sha256';
+const HEX = /^(?:[0-9a-f]{2})+$/i;
+
+interface Envelope {
+  iterations: number;
+  salt: Uint8Array;
+  iv: Uint8Array;
+  cipherText: Uint8Array;
+}
+
 // Helper to derive a key from a password
-async function deriveKey(password: string, salt: Uint8Array): Promise<CryptoKey> {
+async function deriveKey(
+  password: string,
+  salt: Uint8Array,
+  iterations = LEGACY_ITERATIONS,
+): Promise<CryptoKey> {
   const enc = new TextEncoder();
 
   // Import the password as key material
@@ -20,7 +40,7 @@ async function deriveKey(password: string, salt: Uint8Array): Promise<CryptoKey>
     {
       name: 'PBKDF2',
       salt: salt.buffer as ArrayBuffer,
-      iterations: 100000,
+      iterations,
       hash: 'SHA-256',
     },
     keyMaterial,
@@ -85,11 +105,25 @@ export async function encrypt(text: string, password: string): Promise<string> {
 }
 
 /**
- * Decrypts a cipher text string (format `salt:iv:ciphertext` or base64) using a password.
+ * Decrypts a cipher text string using a password. Accepts the original `salt:iv:ciphertext`
+ * and `kh2:<kdf>:<iterations>:salt:iv:ciphertext`, each raw or base64-wrapped.
+ * The passphrase is NFC-normalised; on failure the raw form is tried once.
  * Returns the decrypted plain text string.
  */
 export async function decrypt(encryptedHex: string, password: string): Promise<string> {
-  let cleanedStr = encryptedHex.trim();
+  const envelope = parseEnvelope(encryptedHex);
+  const normalized = password.normalize('NFC');
+  try {
+    return await decryptWith(envelope, normalized);
+  } catch (err) {
+    // Files written before normalisation used whatever form the keyboard produced.
+    if (normalized === password) throw err;
+    return decryptWith(envelope, password);
+  }
+}
+
+function parseEnvelope(input: string): Envelope {
+  let cleanedStr = input.trim();
 
   // If there are no colons, assume it is base64 encoded (the new standard).
   // If there are colons, it is the old fallback raw hex format.
@@ -102,25 +136,60 @@ export async function decrypt(encryptedHex: string, password: string): Promise<s
   }
 
   const parts = cleanedStr.split(':');
+  if (parts[0] === 'kh2') return parseKh2(parts);
   if (parts.length !== 3) {
     throw new Error(
       'Invalid encrypted format. The file is corrupted, empty, or not encrypted. Expected salt:iv:ciphertext.',
     );
   }
 
-  const salt = hexToBuffer(parts[0] as string);
-  const iv = hexToBuffer(parts[1] as string);
-  const cipherText = hexToBuffer(parts[2] as string);
+  return {
+    iterations: LEGACY_ITERATIONS,
+    salt: hexToBuffer(parts[0] as string),
+    iv: hexToBuffer(parts[1] as string),
+    cipherText: hexToBuffer(parts[2] as string),
+  };
+}
 
-  const key = await deriveKey(password, salt);
+function parseKh2(parts: string[]): Envelope {
+  if (parts.length !== 6) {
+    throw new Error('Invalid encrypted format. Expected kh2:kdf:iterations:salt:iv:ciphertext.');
+  }
+  const [, kdf, iterStr, saltHex, ivHex, cipherHex] = parts as [
+    string,
+    string,
+    string,
+    string,
+    string,
+    string,
+  ];
+  if (kdf !== KH2_KDF) throw new Error(`Unsupported encryption KDF: ${kdf.slice(0, 32)}`);
+  const iterations = /^[1-9][0-9]{0,8}$/.test(iterStr) ? Number(iterStr) : Number.NaN;
+  if (!(iterations >= KH2_MIN_ITERATIONS && iterations <= KH2_MAX_ITERATIONS)) {
+    throw new Error('Invalid encrypted format. Iteration count out of range.');
+  }
+  // 16-byte salt minimum, 96-bit GCM nonce, and at least the 16-byte GCM tag.
+  if (!HEX.test(saltHex) || saltHex.length < 32) throw new Error('Invalid encrypted salt.');
+  if (!HEX.test(ivHex) || ivHex.length !== 24) throw new Error('Invalid encrypted IV.');
+  if (!HEX.test(cipherHex) || cipherHex.length < 32) throw new Error('Invalid ciphertext.');
+  return {
+    iterations,
+    salt: hexToBuffer(saltHex),
+    iv: hexToBuffer(ivHex),
+    cipherText: hexToBuffer(cipherHex),
+  };
+}
+
+async function decryptWith(envelope: Envelope, password: string): Promise<string> {
+  const key = await deriveKey(password, envelope.salt, envelope.iterations);
 
   const decryptedBuffer = await window.crypto.subtle.decrypt(
     {
       name: 'AES-GCM',
-      iv: iv.buffer as ArrayBuffer,
+      iv: envelope.iv.buffer as ArrayBuffer,
     },
     key,
-    cipherText.buffer as ArrayBuffer,
+    envelope.cipherText.buffer as ArrayBuffer,
   );
 
   const dec = new TextDecoder();
