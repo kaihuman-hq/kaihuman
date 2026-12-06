@@ -19,6 +19,9 @@ permissions:
 
 jobs:
   publish-landing:
+    if: github.ref == 'refs/heads/main'
+    # The secrets are read in this job, so the environment must be set here, not in the template.
+    environment: production
     uses: ./.github/workflows/template-deploy-to-cloudflare.yaml
     with:
       buildTarget: landing-nextgen:build
