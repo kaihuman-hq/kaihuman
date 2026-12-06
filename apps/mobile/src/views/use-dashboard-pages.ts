@@ -95,3 +95,11 @@ export function useDashboardPages({
 
   return { pages, setPages, defaulted, loading, error, now, touchNow, reload, run };
 }
+
+/** Same page object when it does not own `path`, so memoised pages skip the re-render. */
+export const patchFile =
+  (path: string, content: string) =>
+  (p: DashboardPage): DashboardPage =>
+    p.files.some((f) => f.path === path)
+      ? { ...p, files: p.files.map((f) => (f.path === path ? { path, content } : f)) }
+      : p;

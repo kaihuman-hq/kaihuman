@@ -2,7 +2,7 @@ import { githubProfileStore } from '@kaihuman/core';
 import { Stack, useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo } from 'react';
 import { nextDashboardId, saveDashboardEdits } from '../../../src/screens/dashboard-edit.js';
-import { type DashboardPage, loadDashboards } from '../../../src/screens/dashboards.js';
+import { loadDashboards } from '../../../src/screens/dashboards.js';
 import { githubContentFiles } from '../../../src/screens/file-editor-screen.js';
 import { tileWrite } from '../../../src/screens/loaded-tiles.js';
 import { useFocusRefresh, useSyncRevision } from '../../../src/sync/hooks.js';
@@ -10,15 +10,8 @@ import { optimisticWrite } from '../../../src/sync/optimistic.js';
 import { refreshAll } from '../../../src/sync/runtime.js';
 import type { DashboardEditor } from '../../../src/views/dashboard-editor.js';
 import { DashboardPager } from '../../../src/views/dashboard-pager.js';
-import { useDashboardPages } from '../../../src/views/use-dashboard-pages.js';
+import { patchFile, useDashboardPages } from '../../../src/views/use-dashboard-pages.js';
 import { useSignalValue } from '../../../src/views/use-signal.js';
-
-const patchFile =
-  (path: string, content: string) =>
-  (p: DashboardPage): DashboardPage => ({
-    ...p,
-    files: p.files.map((f) => (f.path === path ? { path, content } : f)),
-  });
 
 export default function Dashboard() {
   const router = useRouter();

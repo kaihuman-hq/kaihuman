@@ -1,4 +1,4 @@
-import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
+import { memo, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   FlatList,
   Modal,
@@ -86,7 +86,7 @@ interface PageProps {
   clone?: boolean;
 }
 
-function Page({
+const Page = memo(function Page({
   page,
   width,
   defaulted,
@@ -216,7 +216,7 @@ function Page({
       </ScrollView>
     </View>
   );
-}
+});
 
 function Dot({ on }: { on: boolean }) {
   const { colors } = useTheme();
@@ -423,6 +423,17 @@ export function DashboardPager({
   const [menuOpen, setMenuOpen] = useState(false);
   const [editing, setEditing] = useState(false);
   const [dashboardsOpen, setDashboardsOpen] = useState(false);
+  // Callers pass fresh closures every render; stable wrappers keep memo(Page) effective.
+  const latest = useRef({ onWrite, onNavigate, onRefresh });
+  latest.current = { onWrite, onNavigate, onRefresh };
+  const stableWrite = useCallback(
+    (path: string, content: string) => latest.current.onWrite(path, content),
+    [],
+  );
+  const stableNavigate = useCallback((href: string) => latest.current.onNavigate(href), []);
+  const stableRefresh = useCallback(() => latest.current.onRefresh?.(), []);
+  const startEditing = useCallback(() => setEditing(true), []);
+  const editProps = useMemo(() => (editor ? { pages: items, editor } : undefined), [items, editor]);
   const canEdit = editor !== undefined && !loading;
   const found = items.findIndex((p) => p.id === currentId);
   const index = found < 0 ? 0 : found;
@@ -531,6 +542,9 @@ export function DashboardPager({
         getItemLayout={(_, i) => ({ length: width, offset: width * i, index: i })}
         onScroll={onScroll}
         onScrollBeginDrag={() => setCloneLive(true)}
+        // Only pages near the viewport render; getItemLayout keeps offsets exact for the rest.
+        windowSize={3}
+        initialNumToRender={1}
         scrollEventThrottle={16}
         onMomentumScrollEnd={onMomentumScrollEnd}
         style={{ flex: 1 }}
@@ -546,14 +560,11 @@ export function DashboardPager({
               now={now}
               loading={loading}
               error={error}
-              onRefresh={onRefresh}
-              onWrite={onWrite}
-              onNavigate={onNavigate}
-              {...(editing &&
-                editor &&
-                !clone &&
-                page.id === current.id && { edit: { pages: items, editor } })}
-              {...(canEdit && !editing && { onStartEdit: () => setEditing(true) })}
+              {...(onRefresh && { onRefresh: stableRefresh })}
+              onWrite={stableWrite}
+              onNavigate={stableNavigate}
+              {...(editing && editProps && !clone && page.id === current.id && { edit: editProps })}
+              {...(canEdit && !editing && { onStartEdit: startEditing })}
             />
           )
         }
