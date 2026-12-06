@@ -36,6 +36,7 @@ import {
 } from '@kaihuman/formats';
 import { githubRepoFiles, type RepoFiles } from './quick-capture.js';
 import { setDueOnData, setRepeatOnData } from './todo-due.js';
+import { parseTodosCached } from './todo-parse-cache.js';
 
 export const TODO_STATUSES = [
   'backlog',
@@ -106,7 +107,7 @@ export const loadTodoFiles = async (files: RepoFiles): Promise<LoadedTodoFile[]>
   const loaded: LoadedTodoFile[] = [];
   for (const path of todoFilePaths(files)) {
     const content = await files.read(path);
-    if (content !== null) loaded.push({ path, data: parseTodos(content) });
+    if (content !== null) loaded.push({ path, data: parseTodosCached(content) });
   }
   return loaded;
 };
@@ -150,7 +151,7 @@ export class KanbanBoardController {
     const loaded: LoadedTodoFile[] = [];
     for (const path of todoFilePaths(this.files)) {
       const content = peek(path);
-      if (content !== null) loaded.push({ path, data: parseTodos(content) });
+      if (content !== null) loaded.push({ path, data: parseTodosCached(content) });
     }
     if (loaded.length === 0) return false;
     this.loaded = loaded;
