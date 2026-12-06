@@ -45,6 +45,19 @@ describe('record driver', () => {
     expect(await d.list('files')).toEqual([2]);
   });
 
+  it('rejects a listing when a record cannot be read, so it is not taken for absent', async () => {
+    const fs = fakeFs();
+    const d = createFileRecordDriver(fs);
+    await d.put('files', 'a', 1);
+    await d.put('files', 'b', 2);
+    const read = fs.read;
+    fs.read = async (p) => {
+      if (p.endsWith('/b.json')) throw new Error('protected until first unlock');
+      return read(p);
+    };
+    await expect(d.list('files')).rejects.toThrow('protected');
+  });
+
   it('keeps the offline mutation queue in its own folder', async () => {
     const fs = fakeFs();
     const d = createFileRecordDriver(fs);

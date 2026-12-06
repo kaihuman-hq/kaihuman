@@ -54,8 +54,12 @@ const dbPromise = Promise.resolve({
     demoMode.value
       ? undefined
       : cached(storage().getRecord(store, key), `Cache read ${key}`, undefined),
+  // Rejects on timeout: an empty answer would read as "no unsent edits" and runOutbox would not
+  // scan again, leaving the previous launch's edits unpushed.
   getAll: async (store: 'files'): Promise<any[]> =>
-    demoMode.value ? [] : cached(storage().listRecords(store), `Cache scan ${store}`, []),
+    demoMode.value
+      ? []
+      : withTimeout(storage().listRecords(store), `Cache scan ${store}`, CACHE_TIMEOUT_MS),
   // `files` records carry their own key (`path`), mirroring the old keyPath store.
   /** True once the record is on disk; false when skipped (demo mode) or timed out. */
   put: async (store: 'trees' | 'files', value: any, key?: string): Promise<boolean> => {
@@ -128,6 +132,9 @@ export class GithubFileStore {
   // every openFiles change cannot loop or spam the network.
   private freshChecked = new Map<string, string>();
   private outboxInFlight: Promise<void> | null = null;
+  // Repo whose dirty disk records runOutbox has restored. Later edits are in dirtyFiles, so the
+  // disk scan (slow on mobile) runs once per process and repo, and again after a failed scan.
+  private outboxScannedFor: string | null = null;
   private retryTimer: ReturnType<typeof setTimeout> | null = null;
   private retryDelay = RETRY_MIN_MS;
   activeFile = signal<string | null>(null);
@@ -590,17 +597,24 @@ export class GithubFileStore {
   private async runOutbox(): Promise<void> {
     const repo = githubProfileStore.currentRepo.peek();
     if (!repo) return;
-    const prefix = `${repo.full_name}:`;
-    try {
-      const db = await dbPromise;
-      const records = (await db.getAll('files')) as FileRecord[];
-      for (const r of records) {
-        if (!r.dirty || !r.path.startsWith(prefix)) continue;
-        const path = r.path.slice(prefix.length);
-        if (!this.openFiles.peek()[path]) await this.restoreFromCache(path);
+    if (this.outboxScannedFor !== repo.full_name) {
+      const prefix = `${repo.full_name}:`;
+      try {
+        const db = await dbPromise;
+        const records = (await db.getAll('files')) as FileRecord[];
+        let complete = !demoMode.peek();
+        for (const r of records) {
+          if (!r.dirty || !r.path.startsWith(prefix)) continue;
+          const path = r.path.slice(prefix.length);
+          // A read that timed out restores nothing: scan again next run.
+          if (!this.openFiles.peek()[path] && !(await this.restoreFromCache(path))) {
+            complete = false;
+          }
+        }
+        if (complete) this.outboxScannedFor = repo.full_name;
+      } catch (e) {
+        logger.error('Failed to restore unsaved files from cache', e);
       }
-    } catch (e) {
-      logger.error('Failed to restore unsaved files from cache', e);
     }
 
     for (const path of [...this.dirtyFiles.peek()]) {
@@ -736,6 +750,7 @@ export class GithubFileStore {
       this.activeFile.value = null;
       this.openFiles.value = {}; // Clear open files too? Yes, safer.
       this.dirtyFiles.value = new Set();
+      this.outboxScannedFor = null;
       this.fileConflicts.value = {};
       this.lastHead = null;
       this.freshChecked.clear();

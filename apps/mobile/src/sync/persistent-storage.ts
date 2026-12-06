@@ -41,11 +41,14 @@ export function createFileRecordDriver(fs: CacheFs): RecordDriver {
       const out: T[] = [];
       for (const name of await fs.list(store)) {
         if (!name.endsWith('.json')) continue;
+        // A read that throws (e.g. file protection before first unlock) rejects the listing: a
+        // record left out would look absent, and the outbox would not scan for it again.
+        const raw = await fs.read(`${store}/${name}`);
+        if (raw === null) continue;
         try {
-          const raw = await fs.read(`${store}/${name}`);
-          if (raw !== null) out.push(JSON.parse(raw) as T);
+          out.push(JSON.parse(raw) as T);
         } catch {
-          // skip unreadable record
+          // A corrupt record stays unreadable on every scan: skip it.
         }
       }
       return out;
