@@ -1,10 +1,16 @@
 import { Directory, File, Paths } from 'expo-file-system';
+import { KaihumanShared } from '../../modules/kaihuman-shared/index.js';
 import type { CacheFs } from './persistent-storage.js';
 
-/** Device `CacheFs` under `Paths.document/kh-cache`; null when the native module is unavailable. */
+/**
+ * Device `CacheFs`; null when the native module is unavailable. On iOS the root comes from the
+ * native module (Application Support, excluded from backups, protected until first unlock, and it
+ * moves the old Documents copy across). Elsewhere it stays under `Paths.document/kh-cache`.
+ */
 export function createExpoCacheFs(): CacheFs | null {
   try {
-    const root = new Directory(Paths.document, 'kh-cache');
+    const native = KaihumanShared?.cacheRoot?.();
+    const root = native ? new Directory(native) : new Directory(Paths.document, 'kh-cache');
     root.create({ intermediates: true, idempotent: true });
     const fileAt = (path: string) => new File(root, path);
     const ensureParent = (path: string) => {

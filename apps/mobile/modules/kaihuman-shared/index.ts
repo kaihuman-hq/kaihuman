@@ -6,6 +6,8 @@ export interface KaihumanSharedModule {
   writeSharedFile(name: string, content: string): void;
   reloadWidgets(): void;
   setSharedToken(token: string | null): void;
+  /** iOS: file URL of the offline cache directory (Application Support, not backed up). */
+  cacheRoot?(): string | null;
   /** Returns and removes the URL a widget intent stored in `pending-url`. */
   consumePendingUrl(): string | null;
   // iOS Live Activity / Android ongoing notification; feature-check each call (absent where the native module is not linked).

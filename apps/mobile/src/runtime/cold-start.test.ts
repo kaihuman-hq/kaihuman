@@ -52,7 +52,7 @@ vi.mock('expo-secure-store', () => {
     return device.keychain;
   };
   return {
-    AFTER_FIRST_UNLOCK: 0,
+    AFTER_FIRST_UNLOCK_THIS_DEVICE_ONLY: 0,
     getItem: (k: string) => open().get(k) ?? null,
     setItem: (k: string, v: string) => void open().set(k, v),
     getItemAsync: async (k: string) => open().get(k) ?? null,

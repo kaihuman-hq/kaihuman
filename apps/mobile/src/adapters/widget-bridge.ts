@@ -3,6 +3,7 @@ import {
   applyWidgetTodoMove,
   buildWidgetExtras,
   buildWidgetTodoSnapshot,
+  FOCUS_FILTER_FILE,
   githubFileStore,
   githubProfileStore,
   type PendingWidgetMutation,
@@ -24,6 +25,24 @@ export type { PendingWidgetMutation };
 
 export const WIDGET_TODOS_FILE = 'widget-todos.json';
 export const PENDING_WIDGET_MUTATIONS_FILE = 'pending-widget-mutations.json';
+
+/**
+ * The only names JS may pass to the native shared-container calls. The strings match
+ * `sharedFileNames` in KaihumanSharedModule.swift; a name outside the set (a path, the token key)
+ * is a bug or an attack, so it throws before reaching native code.
+ */
+export const SHARED_FILE_NAMES: ReadonlySet<string> = new Set([
+  WIDGET_TODOS_FILE,
+  PENDING_WIDGET_MUTATIONS_FILE,
+  FOCUS_FILTER_FILE,
+  'smart-captures.json',
+  'spotlight-items.json',
+  'notification-settings.json',
+]);
+
+export function assertSharedFileName(name: string): void {
+  if (!SHARED_FILE_NAMES.has(name)) throw new Error(`Not a shared file name: ${name}`);
+}
 
 /** Shared native container: iOS App Group `group.com.kaihuman.app` or Android SharedPreferences. */
 export interface SharedContainer {

@@ -5,7 +5,7 @@ import * as Linking from 'expo-linking';
 import * as SecureStore from 'expo-secure-store';
 import { AppState } from 'react-native';
 import { KaihumanShared } from '../../modules/kaihuman-shared/index.js';
-import { WidgetBridge } from '../adapters/widget-bridge.js';
+import { assertSharedFileName, WidgetBridge } from '../adapters/widget-bridge.js';
 import { setAppIntelligence } from '../intelligence/app-model.js';
 import { startSmartCaptureDrain } from '../intelligence/drain.js';
 import { nativeIntelligence } from '../intelligence/native.js';
@@ -138,8 +138,14 @@ export function bootstrap(): () => void {
   const stopDrain = shared
     ? startSmartCaptureDrain({
         store: {
-          read: (n) => shared.readSharedFile(n),
-          write: (n, c) => shared.writeSharedFile(n, c),
+          read: (n) => {
+            assertSharedFileName(n);
+            return shared.readSharedFile(n);
+          },
+          write: (n, c) => {
+            assertSharedFileName(n);
+            shared.writeSharedFile(n, c);
+          },
         },
         onTree: (listener) => githubFileStore.tree.subscribe((tree) => listener(tree.length > 0)),
         save: (capture) =>

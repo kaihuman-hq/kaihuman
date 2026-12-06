@@ -31,9 +31,9 @@ describe('native container', () => {
   it('maps to module calls', async () => {
     const native = fakeNative();
     const c = createNativeContainer(native);
-    await c.write('a.json', '1');
-    expect(await c.read('a.json')).toBe('1');
-    expect(await c.read('missing')).toBeNull();
+    await c.write('widget-todos.json', '1');
+    expect(await c.read('widget-todos.json')).toBe('1');
+    expect(await c.read('focus-filter.json')).toBeNull();
     await c.reloadAllTimelines();
     expect(native.reloadWidgets).toHaveBeenCalled();
   });
