@@ -1,5 +1,9 @@
 # Progress
 
+## 2026-12-06 — Security review round 2 (verification, deeper pass, fix design)
+
+- New `doc/security/round2.md`: every round-1 finding re-read against source (19 hold, 3 raised, 10 lowered, the maestro-checksum half of L15 was wrong), 21 new findings (8 medium, 11 low, 2 info; the two highs stand), and eight root-cause themes with fix design, regression tests and migration risk. `pnpm audit --prod`: 2 critical, 44 high. Source reading only: no exploit run, no code changed.
+
 ## 2026-12-06 — Security review round 1 (study, threat model, findings)
 
 - New `doc/security/round1.md`: threat model and ranked findings for console, mobile, auth-worker, share-worker and the crypto/parsing parts of `core`/`formats`/`ui`, plus CI and the lockfile. 0 critical, 2 high (RSS description XSS; sign-in callback not bound to a login the app started), 11 medium, 15 low, 4 info. No secrets in the repo. Documentation only, no code changes.
