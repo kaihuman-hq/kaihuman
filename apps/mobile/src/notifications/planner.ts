@@ -33,6 +33,8 @@ export interface NotificationSettings {
   /** HH:MM */
   morningTime: string;
   minutesBefore: number;
+  /** Replaces todo text in lock-screen bodies with a generic line. */
+  hideTodoText: boolean;
   kinds: { dueToday: boolean; dueSoon: boolean; overdue: boolean; milestoneTomorrow: boolean };
 }
 
@@ -41,6 +43,7 @@ export const DEFAULT_NOTIFICATION_SETTINGS: NotificationSettings = {
   digest: true,
   morningTime: '09:00',
   minutesBefore: 15,
+  hideTodoText: false,
   kinds: { dueToday: true, dueSoon: true, overdue: true, milestoneTomorrow: true },
 };
 

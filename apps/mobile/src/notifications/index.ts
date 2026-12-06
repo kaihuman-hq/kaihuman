@@ -59,7 +59,9 @@ async function reschedule(): Promise<void> {
   const { todos, milestones } = todosFromSnapshot(snapshot);
   const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
   const planned = planNotifications(todos, milestones, settings, Date.now(), tz);
-  await syncScheduled(api, planned, new Set(todos.map((t) => t.id)));
+  await syncScheduled(api, planned, new Set(todos.map((t) => t.id)), {
+    hideTodoText: settings.hideTodoText,
+  });
 }
 
 /** Replans and syncs the OS schedule. Calls are serialized; failures are logged, never thrown. */
