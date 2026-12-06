@@ -2,6 +2,7 @@ import { authStore, type GithubRepo, githubProfileStore } from '@kaihuman/core';
 import { useEffect, useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { filterRepos, pickPreselect, sortByRecentPush } from '../navigation/start-route.js';
+import { signOut } from '../runtime/sign-out.js';
 import type { RepoSelectorController } from '../screens/repo-selector-screen.js';
 import { useTheme } from '../theme/theme.js';
 import {
@@ -96,7 +97,7 @@ export function OnboardingView({
                 size="medium"
                 testID="onboarding-reauth"
                 onPress={() => {
-                  authStore.logout();
+                  signOut();
                   onSignOut();
                 }}
               />

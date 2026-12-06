@@ -1,5 +1,4 @@
 import { authStore, demoMode, getCoreStorage, githubFileStore } from '@kaihuman/core';
-import Constants from 'expo-constants';
 import { getRandomValues } from 'expo-crypto';
 import * as Linking from 'expo-linking';
 import * as SecureStore from 'expo-secure-store';
@@ -28,6 +27,7 @@ import { installCryptoPolyfill } from './crypto-polyfill.js';
 import { createNativeContainer } from './native-container.js';
 import { type LinkDeps, startLinkHandling } from './pending-url.js';
 import { secureOptions } from './secure-options.js';
+import { authGateway, signOut } from './sign-out.js';
 import { SECURE_TOKEN_KEY, startTokenSync } from './token-sync.js';
 
 let active: (() => void) | null = null;
@@ -39,12 +39,6 @@ export function setNotificationNavigator(navigate: (href: string) => void): void
 }
 
 let ready: Promise<unknown> = Promise.resolve();
-
-// Same source as app/login.tsx; the worker's `/refresh` sits next to its `/login`.
-const DEFAULT_GATEWAY = 'https://auth.kaihuman.com/login';
-const authGateway = (): string =>
-  ((Constants as { expoConfig?: { extra?: Record<string, unknown> } | null }).expoConfig?.extra
-    ?.authGatewayUrl as string | undefined) ?? DEFAULT_GATEWAY;
 
 /** Resolves once the Keychain token has been loaded into the auth store. */
 export const bootstrapReady = (): Promise<unknown> => ready;
@@ -118,7 +112,7 @@ export function bootstrap(): () => void {
         adopt: (token) => {
           authStore.token.value = token;
         },
-        signOut: () => authStore.logout(),
+        signOut,
         refresh: () => refresher.refresh(),
       }),
   });

@@ -10,3 +10,9 @@ allowBuilds:
   esbuild: true
   sharp: true
   workerd: true
+
+# GHSA-r5fr-rjxr-66jc (lodash-es, only via react-force-graph-2d) and GHSA-mrhx-c7xc-m3w5 (zod 4.x
+# pulled in transitively, e.g. by @getnarro/pdf).
+overrides:
+  "lodash-es@<4.18.1": "^4.18.1"
+  "zod@>=4.0.0 <4.6.6": "^4.6.6"
