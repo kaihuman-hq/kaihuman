@@ -263,3 +263,14 @@ Core track (one worktree, one PR, sequential): 6 → 7 → 8.
 ## 6. After the code lands
 
 No device was used in any round. Before calling it done, time on a release build: submit → sheet closed (new and existing file), tab switch, tab → detail push, 2 s after a save (JS frame drops), filter typing with 200 todos. If a number does not move, the virtualization and cold-start items in section 5 are next.
+
+### Implementation notes (2026-12-06)
+
+- **Task 3 partial:** `freezeOnBlur` is set for native-stack screens through `unstable_nativeProps` (the plain option is ignored: `NativeStackView.native.js:311` hard-codes `false`). Tabs are **skipped**: `ScreenFallback.js:60` hard-codes `freezeOnBlur: false` and `enableFreeze(true)` loses to that explicit value. Freezing tabs needs an expo-router patch or a custom tab view.
+- **Task 5:** `InteractionManager` is gone in RN 0.88; the warm is deferred with `requestIdleCallback` (timer fallback).
+- **Task 13/14:** `cache-read.ts` has no `cachedRead`; first paint uses in-memory snapshots and `search/shared-index` peek (inlined in `file-editor-screen.ts` to avoid an import cycle). A cold start is not helped.
+- **Task 15:** the minute tick still re-renders every rendered page.
+- **Task 16:** row key falls back to `id`/`testID` only (titles can repeat).
+- **Task 18:** the streams "Add item…" draft field is unchanged (it filters nothing).
+- **Task 19:** one prefix predicate instead of a branded key type; cold-start kill tests now background before the kill.
+- Not run on a device: see the checklist above.

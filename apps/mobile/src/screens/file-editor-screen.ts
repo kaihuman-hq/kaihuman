@@ -7,7 +7,6 @@ import {
   type TreeItem,
 } from '@kaihuman/core';
 import { effect } from '@preact/signals';
-import { cachedRead } from '../search/shared-index.js';
 import { syncActions } from '../sync/actions.js';
 import { githubCacheReader } from '../sync/cache-read.js';
 
@@ -65,7 +64,8 @@ export const githubContentFiles: ContentFiles = {
     // call) is enough to render.
     await untilTreeOrDone(syncActions().refreshAll({ reason: 'pull' }));
   },
-  peek: cachedRead,
+  // Not search/shared-index: importing it here closes an import cycle through the search index.
+  peek: (path) => githubFileStore.openFiles.peek()[path]?.content ?? null,
   async read(path) {
     const content = await githubCacheReader.read(path);
     if (content === null) throw new Error(`Could not open ${path}`);

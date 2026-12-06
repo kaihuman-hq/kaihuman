@@ -1,5 +1,12 @@
 # Progress
 
+## 2026-12-06 — Mobile: perf round 3 implemented (18 of 19 tasks, task 3 partial)
+
+- Save: capture sheet closes after 300 ms; new-file saves return after the disk write (`createFile(path, content, { push: 'defer' }`, console default unchanged); a write pushes before it pulls.
+- Sync: `syncRevision` bumps only when screen content changed (no reload wave after an own push); outbox scans the disk once per process and repo (a timed-out scan rejects and is retried); mobile opens a clean cached file without a GET (`revalidateOnOpen: 'when-stale'`, `loadTree` reconciles open files in that mode).
+- Render: native-stack screens freeze when covered (tabs: expo-router hard-codes it off, skipped); widget/notification snapshots only on todo content change (750 ms debounce, flushed on background); search warms once per repo; todo parse cache; board, detail, editor, wiki, knowledge, dashboard and analytics paint from memory and skip unchanged reloads; pager window 3; no per-row animation past 30 rows; quick menu reads storage on first use; filter inputs defer the list filter; UI-memory keys persist 250 ms after the gesture; release builds log errors only.
+- Touches `packages/core` (tasks 6–8), so the console version is bumped to 0.1.116. Skips and deviations: `apps/mobile/docs/perf/plan.md` section 6.
+
 ## 2026-12-06 — Mobile: perf round 3, implementation plan (docs only)
 
 - `apps/mobile/docs/perf/plan.md`: round-2 designs challenged against the code and the installed libraries (`createFile` without the awaited PUT would break the console's ideas rollback, so it becomes opt-in; adopting the PUT commit as last head and omitting `baseContent` dropped; core content channel reduced to a mobile-side filter; `freezeOnBlur` found off; `parseTodos` timed at 1.5 ms per 200 todos on V8). 19 ordered tasks in 3 waves with files, change, tests, acceptance check and model, plus an out-of-scope list. Tasks 6–8 touch `packages/core` (one console version bump). No code changes.
