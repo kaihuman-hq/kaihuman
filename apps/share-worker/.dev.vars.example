@@ -1,3 +1,6 @@
 # Copy to .dev.vars for `pnpm dev` to override the vars in wrangler.jsonc locally,
-# e.g. to allow the console dev server. The worker has no secrets.
+# e.g. to allow the console dev server, and to give the worker its secrets locally.
+# Use a development OAuth app, never the production secret.
 CONSOLE_ORIGINS=http://localhost:4300
+GITHUB_CLIENT_ID=your-dev-oauth-app-client-id
+GITHUB_CLIENT_SECRET=your-dev-oauth-app-client-secret

@@ -1,6 +1,6 @@
 /**
  * A worker under test: fake D1 and R2, production limits, a movable clock and a stubbed
- * GitHub `/user` endpoint that maps bearer tokens to user ids.
+ * GitHub check-token endpoint that maps bearer tokens to user ids.
  */
 
 import { vi } from 'vitest';
@@ -13,9 +13,16 @@ import { FakeD1, FakeR2 } from './fakes.js';
 export const BASE = 'https://docs.kaihuman.com';
 export const CONSOLE = 'https://app.kaihuman.com';
 
-/** Bearer tokens the GitHub stub knows. `gho_down` makes GitHub answer 500. */
+/**
+ * Names of bearer tokens the GitHub stub knows. `gho_down` makes GitHub answer 500. A name is
+ * padded to a token of the real shape, which the worker requires before calling GitHub.
+ */
 export const USERS = { gho_alice: 101, gho_bob: 202 } as const;
 export type UserToken = keyof typeof USERS | 'gho_down' | 'gho_unknown';
+
+export const bearerOf = (name: UserToken): string => name.padEnd(40, 'x');
+const CLIENT_ID = 'Iv1.testclientid';
+const CLIENT_SECRET = 'test-client-secret';
 
 export interface CallOptions {
   token?: UserToken | null;
@@ -36,21 +43,30 @@ export function makeWorld() {
     MAX_BYTES: '10485760',
     UPLOADS_PER_HOUR: '30',
     ABUSE_EMAIL: 'abuse@kaihuman.com',
+    GITHUB_CLIENT_ID: CLIENT_ID,
+    GITHUB_CLIENT_SECRET: CLIENT_SECRET,
   };
   const clock = { now: Date.parse('2026-11-02T10:00:00.000Z') };
-  const gitHub = vi.fn(async (_input: RequestInfo | URL, init?: RequestInit) => {
-    const auth = new Headers(init?.headers).get('Authorization') ?? '';
-    const token = auth.replace(/^Bearer /, '');
-    if (token === 'gho_down') return new Response('boom', { status: 500 });
-    const id = USERS[token as keyof typeof USERS];
-    if (id === undefined) return Response.json({ message: 'Bad credentials' }, { status: 401 });
-    return Response.json({ id, login: token.slice(4) });
+  const known = new Map(
+    Object.entries(USERS).map(([name, id]) => [bearerOf(name as UserToken), { id, name }]),
+  );
+  const gitHub = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+    const auth = new Headers(init?.headers).get('Authorization');
+    const ourApp = `https://api.github.com/applications/${CLIENT_ID}/token`;
+    if (String(input) !== ourApp || auth !== `Basic ${btoa(`${CLIENT_ID}:${CLIENT_SECRET}`)}`) {
+      return Response.json({ message: 'Requires authentication' }, { status: 401 });
+    }
+    const token = (JSON.parse(String(init?.body)) as { access_token: string }).access_token;
+    if (token === bearerOf('gho_down')) return new Response('boom', { status: 500 });
+    const user = known.get(token);
+    if (!user) return Response.json({ message: 'Not Found' }, { status: 404 });
+    return Response.json({ user: { id: user.id, login: user.name.slice(4) } });
   });
 
   function call(method: string, path: string, options: CallOptions = {}): Promise<Response> {
     const headers = new Headers({ Origin: CONSOLE, ...options.headers });
     const token = options.token === undefined ? 'gho_alice' : options.token;
-    if (token) headers.set('Authorization', `Bearer ${token}`);
+    if (token) headers.set('Authorization', `Bearer ${bearerOf(token)}`);
     const body = options.body;
     if (body instanceof Uint8Array && !headers.has('Content-Length')) {
       headers.set('Content-Length', String(body.byteLength));
