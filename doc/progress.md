@@ -1,5 +1,9 @@
 # Progress
 
+## 2026-12-06 — Security review round 3 (final evaluation and implementation plan)
+
+- New `doc/security/plan.md`: round-2 fix designs challenged against source and deployed state (OAuth App with `repo` scope confirmed; share-worker not deployed; console served on four hostnames; no CSP live). Sign-in fix simplified to stateless PKCE pass-through; N1 lowered; AAD binding and the share session layer dropped. Ordered tasks in three phases with files, failing regression tests, acceptance checks and model per task; 12 manual owner actions; out-of-scope list. No code changed.
+
 ## 2026-12-06 — Security review round 2 (verification, deeper pass, fix design)
 
 - New `doc/security/round2.md`: every round-1 finding re-read against source (19 hold, 3 raised, 10 lowered, the maestro-checksum half of L15 was wrong), 21 new findings (8 medium, 11 low, 2 info; the two highs stand), and eight root-cause themes with fix design, regression tests and migration risk. `pnpm audit --prod`: 2 critical, 44 high. Source reading only: no exploit run, no code changed.
