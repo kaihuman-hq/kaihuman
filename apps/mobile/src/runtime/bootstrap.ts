@@ -10,13 +10,18 @@ import { setAppIntelligence } from '../intelligence/app-model.js';
 import { startSmartCaptureDrain } from '../intelligence/drain.js';
 import { nativeIntelligence } from '../intelligence/native.js';
 import { githubCaptureFiles, saveCapture } from '../intelligence/save-capture.js';
-import { rescheduleNotifications, startNotifications } from '../notifications/index.js';
+import {
+  flushNotifications,
+  rescheduleNotifications,
+  startNotifications,
+} from '../notifications/index.js';
 import { QuickCaptureController } from '../screens/quick-capture.js';
 import { refreshSearchIndex, searchIndex } from '../search/shared-index.js';
 import { startSpotlightSync } from '../spotlight/sync.js';
 import { checkGithubToken, recoverAuth } from '../sync/auth-recovery.js';
 import { registerBackgroundSync } from '../sync/background.js';
 import { setRescheduleNotifications } from '../sync/notifications-hook.js';
+import { flushUiMemory } from '../sync/persistent-storage.js';
 import { startSync } from '../sync/runtime.js';
 import { createTokenRefresher, refreshEndpointFor } from '../sync/token-refresh.js';
 import { installCryptoPolyfill } from './crypto-polyfill.js';
@@ -73,6 +78,12 @@ export function bootstrap(): () => void {
   // the app to the foreground makes it readable again.
   const unlockSub = AppState.addEventListener('change', (state) => {
     if (state === 'active') void stopToken.retry();
+    // The widget must be current before iOS suspends the app, debounce or not.
+    if (state === 'inactive' || state === 'background') {
+      bridge.flush();
+      flushNotifications();
+      flushUiMemory();
+    }
   });
   const refresher = createTokenRefresher({
     endpoint: refreshEndpointFor(authGateway()),

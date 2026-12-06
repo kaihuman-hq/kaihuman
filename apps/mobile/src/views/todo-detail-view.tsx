@@ -67,14 +67,17 @@ export function TodoDetailView({ controller, onClose }: TodoDetailViewProps) {
   useEffect(() => controller.subscribe(rerender), [controller, rerender]);
   const rev = useSyncRevision();
 
-  const [draft, setDraft] = useState('');
+  // A cached todo paints in the first render, so the draft is seeded here rather than by an effect.
+  const [draft, setDraft] = useState(() =>
+    controller.loadCached() && controller.state.kind === 'ready' ? controller.state.item.text : '',
+  );
   const [titleError, setTitleError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [tagDraft, setTagDraft] = useState('');
   const [tagError, setTagError] = useState<string | null>(null);
 
-  const draftRef = useRef('');
+  const draftRef = useRef(draft);
   const focused = useRef(false);
   const dirty = useRef(false);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);

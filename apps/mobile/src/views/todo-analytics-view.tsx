@@ -60,7 +60,8 @@ function Bar({ fraction }: { fraction: number }) {
 
 export function TodoAnalyticsView({ controller }: { controller: TodoAnalyticsController }) {
   const { spacing } = useTheme();
-  const [loaded, setLoaded] = useState(false);
+  const [loaded, setLoaded] = useState(controller.hasLoaded);
+  const [, setVersion] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [frame, setFrame] = useState<TimeFrame>('13W');
   const rev = useSyncRevision();
@@ -69,7 +70,8 @@ export function TodoAnalyticsView({ controller }: { controller: TodoAnalyticsCon
   // biome-ignore lint/correctness/useExhaustiveDependencies: `rev` re-reads after a background sync
   const reload = useCallback(async () => {
     try {
-      await controller.load();
+      // `summary()` etc. read the controller in render, so a changed load must re-render; an equal one must not.
+      if (await controller.load()) setVersion((v) => v + 1);
       setError(null);
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : String(err));

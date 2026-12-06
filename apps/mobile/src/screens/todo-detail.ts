@@ -11,7 +11,12 @@ import {
   type TodoStatus,
   updateTodoText,
 } from '@kaihuman/formats';
-import { loadTodoFiles, mergeMilestones } from './kanban-board.js';
+import {
+  type LoadedTodoFile,
+  loadTodoFiles,
+  mergeMilestones,
+  peekTodoFiles,
+} from './kanban-board.js';
 import { githubRepoFiles, type RepoFiles } from './quick-capture.js';
 import { setDueOnData, setRepeatOnData } from './todo-due.js';
 
@@ -86,9 +91,23 @@ export class TodoDetailController {
     return this.ref && todoRefId(this.ref);
   }
 
+  /**
+   * First paint from the copies in memory, synchronously. False (state untouched) when this todo's
+   * file is not cached, so the view shows its spinner until `load` answers.
+   */
+  loadCached(): boolean {
+    if (!this.ref || this.state.kind !== 'loading') return false;
+    const loaded = peekTodoFiles(this.files);
+    if (!loaded.some((f) => f.path === this.ref?.path)) return false;
+    return this.absorb(loaded).kind === 'ready';
+  }
+
   async load(): Promise<DetailState> {
     if (!this.ref) return this.setState({ kind: 'not-found' });
-    const loaded = await loadTodoFiles(this.files);
+    return this.absorb(await loadTodoFiles(this.files));
+  }
+
+  private absorb(loaded: readonly LoadedTodoFile[]): DetailState {
     this.milestones = mergeMilestones(loaded);
     const tags = new Set<string>();
     for (const { data } of loaded) for (const i of data.items) for (const t of i.tags) tags.add(t);

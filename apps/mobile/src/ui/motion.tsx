@@ -42,10 +42,14 @@ export function MotionList({ children }: { children: ReactNode }) {
 export function MotionItem({
   children,
   style,
+  animate = true,
 }: {
   children: ReactNode;
   style?: StyleProp<ViewStyle>;
+  /** False for long lists: every row's layout animation re-runs when any sibling changes. */
+  animate?: boolean;
 }) {
+  if (!animate) return <Animated.View style={style}>{children}</Animated.View>;
   return (
     <Animated.View
       entering={FadeIn.duration(200)}

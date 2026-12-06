@@ -54,13 +54,24 @@ const dbPromise = Promise.resolve({
     demoMode.value
       ? undefined
       : cached(storage().getRecord(store, key), `Cache read ${key}`, undefined),
+  // Rejects on timeout: an empty answer would read as "no unsent edits" and runOutbox would not
+  // scan again, leaving the previous launch's edits unpushed.
   getAll: async (store: 'files'): Promise<any[]> =>
-    demoMode.value ? [] : cached(storage().listRecords(store), `Cache scan ${store}`, []),
+    demoMode.value
+      ? []
+      : withTimeout(storage().listRecords(store), `Cache scan ${store}`, CACHE_TIMEOUT_MS),
   // `files` records carry their own key (`path`), mirroring the old keyPath store.
-  put: async (store: 'trees' | 'files', value: any, key?: string): Promise<void> => {
-    if (demoMode.value) return;
+  /** True once the record is on disk; false when skipped (demo mode) or timed out. */
+  put: async (store: 'trees' | 'files', value: any, key?: string): Promise<boolean> => {
+    if (demoMode.value) return false;
     const k = store === 'files' ? value.path : (key as string);
-    await cached(storage().putRecord(store, k, value), `Cache write ${k}`, undefined);
+    return cached(
+      storage()
+        .putRecord(store, k, value)
+        .then(() => true),
+      `Cache write ${k}`,
+      false,
+    );
   },
   delete: async (store: 'trees' | 'files', key: string): Promise<void> => {
     if (demoMode.value) return;
@@ -92,12 +103,21 @@ type Db = Awaited<typeof dbPromise>;
 const RETRY_MIN_MS = 2000;
 const RETRY_MAX_MS = 5 * 60_000;
 
+/**
+ * When `openFile` asks GitHub for a file it restored from the cache. `'when-stale'` skips the GET
+ * for a clean copy at the sha the tree lists; `loadTree` and `syncNow` then reconcile it whenever a
+ * listing names a newer sha.
+ */
+export type RevalidateOnOpen = 'always' | 'when-stale';
+
 /** Outcome of {@link GithubFileStore.reconcile}. */
 export type ReconcileResult = 'unchanged' | 'updated' | 'merged' | 'conflict';
 
 type FileRecord = CachedFileRecord;
 
 export class GithubFileStore {
+  /** Mobile sets `'when-stale'`: a GET per open is a network round trip before the screen settles. */
+  revalidateOnOpen: RevalidateOnOpen = 'always';
   // State
   tree = signal<TreeItem[]>([]);
   openFiles = signal<Record<string, FileContent>>({});
@@ -121,6 +141,9 @@ export class GithubFileStore {
   // every openFiles change cannot loop or spam the network.
   private freshChecked = new Map<string, string>();
   private outboxInFlight: Promise<void> | null = null;
+  // Repo whose dirty disk records runOutbox has restored. Later edits are in dirtyFiles, so the
+  // disk scan (slow on mobile) runs once per process and repo, and again after a failed scan.
+  private outboxScannedFor: string | null = null;
   private retryTimer: ReturnType<typeof setTimeout> | null = null;
   private retryDelay = RETRY_MIN_MS;
   activeFile = signal<string | null>(null);
@@ -583,17 +606,24 @@ export class GithubFileStore {
   private async runOutbox(): Promise<void> {
     const repo = githubProfileStore.currentRepo.peek();
     if (!repo) return;
-    const prefix = `${repo.full_name}:`;
-    try {
-      const db = await dbPromise;
-      const records = (await db.getAll('files')) as FileRecord[];
-      for (const r of records) {
-        if (!r.dirty || !r.path.startsWith(prefix)) continue;
-        const path = r.path.slice(prefix.length);
-        if (!this.openFiles.peek()[path]) await this.restoreFromCache(path);
+    if (this.outboxScannedFor !== repo.full_name) {
+      const prefix = `${repo.full_name}:`;
+      try {
+        const db = await dbPromise;
+        const records = (await db.getAll('files')) as FileRecord[];
+        let complete = !demoMode.peek();
+        for (const r of records) {
+          if (!r.dirty || !r.path.startsWith(prefix)) continue;
+          const path = r.path.slice(prefix.length);
+          // A read that timed out restores nothing: scan again next run.
+          if (!this.openFiles.peek()[path] && !(await this.restoreFromCache(path))) {
+            complete = false;
+          }
+        }
+        if (complete) this.outboxScannedFor = repo.full_name;
+      } catch (e) {
+        logger.error('Failed to restore unsaved files from cache', e);
       }
-    } catch (e) {
-      logger.error('Failed to restore unsaved files from cache', e);
     }
 
     for (const path of [...this.dirtyFiles.peek()]) {
@@ -729,6 +759,7 @@ export class GithubFileStore {
       this.activeFile.value = null;
       this.openFiles.value = {}; // Clear open files too? Yes, safer.
       this.dirtyFiles.value = new Set();
+      this.outboxScannedFor = null;
       this.fileConflicts.value = {};
       this.lastHead = null;
       this.freshChecked.clear();
@@ -738,6 +769,8 @@ export class GithubFileStore {
     this.isLoading.value = true;
     this.error.value = null;
     this.activeFile.value = null;
+    const startGens = new Map(this.saveGen);
+    let listed: { tree: TreeItem[]; head: string } | null = null;
 
     try {
       const db = await dbPromise;
@@ -767,8 +800,9 @@ export class GithubFileStore {
         'Loading the file list from GitHub',
         LOAD_TREE_TIMEOUT_MS,
       )) as TreeItem[];
-      await this.mergeRemoteTree(repo, fetchedTree, cachedTree, db);
+      const merged = await this.mergeRemoteTree(repo, fetchedTree, cachedTree, db);
       this.lastHead = { repo: repo.full_name, sha: head };
+      listed = { tree: merged, head };
       logger.info(`Tree loaded: ${fetchedTree.length} entries`);
     } catch (err: any) {
       logger.error('Failed to load tree', err);
@@ -778,6 +812,38 @@ export class GithubFileStore {
       }
     } finally {
       this.isLoading.value = false;
+    }
+    // Files opened from the cached tree skipped their GET and may be behind this listing, and
+    // syncNow reconciles only once the head moves again. After isLoading: repoMoved checks it.
+    if (listed && this.revalidateOnOpen === 'when-stale') {
+      await this.reconcileOpenFiles(repo, listed.tree, listed.head, startGens);
+    }
+  }
+
+  /** Reconciles open files whose sha differs from `tree`, as runSync does after its listing. */
+  private async reconcileOpenFiles(
+    repo: GithubRepo,
+    tree: TreeItem[],
+    head: string,
+    startGens: ReadonlyMap<string, number>,
+  ): Promise<void> {
+    const shas = new Map(tree.filter((t) => t.type === 'blob').map((t) => [t.path, t.sha]));
+    let incomplete = false;
+    for (const [path, open] of Object.entries(this.openFiles.peek())) {
+      const sha = shas.get(path);
+      if (!sha || sha === open.sha || path in this.fileConflicts.peek()) continue;
+      try {
+        // A save since the load began makes the listing older than the open copy.
+        const outcome = await this.reconcileFromListing(repo, path, sha, startGens.get(path) ?? 0);
+        if (outcome === 'skipped') incomplete = true;
+      } catch (e) {
+        logger.warn(`Could not refresh ${path}`, e);
+        incomplete = true;
+      }
+    }
+    // Forget the head so the next syncNow lists the tree again and retries.
+    if (incomplete && this.lastHead?.repo === repo.full_name && this.lastHead.sha === head) {
+      this.lastHead = null;
     }
   }
 
@@ -816,6 +882,7 @@ export class GithubFileStore {
       const hadLocal = await this.restoreFromCache(path);
 
       this.activeFile.value = path;
+      if (hadLocal && this.openCopyMatchesTree(path)) return;
 
       // Always revalidate from network. A dirty copy is never replaced: reconcile merges it.
       try {
@@ -851,6 +918,18 @@ export class GithubFileStore {
       newPending.delete(path);
       this.pendingFiles.value = newPending;
     }
+  }
+
+  /**
+   * With `'when-stale'`: the open copy is clean and at the sha the tree lists, so a GET would return
+   * it again. Never true for a dirty or never-pushed (sha '') copy.
+   */
+  private openCopyMatchesTree(path: string): boolean {
+    if (this.revalidateOnOpen !== 'when-stale') return false;
+    const open = this.openFiles.peek()[path];
+    if (!open || open.sha === '' || this.dirtyFiles.peek().has(path)) return false;
+    const item = this.tree.peek().find((t) => t.path === path && t.type === 'blob');
+    return item?.sha === open.sha;
   }
 
   updateFileContent(path: string, newContent: string) {
@@ -1084,7 +1163,16 @@ export class GithubFileStore {
     }
   }
 
-  async createFile(path: string, content: string) {
+  /**
+   * `push: 'defer'` returns once the new file is on disk and leaves the push to the outbox (the
+   * caller schedules it); without a durable record it falls back to awaiting the push. The
+   * default awaits the push, so a failed one leaves the path dirty for the caller to inspect.
+   */
+  async createFile(
+    path: string,
+    content: string,
+    options: { push: 'await' | 'defer' } = { push: 'await' },
+  ) {
     this.clearTombstone(path);
     if (this.openFiles.value[path]) {
       throw new Error(`File already exists: ${path} `);
@@ -1123,11 +1211,12 @@ export class GithubFileStore {
     //    network save.  This ensures the smart-merge in loadTree() can recover the
     //    new file if the browser closes while the GitHub request is in flight.
     const repo = githubProfileStore.currentRepo.value;
+    let persisted = false;
     if (repo) {
       try {
         const db = await dbPromise;
         const cacheKey = `${repo.full_name}:${path}`;
-        await db.put('files', {
+        const wroteFile = await db.put('files', {
           path: cacheKey,
           content,
           sha: '',
@@ -1135,12 +1224,15 @@ export class GithubFileStore {
           dirty: true,
           baseContent: '',
         });
-        await db.put('trees', newTree, `tree:${repo.full_name} `);
+        const wroteTree = await db.put('trees', newTree, `tree:${repo.full_name} `);
+        persisted = wroteFile && wroteTree;
       } catch (e) {
         logger.error('Failed to persist new file to cache before save', e);
       }
     }
 
+    // Deferring without a durable record would lose the file if the process dies before the push.
+    if (options.push === 'defer' && persisted) return;
     await this.saveFile(path);
   }
 

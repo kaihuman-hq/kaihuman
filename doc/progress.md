@@ -3,6 +3,31 @@
 ## 2026-12-06 — Security review round 1 (study, threat model, findings)
 
 - New `doc/security/round1.md`: threat model and ranked findings for console, mobile, auth-worker, share-worker and the crypto/parsing parts of `core`/`formats`/`ui`, plus CI and the lockfile. 0 critical, 2 high (RSS description XSS; sign-in callback not bound to a login the app started), 11 medium, 15 low, 4 info. No secrets in the repo. Documentation only, no code changes.
+## 2026-12-06 — Mobile: search list no longer starts under the large title; recents remove, Cancel, VoiceOver count
+
+
+- Fix: `Screen`'s `scrollToTopKey` no longer scrolls on mount (it pushed the recents list one large-title height under the bar). It records the native resting offset from `onScroll` before the first drag and scrolls back to it on a key change only if the user has dragged since. New `keyboardInsets` prop; Search turns it off because it already docks its pill above the keyboard.
+- Search: remove button per recent (`removeRecentSearch`, `withoutRecentSearch`), "Clear recent searches" label, Cancel button while the field is focused, result count announced to VoiceOver, picking a recent moves it to the top.
+- Not verified on a device (jsdom tests only).
+
+## 2026-12-06 — Mobile: perf round 3 implemented (18 of 19 tasks, task 3 partial)
+
+- Save: capture sheet closes after 300 ms; new-file saves return after the disk write (`createFile(path, content, { push: 'defer' }`, console default unchanged); a write pushes before it pulls.
+- Sync: `syncRevision` bumps only when screen content changed (no reload wave after an own push); outbox scans the disk once per process and repo (a timed-out scan rejects and is retried); mobile opens a clean cached file without a GET (`revalidateOnOpen: 'when-stale'`, `loadTree` reconciles open files in that mode).
+- Render: native-stack screens freeze when covered (tabs: expo-router hard-codes it off, skipped); widget/notification snapshots only on todo content change (750 ms debounce, flushed on background); search warms once per repo; todo parse cache; board, detail, editor, wiki, knowledge, dashboard and analytics paint from memory and skip unchanged reloads; pager window 3; no per-row animation past 30 rows; quick menu reads storage on first use; filter inputs defer the list filter; UI-memory keys persist 250 ms after the gesture; release builds log errors only.
+- Touches `packages/core` (tasks 6–8), so the console version is bumped to 0.1.116. Skips and deviations: `apps/mobile/docs/perf/plan.md` section 6.
+
+## 2026-12-06 — Mobile: perf round 3, implementation plan (docs only)
+
+- `apps/mobile/docs/perf/plan.md`: round-2 designs challenged against the code and the installed libraries (`createFile` without the awaited PUT would break the console's ideas rollback, so it becomes opt-in; adopting the PUT commit as last head and omitting `baseContent` dropped; core content channel reduced to a mobile-side filter; `freezeOnBlur` found off; `parseTodos` timed at 1.5 ms per 200 todos on V8). 19 ordered tasks in 3 waves with files, change, tests, acceptance check and model, plus an out-of-scope list. Tasks 6–8 touch `packages/core` (one console version bump). No code changes.
+
+## 2026-12-06 — Mobile: perf analysis round 2 (docs only)
+
+- `apps/mobile/docs/perf/round2.md`: round-1 findings verified against the code (none dropped; #7, #9, #14, #17, #19, #23, #27, #29, #30 overstated, several line references corrected), 22 new findings in core store internals, cold start, storage backend and signal fan-out, grouped into 7 themes with fix design, data-loss risk and a test or proxy for each. Library defaults could not be checked (`node_modules` not installed). No code changes.
+
+## 2026-12-06 — Mobile: perf analysis round 1 (docs only)
+
+- `apps/mobile/docs/perf/round1.md`: static analysis of the save and navigation paths, 32 ranked findings with file:line and fix direction. Top causes: fixed 800 ms dismiss delay after capture, new-file save awaiting the GitHub PUT, undebounced widget snapshot on every `openFiles` change, global `syncRevision` reloading every mounted screen, no cached first paint on most screens, unvirtualized unmemoized lists. No code changes.
 
 ## 2026-12-04 — Quick due presets: +2 / +4 / +12 weeks
 

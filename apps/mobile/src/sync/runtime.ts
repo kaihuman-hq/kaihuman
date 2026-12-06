@@ -174,3 +174,5 @@ export function startSync(opts: {
 }
 
 setSyncActions({ refreshAll, notifyLocalWrite });
+// A GET per open delays every screen by a round trip; the sync runs reconcile files that fall behind.
+githubFileStore.revalidateOnOpen = 'when-stale';

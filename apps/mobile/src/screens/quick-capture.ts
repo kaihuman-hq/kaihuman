@@ -67,7 +67,7 @@ export const githubRepoFiles: RepoFiles = {
       githubFileStore.updateFileContent(path, content);
       await githubFileStore.flushPendingWrites();
     } else {
-      await githubFileStore.createFile(path, content);
+      await githubFileStore.createFile(path, content, { push: 'defer' });
     }
     syncActions().notifyLocalWrite();
   },

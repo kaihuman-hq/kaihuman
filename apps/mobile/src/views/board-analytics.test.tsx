@@ -1,9 +1,10 @@
 import { parseTodos } from '@kaihuman/formats';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { KanbanBoardController } from '../screens/kanban-board.js';
 import type { RepoFiles } from '../screens/quick-capture.js';
 import { TodoAnalyticsController } from '../screens/todo-analytics.js';
+import { syncRevision } from '../sync/status.js';
 import { KanbanView } from './kanban-view.js';
 import { TodoAnalyticsView } from './todo-analytics-view.js';
 
@@ -89,5 +90,39 @@ describe('TodoAnalyticsView', () => {
   it('shows an empty state without todos', async () => {
     render(<TodoAnalyticsView controller={new TodoAnalyticsController(files(''))} />);
     await waitFor(() => expect(screen.getByText('No todos yet')).toBeTruthy());
+  });
+
+  it('paints a second mount from the last load without the spinner', async () => {
+    const f = files('- [ ] a #x\n- [x] b #x\n');
+    const first = render(<TodoAnalyticsView controller={new TodoAnalyticsController(f)} />);
+    await waitFor(() => expect(screen.getByText('Completion')).toBeTruthy());
+    first.unmount();
+    render(<TodoAnalyticsView controller={new TodoAnalyticsController(f)} />);
+    expect(screen.queryByLabelText('Loading analytics')).toBeNull();
+    expect(screen.getByText('Completion')).toBeTruthy();
+  });
+
+  it('a sync revision with equal content does not re-render; changed content does', async () => {
+    const f = files('- [ ] a #x\n');
+    const controller = new TodoAnalyticsController(f);
+    const summary = vi.spyOn(controller, 'summary');
+    const load = vi.spyOn(controller, 'load');
+    render(<TodoAnalyticsView controller={controller} />);
+    await waitFor(() => expect(screen.getByText('Completion')).toBeTruthy());
+    const renders = summary.mock.calls.length;
+    await act(async () => {
+      syncRevision.value += 1;
+    });
+    await waitFor(() => expect(load).toHaveBeenCalledTimes(2));
+    await act(async () => {});
+    // The revision bump itself re-renders (the view reads it); the equal load adds nothing on top.
+    const equalCost = summary.mock.calls.length - renders;
+    const before = summary.mock.calls.length;
+    f.store.set(PATH, '- [ ] a #x\n- [x] b #x\n');
+    await act(async () => {
+      syncRevision.value += 1;
+    });
+    await waitFor(() => expect(screen.getByLabelText('#x, 2')).toBeTruthy());
+    expect(summary.mock.calls.length - before).toBeGreaterThan(equalCost);
   });
 });

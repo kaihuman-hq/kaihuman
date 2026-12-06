@@ -272,6 +272,7 @@ describe('WidgetBridge', () => {
     expect(create).toHaveBeenCalledWith(
       '.kh/inbox.todos.md',
       expect.stringContaining('- [ ] first'),
+      { push: 'defer' },
     );
   });
 
@@ -542,5 +543,66 @@ describe('WidgetBridge completeness (background launch)', () => {
     const open = vi.spyOn(githubFileStore, 'openFile').mockResolvedValue(undefined);
     await new WidgetBridge(new InMemorySharedContainer()).load();
     expect(open).toHaveBeenCalledWith('.kh/inbox.todos.md');
+  });
+});
+
+describe('WidgetBridge change watching', () => {
+  const paths = Array.from({ length: 50 }, (_, i) => `.kh/f${i}.todos.md`);
+  const openAll = (content: string, sha: string) => {
+    githubFileStore.openFiles.value = Object.fromEntries(
+      paths.map((p) => [p, { content: `${content}\n- [ ] ${p}\n`, sha }]),
+    );
+  };
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    configureCoreStorage(new MobileStorageAdapter());
+    githubProfileStore.currentRepo.value = repo;
+    githubFileStore.loadedRepo.value = repo.full_name;
+    githubFileStore.dirtyFiles.value = new Set();
+    githubFileStore.tree.value = paths.map((p) => blob(p, 's'));
+    githubFileStore.openFiles.value = {};
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
+
+  it('writes once for 50 files opened together, ignores a sha-only change, debounces an edit', async () => {
+    const container = new InMemorySharedContainer();
+    const bridge = new WidgetBridge(container);
+    const stop = bridge.start();
+    await vi.advanceTimersByTimeAsync(750);
+    const baseline = container.reloads;
+
+    openAll('# a', 's1');
+    // The first complete snapshot is not debounced.
+    await vi.advanceTimersByTimeAsync(0);
+    expect(container.reloads).toBe(baseline + 1);
+
+    openAll('# a', 's2');
+    await vi.advanceTimersByTimeAsync(2000);
+    expect(container.reloads).toBe(baseline + 1);
+
+    openAll('# b', 's3');
+    await vi.advanceTimersByTimeAsync(749);
+    expect(container.reloads).toBe(baseline + 1);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(container.reloads).toBe(baseline + 2);
+    stop();
+  });
+
+  it('flush writes a pending change before the debounce elapses', async () => {
+    const container = new InMemorySharedContainer();
+    const bridge = new WidgetBridge(container);
+    openAll('# a', 's1');
+    const stop = bridge.start();
+    await vi.advanceTimersByTimeAsync(0);
+    const before = container.reloads;
+    openAll('# b', 's2');
+    bridge.flush();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(container.reloads).toBe(before + 1);
+    stop();
   });
 });

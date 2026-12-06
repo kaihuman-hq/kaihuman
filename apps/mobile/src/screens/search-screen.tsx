@@ -7,6 +7,7 @@ import {
   clearRecentSearches,
   recentSearches,
   rememberSearch,
+  removeRecentSearch,
   searchIndex,
   useSearchIndex,
 } from '../search/store.js';
@@ -36,7 +37,11 @@ export function SearchScreen() {
   // biome-ignore lint/correctness/useExhaustiveDependencies: `version` signals a changed index
   const groups = useMemo(() => searchIndex.search(debounced), [debounced, version]);
 
-  const pickRecent = useCallback((recent: string) => setQuery(recent), []);
+  const pickRecent = useCallback((recent: string) => {
+    // Re-picking moves it to the top, like opening a result does.
+    rememberSearch(recent);
+    setQuery(recent);
+  }, []);
 
   const open = useCallback(
     (doc: SearchDoc) => {
@@ -58,6 +63,7 @@ export function SearchScreen() {
       onOpen={open}
       onPickRecent={pickRecent}
       onClearRecents={clearRecentSearches}
+      onRemoveRecent={removeRecentSearch}
       onSubmit={rememberSearch}
     />
   );

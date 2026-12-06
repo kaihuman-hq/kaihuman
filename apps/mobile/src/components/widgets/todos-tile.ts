@@ -9,7 +9,6 @@ import {
   localDate,
   type Milestone,
   migrateLegacyFormat,
-  parseTodos,
   removeMilestone,
   serializeTodos,
   setMilestone,
@@ -23,6 +22,7 @@ import {
   updateMilestone,
 } from '@kaihuman/formats';
 import { setDueOnData, setRepeatOnData } from '../../screens/todo-due.js';
+import { parseTodosCached } from '../../screens/todo-parse-cache.js';
 import type { TileResult } from './tile-controllers.js';
 
 const ok = (content: string): TileResult => ({ ok: true, content });
@@ -62,7 +62,7 @@ export interface TodosView {
 
 /** Done and rejected todos fade off the tile an hour after their last change (`Infinity`: never). */
 export const todosView = (content: string, now: Date, hideOlderThanMs = 3_600_000): TodosView => {
-  const data = parseTodos(content);
+  const data = parseTodosCached(content);
   const names = new Map(data.milestones.map((m) => [m.id, m.name]));
   const rows: TodoRow[] = [];
   let hiddenCount = 0;
@@ -124,7 +124,7 @@ const touch = (data: TodoData, index: number, now: Date): TodoData => ({
 
 /** Open todos (backlog or in progress) become done; done or rejected ones reopen. */
 export const toggleTodo = (content: string, index: number, now: Date): string => {
-  const data = parseTodos(content);
+  const data = parseTodosCached(content);
   const item = data.items[index];
   if (!item) return content;
   const next: TodoStatus = isOpen(item.status) ? 'done' : 'backlog';
@@ -138,7 +138,7 @@ export const setTodoStatusAt = (
   status: TodoStatus,
   now: Date,
 ): TileResult => {
-  const data = parseTodos(content);
+  const data = parseTodosCached(content);
   if (!data.items[index]) return fail('Task not found');
   return ok(serializeTodos(touch(setStatus(data, index, status), index, now)));
 };
@@ -160,7 +160,7 @@ export const addTodoTask = (
 ): TileResult => {
   const clean = text.trim();
   if (!clean) return fail('Enter a task');
-  const data = parseTodos(content);
+  const data = parseTodosCached(content);
   if (details.milestoneId && !data.milestones.some((m) => m.id === details.milestoneId)) {
     return fail('Unknown milestone');
   }
@@ -185,7 +185,7 @@ export const setTodoDueAt = (
   repeat?: TodoRepeat | null,
 ): TileResult => {
   try {
-    const dated = setDueOnData(parseTodos(content), index, due);
+    const dated = setDueOnData(parseTodosCached(content), index, due);
     const done =
       due && repeat !== undefined ? setRepeatOnData(dated, index, repeat ?? undefined) : dated;
     return ok(serializeTodos(done));
@@ -199,7 +199,7 @@ export const setTodoMilestoneAt = (
   index: number,
   milestoneId: string | undefined,
 ): TileResult => {
-  const data = parseTodos(content);
+  const data = parseTodosCached(content);
   if (!data.items[index]) return fail('Task not found');
   if (milestoneId && !data.milestones.some((m) => m.id === milestoneId)) {
     return fail('Unknown milestone');
@@ -227,7 +227,7 @@ export const addMilestoneTo = (
   const clean = name.trim();
   if (!clean) return fail('Enter a milestone name');
   if (!validDate(dueDate)) return fail('Use a date like 2026-12-31');
-  const data = parseTodos(content);
+  const data = parseTodosCached(content);
   const base = `${slug(clean) || 'ms'}-${now.getTime().toString(36).slice(-4)}`;
   let id = base;
   for (let n = 2; data.milestones.some((m) => m.id === id); n++) id = `${base}-${n}`;
@@ -240,7 +240,7 @@ export const editMilestone = (
   id: string,
   change: { name?: string; dueDate?: string | null },
 ): TileResult => {
-  const data = parseTodos(content);
+  const data = parseTodosCached(content);
   if (!data.milestones.some((m) => m.id === id)) return fail('Milestone not found');
   const update: Partial<Omit<Milestone, 'id'>> = {};
   if (change.name !== undefined) {
@@ -259,7 +259,7 @@ export const editMilestone = (
 
 /** Deleting a milestone also unassigns it from its tasks. */
 export const deleteMilestone = (content: string, id: string): TileResult => {
-  const data = parseTodos(content);
+  const data = parseTodosCached(content);
   if (!data.milestones.some((m) => m.id === id)) return fail('Milestone not found');
   return ok(serializeTodos(removeMilestone(data, id)));
 };
@@ -299,7 +299,7 @@ export const setTodoPromptAt = (
   text: string,
   refFile: string,
 ): TileResult => {
-  const data = parseTodos(content);
+  const data = parseTodosCached(content);
   if (!data.items[index]) return fail('Task not found');
   const lines = text.split('\n').filter((l) => l.trim());
   const ref = refFile.trim();
