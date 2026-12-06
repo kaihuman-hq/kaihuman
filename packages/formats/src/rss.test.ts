@@ -109,3 +109,19 @@ describe('parseFeedXml descriptions are plain text', () => {
     expect(Date.now() - start).toBeLessThan(1000);
   });
 });
+
+describe('parseFeedXml links are http(s) only', () => {
+  it('nulls javascript: and data: links and comments, keeps https', () => {
+    const { items } = parseFeedXml(
+      `<item><title>a</title><link>javascript:alert(1)</link><comments>data:text/html,x</comments></item>
+       <item><title>b</title><link>https://ok.example/b</link><comments>https://ok.example/c</comments></item>
+       <entry><title>c</title><link href="JaVaScRiPt:alert(1)"/></entry>`,
+    );
+    expect(items[0]).toMatchObject({ link: null, comments: null });
+    expect(items[1]).toMatchObject({
+      link: 'https://ok.example/b',
+      comments: 'https://ok.example/c',
+    });
+    expect(items[2]?.link).toBeNull();
+  });
+});

@@ -37,6 +37,7 @@ import {
   serializeReadItLater,
   serializeTimeTracking,
   type TimeTrackingData,
+  toSafeUrl,
 } from '@kaihuman/formats';
 
 import { feedStore } from '../../files/feed-store.js';
@@ -513,7 +514,7 @@ export const addReadLaterUrl = (
   if (config.items.some((i) => i.url === href)) return fail('That page is already on the list');
   const item: ReadItLaterItem = {
     id: `ril-${now.getTime()}`,
-    url: href,
+    url: toSafeUrl(href),
     name: name?.trim() || new URL(href).hostname,
     status: 'new',
     tags: [],

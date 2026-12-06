@@ -1,3 +1,5 @@
+import { type SafeUrl, toSafeUrl } from './safe-url.js';
+
 export interface RssFeedConfig {
   id: string;
   url: string;
@@ -13,12 +15,13 @@ export interface RssConfig {
 
 export interface RssItem {
   title: string;
-  link: string;
+  /** `null` when the feed gave no http(s) link; the title is then shown as text. */
+  link: SafeUrl | null;
   guid: string;
   description?: string;
   pubDate?: string;
   /** Link to the comments page. */
-  comments?: string;
+  comments?: SafeUrl | null;
 }
 
 export const DEFAULT_RSS_CONFIG: RssConfig = { feedOptions: [], readLater: [] };
@@ -185,12 +188,12 @@ export const parseFeedXml = (xml: string): { title: string; items: RssItem[] } =
     const link = linkOf(block);
     return {
       title: tagText(block, 'title') || 'No Title',
-      link,
+      link: toSafeUrl(link),
       guid: tagText(block, 'guid') || tagText(block, 'id') || link,
       description: toPlainText(tagText(block, 'description') || tagText(block, 'summary')),
       pubDate:
         tagText(block, 'pubDate') || tagText(block, 'updated') || tagText(block, 'published'),
-      comments: tagText(block, 'comments'),
+      comments: toSafeUrl(tagText(block, 'comments')),
     };
   });
   return { title: tagText(head, 'title'), items };

@@ -15,6 +15,7 @@ import {
   serializeRssConfig,
 } from './RssLogic';
 import { rssService } from './RssService';
+import { SafeLink } from './SafeLink';
 
 const logger = new Logger('RssWidget');
 
@@ -85,7 +86,7 @@ const RssWidgetInternal = ({
 
       return allItems
         .filter((item) => {
-          const id = item.guid || item.link;
+          const id = item.guid || item.link || item.title;
           // Use Service's helper which checks both Config AND Global Optimistic State
           return !rssService.isRead(id, allReadIds);
         })
@@ -117,7 +118,7 @@ const RssWidgetInternal = ({
     const { onChange, config } = latestProps.current;
     if (!onChange) return;
 
-    const idToMark = item.guid || item.link;
+    const idToMark = item.guid || item.link || item.title;
     logger.info(`[handleRead] Marking: ${idToMark}`);
 
     // Global Optimistic Update (Persists across unmounts)
@@ -173,7 +174,7 @@ const RssWidgetInternal = ({
           <CompactList>
             {items.map((item, _idx) => (
               <RssItemRow
-                key={`${item.feedId}-${item.guid || item.link}`}
+                key={`${item.feedId}-${item.guid || item.link || item.title}`}
                 item={item}
                 onRead={handleRead}
                 onReadItLater={handleRil}
@@ -206,7 +207,7 @@ const RssWidgetInternal = ({
           >
             {items.map((item, _idx) => (
               <RssItemRow
-                key={`${item.feedId}-${item.guid || item.link}`}
+                key={`${item.feedId}-${item.guid || item.link || item.title}`}
                 item={item}
                 onRead={handleRead}
                 onReadItLater={handleRil}
@@ -261,17 +262,11 @@ const RssItemRow = memo(
       <div className="py-3 px-1 group hover:bg-white/5 transition-colors">
         <div className="flex flex-col gap-2 items-start">
           <div className="w-full">
-            <a
-              href={item.link}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="block"
-              onClick={(e) => e.stopPropagation()}
-            >
+            <SafeLink href={item.link} className="block">
               <MonoText className="font-bold text-[var(--los-fg)] hover:text-[var(--los-accent)] whitespace-normal break-words block">
                 {item.title}
               </MonoText>
-            </a>
+            </SafeLink>
             {mode === 'FOCUS' && item.description && (
               // Plain text from `parseFeedXml`; never markup.
               <div className="text-xs text-[var(--los-muted)] line-clamp-2 mt-1">
@@ -280,16 +275,13 @@ const RssItemRow = memo(
             )}
             <div className="flex gap-4 mt-2">
               {mode !== 'MOBILE_EXPANDED' && item.comments && (
-                <a
+                <SafeLink
                   href={item.comments}
-                  target="_blank"
-                  rel="noopener noreferrer"
                   className="flex items-center text-[10px] text-[var(--los-muted)] hover:text-[var(--los-fg)]"
-                  onClick={(e) => e.stopPropagation()}
                 >
                   <MessageSquare className="w-3 h-3 mr-1" />
                   Comments
-                </a>
+                </SafeLink>
               )}
               {mode !== 'MOBILE_EXPANDED' && (
                 <span className="text-[10px] text-[var(--los-muted)]">

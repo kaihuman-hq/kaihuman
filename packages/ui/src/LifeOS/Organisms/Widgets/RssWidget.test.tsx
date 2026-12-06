@@ -37,6 +37,29 @@ describe('RssWidget item description', () => {
   });
 });
 
+describe('RssWidget links', () => {
+  it('renders a javascript: link as text, not an anchor', async () => {
+    const xml = `<rss><channel><item><title>Bad</title><link>javascript:alert(1)</link><guid>b</guid>
+      <comments>javascript:alert(2)</comments></item>
+      <item><title>Good</title><link>https://ok.example/p</link><guid>g</guid></item></channel></rss>`;
+    rssService.feeds.value = {
+      [FEED_URL]: {
+        items: parseFeedXml(xml).items,
+        lastFetched: Date.now(),
+        loading: false,
+        error: null,
+      },
+    };
+    const content = JSON.stringify({ feedOptions: [{ id: 'f', url: FEED_URL, read: [] }] });
+    await act(() => render(<RssWidget content={content} mode="FOCUS" />, host));
+    expect(host.textContent).toContain('Bad');
+    expect(host.querySelector('a[href^="javascript" i]')).toBeNull();
+    const hrefs = [...host.querySelectorAll('a')].map((a) => a.getAttribute('href'));
+    expect(hrefs).toContain('https://ok.example/p');
+    expect(hrefs.some((h) => h?.toLowerCase().startsWith('javascript'))).toBe(false);
+  });
+});
+
 describe('fetchFeedXml size limit', () => {
   const body = (bytes: number) => new Response('a'.repeat(bytes));
   it('rejects a body over 2 MB', async () => {

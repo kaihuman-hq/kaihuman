@@ -3,6 +3,7 @@ import {
   mapsLink,
   nextTrip,
   parseTravel,
+  safeHref,
   sortTrips,
   type TravelDoc,
   type TravelStep,
@@ -147,8 +148,7 @@ export const linkClass =
 const fieldLabelClass = 'text-[10px] text-[var(--los-muted)] uppercase';
 
 // User-typed URLs become links; anything but http(s) (e.g. javascript:) is not linked.
-export const safeHref = (url?: string): string | undefined =>
-  url && /^https?:\/\//i.test(url.trim()) ? url.trim() : undefined;
+export { safeHref };
 
 export const Detail = ({ label, value }: { label: string; value?: string }) =>
   value ? (
