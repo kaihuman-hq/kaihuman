@@ -77,7 +77,11 @@ public class KaihumanSharedModule: Module {
         throw Exception(name: "InvalidSharedFile", description: "Not a shared file name: \(name)")
       }
       guard let url = self.containerURL?.appendingPathComponent(name) else { return }
-      try content.write(to: url, atomically: true, encoding: .utf8)
+      // Widgets and Spotlight read these files while the device may be locked, so use "until first
+      // unlock" rather than "complete": "complete" would make them unreadable on a locked device.
+      try Data(content.utf8).write(
+        to: url, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication]
+      )
     }
 
     Function("reloadWidgets") {
