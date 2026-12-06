@@ -4,6 +4,7 @@
  */
 
 import { newShareToken } from '@kaihuman/formats/share';
+import type { AuthUser } from './auth.js';
 import {
   discardPending,
   findFile,
@@ -109,9 +110,10 @@ function readMeta(headers: Headers): UploadMeta | string {
 export async function uploadFile(
   request: Request,
   env: Env,
-  userId: number,
+  user: AuthUser,
   deps: Deps,
 ): Promise<Response> {
+  const userId = user.id;
   const meta = readMeta(request.headers);
   if (typeof meta === 'string') return error(meta, 400);
 
@@ -156,6 +158,7 @@ export async function uploadFile(
       size: body.byteLength,
       created_at: created,
       expires_at: meta.expires,
+      github_login: user.login,
     },
     {
       today,

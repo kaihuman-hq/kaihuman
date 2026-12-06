@@ -17,6 +17,8 @@ export interface FileRow {
   created_at: string;
   expires_at: string | null;
   revoked_at: string | null;
+  /** The sender's GitHub login as GitHub reported it at upload; '' only before this column existed. */
+  github_login: string;
 }
 
 /** A files row as stored; `pending` rows are reserved but their object is not in R2 yet. */
@@ -32,7 +34,7 @@ export interface EventRow {
   client: 'browser' | 'bot' | 'other';
 }
 
-export interface FileListRow extends Omit<FileRow, 'user_id'> {
+export interface FileListRow extends Omit<FileRow, 'user_id' | 'github_login'> {
   downloads: number;
 }
 
@@ -40,7 +42,7 @@ export const SQL = {
   // One statement checks quota and rate and inserts, so concurrent uploads cannot all pass a
   // check made before any of them wrote. Expired files do not count toward the quota.
   reserveFile:
-    'INSERT INTO files (token, user_id, label, business, kind, size, created_at, expires_at, pending) SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, 1 WHERE (SELECT COALESCE(SUM(size), 0) FROM files WHERE user_id = ?2 AND revoked_at IS NULL AND (expires_at IS NULL OR expires_at >= ?9)) + ?6 <= ?10 AND (SELECT COUNT(*) FROM files WHERE user_id = ?2 AND created_at > ?11) < ?12',
+    'INSERT INTO files (token, user_id, label, business, kind, size, created_at, expires_at, github_login, pending) SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?13, 1 WHERE (SELECT COALESCE(SUM(size), 0) FROM files WHERE user_id = ?2 AND revoked_at IS NULL AND (expires_at IS NULL OR expires_at >= ?9)) + ?6 <= ?10 AND (SELECT COUNT(*) FROM files WHERE user_id = ?2 AND created_at > ?11) < ?12',
   markStored: 'UPDATE files SET pending = 0 WHERE token = ?1',
   discardPending: 'DELETE FROM files WHERE token = ?1 AND pending = 1',
   usedBytes:
@@ -56,7 +58,7 @@ export const SQL = {
   revokeFile:
     'UPDATE files SET revoked_at = COALESCE(revoked_at, ?3) WHERE token = ?1 AND user_id = ?2',
   findFile:
-    'SELECT token, user_id, label, business, kind, size, created_at, expires_at, revoked_at FROM files WHERE token = ?1 AND pending = 0',
+    'SELECT token, user_id, label, business, kind, size, created_at, expires_at, revoked_at, github_login FROM files WHERE token = ?1 AND pending = 0',
   insertEvent: 'INSERT INTO events (id, token, user_id, at, client) VALUES (?1, ?2, ?3, ?4, ?5)',
   // Joined on the owner too, so an event can only ever be listed with its owner's file.
   listEvents:
@@ -107,6 +109,7 @@ export async function reserveFile(
       limits.quotaBytes,
       limits.sinceIso,
       limits.uploadsPerHour,
+      file.github_login,
     )
     .run();
   return meta.changes > 0;

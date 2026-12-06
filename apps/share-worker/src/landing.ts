@@ -135,8 +135,13 @@ function linkPage(file: FileRow, token: string, abuseEmail: string, nonce: strin
   const label = escapeHtml(file.label);
   const business = escapeHtml(file.business);
   const abuse = escapeHtml(`mailto:${abuseEmail}?subject=Abuse%20report%20${token}`);
-  const body = `<h1>${label}</h1>
-<p>${business} shared ${label} with you.</p>
+  // The sender controls the file name and business name; only the login comes from GitHub.
+  const headline = file.github_login
+    ? `@${escapeHtml(file.github_login)} shared a file with you`
+    : 'A file was shared with you';
+  const body = `<h1>${headline}</h1>
+<p>${label}</p>
+<p class="small">Name given by the sender — not verified: <strong>${business}</strong></p>
 <button id="download" type="button">Download</button>
 <noscript><p>Downloading needs JavaScript: the file is decrypted in your browser.</p></noscript>
 <p id="status" role="status" aria-live="polite"></p>

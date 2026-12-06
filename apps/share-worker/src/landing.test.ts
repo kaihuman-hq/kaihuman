@@ -37,15 +37,39 @@ describe('GET /d/:token', () => {
     expect(response.status).toBe(200);
     expect(response.headers.get('Content-Type')).toBe('text/html; charset=utf-8');
     expect(text).toContain('<title>&lt;i&gt;x&lt;/i&gt; — shared via kaihuman</title>');
-    expect(text).toContain(
-      'Tom &amp; &quot;Jerry&quot; &lt;Co&gt; shared &lt;i&gt;x&lt;/i&gt; with you.',
-    );
+    expect(text).toContain('Tom &amp; &quot;Jerry&quot; &lt;Co&gt;');
     expect(text).not.toContain('<i>x</i>');
     expect(text).not.toContain('<Co>');
     expect(text).toMatch(/<button id="download" type="button">Download<\/button>/);
     expect(text).toContain(
       `<a href="mailto:abuse@kaihuman.com?subject=Abuse%20report%20${TOKEN}">Report abuse</a>`,
     );
+  });
+
+  it('names the verified GitHub login and labels the business name as unverified', async () => {
+    const world = makeWorld();
+    world.seedFile({
+      token: TOKEN,
+      user_id: 101,
+      github_login: 'octo-cat',
+      business: '<script>alert(1)</script>',
+    });
+
+    const { text } = await page(world);
+
+    expect(text).toContain('<h1>@octo-cat shared a file with you</h1>');
+    expect(text).toContain('Name given by the sender — not verified');
+    expect(text).toContain('&lt;script&gt;alert(1)&lt;/script&gt;');
+    expect(text).not.toContain('<script>alert(1)');
+    expect(text.indexOf('@octo-cat')).toBeLessThan(text.indexOf('not verified'));
+    expect(text).toContain(`Abuse%20report%20${TOKEN}`);
+  });
+
+  it('does not vouch for anyone when the row has no login', async () => {
+    const world = makeWorld();
+    world.seedFile({ token: TOKEN, user_id: 101, github_login: '' });
+    const { text } = await page(world);
+    expect(text).toContain('<h1>A file was shared with you</h1>');
   });
 
   it('inlines decryptShareBlob in a nonce script allowed by a strict CSP', async () => {

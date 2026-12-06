@@ -109,6 +109,7 @@ export function makeWorld() {
       expires_at: null,
       revoked_at: null,
       pending: false,
+      github_login: 'alice',
       ...row,
     };
     db.tables.files.push(file);

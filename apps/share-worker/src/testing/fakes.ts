@@ -59,7 +59,13 @@ const handlers: Record<string, Handler> = {
       string,
       string | null,
     ];
-    const [today, quota, since, perHour] = p.slice(8) as [string, number, string, number];
+    const [today, quota, since, perHour, github_login] = p.slice(8) as [
+      string,
+      number,
+      string,
+      number,
+      string,
+    ];
     if (t.files.some((f) => f.token === token)) {
       throw new Error('UNIQUE constraint failed: files.token');
     }
@@ -77,6 +83,7 @@ const handlers: Record<string, Handler> = {
       created_at,
       expires_at,
       revoked_at: null,
+      github_login,
       pending: true,
     });
     return { results: [], changes: 1 };

@@ -21,7 +21,9 @@ function gitHub(status: number, body: unknown = {}) {
 
 const ours = (id: number) => gitHub(200, { token: 'redacted', user: { id, login: 'octo' } });
 
-async function errorOf(result: { id: number } | Response): Promise<[number, string]> {
+async function errorOf(
+  result: { id: number; login: string } | Response,
+): Promise<[number, string]> {
   expect(result).toBeInstanceOf(Response);
   const response = result as Response;
   return [response.status, ((await response.json()) as { error: string }).error];
@@ -34,7 +36,10 @@ describe('authUser', () => {
     const token = fake('abc');
     const fetchMock = ours(42);
 
-    expect(await authUser(request(`Bearer ${token}`), env, fetchMock)).toEqual({ id: 42 });
+    expect(await authUser(request(`Bearer ${token}`), env, fetchMock)).toEqual({
+      id: 42,
+      login: 'octo',
+    });
 
     const [url, init] = fetchMock.mock.calls[0] ?? [];
     expect(String(url)).toBe(CHECK_URL);
@@ -70,7 +75,10 @@ describe('authUser', () => {
 
   it('accepts the ghu_ prefix of GitHub App user tokens', async () => {
     const token = `ghu_${'y'.repeat(36)}`;
-    expect(await authUser(request(`Bearer ${token}`), env, ours(5))).toEqual({ id: 5 });
+    expect(await authUser(request(`Bearer ${token}`), env, ours(5))).toEqual({
+      id: 5,
+      login: 'octo',
+    });
   });
 
   it.each([
@@ -100,6 +108,15 @@ describe('authUser', () => {
     );
   });
 
+  it('refuses an answer without a plausible login', async () => {
+    const bearer = `Bearer ${fake('l')}`;
+    for (const user of [{ id: 1 }, { id: 1, login: '' }, { id: 1, login: '<b>x</b>' }]) {
+      clearAuthCache();
+      const answer = await authUser(request(bearer), env, gitHub(200, { user }));
+      expect((await errorOf(answer))[0]).toBe(502);
+    }
+  });
+
   it('caches a user for 60 seconds, so a revoked token dies quickly', async () => {
     let now = 1_000_000;
     const fetchMock = ours(7);
@@ -108,7 +125,10 @@ describe('authUser', () => {
 
     await authUser(request(bearer), env, fetchMock, clock);
     now += 60_000 - 1;
-    expect(await authUser(request(bearer), env, fetchMock, clock)).toEqual({ id: 7 });
+    expect(await authUser(request(bearer), env, fetchMock, clock)).toEqual({
+      id: 7,
+      login: 'octo',
+    });
     expect(fetchMock).toHaveBeenCalledTimes(1);
 
     now += 1;

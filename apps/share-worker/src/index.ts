@@ -9,7 +9,7 @@
  */
 
 import { deleteAccount } from './account.js';
-import { authUser } from './auth.js';
+import { type AuthUser, authUser } from './auth.js';
 import { corsHeaders, preflight } from './cors.js';
 import { downloadBlob } from './download.js';
 import type { Deps, Env } from './env.js';
@@ -24,26 +24,26 @@ export type { Env } from './env.js';
 const FILE_PATH = /^\/api\/files\/([A-Za-z0-9_-]{22})$/;
 const LINK_PATH = /^\/d\/([A-Za-z0-9_-]{22})(\/blob)?$/;
 
-type Handler = (userId: number) => Promise<Response>;
+type Handler = (user: AuthUser) => Promise<Response>;
 
 /** The handler for an `/api/*` request, a 404/405 response, before any auth. */
 function route(request: Request, env: Env, deps: Deps, path: string): Handler | Response {
   if (path === '/api/files') {
-    if (request.method === 'POST') return (id) => uploadFile(request, env, id, deps);
-    if (request.method === 'GET') return (id) => listOwnFiles(env, id, deps);
+    if (request.method === 'POST') return (user) => uploadFile(request, env, user, deps);
+    if (request.method === 'GET') return (user) => listOwnFiles(env, user.id, deps);
     return methodNotAllowed('GET, POST');
   }
   const token = FILE_PATH.exec(path)?.[1];
   if (token) {
-    if (request.method === 'DELETE') return (id) => revokeOwnFile(env, id, token, deps);
+    if (request.method === 'DELETE') return (user) => revokeOwnFile(env, user.id, token, deps);
     return methodNotAllowed('DELETE');
   }
   if (path === '/api/events') {
-    if (request.method === 'GET') return (id) => listOwnEvents(request, env, id);
+    if (request.method === 'GET') return (user) => listOwnEvents(request, env, user.id);
     return methodNotAllowed('GET');
   }
   if (path === '/api/account') {
-    if (request.method === 'DELETE') return (id) => deleteAccount(env, id);
+    if (request.method === 'DELETE') return (user) => deleteAccount(env, user.id);
     return methodNotAllowed('DELETE');
   }
   return notFound();
@@ -70,7 +70,7 @@ async function api(request: Request, env: Env, deps: Deps, path: string): Promis
   if (handler instanceof Response) return handler;
   const user = await authUser(request, env, deps.fetch, deps.now);
   if (user instanceof Response) return user;
-  return failSafe(() => handler(user.id));
+  return failSafe(() => handler(user));
 }
 
 async function failSafe(run: () => Promise<Response>): Promise<Response> {

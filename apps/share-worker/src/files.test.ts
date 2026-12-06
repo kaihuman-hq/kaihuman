@@ -56,6 +56,7 @@ function seed(
     expires_at: null,
     revoked_at: null,
     pending: false,
+    github_login: 'seed',
     ...row,
   });
 }
@@ -240,6 +241,13 @@ describe('POST /api/files', () => {
     expect((await list(world, 'gho_bob')).used).toBe(QUOTA);
   });
 
+  it('stores the GitHub login GitHub verified, not anything the client sends', async () => {
+    const world = makeWorld();
+    const response = await world.upload(100, { headers: { 'X-KH-Login': 'mallory' } });
+    await created(response);
+    expect(world.db.tables.files.map((f) => f.github_login)).toEqual(['alice']);
+  });
+
   it('accepts at most the hourly limit when uploads arrive at once', async () => {
     const world = makeWorld();
     world.db.latency = 1;
@@ -381,7 +389,7 @@ describe('POST /api/files', () => {
       keys: [...world.files.objects.keys()],
     });
     expect(stored).not.toContain('gho_alice');
-    expect(stored).not.toContain('alice');
+    // The login `alice` is stored on purpose (E3: the landing page names the sender).
   });
 });
 
