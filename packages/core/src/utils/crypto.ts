@@ -9,8 +9,6 @@ const LEGACY_ITERATIONS = 100_000;
 const KH2_MIN_ITERATIONS = 100_000;
 const KH2_MAX_ITERATIONS = 5_000_000;
 const KH2_KDF = 'pbkdf2-sha256';
-// OWASP 2023 guidance for PBKDF2-HMAC-SHA256.
-const KH2_WRITE_ITERATIONS = 600_000;
 const HEX = /^(?:[0-9a-f]{2})+$/i;
 
 interface Envelope {
@@ -73,8 +71,9 @@ function hexToBuffer(hexString: string): Uint8Array {
 }
 
 /**
- * Encrypts a plain text string using a password (NFC-normalised).
- * Returns base64 of `kh2:pbkdf2-sha256:<iterations>:<salt hex>:<iv hex>:<ciphertext hex>`.
+ * Encrypts a plain text string using a password.
+ * Returns a hex string representation of the form:
+ * `salt:iv:ciphertext`
  */
 export async function encrypt(text: string, password: string): Promise<string> {
   const enc = new TextEncoder();
@@ -83,7 +82,7 @@ export async function encrypt(text: string, password: string): Promise<string> {
   const salt = window.crypto.getRandomValues(new Uint8Array(16));
   const iv = window.crypto.getRandomValues(new Uint8Array(12));
 
-  const key = await deriveKey(password.normalize('NFC'), salt, KH2_WRITE_ITERATIONS);
+  const key = await deriveKey(password, salt);
 
   const cipherBuffer = await window.crypto.subtle.encrypt(
     {
@@ -98,7 +97,7 @@ export async function encrypt(text: string, password: string): Promise<string> {
   const ivHex = bufferToHex(iv.buffer);
   const cipherHex = bufferToHex(cipherBuffer);
 
-  const rawHex = `kh2:${KH2_KDF}:${KH2_WRITE_ITERATIONS}:${saltHex}:${ivHex}:${cipherHex}`;
+  const rawHex = `${saltHex}:${ivHex}:${cipherHex}`;
 
   // Base64 encode the string to prevent transmission truncation or formatting issues
   // in GitHub text files / JSON stringification.
