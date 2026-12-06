@@ -19,6 +19,13 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+describe('sync runtime', () => {
+  it("opens cached files without a GET while their sha matches the tree ('when-stale')", async () => {
+    await import('./runtime.js');
+    expect(githubFileStore.revalidateOnOpen).toBe('when-stale');
+  });
+});
+
 describe('startSync', () => {
   it('syncs right after sign-in, without a manual refresh', async () => {
     // Regression: after login nothing synced until the user pressed sync.
