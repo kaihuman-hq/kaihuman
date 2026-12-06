@@ -3,3 +3,4 @@
 GITHUB_CLIENT_ID=
 GITHUB_CLIENT_SECRET=
 APP_URL=http://localhost:4300
+PUBLIC_ORIGIN=http://localhost:8787

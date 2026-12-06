@@ -4,25 +4,50 @@ A Cloudflare Worker that runs the GitHub sign-in for the kaihuman console. GitHu
 client secret to turn the one-time code into an access token, and the secret cannot live in the
 browser. This worker holds the secret and does that one exchange.
 
-The worker has no KV, D1, R2 or other storage binding, and it does not log the token. The token
-exists only in the request that hands it to the browser. The whole worker is
+The worker has no KV, D1, R2 or other storage binding, and it does not log a token. A token
+exists only in the request that hands it to the client. The whole worker is
 [`src/index.ts`](src/index.ts).
 
 ## Flow
 
-1. The console sends the browser to `GET /login` (`VITE_GH_LOGIN`).
+The client starts the login with a PKCE challenge (RFC 7636, S256). The worker passes it to GitHub
+and later passes GitHub's one-time code back to the client unchanged. Only the client that holds
+the verifier can turn that code into a token, so a code that leaks from the redirect (another app
+on the `kaihuman://` scheme, a crafted link, a log) is useless. The worker needs no storage for
+this: GitHub keeps the challenge.
+
+1. The client creates a random verifier, keeps it, and sends the browser to
+   `GET /login?code_challenge=<base64url(SHA-256(verifier))>` (`VITE_GH_LOGIN`; add
+   `client=mobile` for the native app).
 2. The worker sets a short-lived state cookie and redirects to GitHub's authorize page with
-   `scope=repo` and `redirect_uri=<worker origin>/callback`.
+   `scope=repo`, `redirect_uri=<PUBLIC_ORIGIN>/callback`, the challenge and
+   `code_challenge_method=S256`. The state is marked `:pkce` (and `:mobile`).
 3. GitHub redirects back to `GET /callback?code=…&state=…`. The worker checks the state against
-   the cookie, exchanges the code with GitHub, and redirects to `APP_URL/?access_token=…`.
-4. The console reads `access_token` from the URL, stores it on the device and removes it from the
-   address bar.
+   the cookie and redirects to `APP_URL/?code=…` (mobile: `kaihuman://auth/callback?code=…`). It
+   does not call GitHub, and this redirect never carries a token.
+4. The client sends `POST /token {"code": "…", "code_verifier": "…"}`. The worker exchanges code
+   and verifier at GitHub and answers with the token fields as JSON (`Cache-Control: no-store`).
+
+**Legacy flow** (clients that send no `code_challenge`; removed by task B5 in
+`doc/security/plan.md`): at step 3 the worker exchanges the code itself and redirects to
+`APP_URL/?access_token=…`. This is the only response that puts a token in a URL.
 
 | Path | Result |
 | --- | --- |
-| `GET /login` | 302 to GitHub, sets the `kh_oauth_state` cookie (10 minutes) |
-| `GET /callback` | 302 to `APP_URL/?access_token=…`; 400 for a missing code, a state mismatch or an error from GitHub; 502 if GitHub refuses the code |
-| anything else | 404 (405 for methods other than `GET`) |
+| `GET /login` | 302 to GitHub, sets the `__Host-kh_oauth_state` cookie (10 minutes); 400 for a malformed `code_challenge` (43 base64url characters) |
+| `GET /callback` | PKCE: 302 to the app with `?code=…`. Legacy: 302 to `APP_URL/?access_token=…`, 502 if GitHub refuses the code. 400 for a missing code, a state mismatch or an error from GitHub |
+| `POST /token` | `{"code", "code_verifier"}` → token fields as JSON; 400 for malformed input or a code/verifier GitHub refuses; 502 if GitHub is unavailable |
+| `OPTIONS /token` | CORS preflight; only the origin of `APP_URL` is allowed (no credentials) |
+| `POST /refresh` | `{"refresh_token"}` → new token pair as JSON; 401 if GitHub rejects the refresh token |
+| anything else | 404 (405 for other methods) |
+
+Every response has `X-Content-Type-Options: nosniff`. `POST` bodies over 4 KB get 413. Error
+texts are fixed; the worker does not echo GitHub's error strings.
+
+**Owner check (task B0 in `doc/security/plan.md`).** The PKCE design relies on GitHub rejecting
+an exchange with a missing or wrong verifier, and a reused code, for codes issued with a
+challenge. This has not been exercised against GitHub yet. Run B0 with a throwaway OAuth App
+before relying on it.
 
 ## Configuration
 
@@ -31,9 +56,11 @@ exists only in the request that hands it to the browser. The whole worker is
 | `GITHUB_CLIENT_ID` | secret | Client ID of the GitHub OAuth app |
 | `GITHUB_CLIENT_SECRET` | secret | Client secret of the GitHub OAuth app |
 | `APP_URL` | var in `wrangler.jsonc` | Where the console runs: `https://app.kaihuman.com` |
+| `PUBLIC_ORIGIN` | var in `wrangler.jsonc` | Where the worker runs: `https://auth.kaihuman.com`. `redirect_uri` is built from it, never from the request host |
 
-The worker is served at `auth.kaihuman.com` (`routes` in `wrangler.jsonc`). To use another
-host, change the route there and the callback URL of the OAuth app.
+The worker is served only at `auth.kaihuman.com` (`routes` in `wrangler.jsonc`; `workers_dev`
+and `preview_urls` are off). To use another host, change the route and `PUBLIC_ORIGIN` there and
+the callback URL of the OAuth app.
 
 ## Set up production
 
@@ -86,7 +113,8 @@ service once the console uses this worker.
 1. Create a second GitHub OAuth app for development with the callback URL
    `http://localhost:8787/callback`.
 2. Copy `.dev.vars.example` to `.dev.vars` and fill in that app's client ID and secret.
-   `.dev.vars` is git-ignored.
+   `.dev.vars` is git-ignored. It also sets `APP_URL` and `PUBLIC_ORIGIN` to the local
+   addresses.
 3. Start the worker and the console:
 
    ```sh
