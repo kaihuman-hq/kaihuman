@@ -4,8 +4,13 @@
   "main": "src/index.ts",
   "compatibility_date": "2026-10-01",
   "routes": [{ "pattern": "docs.kaihuman.com", "custom_domain": true }],
+  // Only the custom domain serves the worker: no *.workers.dev URL and no preview URLs.
+  "workers_dev": false,
+  "preview_urls": false,
   // Daily sweep of expired, long-revoked and unfinished files (src/sweep.ts).
   "triggers": { "crons": ["17 3 * * *"] },
+  // The owner creates the database and pastes its id here (plan M-7). It is deliberately not
+  // invented in the repository: deploys fail until the placeholder is replaced.
   "d1_databases": [
     {
       "binding": "DB",
