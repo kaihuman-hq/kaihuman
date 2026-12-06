@@ -10,7 +10,11 @@ import { setAppIntelligence } from '../intelligence/app-model.js';
 import { startSmartCaptureDrain } from '../intelligence/drain.js';
 import { nativeIntelligence } from '../intelligence/native.js';
 import { githubCaptureFiles, saveCapture } from '../intelligence/save-capture.js';
-import { rescheduleNotifications, startNotifications } from '../notifications/index.js';
+import {
+  flushNotifications,
+  rescheduleNotifications,
+  startNotifications,
+} from '../notifications/index.js';
 import { QuickCaptureController } from '../screens/quick-capture.js';
 import { refreshSearchIndex, searchIndex } from '../search/shared-index.js';
 import { startSpotlightSync } from '../spotlight/sync.js';
@@ -73,6 +77,11 @@ export function bootstrap(): () => void {
   // the app to the foreground makes it readable again.
   const unlockSub = AppState.addEventListener('change', (state) => {
     if (state === 'active') void stopToken.retry();
+    // The widget must be current before iOS suspends the app, debounce or not.
+    if (state === 'inactive' || state === 'background') {
+      bridge.flush();
+      flushNotifications();
+    }
   });
   const refresher = createTokenRefresher({
     endpoint: refreshEndpointFor(authGateway()),

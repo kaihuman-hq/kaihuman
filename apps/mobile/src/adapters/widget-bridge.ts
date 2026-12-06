@@ -15,8 +15,8 @@ import {
   serializeTimeTracking,
   toggleStartStop,
 } from '@kaihuman/formats';
-import { effect } from '@preact/signals';
 import { githubRepoFiles } from '../screens/quick-capture.js';
+import { type ContentWatcher, watchContent } from '../sync/content-change.js';
 import { repoReady } from '../sync/repo-ready.js';
 import { focusFilter, refreshFocusFilter } from './focus-filter.js';
 
@@ -57,6 +57,15 @@ const isExtraPath = (path: string): boolean =>
       path.endsWith('.timetracking.csv') ||
       path.endsWith('.events.csv'))) ||
   (path.startsWith(`${IDEAS_FOLDER}/`) && path.endsWith('.md'));
+
+/** Paths whose content the snapshot (and the notification plan) is built from. */
+export const snapshotPaths = (tree: { type: string; path: string }[]): string[] =>
+  tree
+    .filter((t) => t.type === 'blob' && (isTodoPath(t.path) || isExtraPath(t.path)))
+    .map((t) => t.path);
+
+/** Raw saves and screen opens fire the signals in bursts; one snapshot per burst is enough. */
+export const SNAPSHOT_DEBOUNCE_MS = 750;
 
 export const currentSnapshot = (filter = focusFilter.peek()) => {
   const repo = githubProfileStore.currentRepo.value;
@@ -114,17 +123,28 @@ const isMutation = (m: unknown): m is PendingWidgetMutation => {
 export class WidgetBridge {
   private lastWritten = '';
   private queue: Promise<unknown> = Promise.resolve();
+  private watcher: ContentWatcher | null = null;
 
   constructor(private readonly container: SharedContainer) {}
 
-  /** Subscribe to file/repo changes. Returns an unsubscribe function. */
+  /** Subscribe to content/repo changes. Returns an unsubscribe function. */
   start(): () => void {
-    return effect(() => {
-      // Read the signals here so the effect tracks them; sync() reads the same values.
-      githubFileStore.openFiles.value;
-      githubProfileStore.currentRepo.value;
-      void this.sync();
+    this.watcher?.stop();
+    const watcher = watchContent(snapshotPaths, () => void this.sync(), {
+      delayMs: SNAPSHOT_DEBOUNCE_MS,
+      // The first complete snapshot must not wait: a background launch may be suspended soon.
+      immediate: () => this.lastWritten === '' && snapshotComplete(),
     });
+    this.watcher = watcher;
+    return () => {
+      watcher.stop();
+      if (this.watcher === watcher) this.watcher = null;
+    };
+  }
+
+  /** Writes a debounced snapshot now, before iOS suspends the app. */
+  flush(): void {
+    this.watcher?.flush();
   }
 
   /**
