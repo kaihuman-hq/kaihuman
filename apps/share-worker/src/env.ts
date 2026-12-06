@@ -45,6 +45,10 @@ export interface Env {
   MAX_BYTES: string;
   UPLOADS_PER_HOUR: string;
   ABUSE_EMAIL: string;
+  /** Client id of the kaihuman OAuth app, set as a secret like the auth-worker's. */
+  GITHUB_CLIENT_ID: string;
+  /** Secret; with the client id, authenticates GitHub's check-token call. */
+  GITHUB_CLIENT_SECRET: string;
 }
 
 /** What a request needs from the outside world; tests replace both. */
@@ -52,6 +56,8 @@ export interface Deps {
   fetch: typeof fetch;
   /** Milliseconds since the epoch. */
   now: () => number;
+  /** Work that must not delay the response, such as recording a download. */
+  ctx: { waitUntil(promise: Promise<unknown>): void };
 }
 
 /** The R2 key of a file: per user, so one user's prefix never holds another's object. */

@@ -48,16 +48,41 @@ export const isoWeekLabel = (d: Date): string => {
   return `${date.getUTCFullYear()}-W${String(week).padStart(2, '0')}`;
 };
 
+// The screen builds a controller per mount; keeping the last load per file source lets the next
+// mount paint it at once and revalidate behind.
+const lastLoaded = new WeakMap<RepoFiles, LoadedTodoFile[]>();
+
+const sameLoaded = (a: readonly LoadedTodoFile[], b: readonly LoadedTodoFile[]) =>
+  a.length === b.length &&
+  a.every((f, i) => {
+    const g = b[i] as LoadedTodoFile;
+    return (
+      f.path === g.path && (f.data === g.data || JSON.stringify(f.data) === JSON.stringify(g.data))
+    );
+  });
+
 export class TodoAnalyticsController {
-  private loaded: LoadedTodoFile[] = [];
+  private loaded: LoadedTodoFile[];
 
   constructor(
     private readonly files: RepoFiles = githubRepoFiles,
     private readonly clock: () => Date = () => new Date(),
-  ) {}
+  ) {
+    this.loaded = lastLoaded.get(files) ?? [];
+  }
 
-  async load(): Promise<void> {
-    this.loaded = await loadTodoFiles(this.files);
+  /** True when something was loaded before (this mount or an earlier one), so the first paint needs no spinner. */
+  get hasLoaded(): boolean {
+    return lastLoaded.has(this.files);
+  }
+
+  /** Resolves true when the todos differ from what was held, so callers re-render only then. */
+  async load(): Promise<boolean> {
+    const next = await loadTodoFiles(this.files);
+    const changed = !sameLoaded(this.loaded, next);
+    if (changed) this.loaded = next;
+    lastLoaded.set(this.files, this.loaded);
+    return changed;
   }
 
   private get items() {

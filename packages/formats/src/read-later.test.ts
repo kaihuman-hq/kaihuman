@@ -55,3 +55,28 @@ describe('read it later', () => {
     expect(() => markReadItLaterRead('{ broken', 'a')).toThrow('not valid JSON');
   });
 });
+
+describe('read it later links', () => {
+  const file = (url: unknown) =>
+    JSON.stringify({ items: [{ id: 'x', url, name: 'X', status: 'new', tags: [], createdAt: 1 }] });
+
+  it('keeps an entry with a javascript: link but unlinks it', () => {
+    const config = parseReadItLater(file('javascript:alert(1)'));
+    expect(config.items).toHaveLength(1);
+    expect(config.items[0]).toMatchObject({ id: 'x', name: 'X', url: null });
+  });
+
+  it('unlinks a missing or non-string url and keeps an https one', () => {
+    expect(parseReadItLater(file(undefined)).items[0]?.url).toBeNull();
+    expect(parseReadItLater(file(42)).items[0]?.url).toBeNull();
+    expect(parseReadItLater(file('https://ok.example/a')).items[0]?.url).toBe(
+      'https://ok.example/a',
+    );
+  });
+
+  it('refuses to save a non-http(s) page', () => {
+    expect(() => addReadLaterEntry('', { url: 'javascript:alert(1)', title: 'x' }, 'i')).toThrow(
+      'http(s)',
+    );
+  });
+});

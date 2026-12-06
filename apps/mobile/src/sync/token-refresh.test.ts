@@ -1,6 +1,11 @@
 import type { AuthSession } from '@kaihuman/core';
 import { describe, expect, it, vi } from 'vitest';
-import { createTokenRefresher, REFRESH_MARGIN_MS, refreshEndpointFor } from './token-refresh.js';
+import {
+  createTokenRefresher,
+  logoutEndpointFor,
+  REFRESH_MARGIN_MS,
+  refreshEndpointFor,
+} from './token-refresh.js';
 
 const NOW = 1_700_000_000_000;
 
@@ -36,6 +41,12 @@ describe('createTokenRefresher', () => {
   it('derives the endpoint from the login URL', () => {
     expect(refreshEndpointFor('https://auth.kaihuman.com/login')).toBe(
       'https://auth.kaihuman.com/refresh',
+    );
+  });
+
+  it('derives the logout endpoint from the login URL', () => {
+    expect(logoutEndpointFor('https://auth.kaihuman.com/login')).toBe(
+      'https://auth.kaihuman.com/logout',
     );
   });
 

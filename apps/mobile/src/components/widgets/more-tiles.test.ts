@@ -1,3 +1,4 @@
+import { toSafeUrl } from '@kaihuman/formats';
 import { describe, expect, it } from 'vitest';
 import {
   addRssFeedUrl,
@@ -26,8 +27,18 @@ const snapshot: FeedSnapshot = {
     fetchedAt: 1,
     loading: false,
     items: [
-      { title: 'One', link: 'https://a.test/1', guid: 'g1', pubDate: '2026-11-01T00:00:00Z' },
-      { title: 'Two', link: 'https://a.test/2', guid: 'g2', pubDate: '2026-11-05T00:00:00Z' },
+      {
+        title: 'One',
+        link: toSafeUrl('https://a.test/1'),
+        guid: 'g1',
+        pubDate: '2026-11-01T00:00:00Z',
+      },
+      {
+        title: 'Two',
+        link: toSafeUrl('https://a.test/2'),
+        guid: 'g2',
+        pubDate: '2026-11-05T00:00:00Z',
+      },
     ],
   },
   'https://b.test/rss': { items: [], fetchedAt: 1, loading: false, error: 'HTTP 500' },
@@ -45,7 +56,7 @@ describe('rss', () => {
   it('caps items at 50 and tolerates missing snapshots', () => {
     const items = Array.from({ length: 60 }, (_, i) => ({
       title: `t${i}`,
-      link: `https://a.test/${i}`,
+      link: toSafeUrl(`https://a.test/${i}`),
       guid: `g${i}`,
     }));
     const v = rssView(

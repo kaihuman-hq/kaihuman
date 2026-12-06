@@ -4,11 +4,14 @@
  */
 
 import { newShareToken } from '@kaihuman/formats/share';
+import type { AuthUser } from './auth.js';
 import {
+  discardPending,
   findFile,
-  insertFile,
   type Kind,
   listFiles,
+  markStored,
+  reserveFile,
   revokeFile,
   uploadsSince,
   usedBytes,
@@ -25,6 +28,9 @@ import {
   withinRate,
 } from './limits.js';
 import { empty, error, json, notFound } from './respond.js';
+
+/** Today as `YYYY-MM-DD` in UTC; a file expired once the end of its `expires_at` day has passed. */
+const utcDay = (nowMs: number): string => new Date(nowMs).toISOString().slice(0, 10);
 
 const NOT_ENCRYPTED = 'The upload is not an encrypted file.';
 
@@ -104,9 +110,10 @@ function readMeta(headers: Headers): UploadMeta | string {
 export async function uploadFile(
   request: Request,
   env: Env,
-  userId: number,
+  user: AuthUser,
   deps: Deps,
 ): Promise<Response> {
+  const userId = user.id;
   const meta = readMeta(request.headers);
   if (typeof meta === 'string') return error(meta, 400);
 
@@ -121,11 +128,13 @@ export async function uploadFile(
 
   const now = deps.now();
   const since = new Date(now - RATE_WINDOW_MS).toISOString();
+  const today = utcDay(now);
+  // Early refusal, so a client over its limits does not make the worker read the body. Parallel
+  // uploads can all pass it; the binding check is the single statement in `reserveFile`.
   if (!withinRate(await uploadsSince(env.DB, userId, since), limits)) {
     return error(TOO_MANY_UPLOADS, 429);
   }
-  // Two parallel uploads can both pass this check; the overshoot is at most one file.
-  if (!fitsQuota(await usedBytes(env.DB, userId), declared, limits)) {
+  if (!fitsQuota(await usedBytes(env.DB, userId, today), declared, limits)) {
     return error(quotaReached(limits), 413);
   }
 
@@ -138,9 +147,9 @@ export async function uploadFile(
   const token = newShareToken();
   const created = new Date(now).toISOString();
   const key = objectKey(userId, token);
-  await env.FILES.put(key, body);
-  try {
-    await insertFile(env.DB, {
+  const reserved = await reserveFile(
+    env.DB,
+    {
       token,
       user_id: userId,
       label: meta.label,
@@ -149,18 +158,41 @@ export async function uploadFile(
       size: body.byteLength,
       created_at: created,
       expires_at: meta.expires,
-    });
+      github_login: user.login,
+    },
+    {
+      today,
+      quotaBytes: limits.quotaBytes,
+      sinceIso: since,
+      uploadsPerHour: limits.uploadsPerHour,
+    },
+  );
+  if (!reserved) {
+    // Another upload won the race: say which limit it was.
+    if (!withinRate(await uploadsSince(env.DB, userId, since), limits)) {
+      return error(TOO_MANY_UPLOADS, 429);
+    }
+    return error(quotaReached(limits), 413);
+  }
+  try {
+    await env.FILES.put(key, body);
+    await markStored(env.DB, token);
   } catch (cause) {
-    // No row means no link: do not leave an object nobody can revoke.
-    await env.FILES.delete(key);
+    // A pending row nobody can use must not keep counting toward the quota; best effort, the
+    // daily sweep removes whatever this misses.
+    await env.FILES.delete(key).catch(() => {});
+    await discardPending(env.DB, token).catch(() => {});
     throw cause;
   }
 
   return json({ token, size: body.byteLength, created, expires: meta.expires }, 201);
 }
 
-export async function listOwnFiles(env: Env, userId: number): Promise<Response> {
-  const [rows, used] = await Promise.all([listFiles(env.DB, userId), usedBytes(env.DB, userId)]);
+export async function listOwnFiles(env: Env, userId: number, deps: Deps): Promise<Response> {
+  const [rows, used] = await Promise.all([
+    listFiles(env.DB, userId),
+    usedBytes(env.DB, userId, utcDay(deps.now())),
+  ]);
   return json({
     files: rows.map((row) => ({
       token: row.token,

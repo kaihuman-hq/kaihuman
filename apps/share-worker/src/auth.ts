@@ -1,23 +1,38 @@
 /**
  * Identifies the caller by their GitHub token. The token is sent only to GitHub, never logged
  * or stored; the cache holds its SHA-256 so a memory dump does not reveal it.
+ *
+ * GitHub's check-token endpoint answers only for tokens issued to our OAuth app, so a token
+ * harvested by some other app is refused. Personal access tokens are refused too.
  */
 
 import type { Env } from './env.js';
 import { error } from './respond.js';
 
-const CACHE_MS = 5 * 60_000;
+// Short, so a token the user revoked on GitHub stops working within a minute.
+const CACHE_MS = 60_000;
 const REJECTED_MS = 60_000;
 const CACHE_LIMIT = 1000;
 const SIGN_IN_AGAIN = 'Sign in to kaihuman again.';
 const GITHUB_DOWN = 'GitHub is not reachable.';
+// GitHub login syntax: alphanumerics and single hyphens, at most 39 characters.
+const LOGIN_SHAPE = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/;
+// OAuth user tokens (`gho_`) and GitHub App user tokens (`ghu_`). Checked before any network
+// call so a random bearer cannot make the worker send requests to GitHub.
+const TOKEN_SHAPE = /^gh[ou]_[A-Za-z0-9_]{20,255}$/;
+
+export interface AuthUser {
+  id: number;
+  /** The login GitHub reports for the token; safe to show, it matches GitHub's login syntax. */
+  login: string;
+}
 
 interface Entry<T> {
   value: T;
   until: number;
 }
 
-const users = new Map<string, Entry<number>>();
+const users = new Map<string, Entry<AuthUser>>();
 // Tokens GitHub refused, so a client retrying a garbage bearer does not reach GitHub each time.
 const rejected = new Map<string, Entry<true>>();
 
@@ -59,40 +74,51 @@ function lookup<T>(cache: Map<string, Entry<T>>, key: string, now: number): T | 
 
 export async function authUser(
   request: Request,
-  _env: Env,
+  env: Env,
   fetchImpl: typeof fetch = fetch,
   now: () => number = Date.now,
-): Promise<{ id: number } | Response> {
+): Promise<AuthUser | Response> {
   const token = bearer(request);
-  if (!token) return error(SIGN_IN_AGAIN, 401);
+  if (!token || !TOKEN_SHAPE.test(token)) return error(SIGN_IN_AGAIN, 401);
 
   const key = await sha256(token);
-  const cachedId = lookup(users, key, now());
-  if (cachedId !== undefined) return { id: cachedId };
+  const cached = lookup(users, key, now());
+  if (cached !== undefined) return cached;
   if (lookup(rejected, key, now())) return error(SIGN_IN_AGAIN, 401);
 
   let response: Response;
   try {
-    response = await fetchImpl('https://api.github.com/user', {
+    const clientId = encodeURIComponent(env.GITHUB_CLIENT_ID);
+    response = await fetchImpl(`https://api.github.com/applications/${clientId}/token`, {
+      method: 'POST',
       headers: {
-        Authorization: `Bearer ${token}`,
+        Authorization: `Basic ${btoa(`${env.GITHUB_CLIENT_ID}:${env.GITHUB_CLIENT_SECRET}`)}`,
         Accept: 'application/vnd.github+json',
+        'Content-Type': 'application/json',
         'User-Agent': 'kaihuman-share',
       },
+      body: JSON.stringify({ access_token: token }),
     });
   } catch {
     return error(GITHUB_DOWN, 502);
   }
-  if (response.status === 401) {
+  // 404: not a live token of our app. 422: GitHub rejected the token value.
+  if (response.status === 404 || response.status === 422) {
     remember(rejected, key, true as const, now(), REJECTED_MS);
     return error(SIGN_IN_AGAIN, 401);
   }
   if (!response.ok) return error(GITHUB_DOWN, 502);
 
-  const body = (await response.json().catch(() => null)) as { id?: unknown } | null;
-  const id = body?.id;
+  const body = (await response.json().catch(() => null)) as {
+    user?: { id?: unknown; login?: unknown };
+  } | null;
+  const id = body?.user?.id;
+  const login = body?.user?.login;
   if (typeof id !== 'number' || !Number.isSafeInteger(id)) return error(GITHUB_DOWN, 502);
+  // The login is shown to recipients, so only the shape GitHub itself allows gets through.
+  if (typeof login !== 'string' || !LOGIN_SHAPE.test(login)) return error(GITHUB_DOWN, 502);
 
-  remember(users, key, id, now(), CACHE_MS);
-  return { id };
+  const user = { id, login };
+  remember(users, key, user, now(), CACHE_MS);
+  return user;
 }

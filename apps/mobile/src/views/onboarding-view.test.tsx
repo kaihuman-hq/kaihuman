@@ -4,6 +4,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { RepoSelectorController } from '../screens/repo-selector-screen.js';
 import { OnboardingView } from './onboarding-view.js';
 
+vi.mock('expo-constants', () => ({ default: { expoConfig: null } }));
+
 const repo = (name: string, priv = false, pushed = '2026-01-01T00:00:00Z') =>
   ({
     id: name.length,

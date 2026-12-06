@@ -284,7 +284,11 @@ export function FileEditorView({
 }) {
   const theme = useTheme();
   const { colors, spacing, shape } = theme;
-  const [state, setState] = useState<FileEditorState>({ status: 'closed' });
+  // A cached copy paints in the first render; the load below only swaps it when it differs.
+  const [state, setState] = useState<FileEditorState>(
+    () => controller.peek(path) ?? { status: 'closed' },
+  );
+  const shown = useRef(state);
   const [error, setError] = useState<string | null>(null);
   const [passphrase, setPassphrase] = useState('');
   const [saved, setSaved] = useState(false);
@@ -300,10 +304,29 @@ export function FileEditorView({
   const latest = useRef<string | null>(null);
   const keyboardVisible = useKeyboardVisible();
 
+  const show = (s: FileEditorState) => {
+    shown.current = s;
+    setState(s);
+  };
+
   const opened = (s: FileEditorState) => {
+    const prev = shown.current;
+    // Same text as on screen (a revalidation that found nothing new, or a dirty buffer that
+    // `open` kept): no re-render, and the undo history and typed text stay as they are.
+    if (
+      s.status === 'open' &&
+      prev.status === 'open' &&
+      prev.path === s.path &&
+      prev.content === s.content &&
+      prev.dirty === s.dirty &&
+      prev.encrypted === s.encrypted
+    ) {
+      latest.current = s.content;
+      return;
+    }
     history.reset();
     latest.current = s.status === 'open' ? s.content : null;
-    setState(s);
+    show(s);
   };
 
   // Declared before the load effect so its cleanup runs first: pending edits are flushed
@@ -331,7 +354,7 @@ export function FileEditorView({
     return () => controller.close();
   }, [controller, path, attempt]);
 
-  const sync = () => setState(controller.state);
+  const sync = () => show(controller.state);
 
   // A sync can bring a newer copy; re-read unless local edits are pending.
   const rev = useSyncRevision();

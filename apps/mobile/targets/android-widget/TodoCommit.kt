@@ -1,9 +1,16 @@
 package com.kaihuman.app
 
 import android.content.Context
+import android.security.keystore.KeyGenParameterSpec
+import android.security.keystore.KeyProperties
 import android.util.Base64
 import java.net.HttpURLConnection
 import java.net.URL
+import java.security.KeyStore
+import javax.crypto.Cipher
+import javax.crypto.KeyGenerator
+import javax.crypto.SecretKey
+import javax.crypto.spec.GCMParameterSpec
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
@@ -61,6 +68,61 @@ object TodoMarkdown {
         }
         return null
     }
+}
+
+/**
+ * AES-GCM wrapper for the GitHub token the widgets read. The key lives in the Android Keystore and
+ * never leaves it; only `iv:ciphertext` (Base64) goes into SharedPreferences. There is no
+ * plaintext fallback: when the Keystore fails, the token is dropped and the widget stays signed out.
+ * KaihumanSharedModule.kt (kaihuman-shared) writes it with a copy of this code; a test keeps them in step.
+ */
+object WidgetTokenVault {
+  private const val KEYSTORE = "AndroidKeyStore"
+  private const val ALIAS = "kaihuman_widget_token"
+  private const val TRANSFORMATION = "AES/GCM/NoPadding"
+  const val STORED_KEY = "github-token-enc"
+
+  private fun key(): SecretKey {
+    val store = KeyStore.getInstance(KEYSTORE).apply { load(null) }
+    (store.getKey(ALIAS, null) as? SecretKey)?.let { return it }
+    val generator = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, KEYSTORE)
+    generator.init(
+      KeyGenParameterSpec.Builder(ALIAS, KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT)
+        .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
+        .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
+        .setKeySize(256)
+        .build(),
+    )
+    return generator.generateKey()
+  }
+
+  fun encrypt(plain: String): String? = try {
+    val cipher = Cipher.getInstance(TRANSFORMATION)
+    cipher.init(Cipher.ENCRYPT_MODE, key())
+    val sealed = cipher.doFinal(plain.toByteArray(Charsets.UTF_8))
+    Base64.encodeToString(cipher.iv, Base64.NO_WRAP) + ":" + Base64.encodeToString(sealed, Base64.NO_WRAP)
+  } catch (e: Exception) {
+    null
+  }
+
+  /** Null when no token is stored or it cannot be decrypted (for example after a Keystore reset). */
+  fun read(context: Context): String? {
+    val stored = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).getString(STORED_KEY, null)
+    return if (stored == null) null else decrypt(stored)
+  }
+
+  fun decrypt(stored: String): String? = try {
+    val parts = stored.split(":")
+    if (parts.size != 2) {
+      null
+    } else {
+      val cipher = Cipher.getInstance(TRANSFORMATION)
+      cipher.init(Cipher.DECRYPT_MODE, key(), GCMParameterSpec(128, Base64.decode(parts[0], Base64.NO_WRAP)))
+      String(cipher.doFinal(Base64.decode(parts[1], Base64.NO_WRAP)), Charsets.UTF_8)
+    }
+  } catch (e: Exception) {
+    null
+  }
 }
 
 /** Optimistic local edit, GitHub write, and queueing for the app when the write fails. */
@@ -129,8 +191,7 @@ object TodoCommit {
         WidgetStore.save(context, next)
         updateAllWidgets(context)
 
-        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        val token = prefs.getString(GITHUB_TOKEN_KEY, null)
+        val token = WidgetTokenVault.read(context)
         val message = if (target == null) "widget: complete todo" else "widget: move todo to $target"
         val newSha = withContext(Dispatchers.IO) {
             if (token == null) null else pushToGitHub(snapshot, item.filePath, updated, file.sha, token, message)

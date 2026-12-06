@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import type { SearchDoc, SearchKind } from './documents.js';
-import { highlight, parseRecentSearches, searchDocs, withRecentSearch } from './search.js';
+import {
+  highlight,
+  parseRecentSearches,
+  searchDocs,
+  withoutRecentSearch,
+  withRecentSearch,
+} from './search.js';
 
 let n = 0;
 const doc = (kind: SearchKind, title: string, extra: Partial<SearchDoc> = {}): SearchDoc => ({
@@ -169,5 +175,12 @@ describe('recent searches', () => {
     expect(parseRecentSearches('nope')).toEqual([]);
     expect(parseRecentSearches(null)).toEqual([]);
     expect(parseRecentSearches('["a",3,""]')).toEqual(['a']);
+  });
+});
+
+describe('withoutRecentSearch', () => {
+  it('removes one entry regardless of case and leaves the rest in order', () => {
+    expect(withoutRecentSearch(['a', 'Beta', 'c'], ' beta ')).toEqual(['a', 'c']);
+    expect(withoutRecentSearch(['a'], 'zzz')).toEqual(['a']);
   });
 });

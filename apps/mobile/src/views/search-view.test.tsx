@@ -1,5 +1,5 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { Keyboard } from 'react-native';
+import { AccessibilityInfo, Keyboard, Platform } from 'react-native';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { PLUS_LIFT } from '../navigation/app-tab-bar.js';
 import type { SearchDoc } from '../search/documents.js';
@@ -58,15 +58,18 @@ const props = (over: Partial<SearchViewProps> = {}): SearchViewProps => ({
   onOpen: vi.fn(),
   onPickRecent: vi.fn(),
   onClearRecents: vi.fn(),
+  onRemoveRecent: vi.fn(),
   onSubmit: vi.fn(),
   ...over,
 });
 
 const scrollTo = vi.fn();
+let scrollProps: Record<string, any> = {};
 vi.mock('react-native', async (orig) => {
   const rn = await orig<typeof import('react-native')>();
   const React = await import('react');
   const ScrollView = React.forwardRef<unknown, Record<string, unknown>>((p, ref) => {
+    scrollProps = p;
     React.useImperativeHandle(ref, () => ({ scrollTo }));
     return React.createElement(rn.ScrollView, p);
   });
@@ -129,15 +132,92 @@ describe('SearchView', () => {
     expect(screen.queryByLabelText('Clear search')).toBeNull();
   });
 
-  it('scrolls back to the top when the query changes', () => {
+  const scrolled = (y: number) =>
+    act(() => scrollProps.onScroll({ nativeEvent: { contentOffset: { y } } }));
+  const dragged = () => act(() => scrollProps.onScrollBeginDrag());
+
+  it('does not scroll on mount, which would hide the first row under a large title', () => {
     scrollTo.mockClear();
+    render(<SearchView {...props({ query: '', groups: [], recents: ['a'] })} />);
+    expect(scrollTo).not.toHaveBeenCalled();
+  });
+
+  it('keeps the scroll position when the query changes before any drag', () => {
     const { rerender } = render(<SearchView {...props({ query: 'f' })} />);
     scrollTo.mockClear();
     rerender(<SearchView {...props({ query: 'fi' })} />);
-    expect(scrollTo).toHaveBeenCalledWith({ y: 0, animated: false });
+    expect(scrollTo).not.toHaveBeenCalled();
+  });
+
+  it('scrolls back to the native resting offset once the user has dragged, then not again', () => {
+    const { rerender } = render(<SearchView {...props({ query: 'f' })} />);
+    scrolled(-96);
+    dragged();
+    scrolled(300);
     scrollTo.mockClear();
     rerender(<SearchView {...props({ query: 'fi' })} />);
+    expect(scrollTo).toHaveBeenCalledWith({ y: -96, animated: false });
+    scrollTo.mockClear();
+    rerender(<SearchView {...props({ query: 'fix' })} />);
     expect(scrollTo).not.toHaveBeenCalled();
+    rerender(<SearchView {...props({ query: 'fix' })} />);
+    expect(scrollTo).not.toHaveBeenCalled();
+  });
+
+  it('turns off the scroll view keyboard inset because the pill is docked by the view', () => {
+    const ios = vi.spyOn(Platform, 'OS', 'get').mockReturnValue('ios');
+    render(<SearchView {...props()} />);
+    expect(scrollProps.automaticallyAdjustKeyboardInsets).toBe(false);
+    ios.mockRestore();
+  });
+
+  it('shows Cancel only while the field is focused and it clears and dismisses', () => {
+    const onQueryChange = vi.fn();
+    const dismiss = vi.spyOn(Keyboard, 'dismiss').mockImplementation(() => {});
+    render(<SearchView {...props({ onQueryChange })} />);
+    const input = screen.getByLabelText('Search');
+    act(() => input.blur());
+    expect(screen.queryByLabelText('Cancel')).toBeNull();
+    act(() => input.focus());
+    fireEvent.click(screen.getByLabelText('Cancel'));
+    expect(onQueryChange).toHaveBeenCalledWith('');
+    expect(dismiss).toHaveBeenCalled();
+    expect(document.activeElement).not.toBe(input);
+    dismiss.mockRestore();
+  });
+
+  it('removes one recent search with its own button', () => {
+    const onRemoveRecent = vi.fn();
+    const onPickRecent = vi.fn();
+    render(
+      <SearchView
+        {...props({
+          query: '',
+          groups: [],
+          recents: ['alpha', 'beta'],
+          onRemoveRecent,
+          onPickRecent,
+        })}
+      />,
+    );
+    fireEvent.click(screen.getByLabelText('Remove beta'));
+    expect(onRemoveRecent).toHaveBeenCalledWith('beta');
+    expect(onPickRecent).not.toHaveBeenCalled();
+    expect(screen.getByLabelText('Clear recent searches')).toBeTruthy();
+  });
+
+  it('announces the result count when results change for a non-empty query', () => {
+    const announce = vi
+      .spyOn(AccessibilityInfo, 'announceForAccessibility')
+      .mockImplementation(() => {});
+    const { rerender } = render(<SearchView {...props()} />);
+    expect(announce).toHaveBeenLastCalledWith('13 results');
+    rerender(<SearchView {...props({ query: 'zzz', groups: [] })} />);
+    expect(announce).toHaveBeenLastCalledWith('No results');
+    announce.mockClear();
+    rerender(<SearchView {...props({ query: '', groups: [], recents: ['a'] })} />);
+    expect(announce).not.toHaveBeenCalled();
+    announce.mockRestore();
   });
 
   it('renders grouped results with counted headers', () => {

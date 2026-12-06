@@ -82,7 +82,7 @@ export interface CaptureHeaderState {
   submit: () => void;
 }
 
-const DISMISS_DELAY_MS = 800;
+const DISMISS_DELAY_MS = 300;
 
 export function QuickCaptureView({
   controller,

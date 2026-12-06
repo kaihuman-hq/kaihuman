@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Text as RNText, ScrollView, View } from 'react-native';
 import {
   type WikiScreenController,
@@ -144,20 +144,25 @@ export function WikiPageView({
   const router = useRouter();
   const { colors, spacing } = useTheme();
   const [, setRev] = useState(0);
-  const [loaded, setLoaded] = useState(false);
+  const [loaded, setLoaded] = useState(() => {
+    controller.loadCached();
+    return controller.page(path) !== undefined;
+  });
   const rev = useSyncRevision();
   useFocusRefresh();
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
+    let changed = true;
     try {
       setError(null);
-      await controller.load();
+      changed = (await controller.load()) !== 'same';
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {
       setLoaded(true);
-      setRev((n) => n + 1);
+      // An unchanged reload must not re-render the screen.
+      if (changed) setRev((n) => n + 1);
     }
   }, [controller]);
 
@@ -167,10 +172,16 @@ export function WikiPageView({
   }, [load, rev]);
 
   const page = controller.page(path);
+  const pagesRevision = controller.revision;
+  // Parsing the markdown is the costly part; links resolve against every page, so the page set
+  // is a dependency alongside this page's own text.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `pagesRevision` stands for the page set
+  const body = useMemo(
+    () => (page ? withoutTitleHeading(page.title, wikiBlocks(controller.render(path))) : null),
+    [controller, path, page, pagesRevision],
+  );
   // The header shows the same title as the page body, which prefers the H1's capitalisation.
-  const pageTitle = page
-    ? withoutTitleHeading(page.title, wikiBlocks(controller.render(path))).title
-    : undefined;
+  const pageTitle = body?.title;
   useEffect(() => {
     if (pageTitle) onTitle?.(pageTitle);
   }, [pageTitle, onTitle]);
@@ -194,7 +205,7 @@ export function WikiPageView({
     );
   }
 
-  const { title, blocks } = withoutTitleHeading(page.title, wikiBlocks(controller.render(path)));
+  const { title, blocks } = body ?? { title: page.title, blocks: [] };
   const backlinks = controller.backlinks(path);
   return (
     <Screen>
@@ -237,7 +248,7 @@ export function WikiView({ controller }: { controller: WikiScreenController }) {
   const router = useRouter();
   const { colors, spacing } = theme;
   const [, setRev] = useState(0);
-  const [loaded, setLoaded] = useState(false);
+  const [loaded, setLoaded] = useState(() => controller.loadCached());
   const rev = useSyncRevision();
   useFocusRefresh();
   const [error, setError] = useState<string | null>(null);
@@ -245,14 +256,16 @@ export function WikiView({ controller }: { controller: WikiScreenController }) {
   const [tag, setTag] = useState<string | null>(null);
 
   const load = useCallback(async () => {
+    let changed = true;
     try {
       setError(null);
-      await controller.load();
+      changed = (await controller.load()) !== 'same';
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {
       setLoaded(true);
-      setRev((n) => n + 1);
+      // An unchanged reload must not re-render the screen.
+      if (changed) setRev((n) => n + 1);
     }
   }, [controller]);
 

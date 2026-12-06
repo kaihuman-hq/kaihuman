@@ -1,3 +1,5 @@
+import { type SafeUrl, toSafeUrl } from './safe-url.js';
+
 export interface RssFeedConfig {
   id: string;
   url: string;
@@ -13,12 +15,13 @@ export interface RssConfig {
 
 export interface RssItem {
   title: string;
-  link: string;
+  /** `null` when the feed gave no http(s) link; the title is then shown as text. */
+  link: SafeUrl | null;
   guid: string;
   description?: string;
   pubDate?: string;
   /** Link to the comments page. */
-  comments?: string;
+  comments?: SafeUrl | null;
 }
 
 export const DEFAULT_RSS_CONFIG: RssConfig = { feedOptions: [], readLater: [] };
@@ -127,21 +130,70 @@ const linkOf = (block: string): string => {
   return '';
 };
 
+/**
+ * Linear scan, not a regex: a lazy `[\s\S]*?` over unclosed `<item>` input backtracks
+ * quadratically. An open tag with no closing tag ends the scan, since no later one can close it.
+ */
+const itemBlocks = (xml: string): { start: number; body: string }[] => {
+  const lower = xml.toLowerCase();
+  const open = /<(item|entry)(?=[\s>])/gi;
+  const blocks: { start: number; body: string }[] = [];
+  let m = open.exec(xml);
+  while (m) {
+    const tagEnd = xml.indexOf('>', m.index);
+    if (tagEnd === -1) break;
+    const closeAt = lower.indexOf(`</${(m[1] ?? '').toLowerCase()}>`, tagEnd);
+    if (closeAt === -1) break;
+    blocks.push({ start: m.index, body: xml.slice(tagEnd + 1, closeAt) });
+    const next = closeAt + 1;
+    open.lastIndex = next;
+    m = open.exec(xml);
+  }
+  return blocks;
+};
+
+const stripTags = (text: string): string => {
+  let out = '';
+  let i = 0;
+  while (i < text.length) {
+    const lt = text.indexOf('<', i);
+    if (lt === -1) return out + text.slice(i);
+    out += text.slice(i, lt);
+    const gt = text.indexOf('>', lt);
+    if (gt === -1) return out; // a dangling `<` swallows the rest, as a browser would
+    i = gt + 1;
+  }
+  return out;
+};
+
+const DESCRIPTION_MAX = 500;
+
+/**
+ * Feed descriptions are rendered as text. Entity decoding can re-create markup (`&lt;img&gt;`,
+ * double-encoded input), so tags are stripped on both sides of a second decode and any `<` left
+ * over is dropped.
+ */
+export const toPlainText = (decoded: string): string =>
+  stripTags(decodeEntities(stripTags(decoded)))
+    .replace(/</g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, DESCRIPTION_MAX);
+
 export const parseFeedXml = (xml: string): { title: string; items: RssItem[] } => {
   if (!xml) return { title: '', items: [] };
-  const blocks = [...xml.matchAll(/<(item|entry)(?:\s[^>]*)?>([\s\S]*?)<\/\1>/gi)];
-  const head = blocks[0]?.index === undefined ? xml : xml.slice(0, blocks[0].index);
-  const items = blocks.map((m): RssItem => {
-    const block = m[2] ?? '';
+  const blocks = itemBlocks(xml);
+  const head = blocks[0] ? xml.slice(0, blocks[0].start) : xml;
+  const items = blocks.map(({ body: block }): RssItem => {
     const link = linkOf(block);
     return {
       title: tagText(block, 'title') || 'No Title',
-      link,
+      link: toSafeUrl(link),
       guid: tagText(block, 'guid') || tagText(block, 'id') || link,
-      description: tagText(block, 'description') || tagText(block, 'summary'),
+      description: toPlainText(tagText(block, 'description') || tagText(block, 'summary')),
       pubDate:
         tagText(block, 'pubDate') || tagText(block, 'updated') || tagText(block, 'published'),
-      comments: tagText(block, 'comments'),
+      comments: toSafeUrl(tagText(block, 'comments')),
     };
   });
   return { title: tagText(head, 'title'), items };

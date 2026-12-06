@@ -52,7 +52,7 @@ vi.mock('expo-secure-store', () => {
     return device.keychain;
   };
   return {
-    AFTER_FIRST_UNLOCK: 0,
+    AFTER_FIRST_UNLOCK_THIS_DEVICE_ONLY: 0,
     getItem: (k: string) => open().get(k) ?? null,
     setItem: (k: string, v: string) => void open().set(k, v),
     getItemAsync: async (k: string) => open().get(k) ?? null,
@@ -115,6 +115,8 @@ async function launch() {
     prompt: await import('../notifications/soft-prompt.js'),
     dashboards: await import('../screens/dashboards.js'),
     notifications: await import('../notifications/index.js'),
+    // UI memory is written 250 ms after the gesture; the app backgrounds before it is killed.
+    background: (await import('../sync/persistent-storage.js')).flushUiMemory,
   };
 }
 
@@ -157,6 +159,7 @@ describe('cold start', () => {
     first.dashboards.rememberDashboard('work');
     await first.notifications.updateNotificationSettings((s) => ({ ...s, enabled: true }));
     await flush();
+    first.background();
     first.stop();
 
     const next = await launch();
@@ -171,7 +174,8 @@ describe('cold start', () => {
     expect(next.prompt.reminderPromptShown()).toBe(true);
     expect(next.dashboards.lastDashboardId()).toBe('work');
     expect(next.notifications.notificationSettings.value.enabled).toBe(true);
-    expect(next.core.passwordStore.getPassword('secret.md')).toBe('pw');
+    // The Keychain cannot hold a non-extractable CryptoKey, so remembered passphrases stay in memory only.
+    expect(next.core.passwordStore.getPassword('secret.md')).toBeUndefined();
     expect(next.tokenSync.tokenHydrated.value).toBe(true);
     const session = {
       token: next.core.authStore.token.value,
@@ -188,6 +192,7 @@ describe('cold start', () => {
     first.core.githubProfileStore.currentRepo.value = repo as never;
     first.dashboards.rememberDashboard('work');
     await flush();
+    first.background();
     first.stop();
     // The crash: the main file is cut short while being rewritten.
     const whole = device.files.get('kv.json') ?? '';
@@ -208,12 +213,13 @@ describe('cold start', () => {
     // Regression: only access_token was kept, so the session ended once its 8 hours were up.
     const first = await launch();
     first.core.githubProfileStore.currentRepo.value = repo as never;
-    expect(
-      first.core.authStore.handleCallbackUrl(
-        'kaihuman://auth/callback?access_token=ghu_old&refresh_token=ghr_old&expires_in=60',
-      ),
-    ).toBe(true);
+    first.core.authStore.setSession({
+      accessToken: 'ghu_old',
+      refreshToken: 'ghr_old',
+      expiresIn: 60,
+    });
     await flush();
+    first.background();
     first.stop();
 
     const calls: string[] = [];
@@ -253,10 +259,13 @@ describe('cold start', () => {
     // read failed, the token read as "none" and the user found the login screen when opening it.
     const first = await launch();
     first.core.githubProfileStore.currentRepo.value = repo as never;
-    first.core.authStore.handleCallbackUrl(
-      'kaihuman://auth/callback?access_token=ghu_saved&refresh_token=ghr_saved&expires_in=28800',
-    );
+    first.core.authStore.setSession({
+      accessToken: 'ghu_saved',
+      refreshToken: 'ghr_saved',
+      expiresIn: 28800,
+    });
     await flush();
+    first.background();
     first.stop();
 
     device.locked = true;

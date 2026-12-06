@@ -9,6 +9,7 @@ import {
   nextTrip,
   parseTravel,
   STEP_FIELDS,
+  safeHref,
   serializeTravel,
   sortTrips,
   type TravelStep,
@@ -204,5 +205,4 @@ export const stepSummary = (step: TravelStep): string => {
 };
 
 /** User-typed URLs open only if http(s); anything else (e.g. javascript:) is not linked. */
-export const safeHref = (url?: string): string | undefined =>
-  url && /^https?:\/\//i.test(url.trim()) ? url.trim() : undefined;
+export { safeHref };

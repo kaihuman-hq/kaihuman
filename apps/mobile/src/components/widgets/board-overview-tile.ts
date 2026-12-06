@@ -5,9 +5,9 @@
 import {
   type BoardOverviewConfig,
   parseBoardOverviewConfig,
-  parseTodos,
   serializeBoardOverviewConfig,
 } from '@kaihuman/formats';
+import { parseTodosCached } from '../../screens/todo-parse-cache.js';
 
 const DAY_MS = 86_400_000;
 
@@ -62,7 +62,7 @@ export const boardOverviewView = (
   let overdueCount = 0;
 
   for (const file of files) {
-    for (const item of parseTodos(file.content).items) {
+    for (const item of parseTodosCached(file.content).items) {
       const created = item.createdAt ? Date.parse(item.createdAt) : Number.NaN;
       const createdMs = Number.isNaN(created) ? 0 : created;
       if (minAge > 0 && createdMs > 0 && nowMs - createdMs < minAge) continue;

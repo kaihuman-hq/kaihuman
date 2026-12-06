@@ -10,9 +10,10 @@ const expoConfig = (Constants as { expoConfig?: { ios?: { bundleIdentifier?: str
 
 /**
  * AFTER_FIRST_UNLOCK: the background sync task and a launch right after a reboot must read the
- * token while the screen is locked; the default (WHEN_UNLOCKED) fails there.
+ * token while the screen is locked; the default (WHEN_UNLOCKED) fails there. THIS_DEVICE_ONLY keeps
+ * the token out of backups and iCloud Keychain restores onto another device.
  */
 export const secureOptions: SecureStore.SecureStoreOptions = {
   keychainService: expoConfig?.ios?.bundleIdentifier ?? KEYCHAIN_SERVICE,
-  keychainAccessible: SecureStore.AFTER_FIRST_UNLOCK,
+  keychainAccessible: SecureStore.AFTER_FIRST_UNLOCK_THIS_DEVICE_ONLY,
 };

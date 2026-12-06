@@ -23,7 +23,12 @@ export default function Login() {
   const url = Linking.useURL();
 
   useEffect(() => {
-    if (url && controller.handleDeepLink(url)) router.replace('/');
+    // Android may deliver the callback here as well as to the auth session; the controller
+    // redeems it once and only for the sign-in it started.
+    if (!url) return;
+    void controller.handleDeepLink(url).then((signedIn) => {
+      if (signedIn) router.replace('/');
+    });
   }, [url, controller, router]);
 
   return (

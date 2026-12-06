@@ -41,13 +41,15 @@ export function TasksView({
   useFocusRefresh();
 
   const reload = useCallback(async () => {
+    let changed = true;
     try {
-      await controller.load();
+      // An unchanged reload must not re-render the list.
+      changed = (await controller.load()) === 'changed';
       setError(null);
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : String(err));
     }
-    setVersion((v) => v + 1);
+    if (changed) setVersion((v) => v + 1);
   }, [controller]);
 
   useEffect(() => controller.subscribe(() => setVersion((v) => v + 1)), [controller]);

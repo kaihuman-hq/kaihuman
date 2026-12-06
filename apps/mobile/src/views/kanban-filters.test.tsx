@@ -111,6 +111,19 @@ describe('KanbanView search, filters and streams', () => {
     expect(screen.getByText('pay rent')).toBeTruthy();
   });
 
+  it('keeps every typed character and filters by the full text', async () => {
+    render(<KanbanView controller={new KanbanBoardController(files())} />);
+    await waitFor(() => expect(screen.getByText('write docs')).toBeTruthy());
+    fireEvent.click(screen.getByTestId('board-filters-toggle'));
+    const input = screen.getByTestId('board-search') as HTMLInputElement;
+    for (const value of ['p', 'pa', 'pay', 'pay ', 'pay r']) {
+      fireEvent.change(input, { target: { value } });
+    }
+    expect(input.value).toBe('pay r');
+    await waitFor(() => expect(screen.queryByText('write docs')).toBeNull());
+    expect(screen.getByText('pay rent')).toBeTruthy();
+  });
+
   it('applies due filters from the bottom sheet and resets them', async () => {
     render(<KanbanView controller={new KanbanBoardController(files())} />);
     await waitFor(() => expect(screen.getByText('write docs')).toBeTruthy());

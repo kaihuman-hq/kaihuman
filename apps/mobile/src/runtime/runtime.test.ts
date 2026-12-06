@@ -31,9 +31,9 @@ describe('native container', () => {
   it('maps to module calls', async () => {
     const native = fakeNative();
     const c = createNativeContainer(native);
-    await c.write('a.json', '1');
-    expect(await c.read('a.json')).toBe('1');
-    expect(await c.read('missing')).toBeNull();
+    await c.write('widget-todos.json', '1');
+    expect(await c.read('widget-todos.json')).toBe('1');
+    expect(await c.read('focus-filter.json')).toBeNull();
     await c.reloadAllTimelines();
     expect(native.reloadWidgets).toHaveBeenCalled();
   });
@@ -178,14 +178,14 @@ describe('links', () => {
   it('kaihuman://demo enters demo mode once and opens the dashboard', () => {
     const nav = vi.fn();
     expect(routeToHref({ name: 'demo' })).toBe('/dashboard');
-    handleUrl('kaihuman://demo', nav);
+    handleUrl('kaihuman://demo', nav, 'link');
     expect(demoMode.value).toBe(true);
     expect(authStore.token.value).toBeTruthy();
     expect(nav).toHaveBeenCalledWith('/dashboard');
     const token = authStore.token.value;
     enterDemoOnce();
     expect(authStore.token.value).toBe(token);
-    handleUrl('kaihuman://demo/extra', nav);
+    handleUrl('kaihuman://demo/extra', nav, 'link');
     expect(nav).toHaveBeenCalledTimes(1);
     demoMode.value = false;
   });
@@ -202,7 +202,7 @@ describe('links', () => {
     expect(nav).toHaveBeenCalledWith('/quick-inbox');
   });
 
-  it('handles initial url, url events (auth callback) and foreground', async () => {
+  it('handles initial url, url events and foreground; a callback link never signs in', async () => {
     const nav = vi.fn();
     let onUrl: (u: string) => void = () => {};
     let onFg: () => void = () => {};
@@ -224,10 +224,10 @@ describe('links', () => {
     await flush();
     expect(nav).toHaveBeenCalledWith('/board');
     expect(nav).toHaveBeenCalledWith('/quick-note');
-    onUrl('kaihuman://auth/callback?access_token=abc');
-    expect(authStore.token.value).toBe('abc');
-    expect(nav).toHaveBeenLastCalledWith('/');
     nav.mockClear();
+    // Only the login screen holding the PKCE verifier redeems a callback (H2).
+    onUrl('kaihuman://auth/callback?access_token=abc');
+    expect(authStore.token.value).not.toBe('abc');
     onUrl('kaihuman://auth/callback');
     expect(nav).not.toHaveBeenCalled();
     pending.mockReturnValueOnce('kaihuman://quick-log');
@@ -242,6 +242,9 @@ describe('links', () => {
 });
 
 describe('crypto polyfill', () => {
+  // Each kh2 key derivation is 600k pure-JS PBKDF2 rounds (~0.8 s alone, several seconds on a
+  // loaded CI runner); these tests run three of them.
+  const KH2_POLYFILL_TIMEOUT = 30_000;
   const rand = (a: Uint8Array) => webcrypto.getRandomValues(a);
   const fake = () => {
     const g: Record<string, unknown> = {};
@@ -261,21 +264,29 @@ describe('crypto polyfill', () => {
     expect(native.crypto.subtle).toBe(webcrypto.subtle);
   });
 
-  it('core encrypt/decrypt round-trips with the polyfill', async () => {
-    vi.stubGlobal('window', fake());
-    const cipher = await encrypt('hello wörld', 'pw');
-    expect(await decrypt(cipher, 'pw')).toBe('hello wörld');
-    await expect(decrypt(cipher, 'wrong')).rejects.toThrow();
-  });
+  it(
+    'core encrypt/decrypt round-trips with the polyfill',
+    async () => {
+      vi.stubGlobal('window', fake());
+      const cipher = await encrypt('hello wörld', 'pw');
+      expect(await decrypt(cipher, 'pw')).toBe('hello wörld');
+      await expect(decrypt(cipher, 'wrong')).rejects.toThrow();
+    },
+    KH2_POLYFILL_TIMEOUT,
+  );
 
-  it('interoperates with Node WebCrypto in both directions', async () => {
-    const polyfilled = fake();
-    vi.stubGlobal('window', polyfilled);
-    const fromPoly = await encrypt('secret', 'pw');
-    vi.stubGlobal('window', { crypto: webcrypto });
-    expect(await decrypt(fromPoly, 'pw')).toBe('secret');
-    const fromNode = await encrypt('other', 'pw2');
-    vi.stubGlobal('window', polyfilled);
-    expect(await decrypt(fromNode, 'pw2')).toBe('other');
-  });
+  it(
+    'interoperates with Node WebCrypto in both directions',
+    async () => {
+      const polyfilled = fake();
+      vi.stubGlobal('window', polyfilled);
+      const fromPoly = await encrypt('secret', 'pw');
+      vi.stubGlobal('window', { crypto: webcrypto });
+      expect(await decrypt(fromPoly, 'pw')).toBe('secret');
+      const fromNode = await encrypt('other', 'pw2');
+      vi.stubGlobal('window', polyfilled);
+      expect(await decrypt(fromNode, 'pw2')).toBe('other');
+    },
+    KH2_POLYFILL_TIMEOUT,
+  );
 });

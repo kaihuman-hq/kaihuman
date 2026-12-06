@@ -52,7 +52,9 @@ describe('QuickCaptureView', () => {
     expect(files.store.get('.kh/inbox.todos.md')).toContain('#home');
     expect((screen.getByLabelText('Todo') as HTMLInputElement).value).toBe('');
     expect(onDone).not.toHaveBeenCalled();
-    vi.advanceTimersByTime(1000);
+    vi.advanceTimersByTime(250);
+    expect(onDone).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(100);
     expect(onDone).toHaveBeenCalledOnce();
   });
 
@@ -77,7 +79,9 @@ describe('QuickCaptureView', () => {
     fireEvent.keyDown(field, { key: 'Enter' });
     await waitFor(() => expect(screen.getByText('Todo added')).toBeTruthy());
     expect(files.store.get('.kh/inbox.todos.md')).toContain('- [ ] renew passport');
-    vi.advanceTimersByTime(1000);
+    vi.advanceTimersByTime(250);
+    expect(onDone).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(100);
     expect(onDone).toHaveBeenCalledOnce();
   });
 

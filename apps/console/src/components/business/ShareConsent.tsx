@@ -85,8 +85,8 @@ export function ShareConsent({
             </p>
           )}
           <p>
-            The file is encrypted in your browser before it is uploaded. The key is only in the
-            link, so the service cannot read the file.
+            The file is encrypted in your browser before it is uploaded. The key is only in the link
+            and is not sent to the server.
           </p>
           <p>
             Anyone who has the link can open the document until the link expires or you revoke it.

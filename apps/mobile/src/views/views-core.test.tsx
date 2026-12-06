@@ -48,11 +48,17 @@ describe('LoginView', () => {
     expect(onSignedIn).toHaveBeenCalledTimes(1);
   });
 
-  it('opens the gateway URL in an auth session and signs in with the returned token', async () => {
+  it('opens the gateway URL in an auth session and signs in with the redeemed code', async () => {
     const openAuthSession = vi.fn().mockResolvedValue({
       type: 'success',
-      url: 'kaihuman://auth/callback?access_token=gho_view',
+      url: 'kaihuman://auth/callback?code=c1',
     });
+    const fetchSpy = vi.fn(async (input: RequestInfo | URL) =>
+      String(input) === 'https://auth.example/token'
+        ? Response.json({ access_token: 'gho_view' })
+        : new Response('{}', { status: 500 }),
+    );
+    vi.stubGlobal('fetch', fetchSpy);
     // Captured at call time: the real auth store starts validating the token right away.
     let tokenAtSignIn: string | null = null;
     const onSignedIn = vi.fn(() => {
@@ -67,12 +73,13 @@ describe('LoginView', () => {
       />,
     );
     fireEvent.click(screen.getByTestId('login-browser'));
-    expect(openAuthSession).toHaveBeenCalledWith(
-      'https://auth.example/login?client=mobile',
-      'kaihuman://auth/callback',
-    );
+    const [url, redirect] = openAuthSession.mock.calls[0] ?? [];
+    expect(new URL(url).searchParams.get('client')).toBe('mobile');
+    expect(new URL(url).searchParams.get('code_challenge')).toMatch(/^[A-Za-z0-9_-]{43}$/);
+    expect(redirect).toBe('kaihuman://auth/callback');
     await waitFor(() => expect(onSignedIn).toHaveBeenCalledTimes(1));
     expect(tokenAtSignIn).toBe('gho_view');
+    vi.unstubAllGlobals();
   });
 
   it('stays silent on cancel and explains a missing token', async () => {

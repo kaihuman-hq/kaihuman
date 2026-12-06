@@ -64,6 +64,30 @@ describe('QuickEntryView', () => {
     expect(onDone).not.toHaveBeenCalled();
   });
 
+  it('shows the file it will write to above the field', async () => {
+    setup();
+    await screen.findByPlaceholderText('Amount');
+    expect(screen.getByTestId('quick-entry-target').textContent).toContain('b.budget.csv');
+  });
+
+  it('refuses a target outside the tile files without reading it', async () => {
+    // Regression (N4, L5): a link chose the file this sheet writes to.
+    const files = { read: vi.fn(async () => 'head'), write: vi.fn(async () => {}) };
+    render(
+      <QuickEntryView
+        path=".github/workflows/x.yml"
+        files={files}
+        glanceFor={() => glance()}
+        onSaved={vi.fn()}
+        onDone={vi.fn()}
+        now={() => NOW}
+      />,
+    );
+    expect(await screen.findByText(/cannot add to this file/)).toBeTruthy();
+    expect(files.read).not.toHaveBeenCalled();
+    expect(screen.queryByPlaceholderText('Amount')).toBeNull();
+  });
+
   it('explains when the tile has no field action', async () => {
     setup(false);
     expect(await screen.findByText('This tile has no quick entry.')).toBeTruthy();

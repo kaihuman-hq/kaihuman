@@ -23,6 +23,7 @@ import {
   parseTimezones,
   parseTodos,
   type ReadItLaterItem,
+  type SafeUrl,
   type TodoItem,
 } from '@kaihuman/formats';
 import {
@@ -367,10 +368,10 @@ export interface TodaySummary {
   overdue: { text: string; path: string; milestone: string; dueDate: string }[];
   milestone?: { name: string; dueDate: string; daysUntil: number; open: number; path: string };
   inbox: { path: string; count: number };
-  readLater: (Pick<
-    ReadItLaterItem,
-    'id' | 'url' | 'name' | 'createdAt' | 'summary' | 'readMinutes'
-  > & { path: string })[];
+  readLater: (Pick<ReadItLaterItem, 'id' | 'name' | 'createdAt' | 'summary' | 'readMinutes'> & {
+    url: SafeUrl;
+    path: string;
+  })[];
   /** Why the model put an item on the list, by item id; empty until a ranking is cached. */
   readLaterReasons: Record<string, string>;
   /** Ids of unread items left so long that archiving them is worth asking about. */
@@ -584,6 +585,8 @@ export function buildToday(cache: TodayCache, now: Date, readLaterRanking?: Rank
       for (const item of unreadItems(content)) {
         unread.push(item);
         const { id, url, name, createdAt } = item;
+        // Unsafe links are nulled by the parser; there is nothing to open, so keep them off the list.
+        if (!url) continue;
         summary.readLater.push({
           id,
           url,

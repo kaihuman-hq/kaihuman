@@ -27,6 +27,7 @@ export function mergeSettings(base: NotificationSettings, raw: unknown): Notific
       o.minutesBefore >= 0
         ? o.minutesBefore
         : base.minutesBefore,
+    hideTodoText: isBool(o.hideTodoText) ? o.hideTodoText : base.hideTodoText,
     kinds: {
       dueToday: isBool(k.dueToday) ? k.dueToday : base.kinds.dueToday,
       dueSoon: isBool(k.dueSoon) ? k.dueSoon : base.kinds.dueSoon,

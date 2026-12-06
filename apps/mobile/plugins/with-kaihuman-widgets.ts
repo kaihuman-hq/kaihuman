@@ -421,6 +421,46 @@ export const addSystemSurfacesToManifest = (manifest: AndroidManifest): AndroidM
   return manifest;
 };
 
+const BACKUP_DOMAINS = ['root', 'file', 'database', 'sharedpref', 'external'] as const;
+const backupExcludes = (indent: string): string =>
+  BACKUP_DOMAINS.map((d) => `${indent}<exclude domain="${d}" path="." />`).join('\n');
+
+/** Android 12+ rules: nothing goes to the cloud backup or to a device-to-device transfer. */
+export const DATA_EXTRACTION_RULES_XML = `<?xml version="1.0" encoding="utf-8"?>
+<data-extraction-rules>
+    <cloud-backup>
+${backupExcludes('        ')}
+    </cloud-backup>
+    <device-transfer>
+${backupExcludes('        ')}
+    </device-transfer>
+</data-extraction-rules>
+`;
+
+/** Android 11 and below: the same exclusions for the legacy full backup. */
+export const BACKUP_RULES_XML = `<?xml version="1.0" encoding="utf-8"?>
+<full-backup-content>
+${backupExcludes('    ')}
+</full-backup-content>
+`;
+
+/**
+ * Cached notes, todos and business files must not leave the device through Android Auto Backup.
+ * `allowBackup="false"` is the switch; the rule files cover the Android 12 transfer path.
+ * Idempotent; mutates and returns the manifest.
+ */
+export const addBackupRestrictions = (manifest: AndroidManifest): AndroidManifest => {
+  const application = manifest.manifest.application?.[0];
+  if (!application) return manifest;
+  application.$ = {
+    ...application.$,
+    'android:allowBackup': 'false',
+    'android:dataExtractionRules': '@xml/kh_data_extraction_rules',
+    'android:fullBackupContent': '@xml/kh_backup_rules',
+  };
+  return manifest;
+};
+
 export const GLANCE_DEPENDENCY = 'androidx.glance:glance-appwidget:1.1.1';
 
 export const GLANCE_MATERIAL3_DEPENDENCY = 'androidx.glance:glance-material3:1.1.1';
@@ -831,7 +871,9 @@ const withKaihumanWidgets = (
 
   next = composeMod<AndroidManifest>(next, 'android', 'manifest', (cfg) => ({
     ...cfg,
-    modResults: addSystemSurfacesToManifest(addWidgetReceiverToManifest(cfg.modResults)),
+    modResults: addBackupRestrictions(
+      addSystemSurfacesToManifest(addWidgetReceiverToManifest(cfg.modResults)),
+    ),
   }));
 
   next = composeMod<{ contents: string }>(next, 'android', 'appBuildGradle', (cfg) => ({
@@ -866,6 +908,12 @@ const withKaihumanWidgets = (
         next.android?.package ?? 'com.kaihuman.app',
         options.fs,
       );
+      if (!options.fs) {
+        const xmlDir = join(platformProjectRoot, 'app/src/main/res/xml');
+        mkdirSync(xmlDir, { recursive: true });
+        writeFileSync(join(xmlDir, 'kh_data_extraction_rules.xml'), DATA_EXTRACTION_RULES_XML);
+        writeFileSync(join(xmlDir, 'kh_backup_rules.xml'), BACKUP_RULES_XML);
+      }
       const rulesFile = join(platformProjectRoot, 'app/proguard-rules.pro');
       if (existsSync(rulesFile)) {
         writeFileSync(rulesFile, addWorkManagerKeepRules(readFileSync(rulesFile, 'utf8')));

@@ -45,4 +45,11 @@ describe('NotificationsView', () => {
     fireEvent.click(screen.getByTestId('notifications-open-settings'));
     expect(p.onOpenSettings).toHaveBeenCalled();
   });
+
+  it('toggles hiding todo text on the lock screen', () => {
+    const p = props();
+    render(<NotificationsView {...p} />);
+    fireEvent.click(screen.getByLabelText('Hide todo text in notifications'));
+    expect(p.onChange).toHaveBeenLastCalledWith({ ...p.settings, hideTodoText: true });
+  });
 });

@@ -27,7 +27,6 @@ struct SharedTodoStore {
     static let keychainService = Bundle.main.object(forInfoDictionaryKey: "KHKeychainService") as? String
         ?? "com.kaihuman.app"
     static let keychainAccount = "github-token"
-    static let tokenDefaultsKey = "github-token"
 
     static let shared = SharedTodoStore()
 
@@ -239,6 +238,23 @@ struct SharedTodoStore {
 
     // MARK: GitHub push
 
+    /// Percent-encodes each segment so a `?`, `#` or `..` in a path cannot change the request target.
+    static func contentsURL(repo: String, path: String) -> URL? {
+        let segmentAllowed = CharacterSet.urlPathAllowed.subtracting(CharacterSet(charactersIn: "/"))
+        func encode(_ value: String) -> String? {
+            var parts: [String] = []
+            for segment in value.split(separator: "/", omittingEmptySubsequences: false) {
+                guard segment != ".", segment != "..",
+                      let part = String(segment).addingPercentEncoding(withAllowedCharacters: segmentAllowed)
+                else { return nil }
+                parts.append(part)
+            }
+            return parts.joined(separator: "/")
+        }
+        guard let repoPart = encode(repo), let pathPart = encode(path) else { return nil }
+        return URL(string: "https://api.github.com/repos/\(repoPart)/contents/\(pathPart)")
+    }
+
     /// v1 call shape: a completed todo.
     func push(_ result: TodoEditResult, itemId: String, session: URLSession = .shared) async {
         await push(result, message: "widget: complete todo", queueing: .toggle(itemId: itemId), session: session)
@@ -250,7 +266,7 @@ struct SharedTodoStore {
         session: URLSession = .shared
     ) async {
         guard let token = readToken(),
-              let url = URL(string: "https://api.github.com/repos/\(result.repoFullName)/contents/\(result.filePath)")
+              let url = Self.contentsURL(repo: result.repoFullName, path: result.filePath)
         else {
             queue(mutation)
             return
@@ -328,7 +344,8 @@ struct SharedTodoStore {
 
     // MARK: Token
 
-    /// Keychain first (shared access group from the entitlements), App Group defaults as fallback.
+    /// Shared Keychain access group only (from the entitlements). There is no UserDefaults copy:
+    /// until the app has been opened once after an update the widget is signed out.
     private func readToken() -> String? {
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
@@ -342,6 +359,6 @@ struct SharedTodoStore {
            let data = item as? Data, let token = String(data: data, encoding: .utf8) {
             return token
         }
-        return UserDefaults(suiteName: Self.appGroupId)?.string(forKey: Self.tokenDefaultsKey)
+        return nil
     }
 }

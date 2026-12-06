@@ -1,6 +1,9 @@
+import { type SafeUrl, toSafeUrl } from './safe-url.js';
+
 export interface ReadItLaterItem {
   id: string;
-  url: string;
+  /** `null` when the stored value is not an http(s) URL; the entry is kept, just not linked. */
+  url: SafeUrl | null;
   status: 'read' | 'new';
   name: string;
   tags: string[];
@@ -24,9 +27,15 @@ export const parseReadItLater = (content: string | undefined): ReadItLaterConfig
   if (!content?.trim()) return { items: [] };
   try {
     const parsed = JSON.parse(content);
-    return {
-      items: Array.isArray(parsed.items) ? parsed.items : [],
-    };
+    const items: ReadItLaterItem[] = Array.isArray(parsed.items) ? parsed.items : [];
+    let unsafe = 0;
+    const safe = items.map((item) => {
+      const url = toSafeUrl(item?.url);
+      if (url === null && item?.url) unsafe++;
+      return { ...item, url };
+    });
+    if (unsafe > 0) console.warn(`[read-later] ${unsafe} item(s) with a non-http(s) link unlinked`);
+    return { items: safe };
   } catch (e) {
     console.warn('[read-later] Failed to parse read it later config', e);
     return { items: [] };

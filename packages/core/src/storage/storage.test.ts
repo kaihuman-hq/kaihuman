@@ -42,15 +42,17 @@ describe('CoreStorageAdapter', () => {
     expect(adapter.getItem('lifeos_gh_token')).toBe('gho_persist');
   });
 
-  it('handles a mobile deep-link callback', () => {
+  it('a sign-in clears the logout flag; a mobile deep-link token is not a sign-in', async () => {
     adapter.setItem('lifeos_logged_out', 'true');
-    expect(authStore.handleCallbackUrl('kaihuman://auth/callback?access_token=gho_test')).toBe(
-      true,
-    );
+    expect(
+      await authStore.redeemCallbackUrl('kaihuman://auth/callback?access_token=gho_test', null),
+    ).toBe(false);
+    expect(authStore.token.value).not.toBe('gho_test');
+    expect(adapter.getItem('lifeos_logged_out')).toBe('true');
+    expect(await authStore.redeemCallbackUrl('not a url', null)).toBe(false);
+    authStore.setSession({ accessToken: 'gho_test' });
     expect(authStore.token.value).toBe('gho_test');
     expect(adapter.getItem('lifeos_logged_out')).toBeNull();
-    expect(authStore.handleCallbackUrl('kaihuman://auth/callback')).toBe(false);
-    expect(authStore.handleCallbackUrl('not a url')).toBe(false);
   });
 
   it('queues offline saves (latest wins) and flushes them', async () => {

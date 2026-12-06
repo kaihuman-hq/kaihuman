@@ -1,28 +1,33 @@
 import { authStore, demoMode, getCoreStorage, githubFileStore } from '@kaihuman/core';
-import Constants from 'expo-constants';
 import { getRandomValues } from 'expo-crypto';
 import * as Linking from 'expo-linking';
 import * as SecureStore from 'expo-secure-store';
 import { AppState } from 'react-native';
 import { KaihumanShared } from '../../modules/kaihuman-shared/index.js';
-import { WidgetBridge } from '../adapters/widget-bridge.js';
+import { assertSharedFileName, WidgetBridge } from '../adapters/widget-bridge.js';
 import { setAppIntelligence } from '../intelligence/app-model.js';
 import { startSmartCaptureDrain } from '../intelligence/drain.js';
 import { nativeIntelligence } from '../intelligence/native.js';
 import { githubCaptureFiles, saveCapture } from '../intelligence/save-capture.js';
-import { rescheduleNotifications, startNotifications } from '../notifications/index.js';
+import {
+  flushNotifications,
+  rescheduleNotifications,
+  startNotifications,
+} from '../notifications/index.js';
 import { QuickCaptureController } from '../screens/quick-capture.js';
 import { refreshSearchIndex, searchIndex } from '../search/shared-index.js';
 import { startSpotlightSync } from '../spotlight/sync.js';
 import { checkGithubToken, recoverAuth } from '../sync/auth-recovery.js';
 import { registerBackgroundSync } from '../sync/background.js';
 import { setRescheduleNotifications } from '../sync/notifications-hook.js';
+import { flushUiMemory } from '../sync/persistent-storage.js';
 import { startSync } from '../sync/runtime.js';
 import { createTokenRefresher, refreshEndpointFor } from '../sync/token-refresh.js';
 import { installCryptoPolyfill } from './crypto-polyfill.js';
 import { createNativeContainer } from './native-container.js';
 import { type LinkDeps, startLinkHandling } from './pending-url.js';
 import { secureOptions } from './secure-options.js';
+import { authGateway, signOut } from './sign-out.js';
 import { SECURE_TOKEN_KEY, startTokenSync } from './token-sync.js';
 
 let active: (() => void) | null = null;
@@ -34,12 +39,6 @@ export function setNotificationNavigator(navigate: (href: string) => void): void
 }
 
 let ready: Promise<unknown> = Promise.resolve();
-
-// Same source as app/login.tsx; the worker's `/refresh` sits next to its `/login`.
-const DEFAULT_GATEWAY = 'https://auth.kaihuman.com/login';
-const authGateway = (): string =>
-  ((Constants as { expoConfig?: { extra?: Record<string, unknown> } | null }).expoConfig?.extra
-    ?.authGatewayUrl as string | undefined) ?? DEFAULT_GATEWAY;
 
 /** Resolves once the Keychain token has been loaded into the auth store. */
 export const bootstrapReady = (): Promise<unknown> => ready;
@@ -73,6 +72,12 @@ export function bootstrap(): () => void {
   // the app to the foreground makes it readable again.
   const unlockSub = AppState.addEventListener('change', (state) => {
     if (state === 'active') void stopToken.retry();
+    // The widget must be current before iOS suspends the app, debounce or not.
+    if (state === 'inactive' || state === 'background') {
+      bridge.flush();
+      flushNotifications();
+      flushUiMemory();
+    }
   });
   const refresher = createTokenRefresher({
     endpoint: refreshEndpointFor(authGateway()),
@@ -107,7 +112,7 @@ export function bootstrap(): () => void {
         adopt: (token) => {
           authStore.token.value = token;
         },
-        signOut: () => authStore.logout(),
+        signOut,
         refresh: () => refresher.refresh(),
       }),
   });
@@ -127,8 +132,14 @@ export function bootstrap(): () => void {
   const stopDrain = shared
     ? startSmartCaptureDrain({
         store: {
-          read: (n) => shared.readSharedFile(n),
-          write: (n, c) => shared.writeSharedFile(n, c),
+          read: (n) => {
+            assertSharedFileName(n);
+            return shared.readSharedFile(n);
+          },
+          write: (n, c) => {
+            assertSharedFileName(n);
+            shared.writeSharedFile(n, c);
+          },
         },
         onTree: (listener) => githubFileStore.tree.subscribe((tree) => listener(tree.length > 0)),
         save: (capture) =>

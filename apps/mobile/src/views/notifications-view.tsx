@@ -104,6 +104,20 @@ export function NotificationsView({
               (minutesBefore) => onChange({ ...settings, minutesBefore }),
             )}
           </Section>
+          <Section
+            header="Privacy"
+            footer="Lock-screen reminders say “Open kaihuman to see it.” instead of showing todo text."
+          >
+            <ListRow
+              testID="notifications-hide-text"
+              title="Hide todo text in notifications"
+              accessory={toggle(
+                'Hide todo text in notifications',
+                settings.hideTodoText,
+                (hideTodoText) => onChange({ ...settings, hideTodoText }),
+              )}
+            />
+          </Section>
           <Section header="Remind me about">
             {KIND_ROWS.map((k) => (
               <ListRow

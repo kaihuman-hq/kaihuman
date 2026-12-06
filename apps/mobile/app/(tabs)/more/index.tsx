@@ -2,6 +2,7 @@ import { authStore, githubProfileStore } from '@kaihuman/core';
 import Constants from 'expo-constants';
 import { useRouter } from 'expo-router';
 import { Alert, Platform } from 'react-native';
+import { signOut as endSession } from '../../../src/runtime/sign-out.js';
 import { MoreView } from '../../../src/views/more-view.js';
 import { useSignalValue } from '../../../src/views/use-signal.js';
 
@@ -14,7 +15,7 @@ export default function More() {
   const user = useSignalValue(authStore.user);
   const repo = useSignalValue(githubProfileStore.currentRepo);
   const signOut = () => {
-    authStore.logout();
+    endSession();
     router.replace('/login');
   };
   const confirmSignOut = () => {

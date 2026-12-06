@@ -1,10 +1,11 @@
 import { configureCoreStorage, getCoreStorage, InMemoryStorageAdapter } from '@kaihuman/core';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   type CacheFs,
   createFileKeyValueDriver,
   createFileRecordDriver,
   createSecureKeyValueDriver,
+  flushUiMemory,
   installPersistentStorage,
 } from './persistent-storage.js';
 
@@ -43,6 +44,19 @@ describe('record driver', () => {
     expect((await d.list<number>('files')).sort()).toEqual([1, 2]);
     await d.delete('files', 'a');
     expect(await d.list('files')).toEqual([2]);
+  });
+
+  it('rejects a listing when a record cannot be read, so it is not taken for absent', async () => {
+    const fs = fakeFs();
+    const d = createFileRecordDriver(fs);
+    await d.put('files', 'a', 1);
+    await d.put('files', 'b', 2);
+    const read = fs.read;
+    fs.read = async (p) => {
+      if (p.endsWith('/b.json')) throw new Error('protected until first unlock');
+      return read(p);
+    };
+    await expect(d.list('files')).rejects.toThrow('protected');
   });
 
   it('keeps the offline mutation queue in its own folder', async () => {
@@ -224,5 +238,54 @@ describe('secure driver', () => {
     await getCoreStorage().putRecord('auth', 'token', 'ghp_x');
     expect([...fs.files.values()].join('')).not.toContain('ghp_x');
     expect(api.items.get('record_auth_token')).toBe('"ghp_x"');
+  });
+});
+
+describe('UI-memory keys', () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+
+  it('coalesces 10 sets into one backup+main write after 250 ms, readable at once', () => {
+    const fs = fakeFs();
+    const spy = vi.spyOn(fs, 'writeSync');
+    const kv = createFileKeyValueDriver(fs);
+    for (let i = 0; i < 10; i++) kv.set('kh_mobile_dashboard', String(i));
+    expect(kv.get('kh_mobile_dashboard')).toBe('9');
+    expect(spy).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(250);
+    expect(spy.mock.calls.map((c) => c[0])).toEqual(['kv.json.bak', 'kv.json']);
+    expect(createFileKeyValueDriver(fs).get('kh_mobile_dashboard')).toBe('9');
+  });
+
+  it('delays dotted keys too, and removes', () => {
+    const fs = fakeFs();
+    const kv = createFileKeyValueDriver(fs);
+    kv.set('kh.mobile.recent', 'a');
+    expect(fs.files.size).toBe(0);
+    vi.advanceTimersByTime(250);
+    kv.remove('kh.mobile.recent');
+    expect(createFileKeyValueDriver(fs).get('kh.mobile.recent')).toBe('a');
+    vi.advanceTimersByTime(250);
+    expect(createFileKeyValueDriver(fs).get('kh.mobile.recent')).toBeNull();
+  });
+
+  it('writes other keys in the same tick, with any pending UI value', () => {
+    const fs = fakeFs();
+    const kv = createFileKeyValueDriver(fs);
+    kv.set('kh_mobile_dashboard', 'x');
+    kv.set('lifeos_current_repo', '"o/r"');
+    expect(JSON.parse(fs.files.get('kv.json') ?? '{}')).toEqual({
+      kh_mobile_dashboard: 'x',
+      lifeos_current_repo: '"o/r"',
+    });
+  });
+
+  it('flushes a pending write when the app goes to the background', () => {
+    const fs = fakeFs();
+    installPersistentStorage(fs);
+    getCoreStorage().setItem('kh_mobile_quick_usage', '3');
+    expect(fs.files.size).toBe(0);
+    flushUiMemory();
+    expect(JSON.parse(fs.files.get('kv.json') ?? '{}')).toEqual({ kh_mobile_quick_usage: '3' });
   });
 });
