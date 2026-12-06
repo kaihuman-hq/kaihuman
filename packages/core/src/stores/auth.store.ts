@@ -5,6 +5,7 @@ import { demoMode } from '../demo-mode.js';
 import { viteEnv } from '../env.js';
 import { Logger } from '../logger.js';
 import { getCoreStorage } from '../storage/adapter.js';
+import { challengeOf, createVerifier } from './pkce.js';
 
 const logger = new Logger('AuthStore');
 
@@ -19,6 +20,16 @@ export type GithubProfile = z.infer<typeof GithubProfileSchema>;
 
 const STORAGE_KEY_TOKEN = 'lifeos_gh_token';
 const REFRESH_RECORD = 'refresh';
+// sessionStorage is per tab, so a code is only redeemed by the tab that started the sign-in.
+const PKCE_VERIFIER_KEY = 'kh_pkce_verifier';
+const SIGN_IN_ELSEWHERE = 'Sign-in did not start in this tab. Sign in again.';
+
+/** What the auth-worker's `POST /token` answers on success. */
+const TokenResponseSchema = z.object({
+  access_token: z.string().min(1),
+  refresh_token: z.string().optional(),
+  expires_in: z.number().optional(),
+});
 
 /** Expiring GitHub App user tokens: the access token lasts hours, the refresh token months. */
 interface RefreshRecord {
@@ -44,6 +55,8 @@ export class AuthStore {
   /** Epoch ms when `token` expires, or null when it does not (OAuth app tokens, PATs). */
   tokenExpiresAt = signal<number | null>(null);
   isAuthenticated = computed(() => !!this.token.value);
+  /** Why the last sign-in callback was refused, for the login page to show; null when none was. */
+  signInError = signal<string | null>(null);
   /** Resolves once persisted auth state (token, profile, refresh token) has been restored. */
   readonly ready: Promise<void>;
 
@@ -72,9 +85,8 @@ export class AuthStore {
       const user = await db.getRecord<GithubProfile>('auth', 'user');
       const refresh = await db.getRecord<RefreshRecord>('auth', REFRESH_RECORD);
 
-      // Only restore from DB if handleCallback() hasn't already set a fresh token.
-      // handleCallback() runs synchronously during render (before this async resumes),
-      // so a non-null token here means we already have something fresher than the DB.
+      // Only restore from DB if a sign-in callback hasn't already set a fresh token:
+      // a non-null token here is fresher than the DB.
       if (token && !this.token.value) this.token.value = token;
       if (user) this.user.value = user;
       // The refresh token belongs to the persisted access token; a fresher callback token owns its own.
@@ -173,7 +185,7 @@ export class AuthStore {
     return true;
   }
 
-  login() {
+  async login(): Promise<void> {
     const gatewayUrl = viteEnv(import.meta).VITE_GH_LOGIN;
     if (!gatewayUrl) {
       logger.error('VITE_GH_LOGIN is not defined');
@@ -183,7 +195,11 @@ export class AuthStore {
       logger.error('login() requires a browser; open the gateway URL natively');
       return;
     }
-    window.location.href = gatewayUrl;
+    const verifier = createVerifier();
+    window.sessionStorage.setItem(PKCE_VERIFIER_KEY, verifier);
+    const target = new URL(gatewayUrl);
+    target.searchParams.set('code_challenge', await challengeOf(verifier));
+    window.location.href = target.toString();
   }
 
   logout() {
@@ -216,17 +232,42 @@ export class AuthStore {
     this.user.value = null;
   }
 
-  handleCallback() {
+  /**
+   * Finishes a web sign-in. Only a `code` is accepted, and only in the tab whose `login()` kept the
+   * verifier; tokens in the URL are dropped, since anyone can send a link that carries one (H2).
+   */
+  async handleCallback(): Promise<boolean> {
     if (typeof window === 'undefined') return false;
-    const accepted = this.applyCallbackParams(new URLSearchParams(window.location.search));
-    if (accepted) {
-      // Clear query param
-      window.history.replaceState({}, document.title, window.location.pathname);
+    const params = new URLSearchParams(window.location.search);
+    if (!params.has('access_token') && !params.has('code')) return false;
+    // Read and delete before any await, so a second call (another render) cannot redeem again.
+    let verifier: string | null = null;
+    if (params.has('code')) {
+      verifier = window.sessionStorage.getItem(PKCE_VERIFIER_KEY);
+      window.sessionStorage.removeItem(PKCE_VERIFIER_KEY);
     }
-    return accepted;
+    window.history.replaceState({}, document.title, window.location.pathname);
+    return this.redeemCallbackParams(params, verifier);
   }
 
-  /** Native/deep-link variant of handleCallback, e.g. `kaihuman://auth/callback?access_token=...`. */
+  /**
+   * Native variant of `handleCallback` for `kaihuman://auth/callback?code=...`. The caller keeps
+   * the verifier of the login it started and passes it in.
+   */
+  async redeemCallbackUrl(url: string, verifier: string | null): Promise<boolean> {
+    let params: URLSearchParams;
+    try {
+      params = new URL(url).searchParams;
+    } catch {
+      return false;
+    }
+    return this.redeemCallbackParams(params, verifier);
+  }
+
+  /**
+   * Legacy native callback that takes the token from the URL. Kept only until the mobile app moves
+   * to `redeemCallbackUrl` (task B3), which deletes it; the web never calls it.
+   */
   handleCallbackUrl(url: string): boolean {
     let params: URLSearchParams;
     try {
@@ -234,10 +275,6 @@ export class AuthStore {
     } catch {
       return false;
     }
-    return this.applyCallbackParams(params);
-  }
-
-  private applyCallbackParams(params: URLSearchParams): boolean {
     const accessToken = params.get('access_token');
     if (!accessToken) return false;
     const expiresIn = Number(params.get('expires_in'));
@@ -247,6 +284,58 @@ export class AuthStore {
       expiresIn: Number.isFinite(expiresIn) && expiresIn > 0 ? expiresIn : null,
     });
     return true;
+  }
+
+  private async redeemCallbackParams(
+    params: URLSearchParams,
+    verifier: string | null,
+  ): Promise<boolean> {
+    const code = params.get('code');
+    if (!code) return false;
+    if (!verifier) {
+      this.signInError.value = SIGN_IN_ELSEWHERE;
+      return false;
+    }
+    const tokenUrl = this.tokenEndpoint();
+    if (!tokenUrl) return false;
+    try {
+      const res = await fetch(tokenUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code, code_verifier: verifier }),
+      });
+      if (!res.ok) {
+        logger.error('Sign-in code was refused:', res.status);
+        this.signInError.value = 'Sign-in failed. Sign in again.';
+        return false;
+      }
+      const body = TokenResponseSchema.parse(await res.json());
+      this.signInError.value = null;
+      this.setSession({
+        accessToken: body.access_token,
+        refreshToken: body.refresh_token ?? null,
+        expiresIn: body.expires_in && body.expires_in > 0 ? body.expires_in : null,
+      });
+      return true;
+    } catch (err) {
+      logger.error('Sign-in code could not be redeemed:', err);
+      this.signInError.value = 'Sign-in failed. Sign in again.';
+      return false;
+    }
+  }
+
+  /** The worker's `/token`, next to the `/login` that `VITE_GH_LOGIN` names. */
+  private tokenEndpoint(): string | null {
+    const gatewayUrl = viteEnv(import.meta).VITE_GH_LOGIN;
+    if (!gatewayUrl) {
+      logger.error('VITE_GH_LOGIN is not defined');
+      return null;
+    }
+    const url = new URL(gatewayUrl);
+    url.pathname = '/token';
+    url.search = '';
+    url.hash = '';
+    return url.toString();
   }
 
   /** Starts or renews a session; a session without a refresh token clears any earlier one. */
@@ -267,7 +356,6 @@ export class AuthStore {
     if (demoMode.value) return; // demo user is seeded directly, never fetched
 
     try {
-      logger.debug('Fetching user with token:', `${this.token.value?.substring(0, 10)}...`);
       const res = await fetch('https://api.github.com/user', {
         headers: {
           Authorization: `Bearer ${this.token.value}`,

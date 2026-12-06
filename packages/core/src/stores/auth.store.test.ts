@@ -125,3 +125,123 @@ describe('AuthStore profile fetch', () => {
     expect(store.refreshToken.value).toBe('ghr_r');
   });
 });
+
+// After a session is set the store also asks GitHub for the profile; count only redemptions.
+const tokenCalls = (spy: { mock: { calls: unknown[][] } }) =>
+  spy.mock.calls.filter(([input]) => String(input).endsWith('/token'));
+
+describe('AuthStore web callback (PKCE)', () => {
+  const GATEWAY = 'https://auth.example.test/login';
+  const VERIFIER = 'v'.repeat(43);
+
+  const signedInAsA = async () => {
+    const store = new AuthStore();
+    await store.ready;
+    store.setSession({ accessToken: 'ghu_A' });
+    return store;
+  };
+
+  beforeEach(() => {
+    vi.stubEnv('VITE_GH_LOGIN', GATEWAY);
+    window.sessionStorage.clear();
+    window.history.replaceState({}, '', '/');
+  });
+
+  it('never takes a session from an access_token in the URL', async () => {
+    // Regression (H2): a link carrying an attacker's token signed the victim into that account.
+    const store = await signedInAsA();
+    window.history.replaceState({}, '', '/?access_token=evil');
+    expect(await store.handleCallback()).toBe(false);
+    expect(store.token.value).toBe('ghu_A');
+    expect(window.location.search).toBe('');
+  });
+
+  it('rejects a code when no sign-in was started in this tab', async () => {
+    const store = await signedInAsA();
+    const fetchSpy = vi.fn(async () => new Response('{}', { status: 500 }));
+    vi.stubGlobal('fetch', fetchSpy);
+    window.history.replaceState({}, '', '/?code=x');
+    expect(await store.handleCallback()).toBe(false);
+    expect(fetchSpy).not.toHaveBeenCalled();
+    expect(store.token.value).toBe('ghu_A');
+    expect(store.signInError.value).toMatch(/Sign in again/);
+    expect(window.location.search).toBe('');
+  });
+
+  it('redeems a code once, with the verifier of this tab', async () => {
+    const store = await signedInAsA();
+    const fetchSpy = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) =>
+      Response.json({ access_token: 'ghu_B' }),
+    );
+    vi.stubGlobal('fetch', fetchSpy);
+    window.sessionStorage.setItem('kh_pkce_verifier', VERIFIER);
+    window.history.replaceState({}, '', '/?code=x');
+
+    expect(await store.handleCallback()).toBe(true);
+    expect(tokenCalls(fetchSpy)).toHaveLength(1);
+    const [url, init] = fetchSpy.mock.calls[0] ?? [];
+    expect(String(url)).toBe('https://auth.example.test/token');
+    expect(init?.method).toBe('POST');
+    expect(JSON.parse(String(init?.body))).toEqual({ code: 'x', code_verifier: VERIFIER });
+    expect(store.token.value).toBe('ghu_B');
+    expect(window.sessionStorage.getItem('kh_pkce_verifier')).toBeNull();
+    expect(window.location.search).toBe('');
+
+    window.history.replaceState({}, '', '/?code=x');
+    expect(await store.handleCallback()).toBe(false);
+    expect(tokenCalls(fetchSpy)).toHaveLength(1);
+  });
+
+  it('keeps the old session when the worker refuses the code', async () => {
+    const store = await signedInAsA();
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => Response.json({ error: 'invalid_grant' }, { status: 400 })),
+    );
+    window.sessionStorage.setItem('kh_pkce_verifier', VERIFIER);
+    window.history.replaceState({}, '', '/?code=x');
+    expect(await store.handleCallback()).toBe(false);
+    expect(store.token.value).toBe('ghu_A');
+  });
+
+  it('login() keeps a verifier in this tab and sends only its challenge', async () => {
+    const store = new AuthStore();
+    await store.ready;
+    const assign = vi.fn();
+    vi.stubGlobal('location', {
+      ...window.location,
+      set href(value: string) {
+        assign(value);
+      },
+    });
+    await store.login();
+    vi.unstubAllGlobals();
+    const verifier = window.sessionStorage.getItem('kh_pkce_verifier');
+    expect(verifier).toMatch(/^[A-Za-z0-9_-]{43}$/);
+    const target = new URL(assign.mock.calls[0]?.[0]);
+    expect(`${target.origin}${target.pathname}`).toBe(GATEWAY);
+    expect(target.searchParams.get('code_challenge')).toMatch(/^[A-Za-z0-9_-]{43}$/);
+    expect(target.search).not.toContain(verifier);
+  });
+});
+
+describe('AuthStore native callback (PKCE)', () => {
+  beforeEach(() => vi.stubEnv('VITE_GH_LOGIN', 'https://auth.example.test/login'));
+
+  it('redeems a deep-link code with the verifier the caller kept, and ignores URL tokens', async () => {
+    const store = new AuthStore();
+    await store.ready;
+    const fetchSpy = vi.fn(async () => Response.json({ access_token: 'ghu_N' }));
+    vi.stubGlobal('fetch', fetchSpy);
+    expect(
+      await store.redeemCallbackUrl('kaihuman://auth/callback?access_token=evil', 'v'.repeat(43)),
+    ).toBe(false);
+    expect(await store.redeemCallbackUrl('kaihuman://auth/callback?code=x', null)).toBe(false);
+    expect(fetchSpy).not.toHaveBeenCalled();
+    expect(await store.redeemCallbackUrl('kaihuman://auth/callback?code=x', 'v'.repeat(43))).toBe(
+      true,
+    );
+    expect(tokenCalls(fetchSpy)).toHaveLength(1);
+    expect(store.token.value).toBe('ghu_N');
+  });
+});

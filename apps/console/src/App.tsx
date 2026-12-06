@@ -49,23 +49,35 @@ import { WikiPage } from './pages/WikiPage';
 const ProtectedRoute = ({ component: Component, ...props }: any) => {
   // Always process OAuth callback first — handles re-auth when a stale token is already in storage.
   // Without this, isAuthenticated would be true from the old token and the new token would be lost.
-  if (authStore.handleCallback()) {
+  // The callback strips the URL and claims the verifier at once, so a re-render cannot redeem twice.
+  void authStore.handleCallback().then((signedIn) => {
+    if (!signedIn) return;
     const redirectUrl = localStorage.getItem('lifeos_redirect');
     if (redirectUrl && redirectUrl !== '/') {
       localStorage.removeItem('lifeos_redirect');
       setTimeout(() => route(redirectUrl, true), 10);
     }
-  }
+  });
 
   if (!authStore.isAuthenticated.value) {
     if (typeof window !== 'undefined' && window.location.pathname !== '/login') {
       // Keep the query string too: a deep link's ?repo= would otherwise be dropped on the way
       // through login, and the file would open in whichever repo was selected last.
       const path = window.location.pathname;
-      if (path !== '/' && !window.location.search.includes('access_token')) {
+      if (path !== '/') {
         localStorage.setItem('lifeos_redirect', `${path}${window.location.search}`);
       }
-      return <Login />;
+      const signInError = authStore.signInError.value;
+      return (
+        <>
+          {signInError && (
+            <p role="alert" class="p-4 text-center text-[var(--los-fg)]">
+              {signInError}
+            </p>
+          )}
+          <Login />
+        </>
+      );
     }
   }
 
