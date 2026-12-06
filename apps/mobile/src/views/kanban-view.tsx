@@ -160,8 +160,10 @@ export function KanbanView({
   const [dueFor, setDueFor] = useState<BoardItem | null>(null);
 
   const reload = useCallback(async () => {
+    let changed = true;
     try {
-      await controller.load();
+      // An unchanged reload must not re-render the board.
+      changed = (await controller.load()) === 'changed';
       setLoadError(null);
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : String(err);
@@ -169,7 +171,7 @@ export function KanbanView({
       if (controller.paths.length > 0) setError(msg);
       else setLoadError(msg);
     }
-    setVersion((v) => v + 1);
+    if (changed) setVersion((v) => v + 1);
   }, [controller]);
 
   // Optimistic edits (and their rollbacks) re-render before the save settles.

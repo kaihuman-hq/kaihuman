@@ -104,13 +104,33 @@ export interface LoadedTodoFile {
 }
 
 export const loadTodoFiles = async (files: RepoFiles): Promise<LoadedTodoFile[]> => {
+  const paths = todoFilePaths(files);
+  // Concurrent: a cold read is a network round trip per file, and `all` keeps the path order.
+  const contents = await Promise.all(paths.map((path) => files.read(path)));
   const loaded: LoadedTodoFile[] = [];
+  paths.forEach((path, i) => {
+    const content = contents[i];
+    if (content !== null && content !== undefined)
+      loaded.push({ path, data: parseTodosCached(content) });
+  });
+  return loaded;
+};
+
+/** The todo files already in memory, parsed; empty when the port cannot peek or nothing is cached. */
+export const peekTodoFiles = (files: RepoFiles): LoadedTodoFile[] => {
+  const { peek } = files;
+  const loaded: LoadedTodoFile[] = [];
+  if (!peek) return loaded;
   for (const path of todoFilePaths(files)) {
-    const content = await files.read(path);
+    const content = peek(path);
     if (content !== null) loaded.push({ path, data: parseTodosCached(content) });
   }
   return loaded;
 };
+
+/** Same paths in the same order, each with the identical (cached) parse result. */
+const sameFiles = (a: readonly LoadedTodoFile[], b: readonly LoadedTodoFile[]): boolean =>
+  a.length === b.length && a.every((f, i) => f.path === b[i]?.path && f.data === b[i]?.data);
 
 /** Milestones are repo-wide: the first definition of an id wins, ordered by due date. */
 export const mergeMilestones = (loaded: readonly LoadedTodoFile[]): Milestone[] => {
@@ -119,6 +139,8 @@ export const mergeMilestones = (loaded: readonly LoadedTodoFile[]): Milestone[] 
     for (const m of data.milestones) if (!seen.has(m.id)) seen.set(m.id, m);
   return [...seen.values()].sort((a, b) => (a.dueDate ?? '').localeCompare(b.dueDate ?? ''));
 };
+
+const sameKey = (a: readonly unknown[], b: readonly unknown[]) => a.every((v, i) => v === b[i]);
 
 const fail = (err: unknown): BoardResult => ({
   ok: false,
@@ -137,8 +159,18 @@ export class KanbanBoardController {
 
   private readonly listeners = new Set<() => void>();
 
-  async load(): Promise<void> {
-    this.loaded = await loadTodoFiles(this.files);
+  /** Bumped on every change to `loaded`; keys the `columns` and `streams` memo. */
+  private version = 0;
+  private columnsMemo?: { key: readonly unknown[]; value: BoardColumns };
+  private streamsMemo?: { key: readonly unknown[]; value: Stream[] };
+
+  /** 'same' lets a view skip the render: nothing it could show has changed. */
+  async load(): Promise<'changed' | 'same'> {
+    const next = await loadTodoFiles(this.files);
+    if (sameFiles(this.loaded, next)) return 'same';
+    this.loaded = next;
+    this.version++;
+    return 'changed';
   }
 
   /**
@@ -146,15 +178,10 @@ export class KanbanBoardController {
    * cards at once while `load` revalidates. False when nothing is cached (show a spinner).
    */
   loadCached(): boolean {
-    const { peek } = this.files;
-    if (!peek) return false;
-    const loaded: LoadedTodoFile[] = [];
-    for (const path of todoFilePaths(this.files)) {
-      const content = peek(path);
-      if (content !== null) loaded.push({ path, data: parseTodosCached(content) });
-    }
+    const loaded = peekTodoFiles(this.files);
     if (loaded.length === 0) return false;
     this.loaded = loaded;
+    this.version++;
     return true;
   }
 
@@ -165,6 +192,7 @@ export class KanbanBoardController {
   /** Scopes the board to a milestone or a single item (`kaihuman://board?milestone=|item=`). */
   pin(pinned: { milestoneId?: string; itemId?: string }): void {
     this.pinned = pinned;
+    this.version++;
   }
 
   get paths(): string[] {
@@ -204,6 +232,15 @@ export class KanbanBoardController {
   }
 
   columns(now = Date.now()): BoardColumns {
+    // Minute buckets: `now` only matters for day-level due and two-week recency cut-offs.
+    const key = [this.version, this.filter, Math.floor(now / 60_000)];
+    if (this.columnsMemo && sameKey(this.columnsMemo.key, key)) return this.columnsMemo.value;
+    const value = this.computeColumns(now);
+    this.columnsMemo = { key, value };
+    return value;
+  }
+
+  private computeColumns(now: number): BoardColumns {
     const columns: BoardColumns = { backlog: [], 'in-progress': [], done: [], rejected: [] };
     const {
       search,
@@ -241,6 +278,14 @@ export class KanbanBoardController {
 
   /** Streams view: every todo file as a stream, busiest or newest first, high priority leading. */
   streams(mode: StreamMode, sort: StreamSort): Stream[] {
+    const key = [this.version, this.filter, mode, sort];
+    if (this.streamsMemo && sameKey(this.streamsMemo.key, key)) return this.streamsMemo.value;
+    const value = this.computeStreams(mode, sort);
+    this.streamsMemo = { key, value };
+    return value;
+  }
+
+  private computeStreams(mode: StreamMode, sort: StreamSort): Stream[] {
     const { search: query = '', files } = this.filter;
     const loaded = files?.length ? this.loaded.filter((f) => files.includes(f.path)) : this.loaded;
     return sortStreams(loaded, sort, mode, query).map(({ path, data }) => ({
@@ -304,6 +349,7 @@ export class KanbanBoardController {
   }
 
   private changed(): void {
+    this.version++;
     for (const l of this.listeners) l();
   }
 
