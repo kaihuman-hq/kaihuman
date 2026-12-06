@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { decrypt } from './crypto.js';
+import { decrypt, encrypt } from './crypto.js';
 
 // Checked-in ciphertexts. If one of these stops decrypting, users are locked out of real files.
 // Today's format: base64("<salt hex>:<iv hex>:<ciphertext hex>"), PBKDF2-SHA256 100k, passphrase "hunter2".
@@ -83,5 +83,26 @@ describe('decrypt', () => {
     await expect(decrypt(bad(salt as string, '00', ct as string), NFC_PASS)).rejects.toThrow();
     await expect(decrypt(bad(salt as string, iv as string, ''), NFC_PASS)).rejects.toThrow();
     await expect(decrypt(`${atob(KH2_FIXTURE)}:extra`, NFC_PASS)).rejects.toThrow();
+  });
+});
+
+describe('encrypt', () => {
+  it('writes kh2 with 600 000 PBKDF2-SHA256 iterations', async () => {
+    const parts = atob(await encrypt('hello', 'pw')).split(':');
+    expect(parts.slice(0, 3)).toEqual(['kh2', 'pbkdf2-sha256', '600000']);
+    expect(parts).toHaveLength(6);
+    expect(parts[3]).toMatch(/^[0-9a-f]{32}$/);
+    expect(parts[4]).toMatch(/^[0-9a-f]{24}$/);
+  });
+
+  it('round-trips, including from the NFD form of the passphrase', async () => {
+    const cipher = await encrypt(KH2_PLAIN, NFD_PASS);
+    expect(await decrypt(cipher, NFD_PASS)).toBe(KH2_PLAIN);
+    expect(await decrypt(cipher, NFC_PASS)).toBe(KH2_PLAIN);
+    await expect(decrypt(cipher, 'nope')).rejects.toThrow();
+  });
+
+  it('leaves the original-format fixture readable', async () => {
+    expect(await decrypt(V1_FIXTURE, 'hunter2')).toBe(V1_PLAIN);
   });
 });

@@ -242,6 +242,9 @@ describe('links', () => {
 });
 
 describe('crypto polyfill', () => {
+  // Each kh2 key derivation is 600k pure-JS PBKDF2 rounds (~0.8 s alone, several seconds on a
+  // loaded CI runner); these tests run three of them.
+  const KH2_POLYFILL_TIMEOUT = 30_000;
   const rand = (a: Uint8Array) => webcrypto.getRandomValues(a);
   const fake = () => {
     const g: Record<string, unknown> = {};
@@ -261,21 +264,29 @@ describe('crypto polyfill', () => {
     expect(native.crypto.subtle).toBe(webcrypto.subtle);
   });
 
-  it('core encrypt/decrypt round-trips with the polyfill', async () => {
-    vi.stubGlobal('window', fake());
-    const cipher = await encrypt('hello wörld', 'pw');
-    expect(await decrypt(cipher, 'pw')).toBe('hello wörld');
-    await expect(decrypt(cipher, 'wrong')).rejects.toThrow();
-  });
+  it(
+    'core encrypt/decrypt round-trips with the polyfill',
+    async () => {
+      vi.stubGlobal('window', fake());
+      const cipher = await encrypt('hello wörld', 'pw');
+      expect(await decrypt(cipher, 'pw')).toBe('hello wörld');
+      await expect(decrypt(cipher, 'wrong')).rejects.toThrow();
+    },
+    KH2_POLYFILL_TIMEOUT,
+  );
 
-  it('interoperates with Node WebCrypto in both directions', async () => {
-    const polyfilled = fake();
-    vi.stubGlobal('window', polyfilled);
-    const fromPoly = await encrypt('secret', 'pw');
-    vi.stubGlobal('window', { crypto: webcrypto });
-    expect(await decrypt(fromPoly, 'pw')).toBe('secret');
-    const fromNode = await encrypt('other', 'pw2');
-    vi.stubGlobal('window', polyfilled);
-    expect(await decrypt(fromNode, 'pw2')).toBe('other');
-  });
+  it(
+    'interoperates with Node WebCrypto in both directions',
+    async () => {
+      const polyfilled = fake();
+      vi.stubGlobal('window', polyfilled);
+      const fromPoly = await encrypt('secret', 'pw');
+      vi.stubGlobal('window', { crypto: webcrypto });
+      expect(await decrypt(fromPoly, 'pw')).toBe('secret');
+      const fromNode = await encrypt('other', 'pw2');
+      vi.stubGlobal('window', polyfilled);
+      expect(await decrypt(fromNode, 'pw2')).toBe('other');
+    },
+    KH2_POLYFILL_TIMEOUT,
+  );
 });
