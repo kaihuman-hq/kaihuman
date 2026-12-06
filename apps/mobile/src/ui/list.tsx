@@ -44,7 +44,24 @@ const ICON_TILE = 29;
 const ICON_GAP = 12;
 
 /** Whether a row is the last in its section (it then draws no separator). */
-const RowPosition = createContext<{ last: boolean }>({ last: true });
+export const RowPosition = createContext<{ last: boolean }>({ last: true });
+// Shared instances: a fresh object per row per render would re-render every row consumer.
+const POSITION_LAST = { last: true };
+const POSITION_MIDDLE = { last: false };
+
+/** Past this many rows, per-row layout animation costs more frame time than it is worth. */
+export const MAX_ANIMATED_ROWS = 30;
+
+/** Key that follows the row, not its slot: explicit key, then a stable prop, then the index. */
+function rowKey(child: ReactNode, index: number): string | number {
+  if (!isValidElement(child)) return index;
+  if (child.key != null) return child.key;
+  const props = child.props as { id?: unknown; testID?: unknown; title?: unknown };
+  for (const v of [props.id, props.testID]) {
+    if (typeof v === 'string' && v) return v;
+  }
+  return index;
+}
 
 export interface SectionProps {
   header?: string;
@@ -102,14 +119,14 @@ export function Section({ header, footer, animated = false, children }: SectionP
               <RowPosition.Provider
                 // biome-ignore lint/suspicious/noArrayIndexKey: rows without a key are positional
                 key={index}
-                value={{ last: index === rows.length - 1 }}
+                value={index === rows.length - 1 ? POSITION_LAST : POSITION_MIDDLE}
               >
                 {child}
               </RowPosition.Provider>
             );
             if (!animated) return position;
             return (
-              <MotionItem key={isValidElement(child) && child.key != null ? child.key : index}>
+              <MotionItem key={rowKey(child, index)} animate={rows.length <= MAX_ANIMATED_ROWS}>
                 {position}
               </MotionItem>
             );
