@@ -1,5 +1,9 @@
 # Progress
 
+## 2026-12-06 — Mobile: perf analysis round 1 (docs only)
+
+- `apps/mobile/docs/perf/round1.md`: static analysis of the save and navigation paths, 32 ranked findings with file:line and fix direction. Top causes: fixed 800 ms dismiss delay after capture, new-file save awaiting the GitHub PUT, undebounced widget snapshot on every `openFiles` change, global `syncRevision` reloading every mounted screen, no cached first paint on most screens, unvirtualized unmemoized lists. No code changes.
+
 ## 2026-12-04 — Quick due presets: +2 / +4 / +12 weeks
 
 - Every quick due list (console due chips and tasks-board menu, reschedule menus, mobile quick-due menu) gets `+2 weeks`, `+4 weeks`, `+12 weeks` after the existing choices (today + 14/28/84 local calendar days, DST-safe). One shared `WEEK_OFFSETS` in `packages/formats/src/reschedule.ts`; a recurring or timed todo keeps its time of day as before. Tests cover labels, order and DST-spanning dates.
