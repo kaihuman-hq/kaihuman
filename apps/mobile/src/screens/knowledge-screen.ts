@@ -48,8 +48,23 @@ export class KnowledgeScreenController {
     this.now = now ?? (() => new Date());
   }
 
-  /** Reads the title of each note so lists can show it. */
-  async load(): Promise<void> {
+  /**
+   * Synchronous first paint: titles from in-memory copies. True when every note was cached, so
+   * the list shows real titles at once instead of file names that later swap.
+   */
+  loadCached(): boolean {
+    const paths = [...this.paths(KNOWLEDGE_INBOX), ...this.paths(KNOWLEDGE_PROCESSED)];
+    let all = paths.length > 0;
+    for (const path of paths) {
+      const content = this.files.peek?.(path);
+      if (content === null || content === undefined) all = false;
+      else if (!this.titles.has(path)) this.titles.set(path, titleOf(content, path));
+    }
+    return all;
+  }
+
+  /** Reads the title of each note so lists can show it; 'same' when nothing differs. */
+  async load(): Promise<'changed' | 'same'> {
     await this.files.refresh();
     const paths = [...this.paths(KNOWLEDGE_INBOX), ...this.paths(KNOWLEDGE_PROCESSED)];
     const next = new Map<string, string>();
@@ -62,7 +77,11 @@ export class KnowledgeScreenController {
         }
       }),
     );
+    const same =
+      next.size === this.titles.size && [...next].every(([k, v]) => this.titles.get(k) === v);
+    if (same) return 'same';
     this.titles = next;
+    return 'changed';
   }
 
   /** Notes waiting for `/kb-ingest`, newest first (names start with the capture time). */

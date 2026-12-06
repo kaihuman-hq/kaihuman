@@ -7,6 +7,7 @@ import {
   type TreeItem,
 } from '@kaihuman/core';
 import { effect } from '@preact/signals';
+import { cachedRead } from '../search/shared-index.js';
 import { syncActions } from '../sync/actions.js';
 import { githubCacheReader } from '../sync/cache-read.js';
 
@@ -18,6 +19,8 @@ export interface ContentFiles {
   tree(): TreeItem[];
   refresh(): Promise<void>;
   read(path: string): Promise<string>;
+  /** The in-memory copy without any wait, or null: lets a screen paint cached content at once. */
+  peek?(path: string): string | null;
   /** Replaces the content of an existing file. */
   write(path: string, content: string): Promise<void>;
   /** Creates a file; rejects when it already exists. */
@@ -62,6 +65,7 @@ export const githubContentFiles: ContentFiles = {
     // call) is enough to render.
     await untilTreeOrDone(syncActions().refreshAll({ reason: 'pull' }));
   },
+  peek: cachedRead,
   async read(path) {
     const content = await githubCacheReader.read(path);
     if (content === null) throw new Error(`Could not open ${path}`);
@@ -79,7 +83,7 @@ export const githubContentFiles: ContentFiles = {
   },
   // Every edit asks for a (debounced) sync, not only content writes.
   async create(path, content) {
-    await githubFileStore.createFile(path, content);
+    await githubFileStore.createFile(path, content, { push: 'defer' });
     syncActions().notifyLocalWrite();
   },
   async remove(path) {
@@ -218,6 +222,27 @@ export class FileEditorController {
   breadcrumbs(): { name: string; path: string }[] {
     const parts = this.cwd ? this.cwd.split('/') : [];
     return parts.map((name, i) => ({ name, path: parts.slice(0, i + 1).join('/') }));
+  }
+
+  /**
+   * Synchronous first paint: the cached text of a plain file as the open state, null when
+   * nothing is cached or the file is encrypted (decrypting is async). A dirty buffer wins.
+   */
+  peek(path: string): FileEditorState | null {
+    if (isEncrypted(path)) return null;
+    const now = this.state;
+    if (now.status === 'open' && now.path === path && now.dirty) return now;
+    const raw = this.files.peek?.(path);
+    if (raw === null || raw === undefined) return null;
+    this.state = {
+      status: 'open',
+      path,
+      kind: kindOf(path),
+      encrypted: false,
+      content: raw,
+      dirty: false,
+    };
+    return this.state;
   }
 
   async open(path: string): Promise<FileEditorState> {
