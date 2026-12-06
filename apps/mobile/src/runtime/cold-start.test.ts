@@ -174,7 +174,8 @@ describe('cold start', () => {
     expect(next.prompt.reminderPromptShown()).toBe(true);
     expect(next.dashboards.lastDashboardId()).toBe('work');
     expect(next.notifications.notificationSettings.value.enabled).toBe(true);
-    expect(next.core.passwordStore.getPassword('secret.md')).toBe('pw');
+    // The Keychain cannot hold a non-extractable CryptoKey, so remembered passphrases stay in memory only.
+    expect(next.core.passwordStore.getPassword('secret.md')).toBeUndefined();
     expect(next.tokenSync.tokenHydrated.value).toBe(true);
     const session = {
       token: next.core.authStore.token.value,
