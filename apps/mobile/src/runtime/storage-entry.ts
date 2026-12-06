@@ -3,8 +3,11 @@
 import * as SecureStore from 'expo-secure-store';
 import { Platform } from 'react-native';
 import { createExpoCacheFs } from '../sync/expo-cache-fs.js';
+import { applyLogLevel } from './log-level.js';
 import { secureOptions } from './secure-options.js';
 import { bootStorage } from './storage-boot.js';
+
+applyLogLevel(__DEV__);
 
 bootStorage({
   platform: Platform.OS,
