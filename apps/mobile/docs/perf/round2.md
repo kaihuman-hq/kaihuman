@@ -12,7 +12,7 @@ Verdict: C = confirmed, O = overstated, W = wrong (in part), U = unverifiable. N
 | # | Verdict | Correction |
 |---|---|---|
 | 1 | C | `quick-capture-view.tsx:85,167`. Deliberate "saved" cue; a fix needs a replacement cue. |
-| 2 | C | `store:1145`. Stronger than stated: `saveFile` catches every error (`store:1056-1058`) and never rethrows, so awaiting the PUT gives the caller nothing. |
+| 2 | C | `store:1145`. Stronger than stated: `saveFile` catches every error (`store:1059-1061`) and never rethrows, so awaiting the PUT gives the caller nothing. |
 | 3 | C | Effect `adapters/widget-bridge.ts:121-127`. `snapshotComplete()` (`:161`) returns before the parse while todo files are still loading, so the cost starts once all are open: then each `openFiles` change = sync App Group read (`refreshFocusFilter`) + full parse + stringify. `lastWritten` skips only the native write. |
 | 4 | C | `sync/engine.ts:142`. Own push bumps (dirty set changes), and the next run bumps again (#16) = two reload waves per save. Second source: `sync/cache-read.ts:73-75`. Overstated part: an `unchanged` poll or focus refresh does not bump. 16 consumers, not 7 (see N14). |
 | 5 | C | `screens/kanban-board.ts:105-112`. Reads are memory hits after warm-up; the cost is the serial awaits and the re-parse. |
