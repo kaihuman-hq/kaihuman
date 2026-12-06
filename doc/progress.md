@@ -1,5 +1,9 @@
 # Progress
 
+## 2026-12-06 — Mobile: perf analysis round 2 (docs only)
+
+- `apps/mobile/docs/perf/round2.md`: round-1 findings verified against the code (none dropped; #7, #9, #14, #17, #19, #23, #27, #29, #30 overstated, several line references corrected), 22 new findings in core store internals, cold start, storage backend and signal fan-out, grouped into 7 themes with fix design, data-loss risk and a test or proxy for each. Library defaults could not be checked (`node_modules` not installed). No code changes.
+
 ## 2026-12-06 — Mobile: perf analysis round 1 (docs only)
 
 - `apps/mobile/docs/perf/round1.md`: static analysis of the save and navigation paths, 32 ranked findings with file:line and fix direction. Top causes: fixed 800 ms dismiss delay after capture, new-file save awaiting the GitHub PUT, undebounced widget snapshot on every `openFiles` change, global `syncRevision` reloading every mounted screen, no cached first paint on most screens, unvirtualized unmemoized lists. No code changes.
