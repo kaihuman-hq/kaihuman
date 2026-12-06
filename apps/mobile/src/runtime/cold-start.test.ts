@@ -115,6 +115,8 @@ async function launch() {
     prompt: await import('../notifications/soft-prompt.js'),
     dashboards: await import('../screens/dashboards.js'),
     notifications: await import('../notifications/index.js'),
+    // UI memory is written 250 ms after the gesture; the app backgrounds before it is killed.
+    background: (await import('../sync/persistent-storage.js')).flushUiMemory,
   };
 }
 
@@ -157,6 +159,7 @@ describe('cold start', () => {
     first.dashboards.rememberDashboard('work');
     await first.notifications.updateNotificationSettings((s) => ({ ...s, enabled: true }));
     await flush();
+    first.background();
     first.stop();
 
     const next = await launch();
@@ -188,6 +191,7 @@ describe('cold start', () => {
     first.core.githubProfileStore.currentRepo.value = repo as never;
     first.dashboards.rememberDashboard('work');
     await flush();
+    first.background();
     first.stop();
     // The crash: the main file is cut short while being rewritten.
     const whole = device.files.get('kv.json') ?? '';
@@ -214,6 +218,7 @@ describe('cold start', () => {
       ),
     ).toBe(true);
     await flush();
+    first.background();
     first.stop();
 
     const calls: string[] = [];
@@ -257,6 +262,7 @@ describe('cold start', () => {
       'kaihuman://auth/callback?access_token=ghu_saved&refresh_token=ghr_saved&expires_in=28800',
     );
     await flush();
+    first.background();
     first.stop();
 
     device.locked = true;

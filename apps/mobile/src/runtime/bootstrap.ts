@@ -21,6 +21,7 @@ import { startSpotlightSync } from '../spotlight/sync.js';
 import { checkGithubToken, recoverAuth } from '../sync/auth-recovery.js';
 import { registerBackgroundSync } from '../sync/background.js';
 import { setRescheduleNotifications } from '../sync/notifications-hook.js';
+import { flushUiMemory } from '../sync/persistent-storage.js';
 import { startSync } from '../sync/runtime.js';
 import { createTokenRefresher, refreshEndpointFor } from '../sync/token-refresh.js';
 import { installCryptoPolyfill } from './crypto-polyfill.js';
@@ -81,6 +82,7 @@ export function bootstrap(): () => void {
     if (state === 'inactive' || state === 'background') {
       bridge.flush();
       flushNotifications();
+      flushUiMemory();
     }
   });
   const refresher = createTokenRefresher({
