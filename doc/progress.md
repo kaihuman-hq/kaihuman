@@ -1,5 +1,11 @@
 # Progress
 
+## 2026-12-06 — Security plan implemented (phases 1–3, except owner-gated items)
+
+- Done: A1 (RSS description is text, 2 MB cap), A2 (`SafeUrl` for all outside links; browser-extension callers handle null), B1 (auth-worker PKCE pass-through, `POST /token`, `__Host-` cookie, `PUBLIC_ORIGIN`), B2 (core/console PKCE sign-in; URL tokens never accepted), B3 (mobile PKCE, link-source gate, `+native-intent`, quick-entry allowlist), B4 (`/logout` revokes the token), C1 (`_headers`: CSP, frame-ancestors, Report-Only strict script policy), D1 (CLI hand-off needs a click and a valid `state`), E1–E3 (share-worker: only tokens of our app, atomic quota and non-blocking events, verified-login landing page), E4 code (deploy workflow, `workers_dev` off), F1 (passphrases behind a non-extractable key; mobile keeps them in memory only), F2 (`kh2` readers), G1 (iOS data at rest), G2 (Android release gate), G3 ("Hide todo text in notifications"), H1–H3 (workflow hardening, workflow lint in CI, dependabot + weekly audit, astro/MCP SDK bumps).
+- Not done, with reasons: see `doc/security/plan.md` "Implementation status". F3 (`kh2` writers) is held until F2 ships and PBKDF2 cost on a phone is measured; C2 needs the Report-Only review (M-6); B5 needs the owner's go (M-5); B0 and all deploys are owner actions.
+- Console already bumped to 0.1.116 on this branch (main is 0.1.115), so no further bump.
+
 ## 2026-12-06 — Security review round 3 (final evaluation and implementation plan)
 
 - New `doc/security/plan.md`: round-2 fix designs challenged against source and deployed state (OAuth App with `repo` scope confirmed; share-worker not deployed; console served on four hostnames; no CSP live). Sign-in fix simplified to stateless PKCE pass-through; N1 lowered; AAD binding and the share session layer dropped. Ordered tasks in three phases with files, failing regression tests, acceptance checks and model per task; 12 manual owner actions; out-of-scope list. No code changed.

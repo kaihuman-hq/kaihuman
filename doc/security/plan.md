@@ -284,3 +284,17 @@ These cannot be done from code. Order matters where noted.
 | Android App Links / iOS universal links | PKCE (B3) removes the value of a hijacked callback. Links stay a nice-to-have. |
 | `apps/browser-extension`, `desktop-palette`, `cli`, `kb-mcp`, landing pages | Outside the review scope. Only the facts needed for B, D1 and N8 were read. |
 | Live exploit proofs (H1 in a browser, H2 on Android) | The regression tests in A1, B2 and B3 fail on the vulnerable code, which is the proof this plan relies on. |
+
+## 5. Implementation status (2026-12-06)
+
+| Task | Status | Note |
+|---|---|---|
+| A1, A2, B1, B2, B3, B4, C1, D1, E1, E2, E3, F1, F2, G1, G2, G3, H1, H2, H3 | Done, tests green | One commit per task on `claude/beautiful-pascal-13ykyu`. Swift and Kotlin are uncompiled here; the device checks in G1/G2 are manual. |
+| E4 | Code done | Workflow and `wrangler.jsonc` flags. The D1 `database_id` is still a placeholder: owner step M-7. |
+| B0 | **Not run** | Needs a throwaway GitHub OAuth App. B1 is only safe if GitHub rejects a missing, wrong or reused verifier; the auth-worker README says so. Run it before deploying B1. |
+| C2 | Not started | Needs C1 live for one release and M-6. The C1 Playwright pass was not run, so no Report-Only violation list exists yet. |
+| F3 | **Skipped** (written, then reverted in 7993280) | The writers would lock out clients without F2 (M-8), and 600k pure-JS PBKDF2 iterations are unmeasured on a phone (Node: ~800 ms). Re-apply `d81b85e` after F2 ships and a native PBKDF2 is in place if the phone needs more than 2 s. |
+| B5 | Not started | Owner go (M-5) required. |
+| B4 follow-up | Open | Mobile's three `logout()` call sites do not pass the `/logout` URL, so native sign-out does not revoke the token yet. |
+| F1 follow-up | Open | Settings text saying what the saved passphrase protects (`NewFileWizard.tsx`). Mobile passphrases are now memory-only (Keychain cannot hold a `CryptoKey`): accepted trade-off. |
+| H3 | Partly | `pnpm audit --prod --audit-level high` still reports: zod GHSA-mrhx-c7xc-m3w5 (core, console, kb-mcp), lodash-es GHSA-r5fr-rjxr-66jc (ui), sharp (landing, build time), kb-mcp body-parser and cross-spawn (stdio only), mobile dev tooling. The audit workflow fails until triaged. |
