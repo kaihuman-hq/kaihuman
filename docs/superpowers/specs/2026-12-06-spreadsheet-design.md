@@ -1,6 +1,6 @@
 # Spreadsheet in the console — design
 
-Date: 2026-12-06 · Status: approved approach A, design pending approval
+Date: 2026-12-06 · Status: approved
 
 ## Intent
 Replace the owner's everyday Google Sheets use with a native kaihuman sheet: one grid per file, basic formulas, fast and pleasant on desktop. Saved to GitHub as readable text like every other kaihuman file. Anything complex stays in another tool.
@@ -44,6 +44,12 @@ Binary or opaque format; a heavy engine (HyperFormula: ~1 MB, GPL/commercial); i
 - Reference rewriting for row/column insert/delete and for copy/fill (relative refs shift, `$` refs don't).
 - Number/date display formatting for the sidecar formats (`Intl.NumberFormat`).
 - API boundary (contract between engine and UI): `createSheet(csv, meta?)` → object with `get(addr) → { input, value, display }`, `set(addr, input)` → changed addrs, `insertRows/deleteRows/insertCols/deleteCols`, `toCsv()`, `size()`.
+
+### Locale (owner decision)
+File always stores canonical values: `,` delimiter, `.` decimal, ISO dates, formulas with `,` argument separators. The grid displays and accepts the browser locale (e.g. `1.234,56`); pasted TSV is parsed in the browser locale.
+
+### Encryption (owner decision)
+`.sheet.csv.enc` is supported: `SheetView` takes plaintext content + an `onSave` callback (like `contentOverride`/`onSaveOverride` in `FileViewer.tsx`), so encrypted and plain sheets share one code path. Sidecar of an encrypted sheet is not written (defaults only) to avoid leaking structure. *(builder's call)*
 
 ### Console UI (`apps/console`)
 - `.sheet.csv` files open in a `SheetView` instead of CodeMirror (dispatch in `FileViewer.tsx`); "View source" toggles to the raw editor. Lazy-loaded chunk.
