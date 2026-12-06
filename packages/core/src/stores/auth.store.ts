@@ -202,7 +202,14 @@ export class AuthStore {
     window.location.href = target.toString();
   }
 
-  logout() {
+  /**
+   * Signs out locally, and asks the auth-worker to revoke the token at GitHub. The request is
+   * best effort: it never delays or blocks sign-out. A native bundle has no Vite env, so it names
+   * the worker's `/logout` itself.
+   */
+  logout(logoutUrl?: string) {
+    this.revokeToken(logoutUrl);
+
     // 1. Set explicit logout flag immediately
     getCoreStorage().setItem('lifeos_logged_out', 'true');
 
@@ -216,6 +223,24 @@ export class AuthStore {
     this.tokenExpiresAt.value = null;
 
     // 4. Do NOT force reload. ProtectedRoute checks isAuthenticated and will show Login.
+  }
+
+  private revokeToken(logoutUrl?: string): void {
+    const accessToken = this.token.value;
+    // A personal access token is the user's to revoke; the worker's client did not issue it.
+    if (demoMode.value || !accessToken || !/^gh[ou]_/.test(accessToken)) return;
+    const endpoint = logoutUrl ?? this.workerEndpoint('/logout');
+    if (!endpoint) return;
+    try {
+      fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ access_token: accessToken }),
+        keepalive: true,
+      }).catch((err: unknown) => logger.warn('Token revocation failed:', err));
+    } catch (err) {
+      logger.warn('Token revocation failed:', err);
+    }
   }
 
   /** Seed an in-memory session for demo mode. Relies on `demoMode` already being
@@ -308,15 +333,19 @@ export class AuthStore {
     }
   }
 
-  /** The worker's `/token`, next to the `/login` that `VITE_GH_LOGIN` names. */
   private tokenEndpoint(): string | null {
+    return this.workerEndpoint('/token');
+  }
+
+  /** An endpoint of the worker, next to the `/login` that `VITE_GH_LOGIN` names. */
+  private workerEndpoint(pathname: string): string | null {
     const gatewayUrl = viteEnv(import.meta).VITE_GH_LOGIN;
     if (!gatewayUrl) {
       logger.error('VITE_GH_LOGIN is not defined');
       return null;
     }
     const url = new URL(gatewayUrl);
-    url.pathname = '/token';
+    url.pathname = pathname;
     url.search = '';
     url.hash = '';
     return url.toString();

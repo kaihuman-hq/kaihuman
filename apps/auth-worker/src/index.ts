@@ -62,6 +62,12 @@ async function route(request: Request, env: Env): Promise<Response> {
       request.method === 'POST' ? await token(request, env) : text('Method not allowed', 405);
     return withCors(response, request, env);
   }
+  if (url.pathname === '/logout') {
+    if (request.method === 'OPTIONS') return preflight(request, env);
+    const response =
+      request.method === 'POST' ? await logout(request, env) : text('Method not allowed', 405);
+    return withCors(response, request, env);
+  }
   if (url.pathname === '/refresh') {
     return request.method === 'POST' ? refresh(request, env) : text('Method not allowed', 405);
   }
@@ -188,6 +194,33 @@ async function refresh(request: Request, env: Env): Promise<Response> {
       : json({ error: 'github_error' }, 502);
   }
   return json(tokenFields(result.body), 200);
+}
+
+/**
+ * `POST /logout {"access_token": "..."}` revokes the token at GitHub. Always 204, so the answer
+ * says nothing about whether a token was valid; a failure must never block a client's sign-out.
+ */
+async function logout(request: Request, env: Env): Promise<Response> {
+  const input = await readJson(request);
+  if (input.kind === 'too_large') return json({ error: 'body_too_large' }, 413);
+  const accessToken =
+    input.kind === 'ok' ? (input.value as { access_token?: unknown } | null)?.access_token : null;
+  if (typeof accessToken === 'string' && accessToken) {
+    await fetch(
+      `https://api.github.com/applications/${encodeURIComponent(env.GITHUB_CLIENT_ID)}/token`,
+      {
+        method: 'DELETE',
+        headers: {
+          Authorization: `Basic ${btoa(`${env.GITHUB_CLIENT_ID}:${env.GITHUB_CLIENT_SECRET}`)}`,
+          Accept: 'application/vnd.github+json',
+          'Content-Type': 'application/json',
+          'User-Agent': 'kaihuman-auth',
+        },
+        body: JSON.stringify({ access_token: accessToken }),
+      },
+    ).catch(() => undefined);
+  }
+  return new Response(null, { status: 204, headers: { 'Cache-Control': 'no-store' } });
 }
 
 interface TokenResponse {

@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { demoMode } from '../demo-mode.js';
 import { configureCoreStorage } from '../storage/adapter.js';
 import { InMemoryStorageAdapter } from '../storage/memory-adapter.js';
 import { AuthStore } from './auth.store.js';
@@ -266,5 +267,70 @@ describe('AuthStore native callback (PKCE)', () => {
 
   it('has no path that takes a session from a URL token', () => {
     expect('handleCallbackUrl' in AuthStore.prototype).toBe(false);
+  });
+});
+
+describe('AuthStore logout revokes the token (N11)', () => {
+  const logoutCalls = (spy: ReturnType<typeof vi.fn>) =>
+    spy.mock.calls.filter((c) => String(c[0]).endsWith('/logout'));
+
+  beforeEach(() => vi.stubEnv('VITE_GH_LOGIN', 'https://auth.example.test/login?x=1'));
+
+  it('makes one keepalive request and still signs out when fetch rejects', async () => {
+    const fetchSpy = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) => {
+      throw new TypeError('offline');
+    });
+    vi.stubGlobal('fetch', fetchSpy);
+    const store = new AuthStore();
+    await store.ready;
+    store.setSession({ accessToken: 'gho_secret' });
+
+    expect(() => store.logout()).not.toThrow();
+
+    expect(store.token.value).toBeNull();
+    const calls = logoutCalls(fetchSpy);
+    expect(calls).toHaveLength(1);
+    expect(String(calls[0]?.[0])).toBe('https://auth.example.test/logout');
+    const init = calls[0]?.[1] as RequestInit;
+    expect(init.method).toBe('POST');
+    expect(init.keepalive).toBe(true);
+    expect(JSON.parse(String(init.body))).toEqual({ access_token: 'gho_secret' });
+    await flush();
+  });
+
+  it('uses the endpoint the native caller names', async () => {
+    vi.stubEnv('VITE_GH_LOGIN', '');
+    const fetchSpy = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) =>
+      Response.json({}),
+    );
+    vi.stubGlobal('fetch', fetchSpy);
+    const store = new AuthStore();
+    await store.ready;
+    store.setSession({ accessToken: 'ghu_x' });
+    store.logout('https://auth.mobile.test/logout');
+    expect(String(logoutCalls(fetchSpy)[0]?.[0])).toBe('https://auth.mobile.test/logout');
+  });
+
+  it('does not send a personal access token', async () => {
+    const fetchSpy = vi.fn(async (_input: RequestInfo | URL) => Response.json({}));
+    vi.stubGlobal('fetch', fetchSpy);
+    const store = new AuthStore();
+    await store.ready;
+    store.setSession({ accessToken: 'ghp_pat' });
+    store.logout();
+    expect(logoutCalls(fetchSpy)).toHaveLength(0);
+    expect(store.token.value).toBeNull();
+  });
+
+  it('does not send in demo mode', async () => {
+    const fetchSpy = vi.fn(async (_input: RequestInfo | URL) => Response.json({}));
+    vi.stubGlobal('fetch', fetchSpy);
+    const store = new AuthStore();
+    await store.ready;
+    demoMode.value = true;
+    store.setSession({ accessToken: 'gho_demo' });
+    store.logout();
+    demoMode.value = false;
+    expect(logoutCalls(fetchSpy)).toHaveLength(0);
   });
 });

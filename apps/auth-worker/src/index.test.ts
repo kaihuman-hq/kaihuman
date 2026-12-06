@@ -561,3 +561,58 @@ describe('other requests', () => {
     expect(response.status).toBe(405);
   });
 });
+
+describe('POST /logout', () => {
+  const body = { access_token: 'gho_fake_token' };
+
+  it('revokes the token at GitHub with Basic auth and answers 204', async () => {
+    const fetchMock = mockGitHub(204, {});
+    const response = await post('/logout', JSON.stringify(body), {
+      Origin: 'https://app.kaihuman.com',
+    });
+
+    expect(response.status).toBe(204);
+    expect(response.headers.get('Access-Control-Allow-Origin')).toBe('https://app.kaihuman.com');
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toBe('https://api.github.com/applications/client-id/token');
+    expect(init.method).toBe('DELETE');
+    expect((init.headers as Record<string, string>).Authorization).toBe(
+      `Basic ${btoa('client-id:client-secret')}`,
+    );
+    expect(JSON.parse(String(init.body))).toEqual({ access_token: 'gho_fake_token' });
+  });
+
+  it('answers 204 when GitHub does not know the token, or is down', async () => {
+    mockGitHub(404, { message: 'Not Found' });
+    expect((await post('/logout', JSON.stringify(body))).status).toBe(204);
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => Promise.reject(new Error('down'))),
+    );
+    expect((await post('/logout', JSON.stringify(body))).status).toBe(204);
+  });
+
+  it('answers 204 without calling GitHub for a missing token, and 413 for a large body', async () => {
+    const fetchMock = mockGitHub(204, {});
+    expect((await post('/logout', '{}')).status).toBe(204);
+    expect((await post('/logout', 'not json')).status).toBe(204);
+    expect((await post('/logout', JSON.stringify({ access_token: 'x'.repeat(5000) }))).status).toBe(
+      413,
+    );
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('answers a preflight and rejects other methods', async () => {
+    const preflight = await worker.fetch(
+      new Request(`${BASE}/logout`, {
+        method: 'OPTIONS',
+        headers: { Origin: 'https://app.kaihuman.com' },
+      }),
+      env,
+    );
+    expect(preflight.status).toBe(204);
+    expect(preflight.headers.get('Access-Control-Allow-Origin')).toBe('https://app.kaihuman.com');
+    expect((await get('/logout')).status).toBe(405);
+  });
+});
