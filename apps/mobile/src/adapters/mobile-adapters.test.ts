@@ -272,6 +272,7 @@ describe('WidgetBridge', () => {
     expect(create).toHaveBeenCalledWith(
       '.kh/inbox.todos.md',
       expect.stringContaining('- [ ] first'),
+      { push: 'defer' },
     );
   });
 
