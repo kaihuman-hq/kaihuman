@@ -63,6 +63,22 @@ describe('IdeasView states', () => {
     expect(await screen.findByText('Alpha')).toBeTruthy();
   });
 
+  it('keeps every typed character in search and filters by the full text', async () => {
+    const { files } = memory({
+      '.kh/ideas/alpha.md': newIdea({ title: 'Alpha' }, { now: NOW, author: 'human' }).content,
+      '.kh/ideas/beta.md': newIdea({ title: 'Beta' }, { now: NOW, author: 'human' }).content,
+    });
+    render(<IdeasView controller={new IdeasScreenController({ files, now: () => NOW })} />);
+    await screen.findByText('Alpha');
+    const input = screen.getByLabelText('Search ideas') as HTMLInputElement;
+    for (const value of ['b', 'be', 'bet', 'beta', 'beta ']) {
+      fireEvent.change(input, { target: { value } });
+    }
+    expect(input.value).toBe('beta ');
+    await waitFor(() => expect(screen.queryByText('Alpha')).toBeNull());
+    expect(screen.getByText('Beta')).toBeTruthy();
+  });
+
   it('pushes the detail route when a row is pressed', async () => {
     const { files } = memory({
       '.kh/ideas/alpha.md': newIdea({ title: 'Alpha' }, { now: NOW, author: 'human' }).content,

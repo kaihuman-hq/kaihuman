@@ -1,6 +1,6 @@
 import type { IdeaSlug, IdeaStatus } from '@kaihuman/formats';
 import { useFocusEffect, useRouter } from 'expo-router';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useDeferredValue, useEffect, useState } from 'react';
 import { ActivityIndicator, ScrollView, View } from 'react-native';
 import type { IdeaStatusFilter, IdeasScreenController } from '../screens/ideas-screen.js';
 import { useFocusRefresh, useSyncRevision } from '../sync/hooks.js';
@@ -239,6 +239,15 @@ export function IdeasView({ controller }: { controller: IdeasScreenController })
   useFocusRefresh();
   const [composing, setComposing] = useState(false);
   const [title, setTitle] = useState('');
+  // The input owns its text; the list filters on the deferred copy so keys never wait on it.
+  const [query, setQuery] = useState(controller.filters.query);
+  const deferredQuery = useDeferredValue(query);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: only a settled query re-filters
+  useEffect(() => {
+    if (controller.filters.query === deferredQuery) return;
+    controller.setFilters({ query: deferredQuery });
+    rerender();
+  }, [deferredQuery]);
 
   const load = useCallback(async () => {
     try {
@@ -261,6 +270,7 @@ export function IdeasView({ controller }: { controller: IdeasScreenController })
   );
 
   const filter = (patch: Parameters<IdeasScreenController['setFilters']>[0]) => {
+    if (patch.query !== undefined) setQuery(patch.query);
     controller.setFilters(patch);
     rerender();
   };
@@ -340,8 +350,8 @@ export function IdeasView({ controller }: { controller: IdeasScreenController })
       <Screen title="Ideas" keyboard>
         <TextField
           label="Search ideas"
-          value={controller.filters.query}
-          onChangeText={(query) => filter({ query })}
+          value={query}
+          onChangeText={setQuery}
           placeholder="Title, summary or log"
           returnKeyType="search"
         />

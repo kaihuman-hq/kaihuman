@@ -1,5 +1,5 @@
 import type { TodoColor, TodoDue, TodoItem, TodoRepeat, TodoStatus } from '@kaihuman/formats';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useDeferredValue, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
 import {
   type FocusSessionController,
@@ -149,6 +149,7 @@ export function KanbanView({
   const [ownView, setView] = useState<BoardView>('board');
   const view = controlledView ?? ownView;
   const [search, setSearch] = useState('');
+  const deferredSearch = useDeferredValue(search);
   // Seeds the controller too, so the default "2W" limit on finished columns applies from the start.
   const [options, setOptions] = useState<BoardOptions>(() => {
     controller.setFilter(toBoardFilter(DEFAULT_OPTIONS, ''));
@@ -198,9 +199,20 @@ export function KanbanView({
     setTag(nextTag);
     setSearch(nextSearch);
     setOptions(nextOptions);
-    controller.setFilter(toBoardFilter(nextOptions, nextSearch, nextTag));
-    setVersion((v) => v + 1);
+    // Typing only updates the input; the deferred effect below filters, so keys never wait on the list.
+    if (next.search === undefined) {
+      controller.setFilter(toBoardFilter(nextOptions, deferredSearch, nextTag));
+      setVersion((v) => v + 1);
+    }
   };
+  const appliedSearch = useRef(search);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: only a settled search text re-filters
+  useEffect(() => {
+    if (appliedSearch.current === deferredSearch) return;
+    appliedSearch.current = deferredSearch;
+    controller.setFilter(toBoardFilter(options, deferredSearch, tag));
+    setVersion((v) => v + 1);
+  }, [deferredSearch]);
   const pickTag = (next: string | undefined) => applyFilter({ tag: next });
   const toggleFile = (path: string) =>
     applyFilter({
