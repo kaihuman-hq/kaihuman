@@ -56,6 +56,8 @@ export interface Deps {
   fetch: typeof fetch;
   /** Milliseconds since the epoch. */
   now: () => number;
+  /** Work that must not delay the response, such as recording a download. */
+  ctx: { waitUntil(promise: Promise<unknown>): void };
 }
 
 /** The R2 key of a file: per user, so one user's prefix never holds another's object. */

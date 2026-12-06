@@ -38,13 +38,17 @@ export async function downloadBlob(
   const object = await env.FILES.get(objectKey(link.file.user_id, token));
   if (!object) return error(GONE, 410);
 
-  await insertEvent(env.DB, {
-    id: ulid(),
-    token,
-    user_id: link.file.user_id,
-    at: new Date(now).toISOString(),
-    client: clientClass(request.headers.get('User-Agent')),
-  });
+  // Not awaited: a slow or failing database must not hold up, or fail, the download. The
+  // owner's download list may miss an event; the file is still served.
+  deps.ctx.waitUntil(
+    insertEvent(env.DB, {
+      id: ulid(),
+      token,
+      user_id: link.file.user_id,
+      at: new Date(now).toISOString(),
+      client: clientClass(request.headers.get('User-Agent')),
+    }).catch(() => {}),
+  );
   return stream(object.body, {
     'Content-Type': 'application/octet-stream',
     'Content-Length': String(object.size),

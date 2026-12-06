@@ -17,6 +17,7 @@ import { listOwnEvents } from './events.js';
 import { listOwnFiles, revokeOwnFile, uploadFile } from './files.js';
 import { landingPage } from './landing.js';
 import { error, notFound, withHeaders } from './respond.js';
+import { sweep } from './sweep.js';
 
 export type { Env } from './env.js';
 
@@ -29,7 +30,7 @@ type Handler = (userId: number) => Promise<Response>;
 function route(request: Request, env: Env, deps: Deps, path: string): Handler | Response {
   if (path === '/api/files') {
     if (request.method === 'POST') return (id) => uploadFile(request, env, id, deps);
-    if (request.method === 'GET') return (id) => listOwnFiles(env, id);
+    if (request.method === 'GET') return (id) => listOwnFiles(env, id, deps);
     return methodNotAllowed('GET, POST');
   }
   const token = FILE_PATH.exec(path)?.[1];
@@ -91,8 +92,16 @@ export async function handle(request: Request, env: Env, deps: Deps): Promise<Re
 }
 
 export default {
-  fetch(request: Request, env: Env): Promise<Response> {
+  fetch(request: Request, env: Env, ctx: Deps['ctx']): Promise<Response> {
     // Wrapped: workerd refuses `fetch` called as a method of another object.
-    return handle(request, env, { fetch: (input, init) => fetch(input, init), now: Date.now });
+    return handle(request, env, {
+      fetch: (input, init) => fetch(input, init),
+      now: Date.now,
+      ctx,
+    });
+  },
+  /** Daily (see the cron trigger in wrangler.jsonc): frees storage nobody can reach any more. */
+  scheduled(_controller: unknown, env: Env, ctx: Deps['ctx']): void {
+    ctx.waitUntil(sweep(env, Date.now()));
   },
 };

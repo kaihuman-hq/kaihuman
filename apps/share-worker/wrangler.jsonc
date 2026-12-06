@@ -4,6 +4,8 @@
   "main": "src/index.ts",
   "compatibility_date": "2026-10-01",
   "routes": [{ "pattern": "docs.kaihuman.com", "custom_domain": true }],
+  // Daily sweep of expired, long-revoked and unfinished files (src/sweep.ts).
+  "triggers": { "crons": ["17 3 * * *"] },
   "d1_databases": [
     {
       "binding": "DB",

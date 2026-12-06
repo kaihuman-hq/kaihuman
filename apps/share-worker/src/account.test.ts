@@ -68,6 +68,7 @@ describe('deleteUserRows', () => {
       size: 1,
       created_at: '2026-11-01T00:00:00.000Z',
       expires_at: null,
+      pending: false,
       revoked_at: null,
     });
     db.tables.events.push({

@@ -1,6 +1,7 @@
 import { isUlid } from '@kaihuman/formats/business';
 import { describe, expect, it } from 'vitest';
 import { clientClass } from './client-class.js';
+import { SQL } from './db.js';
 import { makeWorld, tokenOf } from './testing/world.js';
 
 const TOKEN = tokenOf('b');
@@ -32,6 +33,33 @@ describe('GET /d/:token/blob', () => {
       client: 'bot',
     });
     expect(isUlid(event?.id ?? '')).toBe(true);
+  });
+
+  it('serves the blob in full even when recording the event fails', async () => {
+    const world = makeWorld();
+    const cipher = new Uint8Array(64).map((_, i) => i);
+    world.seedFile({ token: TOKEN, user_id: 101 }, cipher);
+    world.db.failOn = SQL.insertEvent;
+
+    const response = await world.visit('GET', BLOB, { 'User-Agent': CURL });
+
+    expect(response.status).toBe(200);
+    expect(new Uint8Array(await response.arrayBuffer())).toEqual(cipher);
+    await world.settle();
+    expect(world.db.tables.events).toEqual([]);
+  });
+
+  it('does not wait for the event before answering', async () => {
+    const world = makeWorld();
+    world.seedFile({ token: TOKEN, user_id: 101 });
+    world.db.latency = 50;
+    const slow = world.visit('GET', BLOB, { 'User-Agent': CURL });
+    const response = await slow;
+    // findFile took one latency tick; the event write is still in flight.
+    expect(response.status).toBe(200);
+    expect(world.db.tables.events).toEqual([]);
+    await world.settle();
+    expect(world.db.tables.events).toHaveLength(1);
   });
 
   it('stores only the client class, never the user agent', async () => {

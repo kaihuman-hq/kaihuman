@@ -1,0 +1,2 @@
+ALTER TABLE files ADD COLUMN pending INTEGER NOT NULL DEFAULT 0;
+CREATE INDEX IF NOT EXISTS files_expires ON files(expires_at);

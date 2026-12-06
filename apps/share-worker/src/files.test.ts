@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { FileRow } from './db.js';
+import type { FileRecord } from './db.js';
 import { CONSOLE, countingStream, makeWorld, type World } from './testing/world.js';
 
 const MAX = 10_485_760;
@@ -44,7 +44,10 @@ async function errorOf(response: Response): Promise<string> {
   return ((await response.json()) as { error: string }).error;
 }
 
-function seed(world: World, row: Partial<FileRow> & Pick<FileRow, 'token' | 'user_id' | 'size'>) {
+function seed(
+  world: World,
+  row: Partial<FileRecord> & Pick<FileRecord, 'token' | 'user_id' | 'size'>,
+) {
   world.db.tables.files.push({
     label: 'seed.pdf',
     business: 'Seed',
@@ -52,6 +55,7 @@ function seed(world: World, row: Partial<FileRow> & Pick<FileRow, 'token' | 'use
     created_at: '2026-01-01T00:00:00.000Z',
     expires_at: null,
     revoked_at: null,
+    pending: false,
     ...row,
   });
 }
@@ -234,6 +238,70 @@ describe('POST /api/files', () => {
     expect((await list(world)).used).toBe(QUOTA);
     await created(await world.upload(1000, { token: 'gho_bob' }));
     expect((await list(world, 'gho_bob')).used).toBe(QUOTA);
+  });
+
+  it('accepts at most the hourly limit when uploads arrive at once', async () => {
+    const world = makeWorld();
+    world.db.latency = 1;
+
+    const responses = await Promise.all(Array.from({ length: 100 }, () => world.upload(100)));
+
+    const statuses = responses.map((r) => r.status);
+    expect(statuses.filter((s) => s === 201)).toHaveLength(30);
+    expect(statuses.filter((s) => s === 429)).toHaveLength(70);
+    expect(world.db.tables.files).toHaveLength(30);
+    expect(world.files.objects.size).toBe(30);
+  });
+
+  it('never stores more bytes than the quota when uploads arrive at once', async () => {
+    const world = makeWorld();
+    world.env.QUOTA_BYTES = '1000';
+    world.env.UPLOADS_PER_HOUR = '1000';
+    world.db.latency = 1;
+
+    const responses = await Promise.all(Array.from({ length: 40 }, () => world.upload(100)));
+
+    expect(responses.filter((r) => r.status === 201)).toHaveLength(10);
+    expect(responses.filter((r) => r.status === 413)).toHaveLength(30);
+    const stored = [...world.files.objects.values()].reduce((sum, o) => sum + o.byteLength, 0);
+    expect(stored).toBeLessThanOrEqual(1000);
+  });
+
+  it('does not count expired files toward the quota', async () => {
+    const world = makeWorld();
+    world.env.QUOTA_BYTES = '1000';
+    seed(world, { token: 'seed-x', user_id: 101, size: 950, expires_at: '2026-11-01' });
+    await created(await world.upload(900));
+    seed(world, { token: 'seed-y', user_id: 202, size: 950, expires_at: '2026-11-02' });
+    expect((await world.upload(900, { token: 'gho_bob' })).status).toBe(413);
+  });
+
+  it('leaves no row behind when the object cannot be stored', async () => {
+    const world = makeWorld();
+    world.files.put = async () => {
+      throw new Error('R2 down');
+    };
+
+    expect((await world.upload(100)).status).toBe(500);
+
+    expect(world.db.tables.files).toEqual([]);
+  });
+
+  it('keeps a file invisible until its object is stored', async () => {
+    const world = makeWorld();
+    const store = world.files.put.bind(world.files);
+    let seen: number | undefined;
+    world.files.put = async (key, value) => {
+      const [row] = world.db.tables.files;
+      seen = (await world.visit('GET', `/d/${row?.token}`)).status;
+      return store(key, value);
+    };
+
+    await created(await world.upload(100));
+
+    expect(seen).toBe(404);
+    expect(world.db.tables.files.map((f) => f.pending)).toEqual([false]);
+    expect((await list(world)).files).toHaveLength(1);
   });
 
   it('refuses the 31st upload within an hour and allows one 61 minutes later', async () => {

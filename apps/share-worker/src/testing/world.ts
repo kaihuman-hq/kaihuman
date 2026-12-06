@@ -5,7 +5,7 @@
 
 import { vi } from 'vitest';
 import { clearAuthCache } from '../auth.js';
-import type { EventRow, FileRow } from '../db.js';
+import type { EventRow, FileRecord } from '../db.js';
 import type { Env } from '../env.js';
 import { handle } from '../index.js';
 import { FakeD1, FakeR2 } from './fakes.js';
@@ -46,6 +46,10 @@ export function makeWorld() {
     GITHUB_CLIENT_ID: CLIENT_ID,
     GITHUB_CLIENT_SECRET: CLIENT_SECRET,
   };
+  // What `ctx.waitUntil` was given, so a test can wait for work the response did not.
+  const background: Promise<unknown>[] = [];
+  const ctx = { waitUntil: (promise: Promise<unknown>) => void background.push(promise) };
+  const settle = () => Promise.allSettled(background);
   const clock = { now: Date.parse('2026-11-02T10:00:00.000Z') };
   const known = new Map(
     Object.entries(USERS).map(([name, id]) => [bearerOf(name as UserToken), { id, name }]),
@@ -74,7 +78,7 @@ export function makeWorld() {
     // `duplex` is required by Node for stream bodies and missing from the DOM typings.
     const init = { method, headers, body: body as BodyInit | undefined, duplex: 'half' };
     const request = new Request(`${BASE}${path}`, init as RequestInit);
-    return handle(request, env, { fetch: gitHub as typeof fetch, now: () => clock.now });
+    return handle(request, env, { fetch: gitHub as typeof fetch, now: () => clock.now, ctx });
   }
 
   /** Uploads `size` bytes (or the given body) with valid headers unless overridden. */
@@ -93,10 +97,10 @@ export function makeWorld() {
 
   /** A files row (and, unless `object` is null, its R2 object) written straight to the fakes. */
   function seedFile(
-    row: Partial<FileRow> & Pick<FileRow, 'token' | 'user_id'>,
+    row: Partial<FileRecord> & Pick<FileRecord, 'token' | 'user_id'>,
     object: Uint8Array | null = new Uint8Array(40).fill(3),
-  ): FileRow {
-    const file: FileRow = {
+  ): FileRecord {
+    const file: FileRecord = {
       label: '2026-001',
       business: 'Acme GmbH',
       kind: 'pdf',
@@ -104,6 +108,7 @@ export function makeWorld() {
       created_at: '2026-11-01T09:00:00.000Z',
       expires_at: null,
       revoked_at: null,
+      pending: false,
       ...row,
     };
     db.tables.files.push(file);
@@ -118,10 +123,10 @@ export function makeWorld() {
   /** A public request: no Origin, no Authorization. */
   function visit(method: string, path: string, headers: Record<string, string> = {}) {
     const request = new Request(`${BASE}${path}`, { method, headers });
-    return handle(request, env, { fetch: gitHub as typeof fetch, now: () => clock.now });
+    return handle(request, env, { fetch: gitHub as typeof fetch, now: () => clock.now, ctx });
   }
 
-  return { db, files, env, clock, gitHub, call, upload, seedFile, seedEvent, visit };
+  return { db, files, env, clock, gitHub, settle, call, upload, seedFile, seedEvent, visit };
 }
 
 /** A 22-character token made of one repeated character, for seeded files. */
