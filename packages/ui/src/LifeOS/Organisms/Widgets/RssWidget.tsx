@@ -273,11 +273,10 @@ const RssItemRow = memo(
               </MonoText>
             </a>
             {mode === 'FOCUS' && item.description && (
-              <div
-                className="text-xs text-[var(--los-muted)] line-clamp-2 mt-1"
-                // biome-ignore lint/security/noDangerouslySetInnerHtml: sanitized HTML
-                dangerouslySetInnerHTML={{ __html: item.description }}
-              />
+              // Plain text from `parseFeedXml`; never markup.
+              <div className="text-xs text-[var(--los-muted)] line-clamp-2 mt-1">
+                {item.description}
+              </div>
             )}
             <div className="flex gap-4 mt-2">
               {mode !== 'MOBILE_EXPANDED' && item.comments && (

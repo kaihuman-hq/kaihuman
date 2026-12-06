@@ -46,7 +46,7 @@ describe('parseFeedXml', () => {
     expect(items[0]).toMatchObject({
       title: 'Hello <b>world</b> & more',
       guid: 'g-1',
-      description: "a <p> 'q' A",
+      description: "a 'q' A",
       comments: 'https://x.test/1#c',
     });
     expect(items[1]).toMatchObject({ title: 'No Title', guid: 'https://x.test/2' });
@@ -71,5 +71,41 @@ describe('parseFeedXml', () => {
   it('handles empty input', () => {
     expect(parseFeedXml('')).toEqual({ title: '', items: [] });
     expect(parseFeedXml('garbage').items).toEqual([]);
+  });
+});
+
+describe('parseFeedXml descriptions are plain text', () => {
+  const desc = (xml: string) => parseFeedXml(xml).items[0]?.description ?? '';
+  const payload = '&lt;img src=x onerror=alert(1)&gt;hello';
+  it('strips entity-encoded markup', () => {
+    const d = desc(`<item><description>${payload}</description></item>`);
+    expect(d).not.toContain('<');
+    expect(d).toContain('hello');
+  });
+  it('strips markup inside CDATA', () => {
+    const d = desc(
+      '<item><description><![CDATA[<img src=x onerror=alert(1)>hi <b>b</b>]]></description></item>',
+    );
+    expect(d).not.toContain('<');
+    expect(d).toBe('hi b');
+  });
+  it('strips markup in an Atom summary', () => {
+    const d = desc(`<entry><summary>${payload}</summary></entry>`);
+    expect(d).not.toContain('<');
+  });
+  it('strips double-encoded markup', () => {
+    const d = desc(
+      '<item><description>&amp;lt;script&amp;gt;x&amp;lt;/script&amp;gt;</description></item>',
+    );
+    expect(d).not.toContain('<');
+  });
+  it('collapses whitespace and caps at 500 characters', () => {
+    expect(desc('<item><description>a \n\n  b</description></item>')).toBe('a b');
+    expect(desc(`<item><description>${'x'.repeat(900)}</description></item>`)).toHaveLength(500);
+  });
+  it('scans unclosed items in linear time', () => {
+    const start = Date.now();
+    parseFeedXml('<item>'.repeat(50_000));
+    expect(Date.now() - start).toBeLessThan(1000);
   });
 });
