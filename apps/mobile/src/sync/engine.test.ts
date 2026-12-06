@@ -16,10 +16,12 @@ const makeStore = () => {
   const fileConflicts = signal<Readonly<Record<string, unknown>>>({});
   const error = signal<string | null>(null);
   const loadedRepo = signal<string | null>(null);
-  const tree = signal<readonly unknown[]>([]);
+  const tree = signal<readonly { path: string; sha?: string }[]>([]);
+  const openFiles = signal<Readonly<Record<string, { content: string }>>>({});
   const store: SyncStoreSlice = {
     loadedRepo,
     tree,
+    openFiles,
     dirtyFiles,
     fileConflicts,
     error,
@@ -57,7 +59,7 @@ const makeStore = () => {
       dirtyFiles.value = choice === 'keep_local' ? new Set([path]) : new Set();
     },
   };
-  return { store, state, dirtyFiles, fileConflicts, loadedRepo, tree };
+  return { store, state, dirtyFiles, fileConflicts, loadedRepo, tree, openFiles };
 };
 
 const setup = (overrides: Partial<Parameters<typeof createSyncEngine>[0]> = {}) => {
@@ -190,28 +192,98 @@ describe('run steps', () => {
 });
 
 describe('revision bumps', () => {
-  it('bumps for a full load and for a synced head, not for unchanged or skipped', async () => {
+  it('bumps for a full load that lists files, not for a head that changed nothing visible', async () => {
     const t = setup();
     await t.engine.run('launch');
     expect(syncRevision.value).toBe(1);
     await t.engine.run('poll');
-    expect(syncRevision.value).toBe(2);
     t.state.syncOutcome = 'unchanged';
     await t.engine.run('poll');
     t.state.syncOutcome = 'skipped';
     await t.engine.run('poll');
-    expect(syncRevision.value).toBe(2);
+    expect(syncRevision.value).toBe(1);
     t.engine.dispose();
   });
 
-  it('bumps when the outbox pushed something', async () => {
+  it('own push keeps the content reference: 0 bumps over this and the two following runs', async () => {
     const t = setup();
     await t.engine.run('launch');
-    t.state.syncOutcome = 'unchanged';
+    const content = 'text';
+    t.openFiles.value = { 'a.md': { content } };
+    t.tree.value = [{ path: 'a.md', sha: '1' }];
     const before = syncRevision.value;
     t.dirtyFiles.value = new Set(['a.md']);
+    // The PUT changes the tree sha but not the open file's content string.
+    t.store.flushOutbox = async () => {
+      t.dirtyFiles.value = new Set();
+      t.tree.value = [{ path: 'a.md', sha: '2' }];
+    };
     await t.engine.run('write');
-    expect(t.dirtyFiles.value.size).toBe(0);
+    t.state.syncOutcome = 'unchanged';
+    await t.engine.run('poll');
+    await t.engine.run('poll');
+    expect(syncRevision.value).toBe(before);
+    t.engine.dispose();
+  });
+
+  it('bumps once when an open file gets new content from the remote', async () => {
+    const t = setup();
+    await t.engine.run('launch');
+    t.openFiles.value = { 'a.md': { content: 'old' } };
+    const before = syncRevision.value;
+    t.store.syncNow = async () => {
+      t.openFiles.value = { 'a.md': { content: 'new' } };
+      return 'synced';
+    };
+    await t.engine.run('poll');
+    expect(syncRevision.value).toBe(before + 1);
+    t.engine.dispose();
+  });
+
+  it('bumps once when a file that is not open changes its sha remotely', async () => {
+    const t = setup();
+    await t.engine.run('launch');
+    t.tree.value = [{ path: 'a.md', sha: '1' }];
+    const before = syncRevision.value;
+    t.store.syncNow = async () => {
+      t.tree.value = [{ path: 'a.md', sha: '2' }];
+      return 'synced';
+    };
+    await t.engine.run('poll');
+    expect(syncRevision.value).toBe(before + 1);
+    t.engine.dispose();
+  });
+
+  it('bumps once when a file is added and once when one is removed remotely', async () => {
+    const t = setup();
+    await t.engine.run('launch');
+    const before = syncRevision.value;
+    t.store.syncNow = async () => {
+      t.tree.value = [...t.tree.value, { path: 'b.md', sha: '1' }];
+      return 'synced';
+    };
+    await t.engine.run('poll');
+    expect(syncRevision.value).toBe(before + 1);
+    t.store.syncNow = async () => {
+      t.tree.value = t.tree.value.filter((f) => f.path !== 'b.md');
+      return 'synced';
+    };
+    await t.engine.run('poll');
+    expect(syncRevision.value).toBe(before + 2);
+    t.engine.dispose();
+  });
+
+  it('bumps once when a conflict clears', async () => {
+    const t = setup();
+    await t.engine.run('launch');
+    t.fileConflicts.value = { 'a.md': {} };
+    t.state.syncOutcome = 'unchanged';
+    const before = syncRevision.value;
+    t.store.syncNow = async () => {
+      t.fileConflicts.value = {};
+      return 'unchanged';
+    };
+    await t.engine.run('poll');
     expect(syncRevision.value).toBe(before + 1);
     t.engine.dispose();
   });

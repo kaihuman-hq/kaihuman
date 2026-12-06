@@ -14,7 +14,8 @@ interface Readable<T> {
 /** The part of `githubFileStore` a run uses; injected so the engine is tested with fakes. */
 export interface SyncStoreSlice {
   loadedRepo: Readable<string | null>;
-  tree: Readable<readonly unknown[]>;
+  tree: Readable<readonly { path: string; sha?: string }[]>;
+  openFiles: Readable<Readonly<Record<string, { content: string }>>>;
   dirtyFiles: Readable<ReadonlySet<string>>;
   fileConflicts: Readable<Readonly<Record<string, unknown>>>;
   error: Readable<string | null>;
@@ -80,12 +81,36 @@ export function createSyncEngine(deps: SyncEngineDeps): SyncEngine {
     }
   };
 
-  // Pending edits and conflicts as one comparable value: a change means screens may differ.
-  const snapshot = () =>
-    JSON.stringify([
-      [...store.dirtyFiles.peek()].sort(),
-      Object.keys(store.fileConflicts.peek()).sort(),
-    ]);
+  // What screens render, reduced to what a reload could show differently. Pending edits are
+  // left out on purpose: they reach the UI through `syncStatus`, and our own push keeps the
+  // content reference of an open file, so it must not look like a remote change.
+  const fingerprint = () => {
+    const tree = new Map(store.tree.peek().map((t) => [t.path, t.sha]));
+    return {
+      tree,
+      open: store.openFiles.peek(),
+      conflicts: Object.keys(store.fileConflicts.peek()).sort().join('\0'),
+    };
+  };
+
+  const screensChanged = (before: ReturnType<typeof fingerprint>) => {
+    const after = fingerprint();
+    if (before.conflicts !== after.conflicts) return true;
+    if (before.tree.size !== after.tree.size) return true;
+    for (const [path, sha] of after.tree) {
+      if (!before.tree.has(path)) return true;
+      const wasOpen = before.open[path];
+      const isOpen = after.open[path];
+      if (wasOpen && isOpen) {
+        if (wasOpen.content !== isOpen.content) return true;
+      } else if (before.tree.get(path) !== sha) return true;
+    }
+    for (const [path, file] of Object.entries(after.open)) {
+      const prev = before.open[path];
+      if (prev && prev.content !== file.content) return true;
+    }
+    return false;
+  };
 
   /** 'synced' when the remote side may have changed what screens show; 'skipped' pulled nothing. */
   async function pull(): Promise<'synced' | 'unchanged' | 'skipped'> {
@@ -115,10 +140,9 @@ export function createSyncEngine(deps: SyncEngineDeps): SyncEngine {
   async function attempt(trigger: SyncTrigger): Promise<boolean> {
     patch({ phase: 'syncing' });
     let failure: string | null = null;
-    // Screens reload on every bump, and a reload can start another refresh, so only bump for
-    // runs that may have changed data. A cheap 'unchanged' poll must not.
-    const before = snapshot();
-    let changed = false;
+    // Screens reload on every bump, and a reload can start another refresh, so bump only when
+    // what they show changed; a pulled head or our own push that leaves content alone must not.
+    const before = fingerprint();
     let pulled = false;
     try {
       if (trigger === 'write') {
@@ -134,7 +158,6 @@ export function createSyncEngine(deps: SyncEngineDeps): SyncEngine {
       // syncNow skips while a save is in flight; the outbox has settled it, so pull now. Counting
       // the run as fresh without a pull would hide web edits until the next poll.
       if (outcome === 'skipped') outcome = await pull();
-      changed = outcome === 'synced';
       pulled = outcome !== 'skipped';
       // Edits that are still unsent and not conflicted failed to push.
       const stuck = [...store.dirtyFiles.peek()].some((p) => !(p in store.fileConflicts.peek()));
@@ -144,7 +167,7 @@ export function createSyncEngine(deps: SyncEngineDeps): SyncEngine {
     } catch (err) {
       failure = messageOf(err);
     }
-    if (changed || snapshot() !== before) syncRevision.value += 1;
+    if (screensChanged(before)) syncRevision.value += 1;
     const pending = store.dirtyFiles.peek().size;
     const conflicts = Object.keys(store.fileConflicts.peek());
     if (failure === null && !pulled) {
