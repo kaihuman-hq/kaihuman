@@ -1,5 +1,9 @@
 # Progress
 
+## 2026-12-06 — Mobile: perf round 3, implementation plan (docs only)
+
+- `apps/mobile/docs/perf/plan.md`: round-2 designs challenged against the code and the installed libraries (`createFile` without the awaited PUT would break the console's ideas rollback, so it becomes opt-in; adopting the PUT commit as last head and omitting `baseContent` dropped; core content channel reduced to a mobile-side filter; `freezeOnBlur` found off; `parseTodos` timed at 1.5 ms per 200 todos on V8). 19 ordered tasks in 3 waves with files, change, tests, acceptance check and model, plus an out-of-scope list. Tasks 6–8 touch `packages/core` (one console version bump). No code changes.
+
 ## 2026-12-06 — Mobile: perf analysis round 2 (docs only)
 
 - `apps/mobile/docs/perf/round2.md`: round-1 findings verified against the code (none dropped; #7, #9, #14, #17, #19, #23, #27, #29, #30 overstated, several line references corrected), 22 new findings in core store internals, cold start, storage backend and signal fan-out, grouped into 7 themes with fix design, data-loss risk and a test or proxy for each. Library defaults could not be checked (`node_modules` not installed). No code changes.
