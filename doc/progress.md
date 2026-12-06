@@ -1,5 +1,9 @@
 # Progress
 
+## 2026-12-06 — Security review round 1 (study, threat model, findings)
+
+- New `doc/security/round1.md`: threat model and ranked findings for console, mobile, auth-worker, share-worker and the crypto/parsing parts of `core`/`formats`/`ui`, plus CI and the lockfile. 0 critical, 2 high (RSS description XSS; sign-in callback not bound to a login the app started), 11 medium, 15 low, 4 info. No secrets in the repo. Documentation only, no code changes.
+
 ## 2026-12-04 — Quick due presets: +2 / +4 / +12 weeks
 
 - Every quick due list (console due chips and tasks-board menu, reschedule menus, mobile quick-due menu) gets `+2 weeks`, `+4 weeks`, `+12 weeks` after the existing choices (today + 14/28/84 local calendar days, DST-safe). One shared `WEEK_OFFSETS` in `packages/formats/src/reschedule.ts`; a recurring or timed todo keeps its time of day as before. Tests cover labels, order and DST-spanning dates.
