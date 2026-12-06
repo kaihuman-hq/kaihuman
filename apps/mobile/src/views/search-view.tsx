@@ -1,5 +1,12 @@
 import { type ComponentRef, useCallback, useEffect, useRef, useState } from 'react';
-import { Pressable, Text as RNText, TextInput, View } from 'react-native';
+import {
+  AccessibilityInfo,
+  Keyboard,
+  Pressable,
+  Text as RNText,
+  TextInput,
+  View,
+} from 'react-native';
 import { PLUS_LIFT } from '../navigation/app-tab-bar.js';
 import type { SearchDoc, SearchKind } from '../search/documents.js';
 import type { SearchGroup, Segment } from '../search/search.js';
@@ -16,6 +23,7 @@ export interface SearchViewProps {
   onOpen: (doc: SearchDoc) => void;
   onPickRecent: (query: string) => void;
   onClearRecents: () => void;
+  onRemoveRecent: (query: string) => void;
   /** The keyboard's Search key. */
   onSubmit: (query: string) => void;
 }
@@ -115,9 +123,14 @@ function SearchPill({
   bottomInset: number | null;
 }) {
   const { colors, spacing, metrics, type, fontFamily } = useTheme();
+  const inputRef = useRef<ComponentRef<typeof TextInput>>(null);
+  const [focused, setFocused] = useState(false);
   return (
     <View
       style={{
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: spacing.md,
         paddingHorizontal: metrics.screenMargin,
         paddingTop: spacing.sm,
         // The tab bar's raised ＋ pokes PLUS_LIFT above the bar; keep the pill clear of it.
@@ -129,6 +142,7 @@ function SearchPill({
       <View
         testID="search-bar"
         style={{
+          flex: 1,
           flexDirection: 'row',
           alignItems: 'center',
           gap: spacing.sm,
@@ -140,6 +154,9 @@ function SearchPill({
       >
         <Icon name="search" size={18} color={colors.secondaryLabel} />
         <TextInput
+          ref={inputRef}
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
           accessibilityLabel="Search"
           value={query}
           onChangeText={onQueryChange}
@@ -175,6 +192,20 @@ function SearchPill({
           </Pressable>
         ) : null}
       </View>
+      {focused ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Cancel"
+          hitSlop={8}
+          onPress={() => {
+            onQueryChange('');
+            inputRef.current?.blur();
+            Keyboard.dismiss();
+          }}
+        >
+          <Text tone="accent">Cancel</Text>
+        </Pressable>
+      ) : null}
     </View>
   );
 }
@@ -187,11 +218,23 @@ export function SearchView({
   onOpen,
   onPickRecent,
   onClearRecents,
+  onRemoveRecent,
   onSubmit,
 }: SearchViewProps) {
-  const { spacing } = useTheme();
+  const { spacing, colors } = useTheme();
   const trimmed = query.trim();
   const keyboardTop = useKeyboardTop();
+  // Sighted users see the list change; VoiceOver users hear the count. Keyed on `groups` (already
+  // debounced by the screen) so a keystroke does not announce the previous query's results.
+  const trimmedRef = useRef(trimmed);
+  trimmedRef.current = trimmed;
+  useEffect(() => {
+    if (trimmedRef.current === '') return;
+    const count = groups.reduce((n, g) => n + g.total, 0);
+    AccessibilityInfo.announceForAccessibility(
+      count === 0 ? 'No results' : `${count} ${count === 1 ? 'result' : 'results'}`,
+    );
+  }, [groups]);
   // A KeyboardAvoidingView offset guessed the header and missed the tab bar below this screen,
   // floating the pill far above the keyboard; measuring the real container bottom cannot miss.
   const containerRef = useRef<ComponentRef<typeof View>>(null);
@@ -208,7 +251,7 @@ export function SearchView({
 
   return (
     <View ref={containerRef} onLayout={measure} style={{ flex: 1 }}>
-      <Screen syncStatus={false} title="Search" scrollToTopKey={trimmed}>
+      <Screen syncStatus={false} title="Search" scrollToTopKey={trimmed} keyboardInsets={false}>
         {trimmed === '' ? (
           recents.length > 0 ? (
             <View style={{ gap: spacing.sm }}>
@@ -223,7 +266,12 @@ export function SearchView({
                 <Text variant="footnote" tone="secondary" accessibilityRole="header">
                   Recent searches
                 </Text>
-                <Pressable accessibilityRole="button" hitSlop={8} onPress={onClearRecents}>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Clear recent searches"
+                  hitSlop={8}
+                  onPress={onClearRecents}
+                >
                   <Text variant="footnote" tone="accent">
                     Clear
                   </Text>
@@ -231,21 +279,32 @@ export function SearchView({
               </View>
               <Section>
                 {recents.map((q) => (
-                  <Pressable
-                    key={q}
-                    accessibilityRole="button"
-                    accessibilityLabel={`Search ${q}`}
-                    onPress={() => onPickRecent(q)}
-                    style={{
-                      flexDirection: 'row',
-                      gap: spacing.md,
-                      alignItems: 'center',
-                      padding: spacing.md,
-                    }}
-                  >
-                    <Icon name="clock" size={16} />
-                    <Text>{q}</Text>
-                  </Pressable>
+                  <View key={q} style={{ flexDirection: 'row', alignItems: 'center' }}>
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel={`Search ${q}`}
+                      onPress={() => onPickRecent(q)}
+                      style={{
+                        flex: 1,
+                        flexDirection: 'row',
+                        gap: spacing.md,
+                        alignItems: 'center',
+                        padding: spacing.md,
+                      }}
+                    >
+                      <Icon name="clock" size={16} />
+                      <Text>{q}</Text>
+                    </Pressable>
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel={`Remove ${q}`}
+                      hitSlop={12}
+                      onPress={() => onRemoveRecent(q)}
+                      style={{ padding: spacing.md }}
+                    >
+                      <Icon name="close" size={16} color={colors.secondaryLabel} />
+                    </Pressable>
+                  </View>
                 ))}
               </Section>
             </View>

@@ -1,5 +1,11 @@
 # Progress
 
+## 2026-12-06 — Mobile: search list no longer starts under the large title; recents remove, Cancel, VoiceOver count
+
+- Fix: `Screen`'s `scrollToTopKey` no longer scrolls on mount (it pushed the recents list one large-title height under the bar). It records the native resting offset from `onScroll` before the first drag and scrolls back to it on a key change only if the user has dragged since. New `keyboardInsets` prop; Search turns it off because it already docks its pill above the keyboard.
+- Search: remove button per recent (`removeRecentSearch`, `withoutRecentSearch`), "Clear recent searches" label, Cancel button while the field is focused, result count announced to VoiceOver, picking a recent moves it to the top.
+- Not verified on a device (jsdom tests only).
+
 ## 2026-12-06 — Mobile: perf round 3 implemented (18 of 19 tasks, task 3 partial)
 
 - Save: capture sheet closes after 300 ms; new-file saves return after the disk write (`createFile(path, content, { push: 'defer' }`, console default unchanged); a write pushes before it pulls.

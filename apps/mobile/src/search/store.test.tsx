@@ -1,8 +1,15 @@
-import { githubFileStore } from '@kaihuman/core';
+import { getCoreStorage, githubFileStore } from '@kaihuman/core';
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { syncRevision } from '../sync/status.js';
-import { resetWarmState, useSearchIndex, warmSearchContent } from './store.js';
+import {
+  recentSearches,
+  rememberSearch,
+  removeRecentSearch,
+  resetWarmState,
+  useSearchIndex,
+  warmSearchContent,
+} from './store.js';
 
 const entry = (path: string) => ({ path, sha: 's', type: 'blob' }) as never;
 const tree = (...paths: string[]) => paths.map(entry);
@@ -62,5 +69,16 @@ describe('useSearchIndex', () => {
     }
     await new Promise((r) => setTimeout(r, 50));
     expect(open).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('removeRecentSearch', () => {
+  it('drops one recent and persists the rest', () => {
+    recentSearches.value = [];
+    rememberSearch('alpha');
+    rememberSearch('beta');
+    removeRecentSearch('alpha');
+    expect(recentSearches.value).toEqual(['beta']);
+    expect(getCoreStorage().getItem('kh.mobile.recent-searches')).toBe('["beta"]');
   });
 });

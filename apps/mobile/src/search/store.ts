@@ -3,7 +3,7 @@ import { signal } from '@preact/signals';
 import { useEffect, useState } from 'react';
 import { useSyncRevision } from '../sync/index.js';
 import { useSignalValue } from '../views/use-signal.js';
-import { parseRecentSearches, withRecentSearch } from './search.js';
+import { parseRecentSearches, withoutRecentSearch, withRecentSearch } from './search.js';
 import { cachedRead, refreshSearchIndex, searchIndex } from './shared-index.js';
 import { pickWarmPaths } from './warm.js';
 
@@ -31,6 +31,11 @@ export const recentSearches = signal<string[]>(loadRecents());
 
 export function rememberSearch(query: string): void {
   recentSearches.value = withRecentSearch(recentSearches.value, query);
+  saveRecents(recentSearches.value);
+}
+
+export function removeRecentSearch(query: string): void {
+  recentSearches.value = withoutRecentSearch(recentSearches.value, query);
   saveRecents(recentSearches.value);
 }
 
