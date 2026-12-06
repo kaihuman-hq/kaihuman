@@ -117,12 +117,48 @@ describe('run steps', () => {
     t.engine.dispose();
   });
 
-  it('flushes pending writes before syncing on a write trigger', async () => {
+  it('pushes before pulling on a write trigger', async () => {
     const t = setup();
     await t.engine.run('launch');
     t.state.order.length = 0;
     await t.engine.run('write');
-    expect(t.state.order.slice(0, 2)).toEqual(['flushPendingWrites', 'syncNow']);
+    expect(t.state.order.slice(0, 7)).toEqual([
+      'flushPendingWrites',
+      'flushOutbox',
+      'syncNow',
+      'widgetLoad',
+      'reconcile',
+      'flushOutbox',
+      'widgetSync',
+    ]);
+    t.engine.dispose();
+  });
+
+  it('pulls before pushing on a poll trigger', async () => {
+    const t = setup();
+    await t.engine.run('launch');
+    t.state.order.length = 0;
+    await t.engine.run('poll');
+    expect(t.state.order.slice(0, 4)).toEqual([
+      'syncNow',
+      'widgetLoad',
+      'reconcile',
+      'flushOutbox',
+    ]);
+    expect(t.state.order).not.toContain('flushPendingWrites');
+    t.engine.dispose();
+  });
+
+  it('a write whose first push is rejected still pulls and reports the stuck state', async () => {
+    const t = setup();
+    await t.engine.run('launch');
+    t.state.order.length = 0;
+    t.state.pushOk = false;
+    t.dirtyFiles.value = new Set(['a.md']);
+    expect(await t.engine.run('write')).toBe(false);
+    expect(t.state.order).toContain('syncNow');
+    expect(t.state.order.indexOf('flushOutbox')).toBeLessThan(t.state.order.indexOf('syncNow'));
+    expect(syncStatus.value).toMatchObject({ pending: 1, phase: 'error', error: 'offline' });
     t.engine.dispose();
   });
 

@@ -121,7 +121,12 @@ export function createSyncEngine(deps: SyncEngineDeps): SyncEngine {
     let changed = false;
     let pulled = false;
     try {
-      if (trigger === 'write') await store.flushPendingWrites();
+      if (trigger === 'write') {
+        await store.flushPendingWrites();
+        // Push first: the user's edit should not wait on a pull round trip. A 409 against a
+        // moved remote falls through to reconcile as before.
+        await store.flushOutbox();
+      }
       let outcome = await pull();
       await bestEffort('widget load', () => deps.widgets.load());
       await bestEffort('widget reconcile', () => deps.widgets.reconcile());
