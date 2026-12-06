@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { isCallbackPort, submitCliCallback } from './cli-callback';
+import { isCallbackPort, parseCliRequest, submitCliCallback } from './cli-callback';
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -40,5 +40,29 @@ describe('submitCliCallback', () => {
     ).toThrow('Invalid port');
     expect(submit).not.toHaveBeenCalled();
     expect(document.querySelector('form')).toBeNull();
+  });
+});
+
+describe('parseCliRequest', () => {
+  const state = '0123456789abcdef0123456789abcdef';
+
+  it('accepts a real port with a state shaped like the ones the CLI and palette send', () => {
+    expect(parseCliRequest(`?port=45623&state=${state}`)).toEqual({
+      ok: true,
+      port: '45623',
+      state,
+    });
+  });
+
+  it('has no default port', () => {
+    expect(parseCliRequest(`?state=${state}`)).toMatchObject({ ok: false });
+    expect(parseCliRequest(`?port=80a&state=${state}`)).toMatchObject({ ok: false });
+  });
+
+  it('refuses a missing, empty, short or oddly-shaped state', () => {
+    for (const bad of ['', 'short', 'a'.repeat(129), `${state}/evil`, `${state}%20`]) {
+      expect(parseCliRequest(`?port=45623&state=${bad}`)).toMatchObject({ ok: false });
+    }
+    expect(parseCliRequest('?port=45623')).toMatchObject({ ok: false });
   });
 });
