@@ -85,6 +85,11 @@ jobs:
         with:
           workspaces: apps/cli
 
+      # Deploy-safety rules for the workflows themselves (pinned actions, no global npm, token only
+      # in an environment). Needs no install, so it runs before the dependencies.
+      - name: Lint workflows
+        run: node --test .github/scripts/lint-workflows.test.mjs
+
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
