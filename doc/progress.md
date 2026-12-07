@@ -1,5 +1,21 @@
 # Progress
 
+## 2026-12-07 — Spreadsheet: formats apply per cell (like Google Sheets)
+
+- Typing or pasting a value with a detectable format (`12%`, `05.01.2026`) now formats only that cell instead of adopting a column format; a neighbour typed as `5` stays plain. Stored in the `.sheet.json` sidecar as `cells` (`{ "C3": { "format": "percent" } }`); display uses cell format, then column format, then automatic. The column-format context menu is unchanged.
+- Engine: `SheetModel.setCellFormat`/`cellFormat`, sidecar parse/serialize (still no sidecar when all defaults), cell formats move or drop with row/column insert/delete, `mergeSheetMeta` merges `cells` key-level. UI: undo/redo covers the format, internal copy/paste and fill down/right carry it, Delete keeps it.
+- Tests: engine round-trip, structural shift and merge; controller tests for typing, undo, de-DE paste, internal paste and fill. Spec updated.
+
+## 2026-12-07 — Console: spreadsheet files (`.sheet.csv`)
+
+- `*.sheet.csv` (and `*.sheet.csv.enc`) open as a spreadsheet: virtualized grid, formula bar, keyboard navigation, copy/paste (Sheets/Excel TSV, internal paste shifts formulas), fill down/right, insert/delete rows and columns, column resize and formats, status bar (sum/average/count), undo/redo, autosave. Engine in `packages/formats/src/sheet` (`@kaihuman/formats/sheet`): parser, evaluator with dependency graph, 24 functions, `#REF!` on deleted references, cell-wise mergers. UI in `apps/console/src/components/sheet`, lazy chunk `SheetFileView` (16.5 KB gzip).
+- Files stay plain RFC 4180 CSV with canonical numbers, ISO dates and English formulas; unedited rows are re-emitted byte for byte. Locale (`navigator.language`) only affects display and input (de-DE `1.234,56`, `12,5%`, `05.01.2026`, `;` separators). Column widths and formats go to a `.sheet.json` sidecar; encrypted sheets never write one.
+- Wired into `FileViewer` (with a "View source" toggle), the dashboard tile list, the focus view (which rendered nothing for sheets before this fix) and the New file wizard (Spreadsheet).
+- Review fixes: undo also reverts a column format adopted by typing or pasting; the context menu stays inside the viewport; drag-selecting past the edge auto-scrolls. Added round-trip, de-DE paste, `#REF!` and malformed-formula tests, plus UI tests against the real engine.
+- Whole-branch review fixes: `mergeSheetCsv` parsed with the legacy CSV reader and could report a clean merge with shifted cells (now `parseCsvDoc` throughout); an open, unedited sheet reloads when newer content arrives (edits in progress are kept); MIN/MAX no longer overflow the stack on huge ranges; clearing all column meta rewrites an existing sidecar; deeply nested formulas give `#VALUE!` instead of throwing; `.ENC` is matched case-insensitively; copying literal `'=` text keeps the apostrophe; the context menu returns focus to the grid so Ctrl+Z works right after a menu action.
+- Console bumped to 0.1.117 (main reached 0.1.116 while this PR was open).
+- Sheet perf test budgets also scale with a plain CSV parse timed in the same run, so a slow CI runner (≈9× slower: 1171 ms vs 200 ms) no longer fails it while a real regression still does.
+
 ## 2026-12-07 — Fix: deploy workflows failed at startup
 
 - The production environment is now set in the job of the reusable deploy workflow, not on the caller jobs (GitHub rejects `environment:` next to `uses:`); `cf_*` secrets are optional so the environment's own take over, and the workflow lint enforces the new shape.

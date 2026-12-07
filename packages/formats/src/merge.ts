@@ -10,6 +10,7 @@ import {
   type ReadItLaterItem,
   serializeReadItLater,
 } from './read-later.js';
+import { mergeSheetCsv, mergeSheetMeta } from './sheet/merge.js';
 import {
   type Milestone,
   parseTodos,
@@ -268,4 +269,6 @@ export const structuralMergers: Record<string, StructuralMergeFn> = {
   '.todos.md': (b, l, r) => toResult(mergeTodos(b, l, r)),
   '.readitlater.json': (b, l, r) => toResult(mergeReadItLater(b, l, r)),
   '.actionlog.md': (b, l, r) => toResult(mergeActionLog(b, l, r)),
+  '.sheet.csv': mergeSheetCsv,
+  '.sheet.json': mergeSheetMeta,
 };

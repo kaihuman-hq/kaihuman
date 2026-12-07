@@ -767,6 +767,7 @@ abbreviations: undefined
       else if (lowerPath.endsWith('.budget.csv')) ext = '.budget.csv';
       else if (lowerPath.endsWith('.actionlog.md')) ext = '.actionlog.md';
       else if (lowerPath.endsWith('.stocks.csv')) ext = '.stocks.csv';
+      else if (lowerPath.endsWith('.sheet.csv')) ext = '.sheet.csv';
       else if (lowerPath.endsWith('.consumption.csv')) ext = '.consumption.csv';
       else if (lowerPath.endsWith('.board-overview.json')) ext = '.board-overview.json';
       else if (lowerPath.endsWith('.bookmarks.json')) ext = '.bookmarks.json';
@@ -1149,6 +1150,7 @@ abbreviations: undefined
       else if (lowerPath.endsWith('.budget.csv')) ext = '.budget.csv';
       else if (lowerPath.endsWith('.actionlog.md')) ext = '.actionlog.md';
       else if (lowerPath.endsWith('.stocks.csv')) ext = '.stocks.csv';
+      else if (lowerPath.endsWith('.sheet.csv')) ext = '.sheet.csv';
       else if (lowerPath.endsWith('.consumption.csv')) ext = '.consumption.csv';
       else if (lowerPath.endsWith('.bookmarks.json')) ext = '.bookmarks.json';
       else if (lowerPath.endsWith('.travel.json')) ext = '.travel.json';
@@ -2225,7 +2227,7 @@ abbreviations: undefined
   );
 };
 
-const FocusedTileInternal = ({
+export const FocusedTileInternal = ({
   tile,
   onClose,
   renderEditor,
@@ -2274,6 +2276,8 @@ const FocusedTileInternal = ({
   const isBookmarks = tile.extension?.toLowerCase() === '.bookmarks.json';
   const isTravel = tile.extension?.toLowerCase() === '.travel.json';
   const isVacation = tile.extension?.toLowerCase() === '.vacation.json';
+  // The spreadsheet lives in the console, so it is rendered through renderEditor (FileViewer).
+  const isSheet = /\.sheet\.csv(\.enc)?$/i.test(String(tile.id));
 
   const isGenericCsv =
     tile.extension === '.csv' &&
@@ -2926,6 +2930,10 @@ const FocusedTileInternal = ({
           {isAnyCsv && viewMode === 'TABLE' ? (
             <div className="min-h-full w-full p-8">
               <CsvTableView content={tile.rawContent || ''} />
+            </div>
+          ) : isSheet && viewMode === 'WIDGET' && renderEditor ? (
+            <div className="h-full w-full">
+              {renderEditor(String(tile.id), zenMode, tile.rawContent, tile.onContentChange)}
             </div>
           ) : isBudget &&
             (viewMode === 'WIDGET' || viewMode === 'ACCOUNTS' || viewMode === 'ADD') ? (

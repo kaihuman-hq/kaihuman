@@ -50,6 +50,10 @@
 - [ ] Refund (negative) expenses with receipts
 - [x] Phase 6: e-invoice XML (XRechnung, ZUGFeRD), before 2028-01-01
 
+## Console
+
+- [x] Spreadsheet files (`.sheet.csv`) with formulas, plain-CSV storage and encryption support
+
 ## Documentation
 
 - [x] Document every app, package, file format and CLI command as a docspack package (`packages/docspack`)
