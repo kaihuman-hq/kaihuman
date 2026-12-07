@@ -1,0 +1,185 @@
+import { describe, expect, it, vi } from 'vitest';
+import { DepGraph } from './graph.js';
+import { createSheet } from './model.js';
+import { rewriteForStructure, shiftFormula } from './shift.js';
+
+const A = (row: number, col: number) => ({ row, col });
+
+describe('round trip', () => {
+  const fixtures: Record<string, string> = {
+    plain: 'a,b\n1,2\n',
+    'no trailing newline': 'a,b\n1,2',
+    crlf: 'a,b\r\n1,2\r\n',
+    'quoted commas': '"a,b",c\n"x ""y"" z",2\n',
+    'embedded newlines': '"line1\nline2",x\n"c\r\nd",y\n',
+    'trailing empties': 'a,,\n,,\n1,2,\n',
+    'blank lines': 'a\n\n\nb\n',
+    formulas: '1,2,"=SUM(A1,B1)"\n',
+    mixed: 'a\r\nb\nc\r\n',
+    empty: '',
+    'only newline': '\n',
+  };
+  for (const [name, text] of Object.entries(fixtures)) {
+    it(`is byte-identical: ${name}`, () => {
+      expect(createSheet(text).toCsv()).toBe(text);
+    });
+  }
+  it('re-emits only edited rows', () => {
+    const s = createSheet('"a,b",c\r\n1,2\r\n3,4\r\n');
+    s.set(A(1, 0), '9');
+    expect(s.toCsv()).toBe('"a,b",c\r\n9,2\r\n3,4\r\n');
+  });
+  it('quotes minimally and keeps no-trailing-newline', () => {
+    const s = createSheet('a');
+    s.set(A(0, 1), 'x,y');
+    s.set(A(0, 2), '=SUM(A1,B1)');
+    expect(s.toCsv()).toBe('a,"x,y","=SUM(A1,B1)"');
+  });
+  it('appends rows with the dominant line ending', () => {
+    const s = createSheet('a\r\nb\r\n');
+    s.set(A(3, 0), 'c');
+    expect(s.toCsv()).toBe('a\r\nb\r\n\r\nc\r\n');
+  });
+  it('trims trailing empty cells/rows of edited rows', () => {
+    const s = createSheet('a,b\n1,2\n');
+    s.set(A(1, 1), '');
+    s.set(A(1, 0), '');
+    expect(s.toCsv()).toBe('a,b\n');
+  });
+});
+
+describe('values and recalculation', () => {
+  it('computes formulas and reports changed dependents', () => {
+    const s = createSheet('1,2,=A1+B1\n=C1*2\n');
+    expect(s.get(A(0, 2)).value).toEqual({ kind: 'number', value: 3 });
+    expect(s.get(A(1, 0)).display).toBe('6');
+    const changed = s.set(A(0, 0), '10');
+    expect(changed).toEqual(expect.arrayContaining([A(0, 0), A(0, 2), A(1, 0)]));
+    expect(s.get(A(1, 0)).display).toBe('24');
+  });
+  it('does not report unchanged dependents', () => {
+    const s = createSheet('1,=IF(A1>0,1,0)\n');
+    expect(s.set(A(0, 0), '5')).toEqual([A(0, 0)]);
+  });
+  it('shows errors and keeps input', () => {
+    const s = createSheet('=1/0,=SUM(A1:,=FOO(1)\n');
+    expect(s.get(A(0, 0)).display).toBe('#DIV/0!');
+    expect(s.get(A(0, 1)).display).toBe('#VALUE!');
+    expect(s.get(A(0, 2)).display).toBe('#NAME?');
+    expect(s.get(A(0, 1)).input).toBe('=SUM(A1:');
+  });
+  it('flags cycles and recovers', () => {
+    const s = createSheet('=B1,=A1,=A1+1\n');
+    expect(s.get(A(0, 0)).display).toBe('#CYCLE!');
+    expect(s.get(A(0, 1)).display).toBe('#CYCLE!');
+    expect(s.get(A(0, 2)).display).toBe('#CYCLE!');
+    s.set(A(0, 0), '5');
+    expect(s.get(A(0, 1)).display).toBe('5');
+    expect(s.get(A(0, 2)).display).toBe('6');
+  });
+  it('whole-column sums follow far edits', () => {
+    const s = createSheet('1,=SUM(A:A)\n2\n');
+    expect(s.get(A(0, 1)).display).toBe('3');
+    s.set(A(499, 0), '10');
+    expect(s.get(A(0, 1)).display).toBe('13');
+    expect(s.size()).toEqual({ rows: 500, cols: 2 });
+  });
+  it('size tracks edits', () => {
+    const s = createSheet('a,b\nc\n');
+    expect(s.size()).toEqual({ rows: 2, cols: 2 });
+    s.set(A(0, 1), '');
+    expect(s.size()).toEqual({ rows: 2, cols: 1 });
+    s.set(A(1, 0), '');
+    expect(s.size()).toEqual({ rows: 1, cols: 1 });
+  });
+  it('escaped literals and dates display', () => {
+    const s = createSheet("'=x,2026-01-05\n", { locale: 'de-DE' });
+    expect(s.get(A(0, 0)).display).toBe('=x');
+    expect(s.get(A(0, 1)).display).toBe('05.01.2026');
+  });
+  it('applies column formats and exposes meta', () => {
+    const s = createSheet('1234.5\n', { locale: 'de-DE' });
+    s.setColumnMeta(0, { format: 'currency', currency: 'EUR' });
+    expect(s.get(A(0, 0)).display.replace(/ /g, ' ')).toBe('1.234,50 €');
+    expect(JSON.parse(s.toMetaJson() as string).columns.A.format).toBe('currency');
+    s.setColumnMeta(0, undefined);
+    expect(s.toMetaJson()).toBeNull();
+  });
+  it('setMany recalculates once', () => {
+    const s = createSheet('=SUM(A1:A3)\n');
+    const spy = vi.spyOn(DepGraph.prototype, 'dependentsOf');
+    s.setMany([
+      { addr: A(0, 0), input: '1' },
+      { addr: A(1, 0), input: '2' },
+      { addr: A(2, 0), input: '3' },
+    ]);
+    expect(spy).toHaveBeenCalledTimes(1);
+    expect(s.get(A(0, 0)).display).toBe('1');
+    spy.mockRestore();
+  });
+});
+
+describe('structure', () => {
+  it('delete over a referenced row gives #REF!, ranges shrink', () => {
+    const s = createSheet('1,=A2\n2,=SUM(A1:A10)\n3\n4\n5\n6\n');
+    s.deleteRows(1, 1);
+    expect(s.get(A(0, 1)).input).toBe('=#REF!');
+    expect(s.get(A(0, 1)).display).toBe('#REF!');
+    const t = createSheet('1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n=SUM(A1:A10)\n');
+    t.deleteRows(4, 1);
+    expect(t.get(A(9, 0)).input).toBe('=SUM(A1:A9)');
+    expect(t.get(A(9, 0)).display).toBe('50');
+  });
+  it('insert rows shifts references and expands ranges', () => {
+    const s = createSheet('1\n2\n=SUM(A1:A2)+A2\n');
+    s.insertRows(1, 1);
+    expect(s.get(A(3, 0)).input).toBe('=SUM(A1:A3)+A3');
+    expect(s.get(A(3, 0)).display).toBe('5');
+  });
+  it('insertCols shifts formulas and sidecar keys', () => {
+    const s = createSheet('1,2,=C1\n');
+    s.setColumnMeta(2, { width: 150 });
+    s.insertCols(1, 1);
+    expect(s.get(A(0, 3)).input).toBe('=D1');
+    expect(s.meta().columns.D).toEqual({ width: 150 });
+    expect(s.meta().columns.C).toBeUndefined();
+  });
+  it('deleteCols removes keys and rewrites', () => {
+    const s = createSheet('1,2,3,=C1\n');
+    s.setColumnMeta(1, { width: 99 });
+    s.deleteCols(1, 1);
+    expect(s.get(A(0, 2)).input).toBe('=B1');
+    expect(s.meta().columns).toEqual({});
+    s.deleteCols(1, 1);
+    expect(s.get(A(0, 1)).display).toBe('#REF!');
+  });
+  it('structure edits only dirty changed rows', () => {
+    const s = createSheet('1\r\n=A1\r\n3\r\n');
+    s.insertRows(2, 1);
+    expect(s.toCsv()).toBe('1\r\n=A1\r\n\r\n3\r\n');
+  });
+});
+
+describe('shiftFormula / rewriteForStructure', () => {
+  it('shifts relative refs only', () => {
+    expect(shiftFormula('=A1+$B$1', 1, 1)).toBe('=B2+$B$1');
+    expect(shiftFormula('=SUM(A1:B2)', 1, 0)).toBe('=SUM(A2:B3)');
+    expect(shiftFormula('=A$1+$A1', 2, 2)).toBe('=C$1+$A3');
+    expect(shiftFormula('=A1', -1, 0)).toBe('=#REF!');
+    expect(shiftFormula('=B:B', 5, 1)).toBe('=C:C');
+    expect(shiftFormula('=LOG10(A1)&"A1"', 1, 0)).toBe('=LOG10(A2)&"A1"');
+    expect(shiftFormula('text', 1, 1)).toBe('text');
+    expect(shiftFormula('=SUM(A1: ', 1, 1)).toBe('=SUM(A1: ');
+  });
+  it('rewrites for structure', () => {
+    const del = { axis: 'col', at: 1, count: 1, kind: 'delete' } as const;
+    expect(rewriteForStructure('=A1+B1+C1', del)).toBe('=A1+#REF!+B1');
+    expect(rewriteForStructure('=B:D', del)).toBe('=B:C');
+    expect(rewriteForStructure('=A1', { axis: 'row', at: 0, count: 2, kind: 'insert' })).toBe(
+      '=A3',
+    );
+    expect(rewriteForStructure('=B:B', { axis: 'row', at: 0, count: 2, kind: 'insert' })).toBe(
+      '=B:B',
+    );
+  });
+});
