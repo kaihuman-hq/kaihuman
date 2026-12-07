@@ -52,6 +52,44 @@ describe('editing', () => {
     expect(input(ctl, 0, 0)).toBe('0.125');
     expect(ctl.model.meta().columns.A?.format).toBe('percent');
   });
+  it('undo of an edit that adopted a column format also reverts the format; redo re-applies it', () => {
+    const { ctl } = make('', 'de-DE');
+    ctl.startEdit('12,5%');
+    ctl.commitEdit();
+    expect(ctl.model.meta().columns.A?.format).toBe('percent');
+    ctl.undo();
+    expect(input(ctl, 0, 0)).toBe('');
+    expect(ctl.model.meta().columns.A).toBeUndefined();
+    ctl.redo();
+    expect(input(ctl, 0, 0)).toBe('0.125');
+    expect(ctl.model.meta().columns.A?.format).toBe('percent');
+  });
+  it('undo restores the previous column meta (width kept) when a format was adopted', () => {
+    const { ctl } = make('', 'de-DE');
+    ctl.setColumnWidth(0, 150);
+    ctl.startEdit('12,5%');
+    ctl.commitEdit();
+    ctl.undo();
+    expect(ctl.model.meta().columns.A).toEqual({ width: 150 });
+  });
+  it('an existing column format is neither changed nor part of undo', () => {
+    const { ctl } = make('', 'de-DE');
+    ctl.setFormat('number');
+    ctl.startEdit('12,5%');
+    ctl.commitEdit();
+    expect(ctl.model.meta().columns.A?.format).toBe('number');
+    ctl.undo();
+    expect(ctl.model.meta().columns.A?.format).toBe('number');
+  });
+  it('re-typing the same value still adopts the format, undoable on its own', () => {
+    const { ctl } = make('0.125', 'de-DE');
+    ctl.startEdit('12,5%');
+    ctl.commitEdit();
+    expect(ctl.model.meta().columns.A?.format).toBe('percent');
+    ctl.undo();
+    expect(ctl.model.meta().columns.A).toBeUndefined();
+    expect(input(ctl, 0, 0)).toBe('0.125');
+  });
   it('read-only blocks edits', () => {
     const ctl = new SheetController(fakeEngine, 'en-US', 'a', null, vi.fn(), true);
     ctl.startEdit('x');
@@ -93,6 +131,17 @@ describe('clipboard', () => {
     ctl.paste('1.234,56\t12,5%');
     expect([input(ctl, 0, 0), input(ctl, 0, 1)]).toEqual(['1234.56', '0.125']);
     expect(ctl.model.meta().columns.B?.format).toBe('percent');
+  });
+  it('undo of a de-DE paste reverts cells and adopted formats together', () => {
+    const { ctl } = make('', 'de-DE');
+    ctl.paste('1.234,56\t12,5%');
+    expect(ctl.model.meta().columns.B?.format).toBe('percent');
+    ctl.undo();
+    expect([input(ctl, 0, 0), input(ctl, 0, 1)]).toEqual(['', '']);
+    expect(ctl.model.meta().columns.B).toBeUndefined();
+    ctl.redo();
+    expect(ctl.model.meta().columns.B?.format).toBe('percent');
+    expect(input(ctl, 0, 1)).toBe('0.125');
   });
   it('internal copy shifts relative refs', () => {
     const { ctl } = make('1,=A1');

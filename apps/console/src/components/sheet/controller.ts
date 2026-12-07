@@ -1,6 +1,13 @@
 import { signal } from '@preact/signals';
 import { parseTsv, selectionInputs, selectionToTsv } from './clipboard';
-import type { CellAddr, ColumnFormat, SheetEngine, SheetMeta, SheetModel } from './contract';
+import type {
+  CellAddr,
+  ColumnFormat,
+  ColumnMeta,
+  SheetEngine,
+  SheetMeta,
+  SheetModel,
+} from './contract';
 import { History } from './history';
 import { type Bounds, type KeyInput, rectOf, reduceKey, type Selection, single } from './selection';
 import { colLetters, DEFAULT_COL_W, MIN_COL_W } from './viewport';
@@ -13,8 +20,10 @@ export interface EditState {
 
 type CellChange = { addr: CellAddr; before: string; after: string };
 type Snapshot = { csv: string; meta: SheetMeta };
+/** Column format adopted by the same edit; undone together with the cells. */
+type MetaChange = { col: number; before: ColumnMeta | undefined; after: ColumnMeta };
 type Entry =
-  | { kind: 'cells'; changes: CellChange[] }
+  | { kind: 'cells'; changes: CellChange[]; meta: MetaChange[] }
   | { kind: 'snapshot'; before: Snapshot; after: Snapshot };
 
 export interface KeyEvent extends KeyInput {
@@ -103,16 +112,27 @@ export class SheetController {
     });
   }
 
-  apply(cells: ReadonlyArray<{ addr: CellAddr; input: string }>): void {
+  apply(
+    cells: ReadonlyArray<{ addr: CellAddr; input: string }>,
+    formats: ReadonlyArray<{ col: number; format: ColumnFormat }> = [],
+  ): void {
     if (this.readOnly) return;
     const changes: CellChange[] = [];
     for (const c of cells) {
       const before = this.model.get(c.addr).input;
       if (before !== c.input) changes.push({ addr: c.addr, before, after: c.input });
     }
-    if (!changes.length) return;
-    this.model.setMany(changes.map((c) => ({ addr: c.addr, input: c.after })));
-    this.history.push({ kind: 'cells', changes });
+    // Typing/pasting a formatted value gives an unformatted column its format.
+    const meta: MetaChange[] = [];
+    for (const f of formats) {
+      const cur = this.model.meta().columns[colLetters(f.col)];
+      if (cur?.format || meta.some((m) => m.col === f.col)) continue;
+      meta.push({ col: f.col, before: cur && { ...cur }, after: { ...cur, format: f.format } });
+    }
+    if (!changes.length && !meta.length) return;
+    if (changes.length) this.model.setMany(changes.map((c) => ({ addr: c.addr, input: c.after })));
+    for (const m of meta) this.model.setColumnMeta(m.col, m.after);
+    this.history.push({ kind: 'cells', changes, meta });
     this.bump();
   }
 
@@ -135,9 +155,11 @@ export class SheetController {
   private replay(e: Entry | undefined, undo: boolean): void {
     if (!e) return;
     if (e.kind === 'cells') {
-      this.model.setMany(
-        e.changes.map((c) => ({ addr: c.addr, input: undo ? c.before : c.after })),
-      );
+      if (e.changes.length)
+        this.model.setMany(
+          e.changes.map((c) => ({ addr: c.addr, input: undo ? c.before : c.after })),
+        );
+      for (const m of e.meta) this.model.setColumnMeta(m.col, undo ? m.before : m.after);
       const first = e.changes[0];
       if (first) this.sel.value = single(first.addr);
     } else this.restore(undo ? e.before : e.after);
@@ -163,8 +185,7 @@ export class SheetController {
     this.edit.value = null;
     const { input, format } = this.engine.fromLocalInput(e.draft, this.locale);
     const addr = this.sel.value.anchor;
-    this.apply([{ addr, input }]);
-    if (format) this.adoptFormat(addr.col, format);
+    this.apply([{ addr, input }], format ? [{ col: addr.col, format }] : []);
     if (move !== 'none') this.sel.value = reduceKey(this.sel.value, MOVE_KEY[move], this.bounds());
     if (refocus) this.focusGrid();
   }
@@ -172,14 +193,6 @@ export class SheetController {
   cancelEdit(): void {
     this.edit.value = null;
     this.focusGrid();
-  }
-
-  /** Typing/pasting a formatted value gives an unformatted column its format. */
-  private adoptFormat(col: number, format: ColumnFormat): void {
-    const cur = this.model.meta().columns[colLetters(col)];
-    if (cur?.format) return;
-    this.model.setColumnMeta(col, { ...cur, format });
-    this.bump();
   }
 
   clearSelection(): void {
@@ -266,8 +279,7 @@ export class SheetController {
         const src = block[h === 1 && w === 1 ? 0 : r]?.[h === 1 && w === 1 ? 0 : c] ?? '';
         cells.push({ addr: { row: r0 + r, col: c0 + c }, input: src });
       }
-    this.apply(cells);
-    for (const f of formats) this.adoptFormat(f.col, f.format);
+    this.apply(cells, formats);
     this.sel.value = {
       anchor: { row: r0, col: c0 },
       focus: { row: r0 + tileR - 1, col: c0 + tileC - 1 },
