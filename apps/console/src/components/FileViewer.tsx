@@ -108,7 +108,7 @@ const FileViewerBody = ({
     );
   }
 
-  const isEncrypted = path?.endsWith('.enc');
+  const isEncrypted = /\.enc$/i.test(path ?? '');
 
   // CodeMirrorEditor connects to the store internally to get content
   // for githubFileStore.activeFile

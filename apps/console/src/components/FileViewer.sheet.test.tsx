@@ -132,6 +132,14 @@ describe('FileViewer sheets', () => {
     expect(h.store.updateFileContent).not.toHaveBeenCalled();
   });
 
+  it('treats an upper-case .ENC sheet path as encrypted', async () => {
+    await mount(<FileViewer path="x.sheet.csv.ENC" />);
+    typeAndCommit('7');
+    await flushSave();
+    expect(h.wrapperSave).toHaveBeenCalled();
+    expect(h.store.saveFile).not.toHaveBeenCalled();
+  });
+
   it('toggles to the source editor', async () => {
     h.files.value = { 'x.sheet.csv': { content: 'a' } };
     await mount(<FileViewer path="x.sheet.csv" />);

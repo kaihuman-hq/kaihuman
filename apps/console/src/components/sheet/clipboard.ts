@@ -25,7 +25,12 @@ export function selectionToTsv(model: SheetModel, sel: Selection): string {
   const rows: string[][] = [];
   for (let r = r0; r <= r1; r++) {
     const row: string[] = [];
-    for (let c = c0; c <= c1; c++) row.push(model.get({ row: r, col: c }).display);
+    for (let c = c0; c <= c1; c++) {
+      const cell = model.get({ row: r, col: c });
+      // Literal text that looks like a formula is stored as `'=x`; keep the apostrophe so an
+      // external paste (or paste back) stays text instead of becoming a formula.
+      row.push(cell.input.startsWith("'=") ? cell.input : cell.display);
+    }
     rows.push(row);
   }
   return toTsv(rows);

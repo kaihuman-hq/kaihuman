@@ -19,6 +19,20 @@ describe('parseTsv', () => {
 });
 
 describe('selectionToTsv', () => {
+  it("keeps the apostrophe of literal text that starts with '='", () => {
+    const base = createFakeSheet([["'=x", 'b']]);
+    // The real engine displays the text without its apostrophe.
+    const m = {
+      ...base,
+      get: (a: { row: number; col: number }) => {
+        const v = base.get(a);
+        return v.input.startsWith("'") ? { ...v, display: v.input.slice(1) } : v;
+      },
+    };
+    expect(selectionToTsv(m, { anchor: { row: 0, col: 0 }, focus: { row: 0, col: 1 } })).toBe(
+      "'=x\tb",
+    );
+  });
   it('quotes cells that need it', () => {
     const m = createFakeSheet([
       ['a', 'b\tc'],
