@@ -137,7 +137,7 @@ describe('dates', () => {
 describe('MIN/MAX on huge ranges', () => {
   it('does not overflow the stack with 300k values', () => {
     const vals = Array.from({ length: 300_000 }, (_, i) => num(i + 1));
-    expect(call('MIN', r(vals.map((x) => [x])))).toEqual(num(1));
-    expect(call('MAX', r(vals.map((x) => [x])))).toEqual(num(300_000));
+    expect(call('MIN', { kind: 'range', values: vals.map((x) => [x]) } as FnArg)).toEqual(num(1));
+    expect(call('MAX', { kind: 'range', values: vals.map((x) => [x]) } as FnArg)).toEqual(num(300_000));
   });
 });
