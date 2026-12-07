@@ -18,12 +18,35 @@ describe('round trip', () => {
     mixed: 'a\r\nb\nc\r\n',
     empty: '',
     'only newline': '\n',
+    'empty quoted cell': 'a,"",b\n"",\n',
+    'quoted cell with only quotes': '"""",x\n',
+    'trailing empty cells, no final newline': 'a,b,,',
+    'trailing comma then newline': 'a,\n',
+    'mixed endings, no final newline': 'a\r\nb\nc',
+    'CR only': 'a\rb\r',
+    'quoted embedded CRLF, no final newline': 'x,"p\r\nq"',
+    'quote in middle of unquoted cell': 'a"b,c\n',
+    'quoted cell that needs no quotes': '"plain",b\n',
+    'surrounding spaces': ' a , b \n',
+    'blank CRLF lines': 'a\r\n\r\n\r\nb\r\n\r\n',
+    'formula with quoted comma': '"=SUM(A1,B1)",1\n',
   };
   for (const [name, text] of Object.entries(fixtures)) {
     it(`is byte-identical: ${name}`, () => {
       expect(createSheet(text).toCsv()).toBe(text);
     });
   }
+  it('unchanged rows survive edits elsewhere byte for byte', () => {
+    const s = createSheet('"a,b",""\r\n"x\ny",\r\nz,,\n');
+    s.set(A(2, 0), 'q');
+    expect(s.toCsv()).toBe('"a,b",""\r\n"x\ny",\r\nq\n');
+  });
+  it('re-quotes edited cells holding quotes and newlines', () => {
+    const s = createSheet('a\r\n');
+    s.set(A(0, 1), 'he said "hi"\nbye');
+    expect(s.toCsv()).toBe('a,"he said ""hi""\nbye"\r\n');
+    expect(createSheet(s.toCsv()).get(A(0, 1)).input).toBe('he said "hi"\nbye');
+  });
   it('re-emits only edited rows', () => {
     const s = createSheet('"a,b",c\r\n1,2\r\n3,4\r\n');
     s.set(A(1, 0), '9');
@@ -67,6 +90,25 @@ describe('values and recalculation', () => {
     expect(s.get(A(0, 1)).display).toBe('#VALUE!');
     expect(s.get(A(0, 2)).display).toBe('#NAME?');
     expect(s.get(A(0, 1)).input).toBe('=SUM(A1:');
+  });
+  it('malformed formulas show an error, keep input, and are replaceable', () => {
+    const s = createSheet('1,2\n');
+    for (const f of ['=SUM(A1:', '=FOO(1)', '=1/0', '=(', '=A1+', '=SUM(', '="abc', '=)']) {
+      expect(() => s.set(A(0, 2), f)).not.toThrow();
+      expect(s.get(A(0, 2)).input).toBe(f);
+      expect(s.get(A(0, 2)).value.kind).toBe('error');
+      expect(s.get(A(0, 2)).display).toMatch(/^#/);
+    }
+    s.set(A(0, 2), '=A1+B1');
+    expect(s.get(A(0, 2)).display).toBe('3');
+    expect(s.toCsv()).toBe('1,2,=A1+B1\n');
+  });
+  it('errors propagate to dependents and clear when fixed', () => {
+    const s = createSheet('=1/0,=A1+1,"=IFERROR(A1,7)"\n');
+    expect(s.get(A(0, 1)).display).toBe('#DIV/0!');
+    expect(s.get(A(0, 2)).display).toBe('7');
+    s.set(A(0, 0), '4');
+    expect(s.get(A(0, 1)).display).toBe('5');
   });
   it('flags cycles and recovers', () => {
     const s = createSheet('=B1,=A1,=A1+1\n');
@@ -129,6 +171,42 @@ describe('structure', () => {
     t.deleteRows(4, 1);
     expect(t.get(A(9, 0)).input).toBe('=SUM(A1:A9)');
     expect(t.get(A(9, 0)).display).toBe('50');
+  });
+  it('delete across the end of a range shrinks it', () => {
+    const s = createSheet('1\n2\n3\n4\n=SUM(A2:A4)\n');
+    s.deleteRows(2, 2);
+    expect(s.get(A(2, 0)).input).toBe('=SUM(A2:A2)');
+    expect(s.get(A(2, 0)).display).toBe('2');
+  });
+  it('delete across the start of a range shrinks it', () => {
+    const s = createSheet('1\n2\n3\n4\n=SUM(A2:A4)\n');
+    s.deleteRows(0, 2);
+    expect(s.get(A(2, 0)).input).toBe('=SUM(A1:A2)');
+    expect(s.get(A(2, 0)).display).toBe('7');
+  });
+  it('deleting a whole range gives #REF!', () => {
+    const s = createSheet('1\n2\n3\n=SUM(A1:A2)\n');
+    s.deleteRows(0, 2);
+    expect(s.get(A(1, 0)).display).toBe('#REF!');
+    expect(s.get(A(1, 0)).input).toBe('=SUM(#REF!)');
+  });
+  it('column delete across a range end shrinks it; covering it gives #REF!', () => {
+    const s = createSheet('1,2,3,4,=SUM(B1:D1),=SUM(B1:C1)\n');
+    s.deleteCols(2, 2);
+    expect(s.get(A(0, 2)).input).toBe('=SUM(B1:B1)');
+    expect(s.get(A(0, 2)).display).toBe('2');
+    expect(s.get(A(0, 3)).input).toBe('=SUM(B1:B1)');
+    s.deleteCols(1, 1);
+    expect(s.get(A(0, 1)).display).toBe('#REF!');
+    expect(s.get(A(0, 2)).display).toBe('#REF!');
+  });
+  it('#REF! propagates to dependents and clears when fixed', () => {
+    const s = createSheet('1,=A1,=B1+1\n');
+    s.deleteCols(0, 1);
+    expect(s.get(A(0, 0)).display).toBe('#REF!');
+    expect(s.get(A(0, 1)).display).toBe('#REF!');
+    s.set(A(0, 0), '=1');
+    expect(s.get(A(0, 1)).display).toBe('2');
   });
   it('insert rows shifts references and expands ranges', () => {
     const s = createSheet('1\n2\n=SUM(A1:A2)+A2\n');

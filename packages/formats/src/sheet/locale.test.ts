@@ -12,6 +12,13 @@ describe('fromLocalInput', () => {
     expect(fromLocalInput('hallo', 'de-DE')).toEqual({ input: 'hallo' });
     expect(fromLocalInput('2026-01-05', 'de-DE')).toEqual({ input: '2026-01-05', format: 'date' });
   });
+  it('de-DE clipboard variants from Sheets/Excel', () => {
+    expect(fromLocalInput('-1.234,56', 'de-DE')).toEqual({ input: '-1234.56' });
+    expect(fromLocalInput(' 1.234,56 ', 'de-DE')).toEqual({ input: '1234.56' });
+    expect(fromLocalInput('12,5 %', 'de-DE')).toEqual({ input: '0.125', format: 'percent' });
+    expect(fromLocalInput('31.12.2026', 'de-DE')).toEqual({ input: '2026-12-31', format: 'date' });
+    expect(fromLocalInput('32.13.2026', 'de-DE')).toEqual({ input: '32.13.2026' });
+  });
   it('en-US', () => {
     expect(fromLocalInput('1,234.56', 'en-US')).toEqual({ input: '1234.56' });
     expect(fromLocalInput('1/5/2026', 'en-US')).toEqual({ input: '2026-01-05', format: 'date' });
