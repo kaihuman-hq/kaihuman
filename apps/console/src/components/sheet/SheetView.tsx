@@ -15,6 +15,8 @@ export interface SheetViewProps {
   readOnly?: boolean;
   onSave: (csv: string, metaJson: string | null) => void;
   engine: SheetEngine;
+  /** Filled with a probe for unsaved edits, so the owner can tell when remounting would lose them. */
+  dirtyRef?: { current: (() => boolean) | null };
 }
 
 /** Mount once per file: `content`/`meta` are read at mount; remount (key) to load another file. */
@@ -32,6 +34,7 @@ export function SheetView(props: SheetViewProps) {
     );
   const ctl = ref.current;
   ctl.onSave = props.onSave;
+  if (props.dirtyRef) props.dirtyRef.current = () => ctl.isDirty;
   const [menu, setMenu] = useState<MenuState | null>(null);
 
   useEffect(() => () => ctl.flush(), [ctl]);

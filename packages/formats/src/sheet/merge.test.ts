@@ -70,8 +70,9 @@ describe('mergeSheetMeta', () => {
 
 describe('mergeSheetCsv quoting', () => {
   it('keeps grids aligned when a field has a mid-field quote', () => {
-    expect(
-      mergeSheetCsv('x,5" tall\ny,1\n', 'x2,5" tall\ny,1\n', 'x,5" tall\ny,2\n'),
-    ).toEqual({ clean: true, content: 'x2,5" tall\ny,2\n' });
+    expect(mergeSheetCsv('x,5" tall\ny,1\n', 'x2,5" tall\ny,1\n', 'x,5" tall\ny,2\n')).toEqual({
+      clean: true,
+      content: 'x2,5" tall\ny,2\n',
+    });
   });
 });

@@ -94,6 +94,11 @@ export class SheetController {
     this.timer = setTimeout(() => this.flush(), this.debounceMs);
   }
 
+  /** Unsaved work: a debounced save is queued or a cell is being edited. */
+  get isDirty(): boolean {
+    return this.timer !== null || this.edit.peek() !== null;
+  }
+
   flush(): void {
     if (!this.timer) return;
     clearTimeout(this.timer);

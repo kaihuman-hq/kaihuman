@@ -2,8 +2,10 @@ import { render } from 'preact';
 import { act } from 'preact/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-const h = vi.hoisted(() => {
-  const files: { value: Record<string, { content: string }> } = { value: {} };
+const hoisted = vi.hoisted(async () => {
+  // A real signal, like the store's, so SheetFileView re-renders when its file changes.
+  const { signal } = await import('@preact/signals');
+  const files = signal<Record<string, { content: string }>>({});
   return {
     files,
     tree: [] as { path: string }[],
@@ -13,22 +15,17 @@ const h = vi.hoisted(() => {
       saveFile: vi.fn(async () => {}),
       createFile: vi.fn(async () => {}),
       tree: { peek: () => [] as { path: string }[] },
-      openFiles: {
-        get value() {
-          return files.value;
-        },
-        peek: () => files.value,
-      },
+      openFiles: files,
     },
     wrapperSave: vi.fn(),
   };
 });
-vi.mock('@kaihuman/core', () => ({
+vi.mock('@kaihuman/core', async () => ({
   Logger: class {
     debug() {}
     error() {}
   },
-  githubFileStore: h.store,
+  githubFileStore: (await hoisted).store,
 }));
 vi.mock('@kaihuman/ui', () => ({
   // Stands in for the real wrapper: decrypts to a fixed CSV and passes its save handler down.
@@ -42,6 +39,7 @@ vi.mock('./editor/CodeMirrorEditor', () => ({
   CodeMirrorEditor: () => <div data-testid="editor" />,
 }));
 
+const h = await hoisted;
 const { FileViewer } = await import('./FileViewer');
 
 let host: HTMLDivElement;
@@ -138,6 +136,73 @@ describe('FileViewer sheets', () => {
     await flushSave();
     expect(h.wrapperSave).toHaveBeenCalled();
     expect(h.store.saveFile).not.toHaveBeenCalled();
+  });
+
+  it('resets an existing sidecar when all formats are removed', async () => {
+    h.store.tree.peek = () => [{ path: 'x.sheet.json' }];
+    h.files.value = {
+      'x.sheet.csv': { content: 'a,b\n1,2' },
+      'x.sheet.json': { content: '{"version":1,"columns":{"A":{"format":"percent"}}}' },
+    };
+    await mount(<FileViewer path="x.sheet.csv" />);
+    await act(async () => {
+      grid()?.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
+    });
+    const auto = [...document.querySelectorAll('button, [role="menuitem"]')].find(
+      (b) => b.textContent === 'Automatic',
+    ) as HTMLElement;
+    await act(async () => auto.click());
+    await flushSave();
+    expect(h.store.updateFileContent).toHaveBeenCalledWith(
+      'x.sheet.json',
+      expect.stringContaining('"columns": {}'),
+    );
+  });
+
+  it('reloads when the store delivers newer content while the sheet is clean', async () => {
+    h.files.value = { 'x.sheet.csv': { content: 'a,b\n1,2' } };
+    await mount(<FileViewer path="x.sheet.csv" />);
+    expect(host.textContent).not.toContain('777');
+    h.files.value = { 'x.sheet.csv': { content: 'a,b\n777,2' } };
+    await mount(<FileViewer path="x.sheet.csv" />);
+    expect(host.textContent).toContain('777');
+  });
+
+  it('does not remount when the store echoes our own save', async () => {
+    h.files.value = { 'x.sheet.csv': { content: 'a,b' } };
+    await mount(<FileViewer path="x.sheet.csv" />);
+    typeAndCommit('5');
+    await flushSave();
+    const saved = h.store.updateFileContent.mock.calls.at(-1)?.[1] as string;
+    const before = grid();
+    h.files.value = { 'x.sheet.csv': { content: saved } };
+    await mount(<FileViewer path="x.sheet.csv" />);
+    expect(grid()).toBe(before);
+  });
+
+  it('keeps unsaved user edits when newer content arrives', async () => {
+    h.files.value = { 'x.sheet.csv': { content: 'a,b\n1,2' } };
+    await mount(<FileViewer path="x.sheet.csv" />);
+    typeAndCommit('5');
+    const before = grid();
+    h.files.value = { 'x.sheet.csv': { content: 'a,b\n777,2' } };
+    await mount(<FileViewer path="x.sheet.csv" />);
+    expect(grid()).toBe(before);
+    expect(host.textContent).not.toContain('777');
+  });
+
+  it('reloads when a content override changes while clean', async () => {
+    await mount(
+      <FileViewer path="x.sheet.csv.enc" contentOverride={'a,b\n1,2'} onSaveOverride={() => {}} />,
+    );
+    await mount(
+      <FileViewer
+        path="x.sheet.csv.enc"
+        contentOverride={'a,b\n888,2'}
+        onSaveOverride={() => {}}
+      />,
+    );
+    expect(host.textContent).toContain('888');
   });
 
   it('toggles to the source editor', async () => {

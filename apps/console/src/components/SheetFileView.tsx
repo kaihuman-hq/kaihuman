@@ -1,5 +1,6 @@
 import { githubFileStore, Logger } from '@kaihuman/core';
-import { useEffect, useState } from 'preact/hooks';
+import { parseSheetMeta, serializeSheetMeta } from '@kaihuman/formats/sheet';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { sheetEngine } from './sheet/engine';
 import { SheetView } from './sheet/SheetView';
 
@@ -31,6 +32,13 @@ async function loadSidecar(path: string): Promise<string | null> {
   return githubFileStore.openFiles.peek()[side]?.content ?? null;
 }
 
+/** Reads as defaults; written over a sidecar whose formats/widths were all removed. */
+const EMPTY_SIDECAR = '{\n  "version": 1,\n  "columns": {}\n}\n';
+
+const sidecarExists = (path: string) =>
+  !!githubFileStore.openFiles.peek()[path] ||
+  githubFileStore.tree.peek().some((t) => t.path === path);
+
 async function saveSidecar(path: string, json: string) {
   const side = sidecarPath(path);
   const store = githubFileStore;
@@ -54,6 +62,10 @@ export default function SheetFileView({
   readOnly,
 }: Props) {
   const [meta, setMeta] = useState<string | null | undefined>(encrypted ? null : undefined);
+  // The CSV the mounted sheet last loaded or saved, to tell our own save echo from a real change.
+  const known = useRef<string | undefined>(undefined);
+  const version = useRef(0);
+  const dirty = useRef<(() => boolean) | null>(null);
 
   // Read the CSV from the store only when nobody supplied it.
   useEffect(() => {
@@ -75,8 +87,18 @@ export default function SheetFileView({
     return <div className="p-4 text-xs font-mono text-[var(--los-muted)]">Loading…</div>;
   }
 
+  // SheetView reads its content only at mount, so newer content (a store revalidation, a new
+  // override) needs a remount. Known limitation: while the user has unsaved edits the sheet is
+  // kept, and its next save overwrites the newer content; discarding edits would be worse.
+  if (known.current === undefined) known.current = csv;
+  else if (csv !== known.current && !dirty.current?.()) {
+    known.current = csv;
+    version.current++;
+  }
+
   // CSV first, then the sidecar; a failed sidecar must not lose the CSV.
   const save = async (newCsv: string, metaJson: string | null) => {
+    known.current = newCsv;
     try {
       if (onSaveOverride) onSaveOverride(newCsv);
       else if (!encrypted) {
@@ -86,9 +108,20 @@ export default function SheetFileView({
     } catch (e) {
       logger.error('Failed to save sheet', e);
     }
-    if (encrypted || metaJson === null) return;
+    if (encrypted) return;
+    // Default meta never creates a sidecar, but an existing one must be reset or it would bring
+    // the removed formats back on the next load.
+    let json = metaJson;
+    if (json === null) {
+      const side = sidecarPath(path);
+      const cur = githubFileStore.openFiles.peek()[side]?.content ?? null;
+      const stale =
+        cur === null ? sidecarExists(side) : serializeSheetMeta(parseSheetMeta(cur)) !== null;
+      if (!stale) return;
+      json = EMPTY_SIDECAR;
+    }
     try {
-      await saveSidecar(path, metaJson);
+      await saveSidecar(path, json);
     } catch (e) {
       logger.error('Failed to save sheet sidecar', e);
     }
@@ -96,7 +129,8 @@ export default function SheetFileView({
 
   return (
     <SheetView
-      key={path}
+      key={`${path}:${version.current}`}
+      dirtyRef={dirty}
       content={csv}
       meta={meta}
       locale={navigator.language}
