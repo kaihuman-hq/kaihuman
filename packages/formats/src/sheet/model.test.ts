@@ -169,7 +169,7 @@ describe('shiftFormula / rewriteForStructure', () => {
     expect(shiftFormula('=B:B', 5, 1)).toBe('=C:C');
     expect(shiftFormula('=LOG10(A1)&"A1"', 1, 0)).toBe('=LOG10(A2)&"A1"');
     expect(shiftFormula('text', 1, 1)).toBe('text');
-    expect(shiftFormula('=SUM(A1: ', 1, 1)).toBe('=SUM(A1: ');
+    expect(shiftFormula('=A1&"abc', 1, 1)).toBe('=A1&"abc');
   });
   it('rewrites for structure', () => {
     const del = { axis: 'col', at: 1, count: 1, kind: 'delete' } as const;
