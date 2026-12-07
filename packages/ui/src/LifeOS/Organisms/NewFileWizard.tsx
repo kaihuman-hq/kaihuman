@@ -25,6 +25,7 @@ import {
   Plane,
   Rss,
   Star,
+  Table,
   Terminal,
   TrendingUp,
   Umbrella,
@@ -141,6 +142,14 @@ const TEMPLATES: Template[] = [
     description: 'Track portfolio value and investment over time with charts and forecast',
     icon: TrendingUp,
     extension: '.stocks.csv',
+    defaultContent: '',
+  },
+  {
+    id: 'sheet',
+    name: 'Spreadsheet',
+    description: 'Grid with formulas',
+    icon: Table,
+    extension: '.sheet.csv',
     defaultContent: '',
   },
   {

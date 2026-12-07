@@ -767,6 +767,7 @@ abbreviations: undefined
       else if (lowerPath.endsWith('.budget.csv')) ext = '.budget.csv';
       else if (lowerPath.endsWith('.actionlog.md')) ext = '.actionlog.md';
       else if (lowerPath.endsWith('.stocks.csv')) ext = '.stocks.csv';
+      else if (lowerPath.endsWith('.sheet.csv')) ext = '.sheet.csv';
       else if (lowerPath.endsWith('.consumption.csv')) ext = '.consumption.csv';
       else if (lowerPath.endsWith('.board-overview.json')) ext = '.board-overview.json';
       else if (lowerPath.endsWith('.bookmarks.json')) ext = '.bookmarks.json';
@@ -1149,6 +1150,7 @@ abbreviations: undefined
       else if (lowerPath.endsWith('.budget.csv')) ext = '.budget.csv';
       else if (lowerPath.endsWith('.actionlog.md')) ext = '.actionlog.md';
       else if (lowerPath.endsWith('.stocks.csv')) ext = '.stocks.csv';
+      else if (lowerPath.endsWith('.sheet.csv')) ext = '.sheet.csv';
       else if (lowerPath.endsWith('.consumption.csv')) ext = '.consumption.csv';
       else if (lowerPath.endsWith('.bookmarks.json')) ext = '.bookmarks.json';
       else if (lowerPath.endsWith('.travel.json')) ext = '.travel.json';

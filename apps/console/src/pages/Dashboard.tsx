@@ -461,6 +461,7 @@ export const Dashboard = () => {
               lowerPath.endsWith('.commands.md') ||
               lowerPath.endsWith('.data-collection.csv') ||
               lowerPath.endsWith('.stocks.csv') ||
+              lowerPath.endsWith('.sheet.csv') ||
               lowerPath.endsWith('.consumption.csv') ||
               lowerPath.endsWith('.board-overview.json') ||
               lowerPath.endsWith('.bookmarks.json') ||

@@ -7,7 +7,7 @@ import type {
   CreateSheetOptions,
   SheetMeta,
   SheetModel,
-} from '../../../../../packages/formats/src/sheet/types.js';
+} from '@kaihuman/formats/sheet';
 
 export type {
   CellAddr,
@@ -18,7 +18,7 @@ export type {
   CreateSheetOptions,
   SheetMeta,
   SheetModel,
-} from '../../../../../packages/formats/src/sheet/types.js';
+} from '@kaihuman/formats/sheet';
 
 /** Everything the UI needs from the engine beyond `SheetModel`. Integration supplies the real one. */
 export interface SheetEngine {
