@@ -66,3 +66,16 @@ export function visibleRange(
 export function sameRange(a: Range | null, b: Range): boolean {
   return !!a && a.r0 === b.r0 && a.r1 === b.r1 && a.c0 === b.c0 && a.c1 === b.c1;
 }
+
+export const AUTOSCROLL_MAX = 40;
+
+/**
+ * Pixels to scroll per tick while drag-selecting: 0 while the pointer is inside [start, end],
+ * otherwise proportional to how far outside it is (min 4, capped), signed toward the pointer.
+ */
+export function autoScrollDelta(pointer: number, start: number, end: number): number {
+  const over = pointer < start ? pointer - start : pointer > end ? pointer - end : 0;
+  if (over === 0) return 0;
+  const mag = Math.min(AUTOSCROLL_MAX, 4 + Math.abs(over) / 4);
+  return over < 0 ? -mag : mag;
+}

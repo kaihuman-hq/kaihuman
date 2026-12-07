@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { colLetters, visibleRange } from './viewport';
+import { AUTOSCROLL_MAX, autoScrollDelta, colLetters, visibleRange } from './viewport';
 
 const widths = Array.from({ length: 10 }, () => 100);
 
@@ -24,5 +24,20 @@ describe('visibleRange', () => {
 describe('colLetters', () => {
   it('maps indices', () => {
     expect([0, 25, 26, 701].map(colLetters)).toEqual(['A', 'Z', 'AA', 'ZZ']);
+  });
+});
+
+describe('autoScrollDelta', () => {
+  it('is zero while the pointer is inside the area, edges included', () => {
+    expect(autoScrollDelta(150, 100, 300)).toBe(0);
+    expect(autoScrollDelta(100, 100, 300)).toBe(0);
+    expect(autoScrollDelta(300, 100, 300)).toBe(0);
+  });
+  it('scrolls toward the pointer, faster the further out, with a cap', () => {
+    expect(autoScrollDelta(310, 100, 300)).toBeGreaterThan(0);
+    expect(autoScrollDelta(90, 100, 300)).toBeLessThan(0);
+    expect(autoScrollDelta(340, 100, 300)).toBeGreaterThan(autoScrollDelta(310, 100, 300));
+    expect(autoScrollDelta(99999, 100, 300)).toBe(AUTOSCROLL_MAX);
+    expect(autoScrollDelta(-99999, 100, 300)).toBe(-AUTOSCROLL_MAX);
   });
 });

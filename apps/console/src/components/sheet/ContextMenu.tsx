@@ -1,10 +1,26 @@
-import { useEffect } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { ColumnFormat } from './contract';
 import type { Axis, SheetController } from './controller';
 
 export interface MenuState {
   x: number;
   y: number;
+}
+
+/** Opens down-right of the pointer, flips to the other side at a viewport edge, never leaves it. */
+export function placeMenu(
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  vw: number,
+  vh: number,
+): MenuState {
+  const place = (p: number, size: number, view: number) => {
+    const pos = p + size > view ? p - size : p;
+    return Math.max(0, Math.min(pos, view - size));
+  };
+  return { x: place(x, w, vw), y: place(y, h, vh) };
 }
 
 const FORMATS: Array<[string, ColumnFormat | undefined]> = [
@@ -26,6 +42,16 @@ export function ContextMenu({
   state: MenuState;
   onClose: () => void;
 }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [pos, setPos] = useState<MenuState>(state);
+  // Before paint, so the menu never flashes outside the viewport.
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const { width, height } = el.getBoundingClientRect();
+    setPos(placeMenu(state.x, state.y, width, height, window.innerWidth, window.innerHeight));
+  }, [state.x, state.y]);
+
   useEffect(() => {
     const close = () => onClose();
     window.addEventListener('pointerdown', close);
@@ -51,11 +77,12 @@ export function ContextMenu({
   const ro = ctl.readOnly;
   return (
     <div
+      ref={ref}
       role="menu"
       class="fixed z-50 py-1 shadow-lg"
       style={{
-        left: state.x,
-        top: state.y,
+        left: pos.x,
+        top: pos.y,
         background: 'var(--los-bg)',
         border: '1px solid var(--los-border)',
         color: 'var(--los-fg)',

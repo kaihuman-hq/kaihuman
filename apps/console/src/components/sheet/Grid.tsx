@@ -3,6 +3,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { SheetController } from './controller';
 import { rectOf } from './selection';
 import {
+  autoScrollDelta,
   colLetters,
   colOffsets,
   findCol,
@@ -30,6 +31,10 @@ export function Grid({ ctl, onContextMenu }: GridProps) {
   const scrollPos = useRef({ top: 0, left: 0 });
   const lastRange = useRef<Range | null>(null);
   const dragging = useRef(false);
+  const lastPointer = useRef({ x: 0, y: 0 });
+  const dragTimer = useRef<ReturnType<typeof setInterval> | null>(null);
+  /** Refreshed every render so the interval always sees current layout. */
+  const dragTick = useRef<() => void>(() => {});
   const [viewport, setViewport] = useState(FALLBACK_VIEWPORT);
   const [, force] = useState(0);
 
@@ -115,6 +120,38 @@ export function Grid({ ctl, onContextMenu }: GridProps) {
     };
   };
 
+  dragTick.current = () => {
+    const el = scroller.current;
+    if (!el || !dragging.current) return;
+    const rect = el.getBoundingClientRect();
+    const dx = autoScrollDelta(lastPointer.current.x, rect.left + ROW_HEADER_W, rect.right);
+    const dy = autoScrollDelta(
+      lastPointer.current.y,
+      rect.top + HEADER_H + freeze * ROW_H,
+      rect.bottom,
+    );
+    if (!dx && !dy) return;
+    el.scrollLeft += dx;
+    el.scrollTop += dy;
+    extendDrag({ clientX: lastPointer.current.x, clientY: lastPointer.current.y });
+  };
+
+  const stopDrag = () => {
+    dragging.current = false;
+    if (dragTimer.current) clearInterval(dragTimer.current);
+    dragTimer.current = null;
+    window.removeEventListener('pointerup', stopDrag);
+  };
+  useEffect(() => stopDrag, []);
+
+  const startDrag = (e: { clientX: number; clientY: number }) => {
+    dragging.current = true;
+    lastPointer.current = { x: e.clientX, y: e.clientY };
+    if (!dragTimer.current) dragTimer.current = setInterval(() => dragTick.current(), 50);
+    // The pointer may be released outside the grid.
+    window.addEventListener('pointerup', stopDrag);
+  };
+
   const onPointerDown = (e: JSX.TargetedPointerEvent<HTMLDivElement>) => {
     if (e.button !== 0) return;
     if ((e.target as HTMLElement).closest('[data-resize],input')) return;
@@ -133,17 +170,22 @@ export function Grid({ ctl, onContextMenu }: GridProps) {
       ctl.sel.value = e.shiftKey
         ? { anchor: ctl.sel.value.anchor, focus }
         : { anchor: focus, focus };
-      dragging.current = true;
+      startDrag(e);
       scroller.current?.setPointerCapture?.(e.pointerId);
     }
   };
 
-  const onPointerMove = (e: JSX.TargetedPointerEvent<HTMLDivElement>) => {
-    if (!dragging.current) return;
+  const extendDrag = (e: { clientX: number; clientY: number }) => {
     const h = hit(e);
     const cur = ctl.sel.value;
     if (cur.focus.row !== h.row || cur.focus.col !== h.col)
       ctl.sel.value = { anchor: cur.anchor, focus: { row: h.row, col: h.col } };
+  };
+
+  const onPointerMove = (e: JSX.TargetedPointerEvent<HTMLDivElement>) => {
+    if (!dragging.current) return;
+    lastPointer.current = { x: e.clientX, y: e.clientY };
+    extendDrag(e);
   };
 
   const onKeyDown = (e: JSX.TargetedKeyboardEvent<HTMLDivElement>) => {
@@ -317,9 +359,8 @@ export function Grid({ ctl, onContextMenu }: GridProps) {
       onScroll={onScroll}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
-      onPointerUp={() => {
-        dragging.current = false;
-      }}
+      onPointerUp={stopDrag}
+      onPointerCancel={stopDrag}
       onDblClick={(e) => {
         const h = hit(e);
         if (!h.onColHeader && !h.onRowHeader) ctl.startEdit();
