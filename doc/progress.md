@@ -1,5 +1,12 @@
 # Progress
 
+## 2026-12-07 — Console: spreadsheet files (`.sheet.csv`)
+
+- `*.sheet.csv` (and `*.sheet.csv.enc`) open as a spreadsheet: virtualized grid, formula bar, keyboard navigation, copy/paste (Sheets/Excel TSV, internal paste shifts formulas), fill down/right, insert/delete rows and columns, column resize and formats, status bar (sum/average/count), undo/redo, autosave. Engine in `packages/formats/src/sheet` (`@kaihuman/formats/sheet`): parser, evaluator with dependency graph, 24 functions, `#REF!` on deleted references, cell-wise mergers. UI in `apps/console/src/components/sheet`, lazy chunk `SheetFileView` (16.3 KB gzip).
+- Files stay plain RFC 4180 CSV with canonical numbers, ISO dates and English formulas; unedited rows are re-emitted byte for byte. Locale (`navigator.language`) only affects display and input (de-DE `1.234,56`, `12,5%`, `05.01.2026`, `;` separators). Column widths and formats go to a `.sheet.json` sidecar; encrypted sheets never write one.
+- Wired into `FileViewer` (with a "View source" toggle), the dashboard tile list, the focus view (which rendered nothing for sheets before this fix) and the New file wizard (Spreadsheet).
+- Review fixes: undo also reverts a column format adopted by typing or pasting; the context menu stays inside the viewport; drag-selecting past the edge auto-scrolls. Added round-trip, de-DE paste, `#REF!` and malformed-formula tests, plus UI tests against the real engine.
+
 ## 2026-12-04 — Quick due presets: +2 / +4 / +12 weeks
 
 - Every quick due list (console due chips and tasks-board menu, reschedule menus, mobile quick-due menu) gets `+2 weeks`, `+4 weeks`, `+12 weeks` after the existing choices (today + 14/28/84 local calendar days, DST-safe). One shared `WEEK_OFFSETS` in `packages/formats/src/reschedule.ts`; a recurring or timed todo keeps its time of day as before. Tests cover labels, order and DST-spanning dates.
