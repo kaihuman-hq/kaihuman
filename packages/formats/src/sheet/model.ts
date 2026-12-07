@@ -70,8 +70,20 @@ export const createSheet = (csv: string, opts: CreateSheetOptions = {}): SheetMo
   const readCell = (a: CellAddr): CellValue => {
     const f = formulas.get(cellKey(a));
     if (f) return f.value;
-    const input = rows[a.row]?.cells[a.col];
-    return input ? parseLiteral(input) : EMPTY;
+    const row = rows[a.row];
+    const input = row?.cells[a.col];
+    if (!row || !input) return EMPTY;
+    let cache = row.vals;
+    if (!cache) {
+      cache = [];
+      row.vals = cache;
+    }
+    let v = cache[a.col];
+    if (!v) {
+      v = parseLiteral(input);
+      cache[a.col] = v;
+    }
+    return v;
   };
 
   const readRange = (r: RangeRef): CellValue[][] => {
@@ -151,6 +163,7 @@ export const createSheet = (csv: string, opts: CreateSheetOptions = {}): SheetMo
     if (addr.col >= cells.length) while (cells.length <= addr.col) cells.push('');
     cells[addr.col] = input;
     row.raw = null;
+    if (row.vals) row.vals[addr.col] = undefined;
     if (input.charCodeAt(0) === 61) register(key, input);
     else unregister(key);
     if (!sizeDirty) {
@@ -182,6 +195,7 @@ export const createSheet = (csv: string, opts: CreateSheetOptions = {}): SheetMo
           row.cells.splice(op.at, 0, ...new Array<string>(op.count).fill(''));
         else row.cells.splice(op.at, op.count);
         row.raw = null;
+        row.vals = undefined;
       }
       const columns: Record<string, ColumnMeta> = {};
       for (const [k, v] of Object.entries(meta.columns)) {

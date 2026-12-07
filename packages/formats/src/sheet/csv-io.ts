@@ -1,9 +1,13 @@
+import type { CellValue } from './types.js';
+
 /** One sheet row. `raw` is the original line text, kept until the row is edited so unchanged rows re-emit byte for byte. */
 export interface RowRec {
   cells: string[];
   raw: string | null;
   /** Original line ending ('' for a final line without one). */
   eol: string;
+  /** Lazily parsed literal values, by column; dropped whenever cells move or change. */
+  vals?: (CellValue | undefined)[];
 }
 
 export interface CsvDoc {

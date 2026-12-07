@@ -49,9 +49,9 @@ class SyntaxFail extends Error {
   }
 }
 
-const ERR_LITERAL = /^#(REF!|DIV\/0!|VALUE!|NAME\?|N\/A|CYCLE!)/;
-const NUMBER = /^(\d+\.?\d*|\.\d+)(e[+-]?\d+)?/i;
-const IDENT = /^[$A-Za-z_][$A-Za-z0-9_.]*/;
+const NUMBER = /(\d+\.?\d*|\.\d+)(e[+-]?\d+)?/iy;
+const IDENT = /[$A-Za-z_][$A-Za-z0-9_.]*/y;
+const ERR_STICKY = /#(REF!|DIV\/0!|VALUE!|NAME\?|N\/A|CYCLE!)/y;
 
 /** Positional tokens; shared with the reference rewriter. Throws `SyntaxFail`-free: bad input becomes a 'bad' op. */
 export const tokenize = (src: string): Token[] => {
@@ -63,10 +63,14 @@ export const tokenize = (src: string): Token[] => {
       i++;
       continue;
     }
-    const rest = src.slice(i);
-    const num = NUMBER.exec(rest);
-    const errLit = c === '#' ? ERR_LITERAL.exec(rest) : null;
-    const id = IDENT.exec(rest);
+    const code = c.charCodeAt(0);
+    const isDigit = code >= 48 && code <= 57;
+    NUMBER.lastIndex = i;
+    const num = isDigit || c === '.' ? NUMBER.exec(src) : null;
+    ERR_STICKY.lastIndex = i;
+    const errLit = c === '#' ? ERR_STICKY.exec(src) : null;
+    IDENT.lastIndex = i;
+    const id = !isDigit && c !== '#' ? IDENT.exec(src) : null;
     if (c === '"') {
       let j = i + 1;
       let s = '';
