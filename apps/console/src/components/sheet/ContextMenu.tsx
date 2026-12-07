@@ -67,6 +67,8 @@ export function ContextMenu({
       onClick={() => {
         run();
         onClose();
+        // The clicked button had focus; without this, Ctrl+Z after a menu action goes nowhere.
+        ctl.focusGrid();
       }}
     >
       {label}

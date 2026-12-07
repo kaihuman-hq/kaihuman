@@ -123,8 +123,12 @@ describe('SheetView', () => {
     const del = [...host.ownerDocument.querySelectorAll('[role="menuitem"]')].find(
       (b) => b.textContent === 'Delete row(s)',
     ) as HTMLElement;
-    act(() => del.click());
+    act(() => {
+      del.focus();
+      del.click();
+    });
     expect(spy).toHaveBeenCalledTimes(1);
+    expect(host.ownerDocument.activeElement).toBe(grid);
     expect(host.querySelector('[data-cell="1:0"]')?.textContent).toBe('c');
     keydown(grid, 'z', { ctrlKey: true });
     expect(host.querySelector('[data-cell="1:0"]')?.textContent).toBe('b');
