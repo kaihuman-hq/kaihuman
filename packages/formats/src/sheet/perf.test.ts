@@ -18,7 +18,8 @@ const generate = (rows: number, cols: number): string => {
   return `${lines.join('\n')}\n`;
 };
 
-describe('performance (10k × 26, ~10% formulas)', () => {
+// Several full 10k-row builds per test take >5 s (vitest's default) on a slow CI runner.
+describe('performance (10k × 26, ~10% formulas)', { timeout: 60_000 }, () => {
   const csv = generate(10_000, 26);
 
   // Best of several runs: a shared CI box adds scheduling noise that says nothing about the engine.
