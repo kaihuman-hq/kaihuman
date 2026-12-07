@@ -1,29 +1,15 @@
 // Runs the UI against the real engine (the other UI tests use the fake one).
 
-import {
-  createSheet,
-  formatValue,
-  fromLocalInput,
-  parseSheetMeta,
-  shiftFormula,
-  toLocalInput,
-} from '@kaihuman/formats/sheet';
 import { render } from 'preact';
 import { act } from 'preact/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { SheetEngine } from './contract';
 import { SheetController } from './controller';
+import { sheetEngine } from './engine';
 import { SheetView } from './SheetView';
 import { single } from './selection';
 
-const realEngine: SheetEngine = {
-  createSheet,
-  parseSheetMeta,
-  fromLocalInput,
-  toLocalInput,
-  shiftFormula,
-  formatValue,
-};
+const realEngine: SheetEngine = sheetEngine;
 
 let host: HTMLDivElement;
 afterEach(() => {
