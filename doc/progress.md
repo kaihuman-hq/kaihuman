@@ -22,6 +22,7 @@
 - Not done, with reasons: see `doc/security/plan.md` "Implementation status". F3 (`kh2` writers) is held until F2 ships and PBKDF2 cost on a phone is measured; C2 needs the Report-Only review (M-6); B5 needs the owner's go (M-5); B0 and all deploys are owner actions.
 - Follow-ups: mobile sign-out now revokes the GitHub token through one `signOut()` helper (best effort, never blocks); zod (core, kb-mcp to ^4.6.6) and lodash-es (override) advisories cleared.
 - Console bumped to 0.1.117 (main reached 0.1.116 while this PR was open).
+- Sheet perf test budgets also scale with a plain CSV parse timed in the same run, so a slow CI runner (≈9× slower: 1171 ms vs 200 ms) no longer fails it while a real regression still does.
 
 ## 2026-12-06 — Security review round 3 (final evaluation and implementation plan)
 
