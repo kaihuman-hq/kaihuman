@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { DepGraph } from './graph.js';
+import { parseSheetMeta } from './meta.js';
 import { createSheet } from './model.js';
 import { rewriteForStructure, shiftFormula } from './shift.js';
 
@@ -259,5 +260,52 @@ describe('shiftFormula / rewriteForStructure', () => {
     expect(rewriteForStructure('=B:B', { axis: 'row', at: 0, count: 2, kind: 'insert' })).toBe(
       '=B:B',
     );
+  });
+});
+
+describe('cell formats', () => {
+  const meta = (cells: Record<string, object>) => ({ version: 1 as const, columns: {}, cells });
+  it('displays the cell format over the column format; others stay automatic', () => {
+    const s = createSheet('0.5,0.5\n0.5,0.5\n');
+    s.setCellFormat(A(0, 0), { format: 'percent' });
+    expect(s.cellFormat(A(0, 0))).toEqual({ format: 'percent' });
+    expect(s.get(A(0, 0)).display).toMatch(/^50\s?%$/);
+    expect(s.get(A(1, 0)).display).toBe('0.5');
+    s.setColumnMeta(1, { format: 'integer' });
+    s.setCellFormat(A(0, 1), { format: 'percent' });
+    expect(s.get(A(0, 1)).display).toMatch(/^50\s?%$/);
+    expect(s.get(A(1, 1)).display).toBe('1');
+  });
+  it('round-trips through the sidecar and is null when cleared', () => {
+    const s = createSheet('1\n');
+    expect(s.toMetaJson()).toBeNull();
+    s.setCellFormat(A(2, 1), { format: 'currency', currency: 'USD' });
+    const json = s.toMetaJson() as string;
+    expect(JSON.parse(json).cells).toEqual({ B3: { format: 'currency', currency: 'USD' } });
+    const t = createSheet('1\n', { meta: parseSheetMeta(json) });
+    expect(t.cellFormat(A(2, 1))).toEqual({ format: 'currency', currency: 'USD' });
+    t.setCellFormat(A(2, 1), undefined);
+    expect(t.toMetaJson()).toBeNull();
+  });
+  it('ignores invalid cell entries when parsing', () => {
+    const m = parseSheetMeta(
+      JSON.stringify(
+        meta({ B3: { format: 'nope' }, x: { format: 'date' }, C1: { format: 'date' } }),
+      ),
+    );
+    expect(m.cells).toEqual({ C1: { format: 'date' } });
+  });
+  it('moves and drops cell formats with row and column changes', () => {
+    const s = createSheet('a,b,c\nd,e,f\ng,h,i\n');
+    s.setCellFormat(A(1, 1), { format: 'percent' });
+    s.setCellFormat(A(2, 2), { format: 'date' });
+    s.insertRows(0, 2);
+    expect(s.meta().cells).toEqual({ B4: { format: 'percent' }, C5: { format: 'date' } });
+    s.deleteRows(3, 1);
+    expect(s.meta().cells).toEqual({ C4: { format: 'date' } });
+    s.insertCols(0, 1);
+    expect(s.meta().cells).toEqual({ D4: { format: 'date' } });
+    s.deleteCols(2, 2);
+    expect(s.toMetaJson()).toBeNull();
   });
 });

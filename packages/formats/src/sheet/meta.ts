@@ -1,4 +1,4 @@
-import type { ColumnFormat, ColumnMeta, SheetMeta } from './types.js';
+import type { CellFormat, ColumnFormat, ColumnMeta, SheetMeta } from './types.js';
 
 const FORMATS: readonly ColumnFormat[] = [
   'number',
@@ -9,6 +9,7 @@ const FORMATS: readonly ColumnFormat[] = [
   'text',
 ];
 const COL_KEY = /^[A-Z]{1,3}$/;
+const CELL_KEY = /^[A-Z]{1,3}[1-9]\d{0,6}$/;
 
 const isRecord = (x: unknown): x is Record<string, unknown> =>
   typeof x === 'object' && x !== null && !Array.isArray(x);
@@ -22,6 +23,13 @@ const parseColumn = (raw: unknown): ColumnMeta | null => {
   if (FORMATS.includes(raw.format as ColumnFormat)) out.format = raw.format as ColumnFormat;
   if (typeof raw.currency === 'string') out.currency = raw.currency;
   return Object.keys(out).length ? out : null;
+};
+
+const parseCell = (raw: unknown): CellFormat | null => {
+  if (!isRecord(raw) || !FORMATS.includes(raw.format as ColumnFormat)) return null;
+  const out: CellFormat = { format: raw.format as ColumnFormat };
+  if (typeof raw.currency === 'string') out.currency = raw.currency;
+  return out;
 };
 
 /** Invalid input yields defaults; unknown top-level keys are kept in `extra`. */
@@ -41,6 +49,14 @@ export const parseSheetMeta = (json: string | null): SheetMeta => {
       if (col) meta.columns[k] = col;
     }
   }
+  if (isRecord(raw.cells)) {
+    const cells: Record<string, CellFormat> = {};
+    for (const [k, v] of Object.entries(raw.cells)) {
+      const cell = CELL_KEY.test(k) ? parseCell(v) : null;
+      if (cell) cells[k] = cell;
+    }
+    if (Object.keys(cells).length) meta.cells = cells;
+  }
   if (isRecord(raw.freeze)) {
     const freeze: { rows?: number; cols?: number } = {};
     if (typeof raw.freeze.rows === 'number' && raw.freeze.rows > 0) freeze.rows = raw.freeze.rows;
@@ -49,7 +65,7 @@ export const parseSheetMeta = (json: string | null): SheetMeta => {
   }
   const extra: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(raw)) {
-    if (k !== 'version' && k !== 'columns' && k !== 'freeze') extra[k] = v;
+    if (k !== 'version' && k !== 'columns' && k !== 'cells' && k !== 'freeze') extra[k] = v;
   }
   if (Object.keys(extra).length) meta.extra = extra;
   return meta;
@@ -60,10 +76,15 @@ export const serializeSheetMeta = (m: SheetMeta): string | null => {
   const columns = Object.fromEntries(
     Object.entries(m.columns).filter(([, c]) => c && Object.keys(c).length > 0),
   );
+  const cells = Object.fromEntries(
+    Object.entries(m.cells ?? {}).filter(([, c]) => c && Object.keys(c).length > 0),
+  );
+  const hasCells = Object.keys(cells).length > 0;
   const hasFreeze = !!(m.freeze?.rows || m.freeze?.cols);
   const hasExtra = !!m.extra && Object.keys(m.extra).length > 0;
-  if (Object.keys(columns).length === 0 && !hasFreeze && !hasExtra) return null;
+  if (Object.keys(columns).length === 0 && !hasCells && !hasFreeze && !hasExtra) return null;
   const out: Record<string, unknown> = { version: 1, columns };
+  if (hasCells) out.cells = cells;
   if (hasFreeze) out.freeze = m.freeze;
   if (hasExtra) Object.assign(out, m.extra);
   return `${JSON.stringify(out, null, 2)}\n`;

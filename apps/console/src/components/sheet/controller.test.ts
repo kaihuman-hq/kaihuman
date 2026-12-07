@@ -10,6 +10,9 @@ const make = (csv: string, locale = 'en-US', onSave = vi.fn(), meta: string | nu
 const at = (row: number, col: number) => ({ row, col });
 const input = (ctl: SheetController, row: number, col: number) => ctl.model.get(at(row, col)).input;
 
+const fmt = (ctl: SheetController, row: number, col: number) =>
+  ctl.model.cellFormat(at(row, col))?.format;
+
 beforeEach(() => vi.useFakeTimers());
 afterEach(() => vi.useRealTimers());
 
@@ -45,50 +48,64 @@ describe('editing', () => {
     ctl.onKey({ key: 'Delete', shift: false, mod: false, alt: false });
     expect([input(ctl, 0, 0), input(ctl, 0, 1)]).toEqual(['', '']);
   });
-  it('applies locale input and adopts the column format', () => {
+  it('applies locale input and formats only that cell, never the column', () => {
     const { ctl } = make('', 'de-DE');
     ctl.startEdit('12,5%');
+    ctl.commitEdit('down');
+    ctl.startEdit('5');
     ctl.commitEdit();
     expect(input(ctl, 0, 0)).toBe('0.125');
-    expect(ctl.model.meta().columns.A?.format).toBe('percent');
+    expect(fmt(ctl, 0, 0)).toBe('percent');
+    expect(ctl.model.get(at(0, 0)).display).toBe('12.5%');
+    expect(fmt(ctl, 1, 0)).toBeUndefined();
+    expect(ctl.model.get(at(1, 0)).display).toBe('5');
+    expect(ctl.model.meta().columns.A).toBeUndefined();
   });
-  it('undo of an edit that adopted a column format also reverts the format; redo re-applies it', () => {
+  it('undo of an edit that set a cell format also reverts it; redo re-applies it', () => {
     const { ctl } = make('', 'de-DE');
     ctl.startEdit('12,5%');
     ctl.commitEdit();
-    expect(ctl.model.meta().columns.A?.format).toBe('percent');
     ctl.undo();
     expect(input(ctl, 0, 0)).toBe('');
-    expect(ctl.model.meta().columns.A).toBeUndefined();
+    expect(fmt(ctl, 0, 0)).toBeUndefined();
     ctl.redo();
     expect(input(ctl, 0, 0)).toBe('0.125');
-    expect(ctl.model.meta().columns.A?.format).toBe('percent');
+    expect(fmt(ctl, 0, 0)).toBe('percent');
   });
-  it('undo restores the previous column meta (width kept) when a format was adopted', () => {
-    const { ctl } = make('', 'de-DE');
-    ctl.setColumnWidth(0, 150);
-    ctl.startEdit('12,5%');
-    ctl.commitEdit();
-    ctl.undo();
-    expect(ctl.model.meta().columns.A).toEqual({ width: 150 });
-  });
-  it('an existing column format is neither changed nor part of undo', () => {
+  it('a different column format does not stop the cell format; column meta is untouched', () => {
     const { ctl } = make('', 'de-DE');
     ctl.setFormat('number');
     ctl.startEdit('12,5%');
     ctl.commitEdit();
+    expect(fmt(ctl, 0, 0)).toBe('percent');
     expect(ctl.model.meta().columns.A?.format).toBe('number');
     ctl.undo();
+    expect(fmt(ctl, 0, 0)).toBeUndefined();
     expect(ctl.model.meta().columns.A?.format).toBe('number');
   });
-  it('re-typing the same value still adopts the format, undoable on its own', () => {
+  it('a column that already has the detected format needs no cell format', () => {
+    const { ctl } = make('', 'de-DE');
+    ctl.setFormat('percent');
+    ctl.startEdit('12,5%');
+    ctl.commitEdit();
+    expect(fmt(ctl, 0, 0)).toBeUndefined();
+  });
+  it('re-typing the same value still sets the cell format, undoable on its own', () => {
     const { ctl } = make('0.125', 'de-DE');
     ctl.startEdit('12,5%');
     ctl.commitEdit();
-    expect(ctl.model.meta().columns.A?.format).toBe('percent');
+    expect(fmt(ctl, 0, 0)).toBe('percent');
     ctl.undo();
-    expect(ctl.model.meta().columns.A).toBeUndefined();
+    expect(fmt(ctl, 0, 0)).toBeUndefined();
     expect(input(ctl, 0, 0)).toBe('0.125');
+  });
+  it('Delete keeps the cell format', () => {
+    const { ctl } = make('', 'de-DE');
+    ctl.startEdit('12,5%');
+    ctl.commitEdit();
+    ctl.onKey({ key: 'Delete', shift: false, mod: false, alt: false });
+    expect(input(ctl, 0, 0)).toBe('');
+    expect(fmt(ctl, 0, 0)).toBe('percent');
   });
   it('read-only blocks edits', () => {
     const ctl = new SheetController(fakeEngine, 'en-US', 'a', null, vi.fn(), true);
@@ -126,22 +143,47 @@ describe('autosave', () => {
 });
 
 describe('clipboard', () => {
-  it('external de-DE paste converts to canonical inputs and formats', () => {
+  it('external de-DE paste converts to canonical inputs and formats only pasted cells', () => {
     const { ctl } = make('', 'de-DE');
-    ctl.paste('1.234,56\t12,5%');
+    ctl.paste('1.234,56\t12,5%\n3\t4,5%');
     expect([input(ctl, 0, 0), input(ctl, 0, 1)]).toEqual(['1234.56', '0.125']);
-    expect(ctl.model.meta().columns.B?.format).toBe('percent');
+    expect(fmt(ctl, 0, 1)).toBe('percent');
+    expect(fmt(ctl, 1, 1)).toBe('percent');
+    expect(fmt(ctl, 0, 0)).toBeUndefined();
+    expect(fmt(ctl, 2, 1)).toBeUndefined();
+    expect(ctl.model.meta().columns.B).toBeUndefined();
   });
-  it('undo of a de-DE paste reverts cells and adopted formats together', () => {
+  it('undo of a de-DE paste reverts cells and cell formats together', () => {
     const { ctl } = make('', 'de-DE');
     ctl.paste('1.234,56\t12,5%');
-    expect(ctl.model.meta().columns.B?.format).toBe('percent');
     ctl.undo();
     expect([input(ctl, 0, 0), input(ctl, 0, 1)]).toEqual(['', '']);
-    expect(ctl.model.meta().columns.B).toBeUndefined();
+    expect(fmt(ctl, 0, 1)).toBeUndefined();
     ctl.redo();
-    expect(ctl.model.meta().columns.B?.format).toBe('percent');
+    expect(fmt(ctl, 0, 1)).toBe('percent');
     expect(input(ctl, 0, 1)).toBe('0.125');
+  });
+  it('internal copy/paste carries cell formats', () => {
+    const { ctl } = make('', 'de-DE');
+    ctl.startEdit('12,5%');
+    ctl.commitEdit();
+    const t = ctl.copyText();
+    ctl.sel.value = single(at(2, 2));
+    ctl.paste(t);
+    expect(fmt(ctl, 2, 2)).toBe('percent');
+    ctl.undo();
+    expect(fmt(ctl, 2, 2)).toBeUndefined();
+  });
+  it('fill down and right copy cell formats', () => {
+    const { ctl } = make('', 'de-DE');
+    ctl.startEdit('12,5%');
+    ctl.commitEdit();
+    ctl.sel.value = { anchor: at(0, 0), focus: at(2, 0) };
+    ctl.fill('down');
+    expect([fmt(ctl, 1, 0), fmt(ctl, 2, 0)]).toEqual(['percent', 'percent']);
+    ctl.sel.value = { anchor: at(0, 0), focus: at(0, 1) };
+    ctl.fill('right');
+    expect(fmt(ctl, 0, 1)).toBe('percent');
   });
   it('internal copy shifts relative refs', () => {
     const { ctl } = make('1,=A1');

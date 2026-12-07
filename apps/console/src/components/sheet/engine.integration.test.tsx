@@ -58,9 +58,9 @@ describe('de-DE paste through the real engine', () => {
     expect(at(0).input).toBe('1234.56');
     expect(at(0).value).toEqual({ kind: 'number', value: 1234.56 });
     expect(at(1).input).toBe('0.125');
-    expect(ctl.model.meta().columns.B?.format).toBe('percent');
+    expect(ctl.model.cellFormat({ row: 0, col: 1 })?.format).toBe('percent');
     expect(at(2).input).toBe('2026-01-05');
-    expect(ctl.model.meta().columns.C?.format).toBe('date');
+    expect(ctl.model.cellFormat({ row: 0, col: 2 })?.format).toBe('date');
     // And in the mounted view.
     expect(cellText(0, 0)).toBe('1234,56');
     expect(cellText(0, 1)).toMatch(/^12,5\s?%$/);

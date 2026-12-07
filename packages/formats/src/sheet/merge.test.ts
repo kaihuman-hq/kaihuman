@@ -76,3 +76,24 @@ describe('mergeSheetCsv quoting', () => {
     });
   });
 });
+
+describe('mergeSheetMeta cells', () => {
+  const j = (cells: object) => JSON.stringify({ version: 1, columns: {}, cells });
+  it('merges formats of different cells', () => {
+    const r = mergeSheetMeta(
+      j({}),
+      j({ A1: { format: 'percent' } }),
+      j({ B2: { format: 'date' } }),
+    );
+    if (!r?.clean) throw new Error('expected clean');
+    expect(JSON.parse(r.content).cells).toEqual({
+      A1: { format: 'percent' },
+      B2: { format: 'date' },
+    });
+  });
+  it('conflicts when the same cell differs', () => {
+    expect(
+      mergeSheetMeta(j({}), j({ A1: { format: 'percent' } }), j({ A1: { format: 'date' } })),
+    ).toEqual({ clean: false });
+  });
+});

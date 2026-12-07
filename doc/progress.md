@@ -1,5 +1,10 @@
 # Progress
 
+## 2026-12-07 — Spreadsheet: formats apply per cell (like Google Sheets)
+
+- Typing or pasting a value with a detectable format (`12%`, `05.01.2026`) now formats only that cell instead of adopting a column format; a neighbour typed as `5` stays plain. Stored in the `.sheet.json` sidecar as `cells` (`{ "C3": { "format": "percent" } }`); display uses cell format, then column format, then automatic. The column-format context menu is unchanged.
+- Engine: `SheetModel.setCellFormat`/`cellFormat`, sidecar parse/serialize (still no sidecar when all defaults), cell formats move or drop with row/column insert/delete, `mergeSheetMeta` merges `cells` key-level. UI: undo/redo covers the format, internal copy/paste and fill down/right carry it, Delete keeps it.
+- Tests: engine round-trip, structural shift and merge; controller tests for typing, undo, de-DE paste, internal paste and fill. Spec updated.
 ## 2026-12-07 — Console: spreadsheet files (`.sheet.csv`)
 
 - `*.sheet.csv` (and `*.sheet.csv.enc`) open as a spreadsheet: virtualized grid, formula bar, keyboard navigation, copy/paste (Sheets/Excel TSV, internal paste shifts formulas), fill down/right, insert/delete rows and columns, column resize and formats, status bar (sum/average/count), undo/redo, autosave. Engine in `packages/formats/src/sheet` (`@kaihuman/formats/sheet`): parser, evaluator with dependency graph, 24 functions, `#REF!` on deleted references, cell-wise mergers. UI in `apps/console/src/components/sheet`, lazy chunk `SheetFileView` (16.5 KB gzip).

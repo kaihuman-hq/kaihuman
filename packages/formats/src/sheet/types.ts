@@ -25,11 +25,20 @@ export interface ColumnMeta {
   currency?: string;
 }
 
+/** Per-cell format (wins over the column's); keyed by A1 address in `SheetMeta.cells`. */
+export interface CellFormat {
+  format?: ColumnFormat;
+  /** ISO 4217, only for `currency`; default EUR. */
+  currency?: string;
+}
+
 /** Contents of the optional `name.sheet.json` sidecar. Unknown fields are kept in `extra`. */
 export interface SheetMeta {
   version: 1;
   /** Keyed by column letters ("A", "B", … "AA"). */
   columns: Record<string, ColumnMeta>;
+  /** Per-cell formats keyed by A1 address ("B3"); win over the column format. */
+  cells?: Record<string, CellFormat>;
   freeze?: { rows?: number; cols?: number };
   extra?: Record<string, unknown>;
 }
@@ -56,6 +65,9 @@ export interface SheetModel {
   deleteCols(at: number, count: number): void;
   meta(): SheetMeta;
   setColumnMeta(col: number, meta: ColumnMeta | undefined): void;
+  /** Sets or (with undefined) clears the cell's own format. */
+  setCellFormat(addr: CellAddr, f: CellFormat | undefined): void;
+  cellFormat(addr: CellAddr): CellFormat | undefined;
   toCsv(): string;
   /** Sidecar JSON, or null when meta is all defaults. */
   toMetaJson(): string | null;

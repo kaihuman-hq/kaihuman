@@ -2,8 +2,8 @@ import { signal } from '@preact/signals';
 import { parseTsv, selectionInputs, selectionToTsv } from './clipboard';
 import type {
   CellAddr,
+  CellFormat,
   ColumnFormat,
-  ColumnMeta,
   SheetEngine,
   SheetMeta,
   SheetModel,
@@ -20,10 +20,16 @@ export interface EditState {
 
 type CellChange = { addr: CellAddr; before: string; after: string };
 type Snapshot = { csv: string; meta: SheetMeta };
-/** Column format adopted by the same edit; undone together with the cells. */
-type MetaChange = { col: number; before: ColumnMeta | undefined; after: ColumnMeta };
+/** Per-cell format set by the same edit (typed/pasted/filled); undone together with the cells. */
+type FormatChange = {
+  addr: CellAddr;
+  before: CellFormat | undefined;
+  after: CellFormat | undefined;
+};
+/** Wanted cell format; `undefined` clears the cell's own format. */
+export type FormatSet = { addr: CellAddr; format: CellFormat | undefined };
 type Entry =
-  | { kind: 'cells'; changes: CellChange[]; meta: MetaChange[] }
+  | { kind: 'cells'; changes: CellChange[]; formats: FormatChange[] }
   | { kind: 'snapshot'; before: Snapshot; after: Snapshot };
 
 export interface KeyEvent extends KeyInput {
@@ -40,6 +46,9 @@ const MOVE_KEY: Record<Exclude<Move, 'none'>, KeyInput> = {
   left: { key: 'Tab', shift: true, mod: false },
 };
 
+const sameFormat = (a: CellFormat | undefined, b: CellFormat | undefined): boolean =>
+  a?.format === b?.format && a?.currency === b?.currency;
+
 export class SheetController {
   model: SheetModel;
   readonly rev = signal(0);
@@ -49,7 +58,12 @@ export class SheetController {
   focusGrid: () => void = () => {};
   onSave: (csv: string, metaJson: string | null) => void;
   private readonly history = new History<Entry>(200);
-  private clip: { tsv: string; origin: CellAddr; inputs: string[][] } | null = null;
+  private clip: {
+    tsv: string;
+    origin: CellAddr;
+    inputs: string[][];
+    formats: (CellFormat | undefined)[][];
+  } | null = null;
   private timer: ReturnType<typeof setTimeout> | null = null;
 
   constructor(
@@ -119,7 +133,7 @@ export class SheetController {
 
   apply(
     cells: ReadonlyArray<{ addr: CellAddr; input: string }>,
-    formats: ReadonlyArray<{ col: number; format: ColumnFormat }> = [],
+    formats: ReadonlyArray<FormatSet> = [],
   ): void {
     if (this.readOnly) return;
     const changes: CellChange[] = [];
@@ -127,17 +141,16 @@ export class SheetController {
       const before = this.model.get(c.addr).input;
       if (before !== c.input) changes.push({ addr: c.addr, before, after: c.input });
     }
-    // Typing/pasting a formatted value gives an unformatted column its format.
-    const meta: MetaChange[] = [];
+    const fmts: FormatChange[] = [];
     for (const f of formats) {
-      const cur = this.model.meta().columns[colLetters(f.col)];
-      if (cur?.format || meta.some((m) => m.col === f.col)) continue;
-      meta.push({ col: f.col, before: cur && { ...cur }, after: { ...cur, format: f.format } });
+      const before = this.model.cellFormat(f.addr);
+      if (sameFormat(before, f.format)) continue;
+      fmts.push({ addr: f.addr, before, after: f.format });
     }
-    if (!changes.length && !meta.length) return;
+    if (!changes.length && !fmts.length) return;
     if (changes.length) this.model.setMany(changes.map((c) => ({ addr: c.addr, input: c.after })));
-    for (const m of meta) this.model.setColumnMeta(m.col, m.after);
-    this.history.push({ kind: 'cells', changes, meta });
+    for (const f of fmts) this.model.setCellFormat(f.addr, f.after);
+    this.history.push({ kind: 'cells', changes, formats: fmts });
     this.bump();
   }
 
@@ -164,8 +177,8 @@ export class SheetController {
         this.model.setMany(
           e.changes.map((c) => ({ addr: c.addr, input: undo ? c.before : c.after })),
         );
-      for (const m of e.meta) this.model.setColumnMeta(m.col, undo ? m.before : m.after);
-      const first = e.changes[0];
+      for (const f of e.formats) this.model.setCellFormat(f.addr, undo ? f.before : f.after);
+      const first = e.changes[0] ?? e.formats[0];
       if (first) this.sel.value = single(first.addr);
     } else this.restore(undo ? e.before : e.after);
     this.bump();
@@ -190,9 +203,18 @@ export class SheetController {
     this.edit.value = null;
     const { input, format } = this.engine.fromLocalInput(e.draft, this.locale);
     const addr = this.sel.value.anchor;
-    this.apply([{ addr, input }], format ? [{ col: addr.col, format }] : []);
+    this.apply([{ addr, input }], this.detected(addr, format));
     if (move !== 'none') this.sel.value = reduceKey(this.sel.value, MOVE_KEY[move], this.bounds());
     if (refocus) this.focusGrid();
+  }
+
+  /** A format detected in typed/pasted text applies to that cell only, unless it already shows it. */
+  private detected(addr: CellAddr, format: ColumnFormat | undefined): FormatSet[] {
+    if (!format) return [];
+    const effective =
+      this.model.cellFormat(addr)?.format ??
+      this.model.meta().columns[colLetters(addr.col)]?.format;
+    return effective === format ? [] : [{ addr, format: { format } }];
   }
 
   cancelEdit(): void {
@@ -239,8 +261,24 @@ export class SheetController {
     const sel = this.sel.value;
     const tsv = selectionToTsv(this.model, sel);
     const { r0, c0 } = rectOf(sel);
-    this.clip = { tsv, origin: { row: r0, col: c0 }, inputs: selectionInputs(this.model, sel) };
+    this.clip = {
+      tsv,
+      origin: { row: r0, col: c0 },
+      inputs: selectionInputs(this.model, sel),
+      formats: this.cellFormats(sel),
+    };
     return tsv;
+  }
+
+  private cellFormats(sel: Selection): (CellFormat | undefined)[][] {
+    const { r0, r1, c0, c1 } = rectOf(sel);
+    const out: (CellFormat | undefined)[][] = [];
+    for (let r = r0; r <= r1; r++) {
+      const row: (CellFormat | undefined)[] = [];
+      for (let c = c0; c <= c1; c++) row.push(this.model.cellFormat({ row: r, col: c }));
+      out.push(row);
+    }
+    return out;
   }
 
   cutText(): string {
@@ -255,22 +293,27 @@ export class SheetController {
     const { r0, r1, c0, c1 } = rectOf(sel);
     let block: string[][];
     const internal = this.clip && this.clip.tsv === text ? this.clip : null;
-    const formats: Array<{ col: number; format: ColumnFormat }> = [];
+    // Per source cell, same shape as `block`: internal paste carries the copied cell formats,
+    // external paste the formats detected in the text.
+    let srcFormats: (CellFormat | undefined)[][];
     if (internal) {
       const dRow = r0 - internal.origin.row;
       const dCol = c0 - internal.origin.col;
       block = internal.inputs.map((row) =>
         row.map((s) => (s.startsWith('=') ? this.engine.shiftFormula(s, dRow, dCol) : s)),
       );
+      srcFormats = internal.formats;
     } else {
-      const raw = parseTsv(text);
-      block = raw.map((row, ri) =>
-        row.map((cell, ci) => {
+      srcFormats = [];
+      block = parseTsv(text).map((row) => {
+        const fr: (CellFormat | undefined)[] = [];
+        srcFormats.push(fr);
+        return row.map((cell) => {
           const { input, format } = this.engine.fromLocalInput(cell, this.locale);
-          if (format && ri === 0) formats.push({ col: c0 + ci, format });
+          fr.push(format ? { format } : undefined);
           return input;
-        }),
-      );
+        });
+      });
     }
     if (!block.length) return;
     const h = block.length;
@@ -279,10 +322,16 @@ export class SheetController {
     const tileR = h === 1 && w === 1 ? r1 - r0 + 1 : h;
     const tileC = h === 1 && w === 1 ? c1 - c0 + 1 : w;
     const cells: Array<{ addr: CellAddr; input: string }> = [];
+    const formats: FormatSet[] = [];
     for (let r = 0; r < tileR; r++)
       for (let c = 0; c < tileC; c++) {
-        const src = block[h === 1 && w === 1 ? 0 : r]?.[h === 1 && w === 1 ? 0 : c] ?? '';
-        cells.push({ addr: { row: r0 + r, col: c0 + c }, input: src });
+        const sr = h === 1 && w === 1 ? 0 : r;
+        const sc = h === 1 && w === 1 ? 0 : c;
+        const addr = { row: r0 + r, col: c0 + c };
+        cells.push({ addr, input: block[sr]?.[sc] ?? '' });
+        const f = srcFormats[sr]?.[sc];
+        if (internal) formats.push({ addr, format: f });
+        else if (f) formats.push(...this.detected(addr, f.format));
       }
     this.apply(cells, formats);
     this.sel.value = {
@@ -294,6 +343,7 @@ export class SheetController {
   fill(dir: 'down' | 'right'): void {
     const { r0, r1, c0, c1 } = rectOf(this.sel.value);
     const cells: Array<{ addr: CellAddr; input: string }> = [];
+    const formats: FormatSet[] = [];
     const down = dir === 'down';
     // One row/column selected: fill from the neighbour above/left, like Sheets.
     const single1 = down ? r0 === r1 : c0 === c1;
@@ -302,18 +352,28 @@ export class SheetController {
     const from = srcStart + 1;
     if (down) {
       for (let c = c0; c <= c1; c++) {
-        const src = this.model.get({ row: srcStart, col: c }).input;
-        for (let r = from; r <= r1; r++)
-          cells.push({ addr: { row: r, col: c }, input: this.shift(src, r - srcStart, 0) });
+        const srcAddr = { row: srcStart, col: c };
+        const src = this.model.get(srcAddr).input;
+        const fmt = this.model.cellFormat(srcAddr);
+        for (let r = from; r <= r1; r++) {
+          const addr = { row: r, col: c };
+          cells.push({ addr, input: this.shift(src, r - srcStart, 0) });
+          formats.push({ addr, format: fmt });
+        }
       }
     } else {
       for (let r = r0; r <= r1; r++) {
-        const src = this.model.get({ row: r, col: srcStart }).input;
-        for (let c = from; c <= c1; c++)
-          cells.push({ addr: { row: r, col: c }, input: this.shift(src, 0, c - srcStart) });
+        const srcAddr = { row: r, col: srcStart };
+        const src = this.model.get(srcAddr).input;
+        const fmt = this.model.cellFormat(srcAddr);
+        for (let c = from; c <= c1; c++) {
+          const addr = { row: r, col: c };
+          cells.push({ addr, input: this.shift(src, 0, c - srcStart) });
+          formats.push({ addr, format: fmt });
+        }
       }
     }
-    this.apply(cells);
+    this.apply(cells, formats);
   }
 
   private shift(input: string, dRow: number, dCol: number): string {

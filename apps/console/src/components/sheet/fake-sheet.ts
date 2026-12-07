@@ -1,6 +1,7 @@
 // Stand-in for the real engine (Part A): literal parsing only, no formulas.
 import type {
   CellAddr,
+  CellFormat,
   CellValue,
   CellView,
   ColumnMeta,
@@ -52,7 +53,11 @@ export function createFakeSheet(initial: string[][], meta?: SheetMeta): SheetMod
     },
     get(addr): CellView {
       const input = read(addr);
-      return { input, value: parseLiteral(input), display: input };
+      const value = parseLiteral(input);
+      const fmt = m.cells?.[`${colLetters(addr.col)}${addr.row + 1}`]?.format;
+      const display =
+        fmt === 'percent' && value.kind === 'number' ? `${value.value * 100}%` : input;
+      return { input, value, display };
     },
     set(addr, input) {
       write(addr, input);
@@ -86,13 +91,23 @@ export function createFakeSheet(initial: string[][], meta?: SheetMeta): SheetMod
       else delete columns[key];
       m = { ...m, columns };
     },
+    setCellFormat(addr, f: CellFormat | undefined) {
+      const key = `${colLetters(addr.col)}${addr.row + 1}`;
+      const cells = { ...m.cells };
+      if (f) cells[key] = f;
+      else delete cells[key];
+      m = { ...m, cells };
+    },
+    cellFormat: (addr) => m.cells?.[`${colLetters(addr.col)}${addr.row + 1}`],
     toCsv() {
       const rows = grid.map((r) => r.map(csvCell).join(','));
       while (rows.length && rows[rows.length - 1]?.replace(/,/g, '') === '') rows.pop();
       return rows.join('\n');
     },
     toMetaJson() {
-      return Object.keys(m.columns).length || m.freeze ? JSON.stringify(m) : null;
+      return Object.keys(m.columns).length || Object.keys(m.cells ?? {}).length || m.freeze
+        ? JSON.stringify(m)
+        : null;
     },
   };
 }

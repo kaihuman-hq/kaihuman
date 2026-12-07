@@ -11,6 +11,7 @@ import type {
 
 export type {
   CellAddr,
+  CellFormat,
   CellValue,
   CellView,
   ColumnFormat,

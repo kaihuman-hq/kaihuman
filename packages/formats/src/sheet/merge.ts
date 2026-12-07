@@ -1,7 +1,7 @@
 import type { StructuralMergeResult } from '../merge.js';
 import { emitCsv, parseCsvDoc } from './csv-io.js';
 import { parseSheetMeta, serializeSheetMeta } from './meta.js';
-import type { ColumnMeta, SheetMeta } from './types.js';
+import type { CellFormat, ColumnMeta, SheetMeta } from './types.js';
 
 const dims = (grid: readonly (readonly string[])[]): { rows: number; cols: number } => {
   let rows = 0;
@@ -106,6 +106,23 @@ export const mergeSheetMeta = (
     }
     if (Object.keys(merged).length) out.columns[k] = merged;
   }
+
+  const cellKeys = new Set([
+    ...Object.keys(b.cells ?? {}),
+    ...Object.keys(l.cells ?? {}),
+    ...Object.keys(r.cells ?? {}),
+  ]);
+  const cells: Record<string, CellFormat> = {};
+  for (const k of cellKeys) {
+    const merged: CellFormat = {};
+    for (const f of ['format', 'currency'] as const) {
+      const m = merge3(b.cells?.[k]?.[f], l.cells?.[k]?.[f], r.cells?.[k]?.[f]);
+      if (!m.ok) return { clean: false };
+      if (m.value !== undefined) Object.assign(merged, { [f]: m.value });
+    }
+    if (Object.keys(merged).length) cells[k] = merged;
+  }
+  if (Object.keys(cells).length) out.cells = cells;
 
   const freeze: { rows?: number; cols?: number } = {};
   for (const f of ['rows', 'cols'] as const) {

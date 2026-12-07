@@ -6,9 +6,10 @@ import { DepGraph } from './graph.js';
 import { formatValue } from './locale.js';
 import { defaultMeta, serializeSheetMeta } from './meta.js';
 import { type Expr, formulaRefs, parseFormula } from './parse.js';
-import { rewriteForStructure, type StructureOp } from './shift.js';
+import { mapIndex, rewriteForStructure, type StructureOp } from './shift.js';
 import type {
   CellAddr,
+  CellFormat,
   CellValue,
   CellView,
   ColumnMeta,
@@ -177,6 +178,24 @@ export const createSheet = (csv: string, opts: CreateSheetOptions = {}): SheetMo
 
   const columnMeta = (col: number): ColumnMeta | undefined => meta.columns[colToLetters(col)];
 
+  const cellKeyOf = (a: CellAddr): string => `${colToLetters(a.col)}${a.row + 1}`;
+
+  /** Cell formats follow their cells; those on deleted rows/columns are dropped. */
+  const shiftCellFormats = (op: StructureOp): void => {
+    if (!meta.cells) return;
+    const cells: Record<string, CellFormat> = {};
+    for (const [k, v] of Object.entries(meta.cells)) {
+      const m = /^([A-Z]+)(\d+)$/.exec(k);
+      if (!m) continue;
+      const row = Number(m[2]) - 1;
+      const col = lettersToCol(m[1] as string);
+      const n = mapIndex(op, op.axis === 'row' ? row : col);
+      if (n === null) continue;
+      cells[op.axis === 'row' ? `${m[1]}${n + 1}` : `${colToLetters(n)}${m[2]}`] = v;
+    }
+    meta = { ...meta, cells };
+  };
+
   const applyStructure = (op: StructureOp): void => {
     if (op.count <= 0 || op.at < 0) return;
     if (op.axis === 'row') {
@@ -214,6 +233,7 @@ export const createSheet = (csv: string, opts: CreateSheetOptions = {}): SheetMo
       }
       meta = { ...meta, columns };
     }
+    shiftCellFormats(op);
     for (const row of rows) {
       const cells = row.cells;
       for (let c = 0; c < cells.length; c++) {
@@ -239,7 +259,8 @@ export const createSheet = (csv: string, opts: CreateSheetOptions = {}): SheetMo
     get(addr) {
       const input = rows[addr.row]?.cells[addr.col] ?? '';
       const value = readCell(addr);
-      let cm = columnMeta(addr.col);
+      const cf = meta.cells?.[cellKeyOf(addr)];
+      let cm = cf?.format ? cf : columnMeta(addr.col);
       if (!cm?.format && value.kind === 'number' && ISO_DATE.test(input))
         cm = { ...cm, format: 'date' };
       const view: CellView = { input, value, display: formatValue(value, cm, locale) };
@@ -263,6 +284,15 @@ export const createSheet = (csv: string, opts: CreateSheetOptions = {}): SheetMo
       else columns[key] = { ...m };
       meta = { ...meta, columns };
     },
+    setCellFormat(addr, f) {
+      const key = cellKeyOf(addr);
+      const cells = { ...meta.cells };
+      if (!f || Object.keys(f).length === 0) delete cells[key];
+      else cells[key] = { ...f };
+      const { cells: _old, ...rest } = meta;
+      meta = Object.keys(cells).length ? { ...rest, cells } : rest;
+    },
+    cellFormat: (addr) => meta.cells?.[cellKeyOf(addr)],
     toCsv: () => emitCsv(rows, trailingNewline, eol),
     toMetaJson: () => serializeSheetMeta(meta),
   };
