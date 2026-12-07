@@ -93,7 +93,6 @@ permissions:
   contents: read
 jobs:
   publish:
-    environment: production
     uses: ./.github/workflows/template.yaml
     secrets:
       cf_api_token: \${{ secrets.CF_API_TOKEN }}
@@ -204,14 +203,53 @@ jobs:
   );
 });
 
-test('the reusable template may read its secret: its caller sets the environment', () => {
+test('a caller job that sets environment: next to uses: is flagged', () => {
+  // GitHub fails such a workflow at startup, with no jobs.
+  assert.deepEqual(
+    rules(`
+on: push
+permissions:
+  contents: read
+jobs:
+  publish:
+    environment: production
+    uses: ./.github/workflows/template.yaml
+    secrets:
+      cf_api_token: \${{ secrets.CF_API_TOKEN }}
+`),
+    ['caller-environment'],
+  );
+});
+
+test('the reusable template passes when its job sets the environment', () => {
   assert.deepEqual(
     rules(`
 on:
   workflow_call:
     secrets:
       cf_api_token:
-        required: true
+        required: false
+permissions:
+  contents: read
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - run: echo \${{ secrets.cf_api_token }}
+`),
+    [],
+  );
+});
+
+test('a reusable workflow job that reads the token without an environment is flagged', () => {
+  assert.deepEqual(
+    rules(`
+on:
+  workflow_call:
+    secrets:
+      cf_api_token:
+        required: false
 permissions:
   contents: read
 jobs:
@@ -220,7 +258,7 @@ jobs:
     steps:
       - run: echo \${{ secrets.cf_api_token }}
 `),
-    [],
+    ['environment'],
   );
 });
 

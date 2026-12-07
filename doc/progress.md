@@ -1,5 +1,9 @@
 # Progress
 
+## 2026-12-07 — Fix: deploy workflows failed at startup
+
+- The production environment is now set in the job of the reusable deploy workflow, not on the caller jobs (GitHub rejects `environment:` next to `uses:`); `cf_*` secrets are optional so the environment's own take over, and the workflow lint enforces the new shape.
+
 ## 2026-12-06 — Security plan implemented (phases 1–3, except owner-gated items)
 
 - Done: A1 (RSS description is text, 2 MB cap), A2 (`SafeUrl` for all outside links; browser-extension callers handle null), B1 (auth-worker PKCE pass-through, `POST /token`, `__Host-` cookie, `PUBLIC_ORIGIN`), B2 (core/console PKCE sign-in; URL tokens never accepted), B3 (mobile PKCE, link-source gate, `+native-intent`, quick-entry allowlist), B4 (`/logout` revokes the token), C1 (`_headers`: CSP, frame-ancestors, Report-Only strict script policy), D1 (CLI hand-off needs a click and a valid `state`), E1–E3 (share-worker: only tokens of our app, atomic quota and non-blocking events, verified-login landing page), E4 code (deploy workflow, `workers_dev` off), F1 (passphrases behind a non-extractable key; mobile keeps them in memory only), F2 (`kh2` readers), G1 (iOS data at rest), G2 (Android release gate), G3 ("Hide todo text in notifications"), H1–H3 (workflow hardening, workflow lint in CI, dependabot + weekly audit, astro/MCP SDK bumps).

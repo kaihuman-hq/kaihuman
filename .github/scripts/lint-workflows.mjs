@@ -76,11 +76,6 @@ export function lintWorkflow(file, text) {
     return violations;
   }
 
-  // A reusable workflow receives its secrets from the caller, which must set the environment.
-  const isReusable =
-    entries.some((e) => e.indent === 2 && isKey(e, /^workflow_call:/)) ||
-    entries.some((e) => e.indent === 0 && !e.scalar && /^on:.*\bworkflow_call\b/.test(e.text));
-
   for (const e of entries) {
     if (/\bpull_request_target\b/.test(e.text)) {
       report(e.line, 'pull-request-target', 'pull_request_target runs with write access on forks');
@@ -108,7 +103,18 @@ export function lintWorkflow(file, text) {
   for (const job of jobs) {
     const body = job.body;
     const readsSecret = body.some((e) => /secrets\./i.test(e.text));
-    const hasEnvironment = body.some((e) => e.indent === 4 && isKey(e, /^environment:/));
+    const environment = body.find((e) => e.indent === 4 && isKey(e, /^environment:/));
+    const callsWorkflow = body.some((e) => e.indent === 4 && isKey(e, /^uses:/));
+
+    // GitHub rejects the whole workflow (no jobs run) for this shape. The environment belongs to
+    // the job inside the reusable workflow that reads the secrets.
+    if (callsWorkflow && environment) {
+      report(
+        environment.line,
+        'caller-environment',
+        `job "${job.name}" calls a reusable workflow, which cannot take environment:`,
+      );
+    }
 
     for (const e of body) {
       if (e.scalar || !/^(?:-\s+)?uses:/.test(e.text)) continue;
@@ -119,7 +125,7 @@ export function lintWorkflow(file, text) {
       }
     }
 
-    if (readsSecret && !hasEnvironment && !isReusable) {
+    if (readsSecret && !environment && !callsWorkflow) {
       const secret = body.find((e) => /secrets\.cf_api_token\b/i.test(e.text));
       if (secret) {
         report(

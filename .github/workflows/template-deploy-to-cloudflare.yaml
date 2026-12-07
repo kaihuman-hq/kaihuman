@@ -19,18 +19,33 @@ on:
         required: true
         type: string
     secrets:
+      # Optional: the job sets `environment: production`, and that environment's secrets of the
+      # same name take precedence over these. Callers may pass empty values once CF_* live there.
       cf_account_id:
-        required: true
+        required: false
       cf_api_token:
-        required: true
+        required: false
 
 jobs:
   deploy-to-cloudflare:
     runs-on: ubuntu-latest
+    # GitHub rejects `environment:` on a job that calls a reusable workflow, so it is set here,
+    # in the job that reads the secrets.
+    environment: production
     permissions:
       contents: read
 
     steps:
+      - name: Require Cloudflare credentials
+        run: |
+          if [ -z "$CF_ACCOUNT_ID" ] || [ -z "$CF_API_TOKEN" ]; then
+            echo "::error::CF_ACCOUNT_ID and CF_API_TOKEN must be set as secrets of the production environment (or passed by the caller)."
+            exit 1
+          fi
+        env:
+          CF_ACCOUNT_ID: ${{ secrets.cf_account_id }}
+          CF_API_TOKEN: ${{ secrets.cf_api_token }}
+
       - name: Checkout
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
