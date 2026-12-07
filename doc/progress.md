@@ -5,6 +5,7 @@
 - Typing or pasting a value with a detectable format (`12%`, `05.01.2026`) now formats only that cell instead of adopting a column format; a neighbour typed as `5` stays plain. Stored in the `.sheet.json` sidecar as `cells` (`{ "C3": { "format": "percent" } }`); display uses cell format, then column format, then automatic. The column-format context menu is unchanged.
 - Engine: `SheetModel.setCellFormat`/`cellFormat`, sidecar parse/serialize (still no sidecar when all defaults), cell formats move or drop with row/column insert/delete, `mergeSheetMeta` merges `cells` key-level. UI: undo/redo covers the format, internal copy/paste and fill down/right carry it, Delete keeps it.
 - Tests: engine round-trip, structural shift and merge; controller tests for typing, undo, de-DE paste, internal paste and fill. Spec updated.
+
 ## 2026-12-07 — Console: spreadsheet files (`.sheet.csv`)
 
 - `*.sheet.csv` (and `*.sheet.csv.enc`) open as a spreadsheet: virtualized grid, formula bar, keyboard navigation, copy/paste (Sheets/Excel TSV, internal paste shifts formulas), fill down/right, insert/delete rows and columns, column resize and formats, status bar (sum/average/count), undo/redo, autosave. Engine in `packages/formats/src/sheet` (`@kaihuman/formats/sheet`): parser, evaluator with dependency graph, 24 functions, `#REF!` on deleted references, cell-wise mergers. UI in `apps/console/src/components/sheet`, lazy chunk `SheetFileView` (16.5 KB gzip).
@@ -12,6 +13,9 @@
 - Wired into `FileViewer` (with a "View source" toggle), the dashboard tile list, the focus view (which rendered nothing for sheets before this fix) and the New file wizard (Spreadsheet).
 - Review fixes: undo also reverts a column format adopted by typing or pasting; the context menu stays inside the viewport; drag-selecting past the edge auto-scrolls. Added round-trip, de-DE paste, `#REF!` and malformed-formula tests, plus UI tests against the real engine.
 - Whole-branch review fixes: `mergeSheetCsv` parsed with the legacy CSV reader and could report a clean merge with shifted cells (now `parseCsvDoc` throughout); an open, unedited sheet reloads when newer content arrives (edits in progress are kept); MIN/MAX no longer overflow the stack on huge ranges; clearing all column meta rewrites an existing sidecar; deeply nested formulas give `#VALUE!` instead of throwing; `.ENC` is matched case-insensitively; copying literal `'=` text keeps the apostrophe; the context menu returns focus to the grid so Ctrl+Z works right after a menu action.
+- Console bumped to 0.1.117 (main reached 0.1.116 while this PR was open).
+- Sheet perf test budgets also scale with a plain CSV parse timed in the same run, so a slow CI runner (≈9× slower: 1171 ms vs 200 ms) no longer fails it while a real regression still does.
+
 ## 2026-12-07 — Fix: deploy workflows failed at startup
 
 - The production environment is now set in the job of the reusable deploy workflow, not on the caller jobs (GitHub rejects `environment:` next to `uses:`); `cf_*` secrets are optional so the environment's own take over, and the workflow lint enforces the new shape.
@@ -21,8 +25,7 @@
 - Done: A1 (RSS description is text, 2 MB cap), A2 (`SafeUrl` for all outside links; browser-extension callers handle null), B1 (auth-worker PKCE pass-through, `POST /token`, `__Host-` cookie, `PUBLIC_ORIGIN`), B2 (core/console PKCE sign-in; URL tokens never accepted), B3 (mobile PKCE, link-source gate, `+native-intent`, quick-entry allowlist), B4 (`/logout` revokes the token), C1 (`_headers`: CSP, frame-ancestors, Report-Only strict script policy), D1 (CLI hand-off needs a click and a valid `state`), E1–E3 (share-worker: only tokens of our app, atomic quota and non-blocking events, verified-login landing page), E4 code (deploy workflow, `workers_dev` off), F1 (passphrases behind a non-extractable key; mobile keeps them in memory only), F2 (`kh2` readers), G1 (iOS data at rest), G2 (Android release gate), G3 ("Hide todo text in notifications"), H1–H3 (workflow hardening, workflow lint in CI, dependabot + weekly audit, astro/MCP SDK bumps).
 - Not done, with reasons: see `doc/security/plan.md` "Implementation status". F3 (`kh2` writers) is held until F2 ships and PBKDF2 cost on a phone is measured; C2 needs the Report-Only review (M-6); B5 needs the owner's go (M-5); B0 and all deploys are owner actions.
 - Follow-ups: mobile sign-out now revokes the GitHub token through one `signOut()` helper (best effort, never blocks); zod (core, kb-mcp to ^4.6.6) and lodash-es (override) advisories cleared.
-- Console bumped to 0.1.117 (main reached 0.1.116 while this PR was open).
-- Sheet perf test budgets also scale with a plain CSV parse timed in the same run, so a slow CI runner (≈9× slower: 1171 ms vs 200 ms) no longer fails it while a real regression still does.
+- Console already bumped to 0.1.116 on this branch (main is 0.1.115), so no further bump.
 
 ## 2026-12-06 — Security review round 3 (final evaluation and implementation plan)
 
