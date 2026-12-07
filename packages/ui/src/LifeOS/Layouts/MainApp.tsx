@@ -2227,7 +2227,7 @@ abbreviations: undefined
   );
 };
 
-const FocusedTileInternal = ({
+export const FocusedTileInternal = ({
   tile,
   onClose,
   renderEditor,
@@ -2276,6 +2276,8 @@ const FocusedTileInternal = ({
   const isBookmarks = tile.extension?.toLowerCase() === '.bookmarks.json';
   const isTravel = tile.extension?.toLowerCase() === '.travel.json';
   const isVacation = tile.extension?.toLowerCase() === '.vacation.json';
+  // The spreadsheet lives in the console, so it is rendered through renderEditor (FileViewer).
+  const isSheet = /\.sheet\.csv(\.enc)?$/i.test(String(tile.id));
 
   const isGenericCsv =
     tile.extension === '.csv' &&
@@ -2928,6 +2930,10 @@ const FocusedTileInternal = ({
           {isAnyCsv && viewMode === 'TABLE' ? (
             <div className="min-h-full w-full p-8">
               <CsvTableView content={tile.rawContent || ''} />
+            </div>
+          ) : isSheet && viewMode === 'WIDGET' && renderEditor ? (
+            <div className="h-full w-full">
+              {renderEditor(String(tile.id), zenMode, tile.rawContent, tile.onContentChange)}
             </div>
           ) : isBudget &&
             (viewMode === 'WIDGET' || viewMode === 'ACCOUNTS' || viewMode === 'ADD') ? (
