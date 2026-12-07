@@ -198,11 +198,18 @@ const textFn =
     return v.kind === 'error' ? v : f(toText(v));
   };
 
+/** Spreading a large array into Math.min/max overflows the stack. */
+const extreme = (n: readonly number[], pick: (a: number, b: number) => number): number => {
+  let m = n[0] as number;
+  for (let i = 1; i < n.length; i++) m = pick(m, n[i] as number);
+  return m;
+};
+
 export const FUNCTIONS: Record<string, SheetFn> = {
   SUM: aggregate((n) => num(sum(n))),
   AVERAGE: aggregate((n) => (n.length ? num(sum(n) / n.length) : err('#DIV/0!'))),
-  MIN: aggregate((n) => num(n.length ? Math.min(...n) : 0)),
-  MAX: aggregate((n) => num(n.length ? Math.max(...n) : 0)),
+  MIN: aggregate((n) => num(n.length ? extreme(n, Math.min) : 0)),
+  MAX: aggregate((n) => num(n.length ? extreme(n, Math.max) : 0)),
   COUNT: (args) => {
     let c = 0;
     for (const a of args) {

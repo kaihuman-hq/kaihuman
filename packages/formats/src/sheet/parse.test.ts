@@ -75,3 +75,12 @@ describe('parseFormula', () => {
     });
   });
 });
+
+describe('parseFormula nesting', () => {
+  it('returns an error node instead of throwing on absurd nesting', () => {
+    expect(parseFormula(`${'('.repeat(20000)}1${')'.repeat(20000)}`)).toEqual({
+      type: 'error',
+      code: '#VALUE!',
+    });
+  });
+});

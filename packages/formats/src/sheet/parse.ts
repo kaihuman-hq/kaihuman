@@ -285,6 +285,8 @@ export const parseFormula = (src: string): Expr => {
     return new Parser(tokenize(src)).parseAll();
   } catch (e) {
     if (e instanceof SyntaxFail) return { type: 'error', code: e.code };
+    // Pathologically nested input exhausts the stack in the recursive descent.
+    if (e instanceof RangeError) return { type: 'error', code: '#VALUE!' };
     throw e;
   }
 };

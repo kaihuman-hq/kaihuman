@@ -1,4 +1,3 @@
-import { parseCsv } from '../csv.js';
 import type { StructuralMergeResult } from '../merge.js';
 import { emitCsv, parseCsvDoc } from './csv-io.js';
 import { parseSheetMeta, serializeSheetMeta } from './meta.js';
@@ -31,9 +30,12 @@ export const mergeSheetCsv = (
 ): StructuralMergeResult | null => {
   if (local === remote || remote === base) return { clean: true, content: local };
   if (local === base) return { clean: true, content: remote };
-  const b = parseCsv(base);
-  const l = parseCsv(local);
-  const r = parseCsv(remote);
+  // One parser for all three: the legacy one treats a mid-field quote as a quote start, which
+  // would misalign the compared grids with the rows of `doc` below.
+  const grid = (text: string): string[][] => parseCsvDoc(text).rows.map((row) => row.cells);
+  const b = grid(base);
+  const l = grid(local);
+  const r = grid(remote);
   const db = dims(b);
   const dl = dims(l);
   const dr = dims(r);
