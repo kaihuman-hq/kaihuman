@@ -1,4 +1,4 @@
-import { HeaderHeightContext, HeaderShownContext } from 'expo-router/react-navigation';
+import { HeaderShownContext } from 'expo-router/react-navigation';
 import { createContext, type ReactNode, useContext, useEffect, useRef } from 'react';
 import { Platform, ScrollView, type ScrollViewInstance, StyleSheet, View } from 'react-native';
 import { SyncStatusBanner } from '../sync/sync-status-banner.js';
@@ -43,10 +43,16 @@ export interface ScreenProps {
   /** Show the sync status line; login and capture screens turn it off. */
   syncStatus?: boolean;
   /**
-   * Scroll back to the top whenever this changes (e.g. a new search query), so the first row sits
-   * fully below the header instead of under it.
+   * Scroll back to the resting position whenever this changes (e.g. a new search query), so the
+   * first row sits fully below the header instead of under it. Never on first render, and only if
+   * the user has scrolled since.
    */
   scrollToTopKey?: string;
+  /**
+   * Let the scroll view inset itself for the keyboard (iOS). Turn off when the screen already
+   * docks its own field above the keyboard, or the keyboard is handled twice.
+   */
+  keyboardInsets?: boolean;
 }
 
 export function Screen({
@@ -58,21 +64,24 @@ export function Screen({
   keyboard,
   syncStatus = true,
   scrollToTopKey,
+  keyboardInsets = true,
 }: ScreenProps) {
   const theme = useTheme();
   const insets = useInsets();
   const keyboardUp = useKeyboardVisible();
-  const headerHeight = useContext(HeaderHeightContext);
   const scrollRef = useRef<ScrollViewInstance>(null);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: the key is the trigger, not a value read
+  // The native resting offset is negative under a translucent or large-title header (UIKit sets
+  // -adjustedInset) and the header height context omits the expanded large title, so guessing it
+  // scrolled content under the bar. Before the first drag any reported offset is that resting one.
+  const restOffset = useRef(0);
+  const dragged = useRef(false);
+  const lastKey = useRef(scrollToTopKey);
   useEffect(() => {
-    if (scrollToTopKey === undefined) return;
-    // With automatic inset adjustment the resting offset is negative (-header height); a bare
-    // `y: 0` would hide the first row behind the bar, so ask the native view to re-apply the inset.
-    scrollRef.current?.scrollTo({
-      y: Platform.OS === 'ios' ? -(headerHeight ?? 0) : 0,
-      animated: false,
-    });
+    if (lastKey.current === scrollToTopKey) return;
+    lastKey.current = scrollToTopKey;
+    if (!dragged.current) return;
+    dragged.current = false;
+    scrollRef.current?.scrollTo({ y: restOffset.current, animated: false });
   }, [scrollToTopKey]);
   const { spacing, colors } = theme;
   const margin = inset === 'grouped' ? theme.metrics.screenMargin : 0;
@@ -89,7 +98,14 @@ export function Screen({
       ref={scrollRef}
       style={styles.flex}
       contentInsetAdjustmentBehavior="automatic"
-      {...keyboardScrollProps(lifted)}
+      {...keyboardScrollProps(lifted || !keyboardInsets)}
+      scrollEventThrottle={16}
+      onScrollBeginDrag={() => {
+        dragged.current = true;
+      }}
+      onScroll={(e) => {
+        if (!dragged.current) restOffset.current = e.nativeEvent.contentOffset.y;
+      }}
       keyboardDismissMode="interactive"
       contentContainerStyle={{
         paddingHorizontal: margin,

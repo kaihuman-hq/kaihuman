@@ -1,3 +1,4 @@
+import { toSafeUrl } from '@kaihuman/formats';
 import { describe, expect, it } from 'vitest';
 import {
   actionLogView,
@@ -283,15 +284,30 @@ describe('rssGlance', () => {
       fetchedAt: 1,
       loading: false,
       items: [
-        { title: 'One', link: 'https://a.test/1', guid: 'g1', pubDate: '2026-11-09T00:00:00Z' },
-        { title: 'Two', link: 'https://a.test/2', guid: 'g2', pubDate: '2026-11-05T00:00:00Z' },
+        {
+          title: 'One',
+          link: toSafeUrl('https://a.test/1'),
+          guid: 'g1',
+          pubDate: '2026-11-09T00:00:00Z',
+        },
+        {
+          title: 'Two',
+          link: toSafeUrl('https://a.test/2'),
+          guid: 'g2',
+          pubDate: '2026-11-05T00:00:00Z',
+        },
       ],
     },
     'https://b.test/rss': {
       fetchedAt: 1,
       loading: false,
       items: [
-        { title: 'Three', link: 'https://b.test/3', guid: 'g3', pubDate: '2026-11-08T00:00:00Z' },
+        {
+          title: 'Three',
+          link: toSafeUrl('https://b.test/3'),
+          guid: 'g3',
+          pubDate: '2026-11-08T00:00:00Z',
+        },
       ],
     },
   };

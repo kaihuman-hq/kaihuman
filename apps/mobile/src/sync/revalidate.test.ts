@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { type CacheReadStore, createCacheFirstReader } from './cache-read.js';
 import { canServeFromCache, shouldFullLoad } from './revalidate.js';
 
 describe('canServeFromCache', () => {
@@ -34,5 +35,38 @@ describe('shouldFullLoad', () => {
   });
   it('loads when there is no current repo (the store decides what to do)', () => {
     expect(shouldFullLoad(null, null, 0)).toBe(true);
+  });
+});
+
+describe('createCacheFirstReader revalidation', () => {
+  const setup = (fetched: string) => {
+    let open: Record<string, { content: string; sha: string }> = {
+      'a.md': { content: 'shown', sha: '1' },
+    };
+    const store: CacheReadStore = {
+      openFiles: { peek: () => open },
+      tree: { peek: () => [{ path: 'a.md', sha: '2' }] },
+      dirtyFiles: { peek: () => new Set<string>() },
+      openFile: async () => {
+        open = { 'a.md': { content: fetched, sha: '2' } };
+      },
+      restoreCached: async () => false,
+    };
+    const onRevalidated = vi.fn();
+    return { reader: createCacheFirstReader(store, onRevalidated), onRevalidated };
+  };
+
+  it('does not notify when the refetched text equals what was shown', async () => {
+    const t = setup('shown');
+    await t.reader.read('a.md');
+    await vi.waitFor(() => expect(t.onRevalidated).not.toHaveBeenCalled());
+    await new Promise((r) => setTimeout(r, 0));
+    expect(t.onRevalidated).not.toHaveBeenCalled();
+  });
+
+  it('notifies once when the text differs', async () => {
+    const t = setup('new');
+    await t.reader.read('a.md');
+    await vi.waitFor(() => expect(t.onRevalidated).toHaveBeenCalledTimes(1));
   });
 });

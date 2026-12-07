@@ -6,7 +6,10 @@ import { formHeaderOptions, type HeaderAction } from '../src/ui/index.js';
 import { glanceForFile } from '../src/views/glance-for-file.js';
 import { QuickEntryView } from '../src/views/quick-entry-view.js';
 
-/** `/quick-entry?path=…`: the one-field sheet a ＋ menu Track entry opens. */
+/**
+ * `/quick-entry?path=…`: the one-field sheet a ＋ menu Track entry opens. Outside links cannot open
+ * it (`+native-intent`), and the view still refuses a `path` that is not a tile file.
+ */
 export default function QuickEntry() {
   const { path } = useLocalSearchParams<{ path?: string }>();
   const router = useRouter();

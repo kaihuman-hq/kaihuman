@@ -8,6 +8,7 @@ import { notificationSignature, type PlannedNotification } from './planner.js';
 import { handleResponse, type ResponseDeps } from './responses.js';
 import {
   cancelAllOwned,
+  HIDDEN_TODO_BODY,
   type NotificationsApi,
   type ScheduledEntry,
   type ScheduleRequest,
@@ -124,6 +125,68 @@ describe('syncScheduled', () => {
     ]);
     expect(await cancelAllOwned(f.api)).toBe(2);
     expect([...f.store.keys()]).toEqual(['other']);
+  });
+});
+
+describe('syncScheduled with hideTodoText', () => {
+  const secret = 'Call the bank about the mortgage';
+
+  it('keeps todo text out of the request when the setting is on', async () => {
+    const f = fakeApi();
+    await syncScheduled(f.api, [planned('kh:a', { todoId: 't1', body: secret })], new Set(), {
+      hideTodoText: true,
+    });
+    const sent = JSON.stringify(f.scheduled);
+    expect(sent).not.toContain(secret);
+    expect(f.scheduled[0]?.content.body).toBe(HIDDEN_TODO_BODY);
+    expect(f.scheduled[0]?.content.title).toBe('T');
+    expect(f.scheduled[0]?.content.data.todoId).toBe('t1');
+  });
+
+  it('redacts overdue and digest bodies, which list several todos', async () => {
+    const f = fakeApi();
+    await syncScheduled(
+      f.api,
+      [
+        planned('kh:o', { kind: 'overdue', body: `${secret}, Pay rent` }),
+        planned('kh:d', { kind: 'digest', body: secret }),
+      ],
+      new Set(),
+      { hideTodoText: true },
+    );
+    expect(JSON.stringify(f.scheduled)).not.toContain(secret);
+    expect(JSON.stringify(f.scheduled)).not.toContain('Pay rent');
+  });
+
+  it('keeps bodies that hold no todo text', async () => {
+    const f = fakeApi();
+    await syncScheduled(
+      f.api,
+      [planned('kh:m', { kind: 'milestone-tomorrow', body: '2 open todos' })],
+      new Set(),
+      { hideTodoText: true },
+    );
+    expect(f.scheduled[0]?.content.body).toBe('2 open todos');
+  });
+
+  it('shows todo text as before when the setting is off', async () => {
+    const f = fakeApi();
+    await syncScheduled(f.api, [planned('kh:a', { todoId: 't1', body: secret })], new Set());
+    expect(f.scheduled[0]?.content.body).toBe(secret);
+  });
+
+  it('keeps an already scheduled redacted notification instead of rescheduling it', async () => {
+    const hidden = planned('kh:a', { todoId: 't1', body: HIDDEN_TODO_BODY });
+    const f = fakeApi([entry(hidden)]);
+    const r = await syncScheduled(
+      f.api,
+      [planned('kh:a', { todoId: 't1', body: secret })],
+      new Set(),
+      {
+        hideTodoText: true,
+      },
+    );
+    expect(r).toEqual({ scheduled: 0, cancelled: 0, kept: 1 });
   });
 });
 

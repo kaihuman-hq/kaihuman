@@ -28,6 +28,7 @@ permissions:
 
 jobs:
   publish-kaihuman:
+    if: github.ref == 'refs/heads/main'
     uses: ./.github/workflows/template-deploy-to-cloudflare.yaml
     with:
       buildTarget: console:build

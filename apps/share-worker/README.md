@@ -24,8 +24,15 @@ The worker stores no IP address, no full User-Agent and no GitHub token.
 | `GET /api/events?since=<ISO>` | console | Own download events after `since`, oldest first, at most 500 |
 | `DELETE /api/account` | console | Deletes all the caller's R2 objects, files and events |
 
-`/api/*` needs `Authorization: Bearer <GitHub token>`. The worker asks `api.github.com/user` for
-the numeric user id and keys everything by it. Only origins in `CONSOLE_ORIGINS` get CORS
+`/api/*` needs `Authorization: Bearer <GitHub token>`, a token the kaihuman OAuth app issued
+(`gho_…`). A bearer of any other shape gets 401 before the worker contacts GitHub. The worker
+then asks GitHub's check-token endpoint (`POST /applications/<client id>/token`, authenticated
+with the app's client id and secret) for the numeric user id and keys everything by it. GitHub
+answers only for live tokens of this app, so a token issued to another app gets 401. A checked
+token is cached for 60 seconds, so a token revoked on GitHub stops working within a minute.
+
+Personal access tokens (the mobile app's "sign in with token") cannot use sharing: GitHub's
+check-token endpoint does not know them. Only origins in `CONSOLE_ORIGINS` get CORS
 headers. Every response sends `Cache-Control: no-store` and `Referrer-Policy: no-referrer`;
 landing pages also send `X-Robots-Tag: noindex` and a CSP that allows only their one inline
 script (by nonce) and same-origin fetches.
@@ -34,7 +41,8 @@ A link expires after the end of its `expires_at` day (UTC).
 
 ## Configuration
 
-All values are vars in [`wrangler.jsonc`](wrangler.jsonc). The worker has no secrets.
+Vars are in [`wrangler.jsonc`](wrangler.jsonc). The worker has two secrets, the same values as
+the auth-worker's: `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` of the kaihuman OAuth app.
 
 | Name | Production value |
 | --- | --- |
@@ -78,6 +86,12 @@ root. Run the commands in `apps/share-worker`.
 
 6. **Set the vars:** check the values in `wrangler.jsonc` (table above). Change
    `CONSOLE_ORIGINS` if the console runs elsewhere and `ABUSE_EMAIL` to a monitored mailbox.
+   Then set the secrets (paste the OAuth app's values when asked):
+
+   ```sh
+   pnpm exec wrangler secret put GITHUB_CLIENT_ID
+   pnpm exec wrangler secret put GITHUB_CLIENT_SECRET
+   ```
 7. **Deploy:**
 
    ```sh
@@ -96,7 +110,7 @@ root. Run the commands in `apps/share-worker`.
 
 ```sh
 cd apps/share-worker
-cp .dev.vars.example .dev.vars          # allows the console dev server as an origin
+cp .dev.vars.example .dev.vars          # console dev origin, dev OAuth app id and secret
 pnpm exec wrangler d1 migrations apply kaihuman-share --local
 pnpm dev                                # wrangler dev on http://localhost:8788
 ```

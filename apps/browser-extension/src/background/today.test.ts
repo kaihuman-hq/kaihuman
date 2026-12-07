@@ -164,6 +164,17 @@ describe('read it later', () => {
     ],
   });
 
+  it('leaves an item with an unsafe link off the list', () => {
+    const unsafe = JSON.stringify({
+      items: [
+        { id: 'x', url: 'javascript:alert(1)', name: 'X', status: 'new', tags: [], createdAt: 1 },
+        { id: 'a', url: 'https://a.example', name: 'A', status: 'new', tags: [], createdAt: 2 },
+      ],
+    });
+    const today = buildToday(cache({ 'x.readitlater.json': unsafe }), NOW);
+    expect(today.readLater.map((item) => item.id)).toEqual(['a']);
+  });
+
   it('lists the oldest unread items first', () => {
     const today = buildToday(cache({ 'x.readitlater.json': json }), NOW);
     expect(today.readLater.map((item) => item.id)).toEqual(['c', 'a']);

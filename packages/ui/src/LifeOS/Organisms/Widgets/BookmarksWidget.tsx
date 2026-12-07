@@ -1,3 +1,4 @@
+import { toSafeUrl } from '@kaihuman/formats';
 import { ExternalLink, Pencil, Pin, Star, Trash2 } from 'lucide-preact';
 import { useMemo, useState } from 'preact/hooks';
 import { cn } from '../../../utils';
@@ -16,6 +17,7 @@ import {
   updateBookmark,
 } from './BookmarksLogic';
 import { CompactList, CompactWidgetLayout } from './CompactWidgetLayout';
+import { SafeLink } from './SafeLink';
 
 export interface BookmarksWidgetProps {
   content: string;
@@ -301,21 +303,16 @@ const BookmarkRow = ({
   onDelete?: () => void;
 }) => {
   const created = formatCreatedAt(bookmark.createdAt);
+  const href = toSafeUrl(bookmark.url);
 
   return (
     <div className="py-2 px-2 group hover:bg-white/5 transition-colors flex items-start gap-2">
       <div className="min-w-0 flex-1">
-        <a
-          href={bookmark.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="block"
-          onClick={(e) => e.stopPropagation()}
-        >
+        <SafeLink href={href} className="block">
           <MonoText className="font-bold text-[var(--los-fg)] hover:text-[var(--los-accent)] whitespace-normal break-words block">
             {bookmark.title}
           </MonoText>
-        </a>
+        </SafeLink>
         <div className="flex flex-wrap gap-2 text-[10px] text-[var(--los-muted)] mt-0.5">
           <span className="truncate max-w-[220px]">{bookmark.url}</span>
           {created && <span>{created}</span>}
@@ -334,16 +331,15 @@ const BookmarkRow = ({
       </div>
 
       <div className="flex items-center gap-1 shrink-0">
-        <a
-          href={bookmark.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          title="Open"
-          className="p-1.5 text-[var(--los-muted)] hover:text-[var(--los-fg)] transition-colors"
-          onClick={(e) => e.stopPropagation()}
-        >
-          <ExternalLink className="w-4 h-4" />
-        </a>
+        {href && (
+          <SafeLink
+            href={href}
+            title="Open"
+            className="p-1.5 text-[var(--los-muted)] hover:text-[var(--los-fg)] transition-colors"
+          >
+            <ExternalLink className="w-4 h-4" />
+          </SafeLink>
+        )}
         {onEdit && (
           <button
             type="button"

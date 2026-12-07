@@ -176,8 +176,9 @@ function knownEntries(data: DuplicateData): Duplicate[] {
     ...data.bookmarks.map(
       (b): Duplicate => ({ kind: 'bookmark', title: b.title, url: b.url, exact: false }),
     ),
-    ...data.readLater.map(
-      (r): Duplicate => ({ kind: 'read-later', title: r.name, url: r.url, exact: false }),
+    // An entry whose link was unsafe has no URL to compare against.
+    ...data.readLater.flatMap((r): Duplicate[] =>
+      r.url ? [{ kind: 'read-later', title: r.name, url: r.url, exact: false }] : [],
     ),
     ...(data.streams?.streams.flatMap((stream) =>
       stream.items.map(

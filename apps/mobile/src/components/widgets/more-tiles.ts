@@ -90,7 +90,7 @@ export const rssView = (content: string, feeds: FeedSnapshot, _now: Date): RssVi
     const read = new Set(feed.read);
     let unread = 0;
     for (const item of state?.items ?? []) {
-      const key = item.guid || item.link;
+      const key = item.guid || item.link || item.title;
       const isUnread = !read.has(key);
       if (isUnread) unread++;
       const ms = item.pubDate ? Date.parse(item.pubDate) : Number.NaN;
@@ -98,7 +98,7 @@ export const rssView = (content: string, feeds: FeedSnapshot, _now: Date): RssVi
         feedId: feed.id,
         key,
         title: item.title,
-        link: item.link,
+        link: item.link ?? '',
         source,
         date: Number.isNaN(ms) ? null : new Date(ms).toISOString(),
         unread: isUnread,

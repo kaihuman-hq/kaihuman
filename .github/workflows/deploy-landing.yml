@@ -19,6 +19,7 @@ permissions:
 
 jobs:
   publish-landing:
+    if: github.ref == 'refs/heads/main'
     uses: ./.github/workflows/template-deploy-to-cloudflare.yaml
     with:
       buildTarget: landing-nextgen:build

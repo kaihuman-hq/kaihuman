@@ -11,14 +11,8 @@ allowBuilds:
   sharp: true
   workerd: true
 
-# @cascivo/* 1.3.0 (and the tokens 1.1.1 it pulls in) were published inside
-# pnpm's 24h minimumReleaseAge window; these pins let the bump land now.
-# Remove them once the versions have aged past the cutoff.
-minimumReleaseAgeExclude:
-  - '@cascivo/charts@1.3.0'
-  - '@cascivo/core@1.3.0'
-  - '@cascivo/editor@1.3.0'
-  - '@cascivo/i18n@1.3.0'
-  - '@cascivo/react@1.3.0'
-  - '@cascivo/tokens@1.1.1'
-  - '@getnarro/pdf@0.0.0'
+# GHSA-r5fr-rjxr-66jc (lodash-es, only via react-force-graph-2d) and GHSA-mrhx-c7xc-m3w5 (zod 4.x
+# pulled in transitively, e.g. by @getnarro/pdf).
+overrides:
+  "lodash-es@<4.18.1": "^4.18.1"
+  "zod@>=4.0.0 <4.6.6": "^4.6.6"

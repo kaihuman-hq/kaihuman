@@ -4,6 +4,7 @@ import {
   parseReadItLaterForWrite,
   type ReadItLaterConfig,
   serializeReadItLater,
+  toSafeUrl,
 } from '@kaihuman/formats';
 import type { TileResult } from './tile-controllers.js';
 
@@ -64,7 +65,7 @@ export const addReadLaterItem = (content: string, draft: ReadLaterDraft, now: Da
   const source = draft.source.trim();
   const item = {
     id: `ril-${now.getTime()}`,
-    url: draft.url,
+    url: toSafeUrl(draft.url),
     name: draft.title.trim() || new URL(draft.url).hostname,
     status: 'new' as const,
     tags: source ? [source] : [],

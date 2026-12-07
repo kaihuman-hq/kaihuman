@@ -9,9 +9,13 @@ const LS_KEY = 'kaihuman_saved_passwords';
 // The key before the October 2026 rename; its entries move to LS_KEY on load.
 const OLD_LS_KEY = 'lifosy_saved_passwords';
 
-// Static component of the obfuscation key. Combined with repo context so the same
-// file path in different repos produces a different ciphertext.
+// Static component of the pre-v2 obfuscation key. Only used to read old entries so they
+// can be migrated; nothing is written in this format any more.
 const STATIC_KEY = 'lfs-pwstore-2025-k7v9x';
+
+// Record in the IndexedDB `auth` store holding the non-extractable AES-GCM wrapping key.
+const WRAP_KEY_RECORD = 'pw-wrap-key';
+const V2_PREFIX = 'v2:';
 
 // Build a globally unique storage key: "owner/repo:file/path.enc"
 function buildKey(path: string): string {
@@ -19,9 +23,7 @@ function buildKey(path: string): string {
   return repo ? `${repo.full_name}:${path}` : path;
 }
 
-// Derive a pseudo-random keystream from a seed using djb2 mixing.
-// Deterministic: same seed → same stream. Not cryptographically secure,
-// but far better than plaintext for casual localStorage inspection.
+// Legacy keystream (djb2 mixing). Not secure; kept read-only for migration.
 function expandKey(seed: string, length: number): Uint8Array {
   const seedBytes = new TextEncoder().encode(seed);
   const stream = new Uint8Array(length);
@@ -33,20 +35,79 @@ function expandKey(seed: string, length: number): Uint8Array {
   return stream;
 }
 
-function obfuscate(plaintext: string, repoFullName: string): string {
-  const cipherKey = `${STATIC_KEY}:${repoFullName}`;
-  const data = new TextEncoder().encode(plaintext);
-  const stream = expandKey(cipherKey, data.length);
-  const xored = data.map((b, i) => b ^ (stream[i] ?? 0));
-  return btoa(String.fromCharCode(...xored));
-}
-
 function deobfuscate(encoded: string, repoFullName: string): string {
   const cipherKey = `${STATIC_KEY}:${repoFullName}`;
   const data = Uint8Array.from(atob(encoded), (c) => c.charCodeAt(0));
   const stream = expandKey(cipherKey, data.length);
   const xored = data.map((b, i) => b ^ (stream[i] ?? 0));
   return new TextDecoder().decode(xored);
+}
+
+// The legacy blob did not record its repo; it is the part of the key before the first ':'.
+function decodeLegacy(key: string, blob: string): string | undefined {
+  const colon = key.indexOf(':');
+  const candidates = colon > 0 ? [key.slice(0, colon), 'unknown'] : ['unknown'];
+  for (const repo of candidates) {
+    try {
+      const plain = deobfuscate(blob, repo);
+      // No integrity check in the old format: garbage shows up as replacement characters.
+      if (plain && !plain.includes('\uFFFD')) return plain;
+    } catch {
+      // try the next candidate
+    }
+  }
+  return undefined;
+}
+
+const b64 = (bytes: Uint8Array) => btoa(String.fromCharCode(...bytes));
+const unb64 = (text: string) => Uint8Array.from(atob(text), (c) => c.charCodeAt(0));
+
+const hasWebCrypto = () => typeof crypto !== 'undefined' && !!crypto.subtle;
+
+/** The wrapping key, or undefined when absent (and `create` is false) or unsupported. */
+async function loadWrapKey(create: boolean): Promise<CryptoKey | undefined> {
+  if (!hasWebCrypto() || typeof CryptoKey === 'undefined') return undefined;
+  try {
+    const db = getCoreStorage();
+    const found = await db.getRecord<unknown>('auth', WRAP_KEY_RECORD);
+    if (found instanceof CryptoKey) return found;
+    if (!create) return undefined;
+    const key = await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, false, [
+      'encrypt',
+      'decrypt',
+    ]);
+    await db.putRecord('auth', WRAP_KEY_RECORD, key);
+    // A JSON-backed store (the phone's Keychain) turns a CryptoKey into `{}`: persist nothing then.
+    return (await db.getRecord<unknown>('auth', WRAP_KEY_RECORD)) instanceof CryptoKey
+      ? key
+      : undefined;
+  } catch (e) {
+    logger.warn('Wrapping key unavailable:', e);
+    return undefined;
+  }
+}
+
+// The storage key is authenticated, so a blob cannot be moved to another file's entry.
+async function wrap(key: CryptoKey, storageKey: string, plaintext: string): Promise<string> {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const additionalData = new TextEncoder().encode(storageKey);
+  const ct = await crypto.subtle.encrypt(
+    { name: 'AES-GCM', iv, additionalData },
+    key,
+    new TextEncoder().encode(plaintext),
+  );
+  return `${V2_PREFIX}${b64(iv)}:${b64(new Uint8Array(ct))}`;
+}
+
+async function unwrap(key: CryptoKey, storageKey: string, blob: string): Promise<string> {
+  const [, iv, ct] = blob.split(':');
+  if (!iv || !ct) throw new Error('malformed v2 blob');
+  const pt = await crypto.subtle.decrypt(
+    { name: 'AES-GCM', iv: unb64(iv), additionalData: new TextEncoder().encode(storageKey) },
+    key,
+    unb64(ct),
+  );
+  return new TextDecoder().decode(pt);
 }
 
 // In-memory state as a signal so UI components can reactively re-render if a file unlocks
@@ -56,8 +117,22 @@ const store = {
   // Decrypted passwords for the current session (never persisted)
   inMemoryPasswords: {} as Record<string, string>,
 
-  // Raw obfuscated blobs loaded from localStorage (decrypted lazily via getPassword)
+  // Raw blobs loaded from localStorage; v2 entries are decrypted into memory by hydrate()
   _encryptedStored: {} as Record<string, string>,
+
+  // Resolves when every queued persistence step has finished.
+  _chain: Promise.resolve() as Promise<unknown>,
+
+  _enqueue<T>(job: () => Promise<T>): Promise<T> {
+    const next = this._chain.then(job, job);
+    this._chain = next.catch(() => undefined);
+    return next;
+  },
+
+  /** Resolves once hydration and any pending save have completed. */
+  settled(): Promise<void> {
+    return this._chain.then(() => undefined);
+  },
 
   loadFromStorage() {
     try {
@@ -78,32 +153,68 @@ const store = {
     }
   },
 
-  getPassword(path: string): string | undefined {
-    const key = buildKey(path);
+  persistBlobs() {
+    getCoreStorage().setItem(LS_KEY, JSON.stringify(this._encryptedStored));
+  },
 
-    // Fast path: already in memory
-    if (this.inMemoryPasswords[key] !== undefined) {
-      return this.inMemoryPasswords[key];
-    }
-
-    // Lazy-decrypt from stored obfuscated blob using current repo context
-    const blob = this._encryptedStored[key];
-    if (blob) {
-      const repo = githubProfileStore.currentRepo.value;
-      if (repo) {
-        try {
-          const decrypted = deobfuscate(blob, repo.full_name);
-          if (decrypted) {
-            this.inMemoryPasswords[key] = decrypted;
-            unlockedFiles.value = { ...unlockedFiles.value, [path]: true };
-            return decrypted;
+  /**
+   * Decrypts saved entries into memory and rewrites old-format entries as v2. Entries that
+   * cannot be read (no key record, wrong key, corrupt) are dropped. Without IndexedDB or
+   * WebCrypto old entries are used for this session and deleted, not re-saved.
+   */
+  hydrate(): Promise<void> {
+    return this._enqueue(async () => {
+      const entries = Object.entries(this._encryptedStored);
+      if (entries.length === 0) return;
+      let changed = false;
+      const readKey = await loadWrapKey(false);
+      const legacy: [string, string][] = [];
+      for (const [key, blob] of entries) {
+        if (typeof blob !== 'string') {
+          delete this._encryptedStored[key];
+          changed = true;
+        } else if (blob.startsWith(V2_PREFIX)) {
+          try {
+            if (!readKey) throw new Error('no wrapping key');
+            const plain = await unwrap(readKey, key, blob);
+            this.inMemoryPasswords[key] ??= plain;
+          } catch {
+            delete this._encryptedStored[key];
+            changed = true;
           }
-        } catch {
-          // Blob was from an old format or wrong key — ignore
+        } else {
+          legacy.push([key, blob]);
         }
       }
-    }
+      if (legacy.length > 0) {
+        const writeKey = readKey ?? (await loadWrapKey(true));
+        for (const [key, blob] of legacy) {
+          const plain = decodeLegacy(key, blob);
+          delete this._encryptedStored[key];
+          changed = true;
+          if (!plain) continue;
+          this.inMemoryPasswords[key] ??= plain;
+          if (writeKey) this._encryptedStored[key] = await wrap(writeKey, key, plain);
+        }
+      }
+      if (changed) {
+        try {
+          this.persistBlobs();
+        } catch (e) {
+          logger.warn('Failed to rewrite saved passwords:', e);
+        }
+      }
+    });
+  },
 
+  getPassword(path: string): string | undefined {
+    const key = buildKey(path);
+    const found = this.inMemoryPasswords[key];
+    if (found !== undefined) {
+      if (!unlockedFiles.value[path])
+        unlockedFiles.value = { ...unlockedFiles.value, [path]: true };
+      return found;
+    }
     return undefined;
   },
 
@@ -113,17 +224,17 @@ const store = {
     unlockedFiles.value = { ...unlockedFiles.value, [path]: true };
 
     if (remember) {
-      try {
-        const repo = githubProfileStore.currentRepo.value;
-        const blob = obfuscate(password, repo?.full_name ?? 'unknown');
-        const raw = getCoreStorage().getItem(LS_KEY);
-        const stored = raw ? JSON.parse(raw) : {};
-        stored[key] = blob;
-        getCoreStorage().setItem(LS_KEY, JSON.stringify(stored));
-        this._encryptedStored[key] = blob;
-      } catch (e) {
-        logger.warn('Failed to remember password:', e);
-      }
+      // Persisting is async (WebCrypto); without a key nothing is written.
+      void this._enqueue(async () => {
+        try {
+          const wrapKey = await loadWrapKey(true);
+          if (!wrapKey) return;
+          this._encryptedStored[key] = await wrap(wrapKey, key, password);
+          this.persistBlobs();
+        } catch (e) {
+          logger.warn('Failed to remember password:', e);
+        }
+      });
     }
   },
 
@@ -136,20 +247,23 @@ const store = {
     delete newUnlocked[path];
     unlockedFiles.value = newUnlocked;
 
-    try {
-      const raw = getCoreStorage().getItem(LS_KEY);
-      const stored = raw ? JSON.parse(raw) : {};
-      if (stored[key]) {
-        delete stored[key];
-        getCoreStorage().setItem(LS_KEY, JSON.stringify(stored));
+    void this._enqueue(async () => {
+      try {
+        const raw = getCoreStorage().getItem(LS_KEY);
+        const stored = raw ? JSON.parse(raw) : {};
+        if (stored[key]) {
+          delete stored[key];
+          getCoreStorage().setItem(LS_KEY, JSON.stringify(stored));
+        }
+      } catch {
+        // ignore
       }
-    } catch {
-      // ignore
-    }
+    });
   },
 };
 
 // Initialize from storage on module load
 store.loadFromStorage();
+void store.hydrate();
 
 export const passwordStore = store;

@@ -1,5 +1,6 @@
-import { localDate, parseTodos, serializeTodos } from '@kaihuman/formats';
+import { localDate, serializeTodos } from '@kaihuman/formats';
 import type { TodoRow, TodosView } from '../components/widgets/todos-tile.js';
+import { parseTodosCached } from './todo-parse-cache.js';
 
 export type TodoSegment = 'today' | 'doing' | 'open' | 'done';
 
@@ -49,7 +50,7 @@ export const todoSegments = (view: TodosView, now: Date): TodoSegments => {
 
 /** Removes the todo at `index`; unchanged content for an unknown index. */
 export const deleteTodoAt = (content: string, index: number): string => {
-  const data = parseTodos(content);
+  const data = parseTodosCached(content);
   if (!data.items[index]) return content;
   return serializeTodos({ ...data, items: data.items.filter((_, i) => i !== index) });
 };

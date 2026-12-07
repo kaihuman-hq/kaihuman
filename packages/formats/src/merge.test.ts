@@ -13,6 +13,7 @@ import {
   type ReadItLaterItem,
   serializeReadItLater,
 } from './read-later.js';
+import { toSafeUrl } from './safe-url.js';
 import {
   addMilestone,
   addTodo,
@@ -121,7 +122,7 @@ describe('structuralMergers: todos', () => {
 describe('structuralMergers: read it later', () => {
   const item = (id: string, name: string): ReadItLaterItem => ({
     id,
-    url: `https://example.com/${id}`,
+    url: toSafeUrl(`https://example.com/${id}`),
     status: 'new',
     name,
     tags: [],

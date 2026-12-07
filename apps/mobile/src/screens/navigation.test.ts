@@ -168,58 +168,19 @@ describe('search deep link', () => {
 describe('LoginScreenController', () => {
   const login = new LoginScreenController('https://auth.example.com/login');
 
-  it('adds client=mobile to the login URL', () => {
-    expect(login.buildLoginUrl()).toBe('https://auth.example.com/login?client=mobile');
-  });
-
-  it('accepts the OAuth callback and ignores other links', () => {
-    expect(login.handleDeepLink('kaihuman://board')).toBe(false);
-    expect(login.handleDeepLink('kaihuman://auth/callback')).toBe(false);
-    expect(authStore.token.value).toBeNull();
-    expect(login.handleDeepLink('kaihuman://auth/callback?access_token=gho_cb')).toBe(true);
-    expect(authStore.token.value).toBe('gho_cb');
-  });
-
-  describe('handleAuthResult', () => {
-    beforeEach(() => {
-      authStore.token.value = null;
-    });
-
-    it('stores the token from a successful auth session', () => {
-      expect(
-        login.handleAuthResult({
-          type: 'success',
-          url: 'kaihuman://auth/callback?access_token=gho_session',
-        }),
-      ).toBe('signed-in');
-      expect(authStore.token.value).toBe('gho_session');
-    });
-
-    it('reports a successful redirect without a token', () => {
-      expect(login.handleAuthResult({ type: 'success', url: 'kaihuman://auth/callback' })).toBe(
-        'no-token',
-      );
-      expect(
-        login.handleAuthResult({ type: 'success', url: 'https://evil.example/?access_token=x' }),
-      ).toBe('no-token');
-      expect(authStore.token.value).toBeNull();
-    });
-
-    it('treats cancel, dismiss and locked as a quiet cancel', () => {
-      for (const type of ['cancel', 'dismiss', 'locked'] as const) {
-        expect(login.handleAuthResult({ type })).toBe('cancelled');
-      }
-      expect(authStore.token.value).toBeNull();
-    });
+  it('adds client=mobile and a PKCE challenge to the login URL', () => {
+    const url = new URL(login.buildLoginUrl());
+    expect(`${url.origin}${url.pathname}`).toBe('https://auth.example.com/login');
+    expect(url.searchParams.get('client')).toBe('mobile');
+    expect(url.searchParams.get('code_challenge')).toMatch(/^[A-Za-z0-9_-]{43}$/);
   });
 
   it('opens the login URL with the app callback as the return URL', async () => {
     const open = vi.fn().mockResolvedValue({ type: 'cancel' });
     await expect(login.signInWithBrowser(open)).resolves.toBe('cancelled');
-    expect(open).toHaveBeenCalledWith(
-      'https://auth.example.com/login?client=mobile',
-      'kaihuman://auth/callback',
-    );
+    const [url, redirect] = open.mock.calls[0] ?? [];
+    expect(new URL(url).searchParams.get('client')).toBe('mobile');
+    expect(redirect).toBe('kaihuman://auth/callback');
   });
 
   it('signs in with a trimmed PAT and rejects blanks', () => {

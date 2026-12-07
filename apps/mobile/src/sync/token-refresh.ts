@@ -31,6 +31,11 @@ export function refreshEndpointFor(loginUrl: string): string {
   return new URL('/refresh', loginUrl).toString();
 }
 
+/** The worker's `/logout` (revokes the token at GitHub), next to its `/login`. */
+export function logoutEndpointFor(loginUrl: string): string {
+  return new URL('/logout', loginUrl).toString();
+}
+
 export function createTokenRefresher(deps: TokenRefreshDeps): TokenRefresher {
   const fetchFn = deps.fetch ?? fetch;
   const now = deps.now ?? Date.now;

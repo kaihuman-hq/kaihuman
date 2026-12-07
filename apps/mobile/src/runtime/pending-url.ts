@@ -40,23 +40,39 @@ export const routeToHref = (route: Route): string => {
   }
 };
 
-/** Routes one incoming URL: sign-in callbacks go to the app root, unknown URLs are ignored. */
-export function handleUrl(url: string, navigate: (href: string) => void): void {
+/**
+ * Where a URL came from: `link` is the OS (any app or page can send one), `pending` is the URL
+ * our widget and intents stored in the shared container, or a notification we scheduled.
+ */
+export type LinkSource = 'link' | 'pending';
+
+/**
+ * Routes one incoming URL; unknown URLs are ignored. A sign-in callback is never acted on here:
+ * only the login screen that holds the PKCE verifier redeems it (H2). `demo` replaces the
+ * session, so it only works while signed out and never from a stored URL (N5, M9).
+ */
+export function handleUrl(
+  url: string,
+  navigate: (href: string) => void,
+  source: LinkSource = 'pending',
+): void {
   const route = parseDeepLink(url);
-  if (!route) return;
-  if (route.name === 'auth-callback' && !authStore.handleCallbackUrl(url)) return;
-  if (route.name === 'demo') enterDemoOnce();
+  if (!route || route.name === 'auth-callback') return;
+  if (route.name === 'demo') {
+    if (source === 'pending' || authStore.token.value !== null) return;
+    enterDemoOnce();
+  }
   navigate(routeToHref(route));
 }
 
-/** Consumes the URL a widget intent stored for us, if any. Returns true when one was routed. */
+/** Consumes the URL a widget intent stored for us, if any. Returns true when one was consumed. */
 export function handlePendingUrl(
   consume: () => string | null,
   navigate: (href: string) => void,
 ): boolean {
   const url = consume();
   if (!url) return false;
-  handleUrl(url, navigate);
+  handleUrl(url, navigate, 'pending');
   return true;
 }
 
@@ -72,9 +88,9 @@ export function startLinkHandling(deps: LinkDeps): () => void {
   const pending = () => handlePendingUrl(deps.consumePendingUrl, deps.navigate);
   pending();
   void deps.getInitialUrl().then((url) => {
-    if (url) handleUrl(url, deps.navigate);
+    if (url) handleUrl(url, deps.navigate, 'link');
   });
-  const offUrl = deps.onUrl((url) => handleUrl(url, deps.navigate));
+  const offUrl = deps.onUrl((url) => handleUrl(url, deps.navigate, 'link'));
   const offForeground = deps.onForeground(pending);
   return () => {
     offUrl();

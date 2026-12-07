@@ -14,7 +14,7 @@ on:
       - "desktop-v*"
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   cli:
@@ -123,6 +123,8 @@ jobs:
     # One of the two build jobs is always skipped; release once the other succeeded.
     if: ${{ !cancelled() && !contains(needs.*.result, 'failure') }}
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/download-artifact@v4
         with:

@@ -158,6 +158,11 @@ export function withRecentSearch(list: readonly string[], query: string, limit =
   return [q, ...rest].slice(0, limit);
 }
 
+/** Drops one entry (case-insensitive, like `withRecentSearch`'s de-duplication). */
+export function withoutRecentSearch(list: readonly string[], query: string) {
+  return list.filter((x) => x.toLowerCase() !== query.trim().toLowerCase());
+}
+
 /** Storage is untrusted: anything but a JSON array of strings reads as no history. */
 export function parseRecentSearches(raw: string | null): string[] {
   if (!raw) return [];

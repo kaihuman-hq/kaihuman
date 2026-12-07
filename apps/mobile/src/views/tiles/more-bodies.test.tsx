@@ -1,3 +1,4 @@
+import { toSafeUrl } from '@kaihuman/formats';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { openBrowserAsync } from 'expo-web-browser';
 import { Platform } from 'react-native';
@@ -51,10 +52,15 @@ const snapshot: FeedSnapshot = {
     fetchedAt: 1,
     loading: false,
     items: [
-      { title: 'Read one', link: 'https://a.test/1', guid: 'g1', pubDate: '2026-11-01T00:00:00Z' },
+      {
+        title: 'Read one',
+        link: toSafeUrl('https://a.test/1'),
+        guid: 'g1',
+        pubDate: '2026-11-01T00:00:00Z',
+      },
       {
         title: 'Fresh two',
-        link: 'https://a.test/2',
+        link: toSafeUrl('https://a.test/2'),
         guid: 'g2',
         pubDate: new Date(NOW.getTime() - 3 * 3_600_000).toISOString(),
       },

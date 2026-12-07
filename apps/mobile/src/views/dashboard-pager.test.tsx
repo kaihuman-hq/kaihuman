@@ -5,6 +5,7 @@ import * as controllers from '../components/widgets/tile-controllers.js';
 import { type DashboardPage, loadDashboards } from '../screens/dashboards.js';
 import type { ContentFiles } from '../screens/file-editor-screen.js';
 import { DashboardPager } from './dashboard-pager.js';
+import { patchFile } from './use-dashboard-pages.js';
 
 const feeds = vi.hoisted(() => {
   let snap: Record<string, unknown> = {};
@@ -244,5 +245,50 @@ describe('DashboardPager clock', () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+});
+
+describe('DashboardPager re-render scope', () => {
+  it('a write to one tile re-presents only the page that owns the file', async () => {
+    const present = vi.spyOn(controllers, 'presentTile');
+    const pages = await demoPages();
+    const owner = pages[0] as DashboardPage;
+    const target = owner.files[0]?.path as string;
+    const others = new Set(
+      pages.filter((p) => p !== owner).flatMap((p) => p.files.map((f) => f.path)),
+    );
+    expect(others.has(target)).toBe(false);
+    const view = (ps: DashboardPage[]) => (
+      <DashboardPager pages={ps} now={NOW} onWrite={() => {}} onNavigate={() => {}} />
+    );
+    const { rerender } = render(view(pages));
+    present.mockClear();
+    rerender(view(pages.map(patchFile(target, `${seed[target]}\n`))));
+    const seen = new Set(present.mock.calls.map((c) => c[0]));
+    expect(seen.size).toBeGreaterThan(0);
+    for (const path of seen) expect(owner.files.some((f) => f.path === path)).toBe(true);
+  });
+});
+
+describe('DashboardPager memoised pages', () => {
+  it('fresh callback closures with the same pages re-present nothing', async () => {
+    const present = vi.spyOn(controllers, 'presentTile');
+    const pages = await demoPages();
+    const view = () => (
+      <DashboardPager pages={pages} now={NOW} onWrite={() => {}} onNavigate={() => {}} />
+    );
+    const { rerender } = render(view());
+    expect(present).toHaveBeenCalled();
+    present.mockClear();
+    rerender(view());
+    expect(present).not.toHaveBeenCalled();
+  });
+});
+
+describe('patchFile', () => {
+  it('returns the same page object when it does not own the file', () => {
+    const page: DashboardPage = { id: 'a', name: 'A', files: [{ path: 'x.md', content: '1' }] };
+    expect(patchFile('y.md', '2')(page)).toBe(page);
+    expect(patchFile('x.md', '2')(page).files[0]?.content).toBe('2');
   });
 });

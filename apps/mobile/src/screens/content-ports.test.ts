@@ -115,6 +115,16 @@ describe('githubContentFiles (cache-first)', () => {
 
   // Regression: when a sync had dropped the open copy (e.g. discarded a clean file), the edit
   // went to updateFileContent, which ignores paths not in openFiles, and the save was lost.
+  it('creates a file without waiting for the network and schedules the push', async () => {
+    const push = vi
+      .spyOn(githubFileStore, 'saveFile')
+      .mockImplementation(() => new Promise(() => {}));
+    await githubContentFiles.create('b.md', 'new');
+    expect(push).not.toHaveBeenCalled();
+    expect(githubFileStore.dirtyFiles.value.has('b.md')).toBe(true);
+    expect(notifyLocalWrite).toHaveBeenCalled();
+  });
+
   it('reopens a file that is no longer open before writing, so the edit is kept', async () => {
     vi.spyOn(githubFileStore, 'flushPendingWrites').mockResolvedValue(undefined);
     githubFileStore.openFiles.value = {};

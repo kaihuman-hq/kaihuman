@@ -22,6 +22,7 @@ interface ReadItLaterWidgetProps {
 }
 
 import { readItLaterService } from './ReadItLaterService';
+import { SafeLink } from './SafeLink';
 
 export const ReadItLaterWidget = ({
   content,
@@ -307,17 +308,11 @@ const ItemRow = ({
   return (
     <div className="py-3 px-2 group hover:bg-white/5 transition-colors flex flex-col gap-3 items-start">
       <div className="w-full">
-        <a
-          href={item.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="block"
-          onClick={(e) => e.stopPropagation()}
-        >
+        <SafeLink href={item.url} className="block">
           <MonoText className="font-bold text-[var(--los-fg)] hover:text-[var(--los-accent)] whitespace-normal break-words block mb-1">
             {item.name || item.url}
           </MonoText>
-        </a>
+        </SafeLink>
         <div className="flex gap-2 text-[10px] text-[var(--los-muted)]">
           <span>{new Date(item.createdAt).toLocaleDateString()}</span>
           {item.tags && item.tags.length > 0 && (
@@ -362,16 +357,15 @@ const ItemRow = ({
           )}
         </button>
 
-        <a
-          href={item.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          title="Open"
-          className="flex-none flex justify-center p-2 hover:text-[var(--los-fg)] text-[var(--los-muted)] rounded transition-colors"
-          onClick={(e) => e.stopPropagation()}
-        >
-          <ExternalLink className="w-5 h-5" />
-        </a>
+        {item.url && (
+          <SafeLink
+            href={item.url}
+            title="Open"
+            className="flex-none flex justify-center p-2 hover:text-[var(--los-fg)] text-[var(--los-muted)] rounded transition-colors"
+          >
+            <ExternalLink className="w-5 h-5" />
+          </SafeLink>
+        )}
 
         {onDelete && (
           <button

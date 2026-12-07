@@ -8,7 +8,7 @@ import {
   type TodoPriority,
   type TodoStatus,
 } from '@kaihuman/formats';
-import { useState } from 'react';
+import { useDeferredValue, useState } from 'react';
 import { Modal, Pressable, View } from 'react-native';
 import type { Stream } from '../screens/kanban-board.js';
 import { jumpStreams, loadLastStream, saveLastStream } from '../screens/stream-jump.js';
@@ -80,13 +80,14 @@ export function StreamsList({
   const [menu, setMenu] = useState<{ path: string; pos: number } | null>(null);
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [query, setQuery] = useState('');
+  const deferredQuery = useDeferredValue(query);
   const [lastPath, setLastPath] = useState(loadLastStream);
   // Set by submitting the jump field: the list whose add field takes focus.
   const [focusPath, setFocusPath] = useState<string | null>(null);
   if (streams.length === 0) {
     return <EmptyState icon="empty" title="No streams" message="Todo files appear here." />;
   }
-  const shown = jumpStreams(streams, query, streamName, lastPath);
+  const shown = jumpStreams(streams, deferredQuery, streamName, lastPath);
   return (
     <View style={{ gap: spacing.lg }}>
       {mode === 'active' && streams.length > 1 ? (
@@ -106,7 +107,11 @@ export function StreamsList({
         />
       ) : null}
       {shown.length === 0 ? (
-        <EmptyState icon="empty" title="No matching list" message={`Nothing named "${query}".`} />
+        <EmptyState
+          icon="empty"
+          title="No matching list"
+          message={`Nothing named "${deferredQuery}".`}
+        />
       ) : null}
       {shown.map(({ path, rows, data }) => {
         const name = streamName(path);

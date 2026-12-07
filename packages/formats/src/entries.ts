@@ -15,6 +15,7 @@ import {
   type ReadItLaterItem,
   serializeReadItLater,
 } from './read-later.js';
+import { toSafeUrl } from './safe-url.js';
 import {
   addTodo,
   moveTodo,
@@ -140,14 +141,16 @@ export function addReadLaterEntry(
   id: string,
   now = Date.now(),
 ): string {
+  const url = toSafeUrl(page.url);
+  if (!url) throw new Error('Only http(s) pages can be saved');
   const config = parseReadItLaterForWrite(content);
-  if (config.items.some((item) => item.url === page.url && item.status === 'new')) {
+  if (config.items.some((item) => item.url === url && item.status === 'new')) {
     throw new Error('Already on the read-later list');
   }
   const item: ReadItLaterItem = {
     id,
-    url: page.url,
-    name: page.title.trim() || page.url,
+    url,
+    name: page.title.trim() || url,
     status: 'new',
     tags: page.tags ?? [],
     ...(page.summary ? { summary: page.summary } : {}),

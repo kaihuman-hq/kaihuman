@@ -1,12 +1,14 @@
-import { githubFileStore, githubProfileStore } from '@kaihuman/core';
 import { effect } from '@preact/signals';
 import * as Notifications from 'expo-notifications';
 import { Linking, Platform } from 'react-native';
 import {
   currentSnapshot,
   type SharedContainer,
+  SNAPSHOT_DEBOUNCE_MS,
+  snapshotPaths,
   type WidgetBridge,
 } from '../adapters/widget-bridge.js';
+import { type ContentWatcher, watchContent } from '../sync/content-change.js';
 import { type NotificationSettings, planNotifications } from './planner.js';
 import { handleResponse } from './responses.js';
 import {
@@ -57,7 +59,9 @@ async function reschedule(): Promise<void> {
   const { todos, milestones } = todosFromSnapshot(snapshot);
   const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
   const planned = planNotifications(todos, milestones, settings, Date.now(), tz);
-  await syncScheduled(api, planned, new Set(todos.map((t) => t.id)));
+  await syncScheduled(api, planned, new Set(todos.map((t) => t.id)), {
+    hideTodoText: settings.hideTodoText,
+  });
 }
 
 /** Replans and syncs the OS schedule. Calls are serialized; failures are logged, never thrown. */
@@ -76,6 +80,7 @@ export interface NotificationDeps {
 }
 
 let activeContainer: SharedContainer | null = null;
+let activeWatcher: ContentWatcher | null = null;
 
 export function startNotifications(deps: NotificationDeps): () => void {
   // expo-notifications' response APIs throw on web, which blanked the whole web preview.
@@ -118,21 +123,30 @@ export function startNotifications(deps: NotificationDeps): () => void {
     void respond(last);
   }
 
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  const stopEffect = effect(() => {
-    githubFileStore.openFiles.value;
-    githubProfileStore.currentRepo.value;
+  const watcher = watchContent(snapshotPaths, () => void rescheduleNotifications(), {
+    delayMs: SNAPSHOT_DEBOUNCE_MS,
+  });
+  activeWatcher = watcher;
+  // The watcher's first run covers the initial plan; later settings changes replan at once.
+  let settingsSeen = false;
+  const stopSettings = effect(() => {
     notificationSettings.value;
-    clearTimeout(timer);
-    timer = setTimeout(() => void rescheduleNotifications(), 500);
+    if (settingsSeen) void rescheduleNotifications();
+    settingsSeen = true;
   });
 
   return () => {
-    stopEffect();
+    watcher.stop();
+    stopSettings();
+    if (activeWatcher === watcher) activeWatcher = null;
     activeContainer = null;
-    clearTimeout(timer);
     subscription.remove();
   };
+}
+
+/** Replans now if a todo change is still waiting out its debounce (app going to background). */
+export function flushNotifications(): void {
+  activeWatcher?.flush();
 }
 
 /** Persists a settings change and replans. A no-op persistence-wise before `startNotifications`. */

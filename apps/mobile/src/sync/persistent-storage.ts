@@ -41,17 +41,23 @@ export function createFileRecordDriver(fs: CacheFs): RecordDriver {
       const out: T[] = [];
       for (const name of await fs.list(store)) {
         if (!name.endsWith('.json')) continue;
+        // A read that throws (e.g. file protection before first unlock) rejects the listing: a
+        // record left out would look absent, and the outbox would not scan for it again.
+        const raw = await fs.read(`${store}/${name}`);
+        if (raw === null) continue;
         try {
-          const raw = await fs.read(`${store}/${name}`);
-          if (raw !== null) out.push(JSON.parse(raw) as T);
+          out.push(JSON.parse(raw) as T);
         } catch {
-          // skip unreadable record
+          // A corrupt record stays unreadable on every scan: skip it.
         }
       }
       return out;
     },
   };
 }
+
+const UI_MEMORY_KEY = /^kh[_.]mobile[_.]/;
+const UI_MEMORY_DELAY_MS = 250;
 
 const KV_BACKUP = `${KV_FILE}.bak`;
 
@@ -74,7 +80,7 @@ function parseKv(raw: string | null): Record<string, string> | null {
  * whole; a load takes the first that parses. Store constructors write at once, so falling back
  * to an empty map would overwrite the user's repo and settings with nothing.
  */
-export function createFileKeyValueDriver(fs: CacheFs): KeyValueDriver {
+export function createFileKeyValueDriver(fs: CacheFs): KeyValueDriver & { flush(): void } {
   let data: Record<string, string> = {};
   // A read that throws (e.g. file protection before first unlock) is not "no data": write
   // nothing this session, or the empty in-memory map would replace the real file.
@@ -91,7 +97,12 @@ export function createFileKeyValueDriver(fs: CacheFs): KeyValueDriver {
     readOnly = true;
   }
   let saved = JSON.stringify(data);
+  let timer: ReturnType<typeof setTimeout> | null = null;
   const persist = () => {
+    if (timer) {
+      clearTimeout(timer);
+      timer = null;
+    }
     const text = JSON.stringify(data);
     if (readOnly || text === saved) return;
     try {
@@ -102,16 +113,23 @@ export function createFileKeyValueDriver(fs: CacheFs): KeyValueDriver {
       // The in-memory copy still serves this session.
     }
   };
+  // UI memory (last dashboard page, recent searches) changes on gestures; a kill inside the
+  // delay loses only that. Everything else (repo, migration flags) decides where edits go.
+  const persistFor = (key: string) => {
+    if (!UI_MEMORY_KEY.test(key)) return persist();
+    timer ??= setTimeout(persist, UI_MEMORY_DELAY_MS);
+  };
   return {
     get: (key) => (key in data ? (data[key] ?? null) : null),
     set(key, value) {
       data[key] = value;
-      persist();
+      persistFor(key);
     },
     remove(key) {
       delete data[key];
-      persist();
+      persistFor(key);
     },
+    flush: persist,
   };
 }
 
@@ -177,6 +195,13 @@ export function createSecureKeyValueDriver(api: SecureStoreApi): KeyValueDriver 
   };
 }
 
+let flushKv: (() => void) | null = null;
+
+/** Writes any delayed UI-memory change now; call when the app is about to be suspended. */
+export function flushUiMemory(): void {
+  flushKv?.();
+}
+
 /**
  * Installs file-backed core storage, with secrets in `secure`. Must run before anything imports
  * the `@kaihuman/core` root, whose stores read storage while being constructed. Returns false
@@ -187,9 +212,11 @@ export function installPersistentStorage(
   secure: KeyValueDriver | null = null,
 ): boolean {
   if (!fs) return false;
+  const kv = createFileKeyValueDriver(fs);
+  flushKv = kv.flush;
   configureCoreStorage(
     new MobileStorageAdapter({
-      kv: createFileKeyValueDriver(fs),
+      kv,
       records: createFileRecordDriver(fs),
       // Without a Keychain, secrets stay in memory rather than in the plain files.
       secure: secure ?? memoryKeyValueDriver(),

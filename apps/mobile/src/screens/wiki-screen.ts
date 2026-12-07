@@ -94,31 +94,67 @@ export class WikiScreenController {
     this.files = files ?? githubContentFiles;
   }
 
-  async load(): Promise<void> {
-    await this.files.refresh();
+  /** Bumps whenever the page set is replaced, so views can memoize on it. */
+  revision = 0;
+
+  private wikiPaths(): string[] {
     const prefix = `${WIKI_FOLDER}/`;
-    const paths = this.files
+    return this.files
       .tree()
       .filter((i) => i.type !== 'tree' && i.path.startsWith(prefix) && i.path.endsWith('.md'))
       .map((i) => i.path)
       .sort();
+  }
+
+  private pageOf(path: string, content: string): WikiPage {
+    const meta = parseWikiFrontmatter(content);
+    return {
+      path,
+      title: meta.title || basename(path).replace(/\.md$/, ''),
+      tags: meta.tags,
+      content,
+    };
+  }
+
+  /**
+   * Synchronous first paint from in-memory copies, only while no pages are held yet.
+   * True when every wiki page was cached, so the list is whole and needs no spinner.
+   */
+  loadCached(): boolean {
+    const paths = this.wikiPaths();
+    const pages: WikiPage[] = [];
+    for (const path of paths) {
+      const content = this.files.peek?.(path);
+      if (content !== null && content !== undefined) pages.push(this.pageOf(path, content));
+    }
+    if (this.pages.length === 0 && pages.length > 0) this.setPages(pages);
+    return paths.length > 0 && pages.length === paths.length;
+  }
+
+  /** 'same' when the pages are identical to what was held, so a view need not re-render. */
+  async load(): Promise<'changed' | 'same'> {
+    await this.files.refresh();
     const pages = await Promise.all(
-      paths.map(async (path): Promise<WikiPage | null> => {
+      this.wikiPaths().map(async (path): Promise<WikiPage | null> => {
         try {
-          const content = await this.files.read(path);
-          const meta = parseWikiFrontmatter(content);
-          return {
-            path,
-            title: meta.title || basename(path).replace(/\.md$/, ''),
-            tags: meta.tags,
-            content,
-          };
+          return this.pageOf(path, await this.files.read(path));
         } catch {
           return null;
         }
       }),
     );
-    this.pages = pages.filter((p): p is WikiPage => p !== null);
+    const next = pages.filter((p): p is WikiPage => p !== null);
+    const same =
+      next.length === this.pages.length &&
+      next.every((p, i) => p.path === this.pages[i]?.path && p.content === this.pages[i]?.content);
+    if (same) return 'same';
+    this.setPages(next);
+    return 'changed';
+  }
+
+  private setPages(pages: WikiPage[]): void {
+    this.pages = pages;
+    this.revision += 1;
   }
 
   allTags(): string[] {

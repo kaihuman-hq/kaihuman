@@ -18,6 +18,9 @@ export function useStackScreenOptions(): NativeStackNavigationOptions {
     // iOS already pushes with the native slide; Android's default fade felt abrupt next to it.
     // The native stack skips the animation itself when the OS asks for reduced motion.
     animation: platform === 'android' ? 'slide_from_right' : 'default',
+    // NativeStackView hard-codes `freezeOnBlur: false` and ignores the option of that name; only
+    // `unstable_nativeProps` is spread after it. Covered screens stop re-rendering until focused.
+    unstable_nativeProps: { freezeOnBlur: true },
   };
 }
 

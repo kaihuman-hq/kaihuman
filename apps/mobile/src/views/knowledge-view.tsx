@@ -23,7 +23,7 @@ export function KnowledgeView({ controller }: { controller: KnowledgeScreenContr
   const pad = ios ? spacing.md : theme.metrics.screenMargin;
   const quiet = ios ? { iconBackground: colors.fill, iconColor: colors.secondaryLabel } : {};
   const [, setRev] = useState(0);
-  const [loaded, setLoaded] = useState(false);
+  const [loaded, setLoaded] = useState(() => controller.loadCached());
   const rev = useSyncRevision();
   useFocusRefresh();
   const [text, setText] = useState('');
@@ -31,14 +31,16 @@ export function KnowledgeView({ controller }: { controller: KnowledgeScreenContr
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
+    let changed = true;
     try {
       setError(null);
-      await controller.load();
+      changed = (await controller.load()) !== 'same';
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {
       setLoaded(true);
-      setRev((n) => n + 1);
+      // An unchanged reload must not re-render the screen.
+      if (changed) setRev((n) => n + 1);
     }
   }, [controller]);
 

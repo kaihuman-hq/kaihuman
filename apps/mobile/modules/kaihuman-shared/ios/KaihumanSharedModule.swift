@@ -13,6 +13,12 @@ private let pendingUrlKey = "pending-url"
 // Names must match FocusTimerState in targets/ios-widget/FocusIntents.swift.
 private let focusActivityIdKey = "focus-activity-id"
 private let focusControlKind = "FocusTimerControl"
+// The only files JS may read or write in the App Group container; anything else (a path with
+// `..`, a name that is not ours) is refused so a compromised caller cannot reach other files.
+private let sharedFileNames: Set<String> = [
+  "widget-todos.json", "pending-widget-mutations.json", "focus-filter.json",
+  "smart-captures.json", "spotlight-items.json", "notification-settings.json",
+]
 private let spotlightDomains = ["kaihuman.todo", "kaihuman.note", "kaihuman.log"]
 
 /// One row of spotlight-items.json (src/spotlight/spotlight.ts). `id` is the deep link.
@@ -61,26 +67,59 @@ public class KaihumanSharedModule: Module {
     Name("KaihumanShared")
 
     Function("readSharedFile") { (name: String) -> String? in
-      guard let url = self.containerURL?.appendingPathComponent(name) else { return nil }
+      guard sharedFileNames.contains(name),
+            let url = self.containerURL?.appendingPathComponent(name) else { return nil }
       return try? String(contentsOf: url, encoding: .utf8)
     }
 
     Function("writeSharedFile") { (name: String, content: String) in
+      guard sharedFileNames.contains(name) else {
+        throw Exception(name: "InvalidSharedFile", description: "Not a shared file name: \(name)")
+      }
       guard let url = self.containerURL?.appendingPathComponent(name) else { return }
-      try content.write(to: url, atomically: true, encoding: .utf8)
+      // Widgets and Spotlight read these files while the device may be locked, so use "until first
+      // unlock" rather than "complete": "complete" would make them unreadable on a locked device.
+      try Data(content.utf8).write(
+        to: url, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication]
+      )
     }
 
     Function("reloadWidgets") {
       WidgetCenter.shared.reloadAllTimelines()
     }
 
-    // The Keychain copy is written from JS via expo-secure-store; this is the widgets' fallback.
-    Function("setSharedToken") { (token: String?) in
-      if let token {
-        self.defaults?.set(token, forKey: tokenDefaultsKey)
-      } else {
-        self.defaults?.removeObject(forKey: tokenDefaultsKey)
+    // The widgets read the token from the shared Keychain group only (JS writes it through
+    // expo-secure-store). The token is never copied to UserDefaults any more; every call also
+    // removes the copy an older build left there.
+    Function("setSharedToken") { (_ token: String?) in
+      self.defaults?.removeObject(forKey: tokenDefaultsKey)
+    }
+
+    // Offline cache root: Application Support, out of backups, readable after first unlock. An
+    // older build kept it in Documents (backed up); move it across once so unsynced edits survive.
+    Function("cacheRoot") { () -> String? in
+      let fm = FileManager.default
+      guard let support = try? fm.url(
+        for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true
+      ) else { return nil }
+      var root = support.appendingPathComponent("kh-cache", isDirectory: true)
+      if let docs = fm.urls(for: .documentDirectory, in: .userDomainMask).first {
+        let old = docs.appendingPathComponent("kh-cache", isDirectory: true)
+        if fm.fileExists(atPath: old.path) {
+          if fm.fileExists(atPath: root.path) {
+            try? fm.removeItem(at: old)
+          } else {
+            try? fm.moveItem(at: old, to: root)
+          }
+        }
       }
+      let protection = [FileAttributeKey.protectionKey: FileProtectionType.completeUntilFirstUserAuthentication]
+      try? fm.createDirectory(at: root, withIntermediateDirectories: true, attributes: protection)
+      try? fm.setAttributes(protection, ofItemAtPath: root.path)
+      var values = URLResourceValues()
+      values.isExcludedFromBackup = true
+      try? root.setResourceValues(values)
+      return root.absoluteString
     }
 
     Function("consumePendingUrl") { () -> String? in

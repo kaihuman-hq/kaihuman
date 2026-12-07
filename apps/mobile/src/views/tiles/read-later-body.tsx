@@ -23,7 +23,7 @@ const hostOf = (url: string) => {
   }
 };
 
-const subtitleOf = (i: Item) => [hostOf(i.url), ...i.tags.map((t) => `#${t}`)].join(' · ');
+const subtitleOf = (i: Item) => [hostOf(i.url ?? ''), ...i.tags.map((t) => `#${t}`)].join(' · ');
 
 export function ReadLaterAddForm({ ctx, onDone }: AddFormProps) {
   return (
@@ -47,7 +47,9 @@ export function ReadLaterAddForm({ ctx, onDone }: AddFormProps) {
 
 export function ReadLater({ view, ctx }: { view: ReadLaterView; ctx: Ctx }) {
   const { metrics } = useTheme();
-  const open = (i: Item) => void openBrowserAsync(i.url).catch(() => {});
+  const open = (i: Item) => {
+    if (i.url) void openBrowserAsync(i.url).catch(() => {});
+  };
   const toggle = (i: Item) => {
     const result =
       i.status === 'new'

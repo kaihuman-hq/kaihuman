@@ -5,6 +5,8 @@ import {
 } from './planner.js';
 
 export const CHANNEL_ID = 'reminders';
+/** Lock-screen body when "hide todo text" is on. Kept generic so nothing the user wrote is shown. */
+export const HIDDEN_TODO_BODY = 'Open kaihuman to see it.';
 export const TODO_CATEGORY = 'kh-todo';
 export const SNOOZE_PREFIX = 'kh-snooze:';
 const PLAN_PREFIX = 'kh:';
@@ -58,11 +60,28 @@ const toRequest = (n: PlannedNotification): ScheduleRequest => ({
  * (`kh-snooze:`, a different prefix on purpose) outlive replans and are dropped only once their
  * todo is no longer open.
  */
+export interface SyncOptions {
+  /** Replaces todo text in lock-screen bodies. Off by default. */
+  hideTodoText?: boolean;
+}
+
+/**
+ * Only bodies that carry todo text change: a todo's own reminder, and the overdue and digest
+ * lists. Milestone and due-time bodies hold no todo text and stay as they are.
+ */
+export function redactForLockScreen(n: PlannedNotification): PlannedNotification {
+  const carriesTodoText = n.todoId !== undefined || n.kind === 'overdue' || n.kind === 'digest';
+  return carriesTodoText ? { ...n, body: HIDDEN_TODO_BODY } : n;
+}
+
 export async function syncScheduled(
   api: NotificationsApi,
-  planned: readonly PlannedNotification[],
+  input: readonly PlannedNotification[],
   openTodoIds: ReadonlySet<string>,
+  options: SyncOptions = {},
 ): Promise<SyncResult> {
+  // Redacted before the signature check, so switching the setting reschedules what changed.
+  const planned = options.hideTodoText ? input.map(redactForLockScreen) : input;
   const existing = await api.getAllScheduledNotificationsAsync();
   const byId = new Map(existing.map((e) => [e.identifier, e]));
   const result: SyncResult = { scheduled: 0, cancelled: 0, kept: 0 };

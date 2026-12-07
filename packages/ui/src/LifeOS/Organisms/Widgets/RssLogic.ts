@@ -24,11 +24,18 @@ export const removeFeed = (config: RssConfig, feedId: string): RssConfig =>
 
 const PROXY_BASE = 'https://fly.urbanisierung.dev/proxy/domain?feed=';
 
+/** A feed this large is hostile or broken; the parser would only burn CPU on it. */
+const MAX_FEED_BYTES = 2 * 1024 * 1024;
+
 export const fetchFeedXml = async (feedUrl: string): Promise<string | null> => {
   try {
     const response = await fetch(`${PROXY_BASE}${encodeURIComponent(feedUrl)}`);
     if (!response.ok) return null;
-    return await response.text();
+    const declared = Number(response.headers.get('content-length'));
+    if (declared > MAX_FEED_BYTES) return null;
+    const bytes = await response.arrayBuffer();
+    if (bytes.byteLength > MAX_FEED_BYTES) return null;
+    return new TextDecoder().decode(bytes);
   } catch (e) {
     logger.error(`Failed to fetch feed: ${feedUrl}`, e);
     return null;

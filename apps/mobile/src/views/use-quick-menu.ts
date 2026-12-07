@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { Alert } from 'react-native';
 import { githubContentFiles } from '../screens/file-editor-screen.js';
 import { updateLoadedTile, useLoadedTiles } from '../screens/loaded-tiles.js';
@@ -8,6 +8,7 @@ import {
   loadUsage,
   performQuickAction,
   type QuickMenuAction,
+  type QuickUsage,
   recordUse,
   saveUsage,
   trackActions,
@@ -21,16 +22,19 @@ import type { QuickMenuProps } from './quick-menu.js';
 /** State and actions behind the ＋ tab and its menu; `navigate` is the router push. */
 export function useQuickMenu(navigate: (href: string) => void) {
   const files = useLoadedTiles();
+  const usageRef = useRef<QuickUsage | null>(null);
   const [open, setOpen] = useState(false);
-  const [usage, setUsage] = useState(() => loadUsage(new Date()));
+  // Storage and glances are skipped until the menu is first used: this hook mounts under every
+  // pushed screen, and most never open it.
+  const [usage, setUsage] = useState<QuickUsage | null>(null);
   // Glances depend on the clock (habit done today, timer running); re-read on each open.
-  const [openedAt, setOpenedAt] = useState(() => new Date());
+  const [openedAt, setOpenedAt] = useState<Date | null>(null);
 
   const track = useMemo(
-    () => trackActions(files, (f) => glanceForFile(f, openedAt)),
+    () => (openedAt ? trackActions(files, (f) => glanceForFile(f, openedAt)) : []),
     [files, openedAt],
   );
-  const last = lastAction(usage, [...CAPTURE_ACTIONS, ...track]);
+  const last = usage ? lastAction(usage, [...CAPTURE_ACTIONS, ...track]) : null;
 
   const run = useCallback(
     async (action: QuickMenuAction) => {
@@ -51,33 +55,57 @@ export function useQuickMenu(navigate: (href: string) => void) {
         updateLoadedTile(outcome.path, outcome.content);
         haptics.success();
       }
-      setUsage((prev) => {
-        const next = recordUse(prev, action.id, now);
-        saveUsage(next);
-        return next;
-      });
+      // An updater must stay pure (Strict Mode double-invokes it), so the write lives here.
+      const next = recordUse(usageRef.current ?? loadUsage(now), action.id, now);
+      usageRef.current = next;
+      saveUsage(next);
+      setUsage(next);
     },
     [navigate],
   );
 
-  const toggle = useCallback(() => {
-    setOpen((was) => {
-      if (!was) setOpenedAt(new Date());
-      return !was;
-    });
+  /** Loads usage and glances on first use; later calls only refresh the clock. */
+  const arm = useCallback(() => {
+    const now = new Date();
+    setOpenedAt(now);
+    if (!usageRef.current) {
+      usageRef.current = loadUsage(now);
+      setUsage(usageRef.current);
+    }
   }, []);
+  const toggle = useCallback(() => {
+    if (!open) arm();
+    setOpen(!open);
+  }, [open, arm]);
   const close = useCallback(() => setOpen(false), []);
   /** Long-press ＋: the last action, or the menu when there is none yet. */
   const repeatLast = useCallback(() => {
-    if (last) void run(last);
-    else toggle();
-  }, [last, run, toggle]);
+    // Not armed yet: long-press must still repeat the last action, so resolve it from storage now.
+    const target =
+      last ??
+      (usageRef.current
+        ? null
+        : lastAction(loadUsage(new Date()), [
+            ...CAPTURE_ACTIONS,
+            ...trackActions(files, (f) => glanceForFile(f, new Date())),
+          ]));
+    if (target) {
+      arm();
+      void run(target);
+    } else {
+      arm();
+      setOpen(true);
+    }
+  }, [last, run, arm, files]);
 
   const menu: Omit<QuickMenuProps, 'bottomOffset' | 'progress'> = {
     open,
     capture: CAPTURE_ACTIONS,
     track,
-    last: last && { action: last, caption: usageCaption(usesToday(usage, last.id, new Date())) },
+    last:
+      last && usage
+        ? { action: last, caption: usageCaption(usesToday(usage, last.id, new Date())) }
+        : null,
     onRun: (a) => void run(a),
     onClose: close,
   };

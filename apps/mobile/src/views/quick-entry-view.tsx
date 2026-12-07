@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
+import { isQuickEntryPath } from '../navigation/routes.js';
 import type { TileFile } from '../screens/dashboards.js';
 import type { ContentFiles } from '../screens/file-editor-screen.js';
 import { useTheme } from '../theme/theme.js';
@@ -46,6 +47,10 @@ export function QuickEntryView({
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: load once per path; `now`/`glanceFor` are stable in practice
   useEffect(() => {
+    if (!isQuickEntryPath(path)) {
+      setLoaded({ state: 'missing', message: 'Quick entry cannot add to this file.' });
+      return;
+    }
     let live = true;
     files
       .read(path)
@@ -111,6 +116,10 @@ export function QuickEntryView({
     <View style={{ padding: spacing.lg, gap: spacing.md }}>
       <Text variant="headline" accessibilityRole="header">
         {action.label}
+      </Text>
+      {/* The path can come from a link: show where Add writes before the user taps it (L5). */}
+      <Text testID="quick-entry-target" variant="footnote" tone="secondary">
+        {`Adds to ${path}`}
       </Text>
       <TextField
         testID="quick-entry-field"
