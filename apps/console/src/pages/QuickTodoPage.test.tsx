@@ -185,4 +185,47 @@ describe('QuickTodoPage', () => {
     expect(text).toContain('#urgent');
     expect(text).toContain('#billing');
   });
+
+  describe('mail deep link', () => {
+    const open = async (hash: string) => {
+      act(() => render(null, host));
+      window.history.replaceState(null, '', `/quick-todo${hash}`);
+      const { githubFileStore } = await import('@kaihuman/core');
+      (githubFileStore.tree as unknown as { value: unknown }).value = [
+        { path: 'kh/inbox.todos.md', type: 'blob', sha: 's', url: '' },
+        { path: 'kh/Work.todos.md', type: 'blob', sha: 's', url: '' },
+      ];
+      (githubFileStore.openFiles as unknown as { value: unknown }).value = {
+        'kh/inbox.todos.md': { content: '' },
+        'kh/Work.todos.md': { content: '' },
+      };
+      act(() => render(<QuickTodoPage />, host));
+    };
+
+    it('prefills text, due and stream, clears the fragment, and does not save', async () => {
+      await open('#text=Reply%20Bob&url=https%3A%2F%2Fm.x%2Ft%2F1&due=2026-12-24&stream=work');
+      await flush();
+      expect(field('quick-todo-task').value).toBe('Reply Bob');
+      expect(field('quick-todo-stream').value).toBe('kh/Work.todos.md');
+      expect(window.location.hash).toBe('');
+      expect(store.saveFile).not.toHaveBeenCalled();
+      expect(store.createFile).not.toHaveBeenCalled();
+      await submit();
+      expect(store.updateFileContent).toHaveBeenCalledTimes(1);
+      const [path, content] = store.updateFileContent.mock.calls[0] as unknown as [string, string];
+      expect(path).toBe('kh/Work.todos.md');
+      expect(content).toContain('[Reply Bob](https://m.x/t/1)');
+      expect(content).toContain('::due:: 2026-12-24');
+    });
+
+    it('defaults to inbox and ignores a non-http url', async () => {
+      await open('#text=Hi&url=javascript%3Aalert(1)&stream=nope');
+      await flush();
+      expect(field('quick-todo-stream').value).toBe('kh/inbox.todos.md');
+      await submit();
+      const [path, content] = store.updateFileContent.mock.calls[0] as unknown as [string, string];
+      expect(path).toBe('kh/inbox.todos.md');
+      expect(content).not.toContain('javascript');
+    });
+  });
 });

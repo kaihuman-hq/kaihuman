@@ -1,5 +1,12 @@
 # Progress
 
+## 2026-12-11 — Console: `/quick-todo` mail deep link
+
+- `/quick-todo#text=&url=&due=&stream=` prefills the form (text, due, stream) and keeps the mail link on the saved todo as `[subject](url)`. It never saves by itself. The fragment is cleared from the address bar after it is read.
+- Validation in `lib/quick-todo-link.ts` (pure, tested): only http(s) urls, text trimmed and capped at 500, due must be a real `YYYY-MM-DD`, `stream` is a path or a name (case-insensitive), unknown means inbox.
+- New stream picker: every `*.todos.md`, preselected from `stream`, default inbox. Hidden when a client is chosen. Version bumped to 0.1.118.
+- Sign-in keeps the fragment: `lib/login-redirect.ts` (tested) stores path, query and `#…` in `lifeos_redirect`, so a mail link opened while signed out still prefills after login.
+
 ## 2026-12-07 — Spreadsheet: formats apply per cell (like Google Sheets)
 
 - Typing or pasting a value with a detectable format (`12%`, `05.01.2026`) now formats only that cell instead of adopting a column format; a neighbour typed as `5` stays plain. Stored in the `.sheet.json` sidecar as `cells` (`{ "C3": { "format": "percent" } }`); display uses cell format, then column format, then automatic. The column-format context menu is unchanged.
