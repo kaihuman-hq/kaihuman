@@ -5,6 +5,7 @@
 - `/quick-todo#text=&url=&due=&stream=` prefills the form (text, due, stream) and keeps the mail link on the saved todo as `[subject](url)`. It never saves by itself. The fragment is cleared from the address bar after it is read.
 - Validation in `lib/quick-todo-link.ts` (pure, tested): only http(s) urls, text trimmed and capped at 500, due must be a real `YYYY-MM-DD`, `stream` is a path or a name (case-insensitive), unknown means inbox.
 - New stream picker: every `*.todos.md`, preselected from `stream`, default inbox. Hidden when a client is chosen. Version bumped to 0.1.118.
+- Sign-in keeps the fragment: `lib/login-redirect.ts` (tested) stores path, query and `#…` in `lifeos_redirect`, so a mail link opened while signed out still prefills after login.
 
 ## 2026-12-07 — Spreadsheet: formats apply per cell (like Google Sheets)
 

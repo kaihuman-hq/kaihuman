@@ -1,11 +1,11 @@
 import { authStore } from '@kaihuman/core';
 import { NotFound } from '@kaihuman/ui';
-
 import { Route, Router, route } from 'preact-router';
 import { DemoBanner } from './components/DemoBanner';
 import { DueNotifierWatcher } from './components/DueNotifier';
 import { ExtensionAuthBridge } from './components/ExtensionAuthBridge';
 import { noticeAfterRoute } from './lib/business/notice';
+import { loginRedirectTarget } from './lib/login-redirect';
 import { ActionLogViewPage } from './pages/ActionLogViewPage';
 import { AuthCli } from './pages/AuthCli';
 import { BusinessEnablePage } from './pages/BusinessEnablePage';
@@ -61,12 +61,9 @@ const ProtectedRoute = ({ component: Component, ...props }: any) => {
 
   if (!authStore.isAuthenticated.value) {
     if (typeof window !== 'undefined' && window.location.pathname !== '/login') {
-      // Keep the query string too: a deep link's ?repo= would otherwise be dropped on the way
-      // through login, and the file would open in whichever repo was selected last.
-      const path = window.location.pathname;
-      if (path !== '/') {
-        localStorage.setItem('lifeos_redirect', `${path}${window.location.search}`);
-      }
+      // Keep query and fragment: ?repo= and the mail link's #text= would be lost through login.
+      const target = loginRedirectTarget(window.location);
+      if (target) localStorage.setItem('lifeos_redirect', target);
       const signInError = authStore.signInError.value;
       return (
         <>
