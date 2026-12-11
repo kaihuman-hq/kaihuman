@@ -64,6 +64,7 @@
 | Demo mode (in-memory seeded data) | `/demo` + login "View demo" | 2026-06-25 |
 | Demo banner: "nothing you change is saved", with **Sign in with GitHub** and **Exit** | demo mode, all pages | 2026-10-09 |
 | Quick todo to inbox | `/quick-todo` | 2026-03-28 |
+| Quick todo from a mail link (`#text=&url=&due=&stream=`): prefilled, never auto-saved, stream picker over all todo files | `/quick-todo`, `lib/quick-todo-link.ts` | 2026-12-11 |
 | Quick note to dump.md | `/quick-note` | 2026-03-28 |
 | Shortcuts setup guide | `/shortcuts` | 2026-03-28 |
 | Android long-press shortcuts | manifest.webmanifest | 2026-03-28 |

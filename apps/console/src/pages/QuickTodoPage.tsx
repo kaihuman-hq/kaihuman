@@ -9,6 +9,7 @@ import { useManifest } from '../hooks/useManifest';
 import { lineWithTags, STILL_LOADING, writeClientLine } from '../lib/business/capture-write';
 import { useBusinessRepo } from '../lib/business/use-business-repo';
 import { writeErrorMessage } from '../lib/business/write';
+import { parseQuickTodoFragment, resolveStream, todoTextWithLink } from '../lib/quick-todo-link';
 
 export const QuickTodoPage = () => {
   useManifest('/manifest-quick-todo.webmanifest');
@@ -17,9 +18,21 @@ export const QuickTodoPage = () => {
   const appFolder = githubFileStore.appFolder.value;
   const inboxPath = `${appFolder}/inbox.todos.md`;
 
-  const [text, setText] = useState('');
+  // Mail deep link: prefill only, never save. Read once, then drop the fragment from the address bar.
+  const [link, setLink] = useState(() => parseQuickTodoFragment(window.location.hash));
+  useEffect(() => {
+    if (window.location.hash) {
+      history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
+  }, []);
+  const todoPaths = tree.filter((t) => t.path.endsWith('.todos.md')).map((t) => t.path);
+  const [pickedStream, setPickedStream] = useState<string | null>(null);
+  const streamPath = pickedStream ?? resolveStream(link.stream, todoPaths, inboxPath);
+  const streamOptions = todoPaths.includes(inboxPath) ? todoPaths : [inboxPath, ...todoPaths];
+
+  const [text, setText] = useState(link.text);
   const [tags, setTags] = useState('');
-  const [due, setDue] = useState('');
+  const [due, setDue] = useState(link.due);
   const [saving, setSaving] = useState(false);
   const [flash, setFlash] = useState(false);
   const [client, setClient] = useState('');
@@ -41,20 +54,17 @@ export const QuickTodoPage = () => {
     }
   }, []);
 
-  // Open inbox file once tree is available
+  // Open the chosen stream file once the tree is available
   useEffect(() => {
     if (tree.length === 0) return;
-    const folder = githubFileStore.appFolder.peek();
-    const path = `${folder}/inbox.todos.md`;
-    const existsInTree = githubFileStore.tree.peek().some((t) => t.path === path);
-    if (existsInTree) {
-      githubFileStore.ensureFresh(path);
+    if (githubFileStore.tree.peek().some((t) => t.path === streamPath)) {
+      githubFileStore.ensureFresh(streamPath);
     }
-  }, [tree.length]);
+  }, [tree.length, streamPath]);
 
   const isTreeLoading = tree.length === 0;
-  const inboxExistsInTree = tree.some((t) => t.path === inboxPath);
-  const isFileLoading = inboxExistsInTree && !openFiles[inboxPath];
+  const streamExistsInTree = tree.some((t) => t.path === streamPath);
+  const isFileLoading = streamExistsInTree && !openFiles[streamPath];
   const isLoading = isTreeLoading || isFileLoading;
 
   const handleSubmit = async (e: Event) => {
@@ -74,7 +84,7 @@ export const QuickTodoPage = () => {
           business.repo,
           'todo',
           client as Slug,
-          lineWithTags(trimmed, tags),
+          lineWithTags(todoTextWithLink(trimmed, link.url), tags),
         );
         if (!result.ok) {
           setError(result.issues[0]?.message ?? 'Nothing was saved.');
@@ -82,12 +92,12 @@ export const QuickTodoPage = () => {
         }
         setText('');
         setTags('');
+        setLink({ ...link, url: '' });
         setFlash(true);
         setTimeout(() => setFlash(false), 1500);
         return;
       }
-      const folder = githubFileStore.appFolder.peek();
-      const path = `${folder}/inbox.todos.md`;
+      const path = streamPath;
       const existingFile = githubFileStore.openFiles.peek()[path];
       const baseContent = existingFile?.content ?? '';
       const parsedTags = tags
@@ -95,7 +105,7 @@ export const QuickTodoPage = () => {
         .map((t) => t.replace(/^#/, '').trim().toLowerCase())
         .filter(Boolean);
       const serialized = addTodoEntry(baseContent, {
-        text: trimmed,
+        text: todoTextWithLink(trimmed, link.url),
         tags: parsedTags,
         ...(due && { due: { date: due } }),
       });
@@ -110,6 +120,7 @@ export const QuickTodoPage = () => {
       setText('');
       setTags('');
       setDue('');
+      setLink({ ...link, url: '' });
       setFlash(true);
       setTimeout(() => setFlash(false), 1500);
     } catch (err) {
@@ -173,6 +184,30 @@ export const QuickTodoPage = () => {
                 </div>
               )}
 
+              {!client && streamOptions.length > 1 && (
+                <div class="flex flex-col gap-1.5">
+                  <label
+                    for="quick-todo-stream"
+                    class="text-[10px] text-[var(--los-muted)] uppercase tracking-widest"
+                  >
+                    Stream
+                  </label>
+                  <select
+                    id="quick-todo-stream"
+                    value={streamPath}
+                    disabled={saving}
+                    onChange={(e) => setPickedStream(e.currentTarget.value)}
+                    class="bg-[var(--los-bg)] border border-[var(--los-border)] px-3 py-2 text-sm font-mono focus:border-[var(--los-accent)] outline-none transition-colors"
+                  >
+                    {streamOptions.map((p) => (
+                      <option key={p} value={p}>
+                        {p === inboxPath ? 'Inbox' : p.replace(`${appFolder}/`, '')}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
+
               <div class="flex flex-col gap-1.5">
                 <label
                   for="quick-todo-task"
@@ -210,6 +245,12 @@ export const QuickTodoPage = () => {
                 />
               </div>
 
+              {link.url && (
+                <div class="text-[10px] text-[var(--los-muted)] break-all">
+                  Linked mail: {link.url}
+                </div>
+              )}
+
               {!client && (
                 <div class="flex flex-col gap-1.5">
                   <span class="text-[10px] text-[var(--los-muted)] uppercase tracking-widest">
@@ -225,7 +266,11 @@ export const QuickTodoPage = () => {
                   disabled={!text.trim() || saving}
                   class="flex-1 py-2 bg-[var(--los-accent)] text-black text-xs font-mono font-bold hover:brightness-110 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  {saving ? 'SAVING...' : 'ADD TO INBOX'}
+                  {saving
+                    ? 'SAVING...'
+                    : streamPath === inboxPath || client
+                      ? 'ADD TO INBOX'
+                      : 'ADD TO STREAM'}
                 </button>
                 <button
                   type="button"
@@ -244,7 +289,11 @@ export const QuickTodoPage = () => {
 
               {flash && (
                 <div class="text-xs font-mono text-[var(--los-accent)] text-center py-1 border border-[var(--los-accent)]/30 bg-[var(--los-accent)]/5">
-                  {client ? `Added to ${client}` : 'Added to inbox'}
+                  {client
+                    ? `Added to ${client}`
+                    : streamPath === inboxPath
+                      ? 'Added to inbox'
+                      : 'Added to stream'}
                 </div>
               )}
             </form>
