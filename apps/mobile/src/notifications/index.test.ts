@@ -5,14 +5,21 @@ const sync = vi.hoisted(() =>
   vi.fn(async (..._args: unknown[]) => ({ scheduled: 0, cancelled: 0, kept: 0 })),
 );
 
+const badge = vi.hoisted(() => vi.fn(async (_n: number) => true));
+
 vi.mock('expo-notifications', () => ({
+  setBadgeCountAsync: badge,
   getPermissionsAsync: async () => ({ granted: true, canAskAgain: true }),
   SchedulableTriggerInputTypes: { DATE: 'date' },
   AndroidImportance: { HIGH: 4 },
 }));
 vi.mock('react-native', () => ({ Platform: { OS: 'ios' }, Linking: {} }));
 vi.mock('../adapters/widget-bridge.js', () => ({
-  currentSnapshot: () => ({ items: [], milestones: [] }),
+  currentSnapshot: () => ({
+    items: [],
+    milestones: [],
+    counts: { inbox: 1, inProgress: 1, backlog: 1 },
+  }),
   SNAPSHOT_DEBOUNCE_MS: 0,
   snapshotPaths: {},
 }));
@@ -35,5 +42,15 @@ describe('rescheduleNotifications', () => {
     await rescheduleNotifications();
     expect(sync).toHaveBeenCalledTimes(1);
     expect(sync.mock.calls[0]?.[3]).toEqual({ hideTodoText });
+  });
+
+  it('sets the badge to the open-todo count, and clears it when disabled', async () => {
+    badge.mockClear();
+    notificationSettings.value = { ...DEFAULT_NOTIFICATION_SETTINGS, enabled: true };
+    await rescheduleNotifications();
+    expect(badge).toHaveBeenLastCalledWith(3);
+    notificationSettings.value = { ...DEFAULT_NOTIFICATION_SETTINGS, enabled: false };
+    await rescheduleNotifications();
+    expect(badge).toHaveBeenLastCalledWith(0);
   });
 });
