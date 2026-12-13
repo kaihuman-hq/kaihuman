@@ -3,10 +3,13 @@ import {
   addConsumptionEntry,
   compareYearData,
   getMonthlyStats,
+  getYearlyStats,
   monthPctChange,
   parseConsumption,
   sameDayLastYear,
   toggleCompareYear,
+  updateConsumptionEntry,
+  withDeltas,
 } from './consumption.js';
 
 describe('sameDayLastYear', () => {
@@ -89,5 +92,71 @@ describe('meter reset', () => {
     );
     const next = addConsumptionEntry(data, '2025-01-03', { Gas: 3 });
     expect(next.entries.at(-1)?.deltas.Gas).toBe(3);
+  });
+
+  const gas = (rows: string[]) =>
+    parseConsumption(['created,Gas[unit:m3]', ...rows].join('\n')).data;
+  const d = (data: ReturnType<typeof gas>) => data.entries.map((e) => e.deltas.Gas);
+
+  it('handles multiple resets', () => {
+    const data = gas([
+      '2025-01-01,100',
+      '2025-01-02,110',
+      '2025-01-03,5',
+      '2025-01-04,9',
+      '2025-01-05,2',
+    ]);
+    expect(d(data)).toEqual([0, 10, 5, 4, 2]);
+  });
+
+  it('uses the last finite reading across blank cells (reset behind a gap of blanks)', () => {
+    const data = gas([
+      '2025-01-01,100',
+      '2025-01-02,',
+      '2025-01-03,',
+      '2025-01-04,7',
+      '2025-01-05,9',
+    ]);
+    expect(d(data)).toEqual([0, 0, 0, 7, 2]);
+    const cont = gas(['2025-01-01,100', '2025-01-02,', '2025-01-03,130']);
+    expect(d(cont)).toEqual([0, 0, 30]);
+  });
+
+  it('feeds monthly, yearly and compare totals from reset-aware deltas', () => {
+    const data = gas(['2025-01-30,100', '2025-01-31,110', '2025-02-01,4', '2025-02-02,10']);
+    const m = getMonthlyStats(data);
+    expect(m.map((s) => s.totalByKey.Gas)).toEqual([10, 10]);
+    expect(getYearlyStats(data)[0]?.totalByKey.Gas).toBe(20);
+    expect(compareYearData(m, [2025], 'Gas', 'cumulative')[0]?.slice(0, 2)).toEqual([10, 20]);
+  });
+
+  it('addConsumptionEntry looks past blank previous cells', () => {
+    const data = gas(['2025-01-01,100', '2025-01-02,']);
+    expect(addConsumptionEntry(data, '2025-01-03', { Gas: 3 }).entries.at(-1)?.deltas.Gas).toBe(3);
+  });
+
+  it('addConsumptionEntry recomputes the following entry when inserting mid-series', () => {
+    const full = gas(['2025-01-01,100', '2025-01-02,110', '2025-01-03,120']);
+    const hole = { ...full, entries: full.entries.filter((e) => e.date !== '2025-01-02') };
+    const ins = addConsumptionEntry(hole, '2025-01-02', { Gas: 5 });
+    expect(d(ins)).toEqual([0, 5, 115]);
+  });
+
+  it('updateConsumptionEntry creates and removes a drop, fixing the next entry too', () => {
+    const data = gas(['2025-01-01,100', '2025-01-02,110', '2025-01-03,120']);
+    const dropped = updateConsumptionEntry(data, '2025-01-02', { Gas: 4 });
+    expect(d(dropped)).toEqual([0, 4, 116]);
+    const restored = updateConsumptionEntry(dropped, '2025-01-02', { Gas: 110 });
+    expect(d(restored)).toEqual([0, 10, 10]);
+    expect(updateConsumptionEntry(data, '2030-01-01', { Gas: 1 })).toBe(data);
+  });
+
+  it('withDeltas is the shared rule', () => {
+    const cols = gas([]).columns;
+    const out = withDeltas(cols, [
+      { date: '2025-01-01', readings: { Gas: 50 }, interpolated: false },
+      { date: '2025-01-02', readings: { Gas: 1 }, interpolated: false },
+    ]);
+    expect(out.map((e) => e.deltas.Gas)).toEqual([0, 1]);
   });
 });
