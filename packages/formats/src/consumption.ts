@@ -433,19 +433,6 @@ export function addConsumptionEntry(
   return { ...data, entries: withDeltas(data.columns, entries) };
 }
 
-/** Replace the readings of an existing entry (clears `interpolated`) and recompute usage. */
-export function updateConsumptionEntry(
-  data: ConsumptionData,
-  date: string,
-  readings: Record<string, number>,
-): ConsumptionData {
-  if (!data.entries.some((e) => e.date === date)) return data;
-  const entries = data.entries.map((e) =>
-    e.date === date ? { ...e, readings, interpolated: false } : e,
-  );
-  return { ...data, entries: withDeltas(data.columns, entries) };
-}
-
 export function getYearlyStats(data: ConsumptionData): YearlyStats[] {
   const map = new Map<number, DailyEntry[]>();
   for (const entry of data.entries) {

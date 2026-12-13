@@ -8,7 +8,6 @@ import {
   parseConsumption,
   sameDayLastYear,
   toggleCompareYear,
-  updateConsumptionEntry,
   withDeltas,
 } from './consumption.js';
 
@@ -140,15 +139,6 @@ describe('meter reset', () => {
     const hole = { ...full, entries: full.entries.filter((e) => e.date !== '2025-01-02') };
     const ins = addConsumptionEntry(hole, '2025-01-02', { Gas: 5 });
     expect(d(ins)).toEqual([0, 5, 115]);
-  });
-
-  it('updateConsumptionEntry creates and removes a drop, fixing the next entry too', () => {
-    const data = gas(['2025-01-01,100', '2025-01-02,110', '2025-01-03,120']);
-    const dropped = updateConsumptionEntry(data, '2025-01-02', { Gas: 4 });
-    expect(d(dropped)).toEqual([0, 4, 116]);
-    const restored = updateConsumptionEntry(dropped, '2025-01-02', { Gas: 110 });
-    expect(d(restored)).toEqual([0, 10, 10]);
-    expect(updateConsumptionEntry(data, '2030-01-01', { Gas: 1 })).toBe(data);
   });
 
   it('withDeltas is the shared rule', () => {

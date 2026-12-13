@@ -1,5 +1,12 @@
 # Progress
 
+## 2026-12-13 — Consumption: meter reset and blank cells
+
+- A reading lower than the one before counts as a new meter that started at 0: usage is the new reading. All deltas now come from one shared pass, `withDeltas` in `packages/formats/src/consumption.ts`, used by `parseConsumption` and `addConsumptionEntry`.
+- Fix: a blank cell no longer zeroes the next usage. The previous reading is the column's last finite one, so a reset behind blanks still counts (100, blank, 130 gives 0, 0, 30).
+- Fix: `addConsumptionEntry` recomputes all deltas, so an entry inserted mid-series also corrects the next one.
+- Mobile already used the parsed deltas; regression tests added for entering a lower reading, recent usage and year totals after a reset. Console version bumped.
+
 ## 2026-12-11 — Console: `/quick-todo` mail deep link
 
 - `/quick-todo#text=&url=&due=&stream=` prefills the form (text, due, stream) and keeps the mail link on the saved todo as `[subject](url)`. It never saves by itself. The fragment is cleared from the address bar after it is read.
