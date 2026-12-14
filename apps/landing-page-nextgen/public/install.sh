@@ -1,11 +1,13 @@
 #!/bin/sh
 # Installs the kaihuman CLI from its GitHub release:
 #   curl -fsSL https://kaihuman.com/install.sh | sh
-# Installs `kh` (the agent CLI and palette plugin binary) instead with
-#   curl -fsSL https://kaihuman.com/install.sh | KAIHUMAN_BIN=kh sh      (or: sh -s kh)
+# `kh` (the agent CLI and palette plugin binary) has its own installer, kh-install.sh:
+#   curl -fsSL https://kaihuman.com/kh-install.sh | sh
+# `KAIHUMAN_BIN=kh` (or `sh -s kh`) still works: it runs kh-install.sh with KAIHUMAN_VERSION and
+# KAIHUMAN_INSTALL_DIR passed on (KAIHUMAN_KH_INSTALLER overrides its URL, for tests).
 # Env: KAIHUMAN_BIN (kaihuman or kh; default kaihuman), KAIHUMAN_VERSION (e.g. 0.1.0; default:
-# latest of that binary), KAIHUMAN_INSTALL_DIR (default ~/.local/bin), KAIHUMAN_BASE_URL (release
-# download base, for mirrors and tests).
+# latest), KAIHUMAN_INSTALL_DIR (default ~/.local/bin), KAIHUMAN_BASE_URL (release download base,
+# for mirrors and tests).
 set -eu
 
 repo=kaihuman-hq/kaihuman
@@ -20,7 +22,14 @@ need tar
 bin=${1:-${KAIHUMAN_BIN:-kaihuman}}
 case "$bin" in
   kaihuman) tag=cli ;;
-  kh) tag=kh ;;
+  kh)
+    tmp=$(mktemp -d)
+    trap 'rm -rf "$tmp"' EXIT
+    curl -fsSL -o "$tmp/kh-install.sh" "${KAIHUMAN_KH_INSTALLER:-https://kaihuman.com/kh-install.sh}" ||
+      die "could not download kh-install.sh"
+    KH_VERSION=${KAIHUMAN_VERSION:-} KH_INSTALL_DIR=$dir sh "$tmp/kh-install.sh"
+    exit
+    ;;
   *) die "unknown binary $bin (want kaihuman or kh)" ;;
 esac
 
@@ -68,16 +77,6 @@ case ":$PATH:" in
   *":$dir:"*) ;;
   *) echo "Add it to your PATH: export PATH=\"$dir:\$PATH\"" ;;
 esac
-if [ "$bin" = kh ]; then
-  cat <<'NEXT'
-
-Next:
-  kh --help                 list the commands
-  magic palette marketplace add kaihuman-hq/kaihuman
-  magic palette plugin install kaihuman
-NEXT
-  exit 0
-fi
 cat <<'NEXT'
 
 Next:
