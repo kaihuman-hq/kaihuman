@@ -151,3 +151,21 @@ fn paste_is_gone() {
         2
     );
 }
+
+/// Regression: without a Secret Service (none running, as on many gh-only Linux desktops)
+/// `kh auth logout` failed with "could not remove the token"; there is nothing to remove.
+#[cfg(target_os = "linux")]
+#[test]
+fn logout_without_a_secret_service_succeeds() {
+    let mut kh = Kh::bare();
+    let run_dir = kh.home.path().display().to_string();
+    let bus = format!("unix:path={run_dir}/no-bus");
+    kh.unset("KH_TEST_SECRETS")
+        .set("DBUS_SESSION_BUS_ADDRESS", &bus)
+        .set("XDG_RUNTIME_DIR", &run_dir);
+    let o = kh.run(&["auth", "logout"]).ok().json();
+    assert!(
+        o["note"].as_str().unwrap().contains("gh auth logout"),
+        "{o}"
+    );
+}

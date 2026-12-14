@@ -18,6 +18,7 @@ pub struct Kh {
     pub gh: FakeGithub,
     /// Extra env for every run (`KH_NOW`, `KH_DIR`, …).
     pub env: Vec<(String, String)>,
+    pub unset: Vec<String>,
     /// `KAIHUMAN_GITHUB_TOKEN` (None: only the secrets file).
     pub token: Option<String>,
     pub cwd: Option<PathBuf>,
@@ -63,6 +64,7 @@ impl Kh {
             home: tempfile::tempdir().unwrap(),
             gh: FakeGithub::start(REPO, TOKEN),
             env: vec![],
+            unset: vec![],
             token: Some(TOKEN.into()),
             cwd: None,
         };
@@ -104,6 +106,12 @@ impl Kh {
         self
     }
 
+    /// Leaves `k` out of the child's environment (e.g. `KH_TEST_SECRETS`, for the OS keyring).
+    pub fn unset(&mut self, k: &str) -> &mut Self {
+        self.unset.push(k.into());
+        self
+    }
+
     pub fn run(&self, args: &[&str]) -> Run {
         self.run_stdin(args, None)
     }
@@ -132,6 +140,9 @@ impl Kh {
         }
         for (k, v) in &self.env {
             c.env(k, v);
+        }
+        for k in &self.unset {
+            c.env_remove(k);
         }
         let mut child = c.spawn().unwrap();
         {

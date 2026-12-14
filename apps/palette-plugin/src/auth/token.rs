@@ -295,7 +295,11 @@ mod ss {
 
         fn delete(&self, service: &str, user: &str) -> Result<(), String> {
             run(async {
-                let ss = connect().await?;
+                // No Secret Service to reach (none running, as on many gh-only desktops) holds no
+                // legacy token, and reads treat it as none too: logging out must not fail on it.
+                let Ok(ss) = connect().await else {
+                    return Ok(());
+                };
                 let r = limit(TIMEOUT, ss.search_items(attrs(service, user))).await?;
                 for item in r.unlocked.iter().chain(r.locked.iter()) {
                     limit(TIMEOUT, item.delete()).await?;
