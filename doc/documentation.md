@@ -91,6 +91,44 @@ Todos are checkbox lines in `*.todos.md` files in the active repo. Reads go thro
 
 All commands accept `--json`. A todo is `{id, list, status, text, tags[], priority, due, repeat, created, updated, note}`. With `--json`, errors go to stderr as `{"error":{"code","message"}}`. Exit codes: 0 ok, 1 error, 2 usage, 3 not found, 4 conflict after retry. Any write gives the todos in the files it touches an `::id::`. Files in the old `# Group` format are read but not written.
 
+## `kh` — agent CLI
+
+`kh` (`apps/kh`) is the agent-first CLI over a kaihuman repository, on GitHub or in a local clone.
+It is also the desktop palette's plugin process (`kh palette serve`) and the browser extension's
+native host; setup is in [`palette-guide.md`](palette-guide.md). The `kaihuman` TUI above is a
+separate program. Output below is from `kh --help` of the magic build the code was ported from;
+the commands `palette` and `native-host` are added in this repository.
+
+```sh
+cargo install --locked --path apps/kh
+kh help --agent        # one line per command, with its flags
+kh status              # which repository or folder kh works on, and how it was chosen
+kh auth login          # through the kaihuman console; --paste reads a token from stdin
+kh auth status         # token source; exit 3 when it cannot read the repository
+kh repo use owner/name # the current repository (shared with the palette: palette.json)
+kh --dir ~/code/notes todo list   # a local clone instead of GitHub
+kh todo add "Pay invoice" --due tomorrow --tag money
+echo "an idea" | kh idea new
+kh kb find "sync"
+kh skills install      # the agent skill, for Claude Code and other agents
+```
+
+- **Output**: JSON lines when stdout is not a terminal (or `--json`), else a table (`--plain`
+  forces the table). Exit codes: 0 ok, 1 error, 2 usage, 3 auth, 4 conflict, 5 not found,
+  6 invalid.
+- **Global options**: `--repo <owner/name>` (`KH_REPO`), `--dir <path>` (`KH_DIR`), `--json`,
+  `--plain`, `--dry-run` (print changes, write nothing), `-y/--yes` (confirm destructive steps),
+  `--commit` (`KH_COMMIT=1`; local clone: `git commit` each write), `-m/--message`, `-q/--quiet`.
+- **Command groups**: `status auth repo help file search note dash navbar todo log kb wiki idea
+  dump prompt command skills bookmark settings later streams rss travel vacation tz habit event
+  time stocks consumption csv sheet` and, for business: `business client project btime payment
+  offer draft invoice expense contract vat doc share`. `kh <group> --help` lists the verbs.
+- **Safety**: `command fill` prints and never runs; deleting needs `--yes` without a terminal;
+  `file new` never overwrites.
+- **Palette plugin**: `kh palette serve` speaks the magic palette protocol v1 on stdio (started
+  by the plugin, not by hand); `kh native-host install <extension id>` registers the Chrome
+  native host `com.kaihuman.palette`.
+
 ## TUI Key Bindings
 
 ### Main screen

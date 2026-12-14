@@ -215,7 +215,10 @@
 |---------|----------|-------|
 | GitHub OAuth sign-in for the console as a Cloudflare Worker without storage bindings: `/login`, `/callback` with a state cookie, token handed straight to the console | `auth.kaihuman.com` | 2026-10-09 |
 
-## Desktop palette (`apps/desktop-palette`)
+## Desktop palette (`apps/desktop-palette`, deprecated)
+
+The Tauri app is deprecated in favour of magic-palette plus the kaihuman plugin (below); it stays
+in the repository, built and released as today, until the parity run signs off.
 
 | Feature | Location | Added |
 |---------|----------|-------|
@@ -234,6 +237,13 @@
 | `>d` dumps — a scratch text editor in the palette with the last 25 kept as local files; ⌃⏎ copies all, ⌃S saves a copy to a path (replaced by braindumps on 2026-09-30; old dumps stay listed) | desktop palette | 2026-09-23 |
 | `>p` prompts, `>t` translate, `>r` repos — omarchy's prompt, translate and repo menus in the palette; copies with `wl-copy`, and `>r` ranks omarchy's `~/.config/eee/counts` first | desktop palette | 2026-09-23 |
 | `kaihuman-palette login`: token checked against the repo, kept in the Secret Service | CLI | 2026-09-23 |
+
+## magic-palette plugin and `kh` (`apps/kh`, `apps/palette-plugin`, `plugins/kaihuman`)
+
+| Feature | Location | Added |
+|---------|----------|-------|
+| This repository is a magic marketplace: `magic palette marketplace add kaihuman-hq/kaihuman`, then `plugin install kaihuman` and `plugin enable kaihuman` give the desktop palette's modes, actions and braindump window with the same token, repository and data directories as the old palette | `palette-index.toml`, `plugins/kaihuman`, `doc/palette-guide.md` | 2026-12-14 |
+| `kh`, the agent-first CLI over a repository (todos, ideas, files, knowledge base, bookmarks, business); also the plugin process (`kh palette serve`) and the browser extension's native host (`kh native-host install`) | `apps/kh`, `doc/documentation.md` | 2026-12-14 |
 
 ## CLI (`apps/cli`)
 
