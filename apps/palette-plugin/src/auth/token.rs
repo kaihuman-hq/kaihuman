@@ -1,21 +1,103 @@
-//! GitHub token chain: `KAIHUMAN_GITHUB_TOKEN` > OS keyring (service `kaihuman-palette`, user
-//! `github-token`; the old `lifosy-palette` entry is moved over the first time it is missed).
-//! Nothing ever writes the token to a file. Port of REF `config.rs` (`token`, `store_token`,
-//! `forget_token`, `stored_secret`).
+//! GitHub token chain: `KAIHUMAN_GITHUB_TOKEN` > `gh auth token` (the GitHub CLI is a
+//! prerequisite, so kh never stores a token of its own) > the legacy OS keyring entry (service
+//! `kaihuman-palette`, user `github-token`; the old `lifosy-palette` entry is moved over the first
+//! time it is missed), read only so logins made with the desktop palette keep working.
+//! Nothing ever writes the token to a file.
 //!
-//! The keyring entry is written the way the kaihuman palette (keyring-rs 3) wrote it, so an
-//! existing login is found: Secret Service attributes `service` + `username` (plus `target`,
-//! `application` on create), macOS generic password service/account.
+//! The keyring entry is read the way the kaihuman palette (keyring-rs 3) wrote it: Secret Service
+//! attributes `service` + `username`, macOS generic password service/account.
 
 use std::collections::BTreeMap;
+use std::process::{Command, Stdio};
 use std::sync::Mutex;
+
+use crate::config::Env;
 
 pub const SERVICE: &str = "kaihuman-palette";
 pub const OLD_SERVICE: &str = "lifosy-palette";
 pub const USER: &str = "github-token";
 
-pub const NOT_LOGGED_IN: &str = "Not logged in: run \"Log in with the kaihuman console\", \
-                                 `kh auth login` or `magic palette plugin run kaihuman -- login`";
+pub const NOT_LOGGED_IN: &str = "Not logged in: run `gh auth login` (the GitHub CLI, \
+                                 https://cli.github.com), then `kh auth login --repo owner/name` \
+                                 to choose the repository";
+
+/// `kh auth login` without the GitHub CLI.
+pub const GH_MISSING: &str = "The GitHub CLI (gh) is a prerequisite: install it from \
+                              https://cli.github.com, then run `kh auth login` again";
+
+/// Where the token came from.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Source {
+    Env,
+    Gh,
+    Keyring,
+}
+
+impl Source {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Source::Env => "env",
+            Source::Gh => "gh",
+            Source::Keyring => "keyring",
+        }
+    }
+}
+
+/// What `gh auth token` answered.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum GhToken {
+    Token(String),
+    /// gh ran but has no token (not logged in, or it failed).
+    None,
+    /// gh could not be started.
+    Missing,
+}
+
+impl GhToken {
+    pub fn token(self) -> Option<String> {
+        match self {
+            GhToken::Token(t) => Some(t),
+            _ => None,
+        }
+    }
+}
+
+/// The `--hostname` to pass gh: the GitHub Enterprise host when `api` is `https://<host>/api/v3`.
+/// Otherwise none, and gh picks its own default (which honours `GH_HOST`).
+pub fn gh_host(api: &str) -> Option<String> {
+    let rest = api.split_once("://")?.1;
+    let (host, path) = rest.split_once('/').unwrap_or((rest, ""));
+    (host != "api.github.com" && path.trim_end_matches('/') == "api/v3").then(|| host.to_string())
+}
+
+/// `gh` with `args`, plus `--hostname` for a GitHub Enterprise API.
+pub fn gh_command(env: &Env, bin: &str, args: &[&str]) -> Command {
+    let mut c = Command::new(bin);
+    c.args(args);
+    if let Some(host) = gh_host(&env.api) {
+        c.args(["--hostname", &host]);
+    }
+    c
+}
+
+/// Runs `gh auth token` (`env.gh_bin`; none = gh is not used at all).
+pub fn gh_token(env: &Env) -> GhToken {
+    let Some(bin) = env.gh_bin.as_deref() else {
+        return GhToken::Missing;
+    };
+    let out = gh_command(env, bin, &["auth", "token"])
+        .stdin(Stdio::null())
+        .stderr(Stdio::null())
+        .output();
+    match out {
+        Err(_) => GhToken::Missing,
+        Ok(o) if !o.status.success() => GhToken::None,
+        Ok(o) => match String::from_utf8_lossy(&o.stdout).trim() {
+            "" => GhToken::None,
+            t => GhToken::Token(t.to_string()),
+        },
+    }
+}
 
 /// A keyring: `(service, user)` → secret.
 pub trait SecretStore: Send + Sync {
@@ -101,31 +183,32 @@ pub fn stored_secret(store: &dyn SecretStore, user: &str) -> Result<Option<Strin
     Ok(Some(old))
 }
 
-/// `env_token` (from `KAIHUMAN_GITHUB_TOKEN`) if set, else the keyring.
-pub fn token(env_token: Option<&str>, store: &dyn SecretStore) -> Result<String, String> {
+/// `env_token` (from `KAIHUMAN_GITHUB_TOKEN`) if set, else `gh()`, else the legacy keyring.
+/// A keyring that cannot be read counts as no token: it is only a fallback.
+pub fn resolve(
+    env_token: Option<&str>,
+    gh: &dyn Fn() -> Option<String>,
+    store: &dyn SecretStore,
+) -> Result<(String, Source), String> {
     if let Some(t) = env_token.filter(|t| !t.is_empty()) {
-        return Ok(t.to_string());
+        return Ok((t.to_string(), Source::Env));
+    }
+    if let Some(t) = gh().filter(|t| !t.is_empty()) {
+        return Ok((t, Source::Gh));
     }
     match stored_secret(store, USER) {
-        Ok(Some(t)) if !t.is_empty() => Ok(t),
+        Ok(Some(t)) if !t.is_empty() => Ok((t, Source::Keyring)),
         Ok(_) => Err(NOT_LOGGED_IN.into()),
-        Err(e) => Err(format!(
-            "Could not read the token from the keyring ({e}). Is a Secret Service \
-             (gnome-keyring, KeePassXC) running?"
-        )),
+        Err(e) => Err(format!("{NOT_LOGGED_IN} (legacy keyring: {e})")),
     }
 }
 
-pub fn store_token(store: &dyn SecretStore, token: &str) -> Result<(), String> {
-    store.set(SERVICE, USER, token).map_err(|e| {
-        format!(
-            "Could not store the token in the keyring ({e}). Is a Secret Service \
-             (gnome-keyring, KeePassXC) running?"
-        )
-    })
+/// [`resolve`] with the process's gh.
+pub fn token(env: &Env, store: &dyn SecretStore) -> Result<(String, Source), String> {
+    resolve(env.token.as_deref(), &|| gh_token(env).token(), store)
 }
 
-/// Removes the token, the old service's copy too (or the next lookup would move it back).
+/// Removes the legacy token, the old service's copy too (or the next lookup would move it back).
 pub fn forget_token(store: &dyn SecretStore) -> Result<(), String> {
     for service in [SERVICE, OLD_SERVICE] {
         store
@@ -261,39 +344,80 @@ mod keychain {
 mod tests {
     use super::*;
 
+    fn src(
+        env: Option<&str>,
+        gh: Option<&str>,
+        store: &dyn SecretStore,
+    ) -> Result<(String, Source), String> {
+        let gh = gh.map(String::from);
+        resolve(env, &move || gh.clone(), store)
+    }
+
     #[test]
-    fn env_wins_then_keyring_then_not_logged_in() {
+    fn env_wins_then_gh_then_keyring_then_not_logged_in() {
         let s = MemStore::with(&[(SERVICE, USER, "ring")]);
-        assert_eq!(token(Some("env"), &s).unwrap(), "env");
-        assert_eq!(token(Some(""), &s).unwrap(), "ring");
-        assert_eq!(token(None, &s).unwrap(), "ring");
         assert_eq!(
-            token(None, &MemStore::default()).unwrap_err(),
+            src(Some("env"), Some("gh"), &s).unwrap(),
+            ("env".into(), Source::Env)
+        );
+        assert_eq!(
+            src(Some(""), Some("gh"), &s).unwrap(),
+            ("gh".into(), Source::Gh)
+        );
+        assert_eq!(
+            src(None, Some(""), &s).unwrap(),
+            ("ring".into(), Source::Keyring)
+        );
+        assert_eq!(
+            src(None, None, &s).unwrap(),
+            ("ring".into(), Source::Keyring)
+        );
+        assert_eq!(
+            src(None, None, &MemStore::default()).unwrap_err(),
             NOT_LOGGED_IN
         );
+        let e = src(None, None, &NoStore).unwrap_err();
         assert!(
-            token(None, &NoStore)
-                .unwrap_err()
-                .contains("Secret Service")
+            e.starts_with(NOT_LOGGED_IN) && e.contains("legacy keyring"),
+            "{e}"
         );
+    }
+
+    #[test]
+    fn gh_host_only_for_an_enterprise_api() {
+        assert_eq!(gh_host("https://api.github.com"), None);
+        assert_eq!(gh_host("http://127.0.0.1:9"), None);
+        assert_eq!(
+            gh_host("https://ghe.example.com/api/v3"),
+            Some("ghe.example.com".into())
+        );
+        assert_eq!(
+            gh_host("https://ghe.example.com/api/v3/"),
+            Some("ghe.example.com".into())
+        );
+    }
+
+    #[test]
+    fn gh_token_is_missing_without_a_binary() {
+        let mut env = Env::default();
+        assert_eq!(gh_token(&env), GhToken::Missing);
+        env.gh_bin = Some("/nonexistent/kh-test-gh".into());
+        assert_eq!(gh_token(&env), GhToken::Missing);
     }
 
     #[test]
     fn old_service_entry_is_moved_once() {
         let s = MemStore::with(&[(OLD_SERVICE, USER, "old")]);
-        assert_eq!(token(None, &s).unwrap(), "old");
+        assert_eq!(src(None, None, &s).unwrap().0, "old");
         assert_eq!(s.get(SERVICE, USER).unwrap().as_deref(), Some("old"));
         assert_eq!(s.get(OLD_SERVICE, USER).unwrap(), None);
     }
 
     #[test]
-    fn store_and_forget_cover_both_services() {
-        let s = MemStore::with(&[(OLD_SERVICE, USER, "old")]);
-        store_token(&s, "new").unwrap();
-        assert_eq!(token(None, &s).unwrap(), "new");
+    fn forget_covers_both_services() {
+        let s = MemStore::with(&[(OLD_SERVICE, USER, "old"), (SERVICE, USER, "new")]);
         forget_token(&s).unwrap();
         assert_eq!(s.get(SERVICE, USER).unwrap(), None);
         assert_eq!(s.get(OLD_SERVICE, USER).unwrap(), None);
-        assert!(store_token(&NoStore, "x").unwrap_err().contains("keyring"));
     }
 }

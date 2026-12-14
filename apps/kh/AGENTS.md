@@ -18,7 +18,7 @@ noun (`src/cmd/<noun>.rs`). All logic lives in `apps/palette-plugin` (crate `pal
 - Destructive verbs call `cx.confirm("…")?` (`--yes`, tty `y/N`, else usage error).
 - Tests: `tests/it/harness.rs` runs the real binary (`Kh::new()`), fake GitHub from
   `apps/palette-plugin/tests/it/fake_github.rs` (`#[path]`), temp local dir. Never the real keyring:
-  `KH_TEST_SECRETS=<file>` swaps it for a JSON file (tests only).
+  `KH_TEST_SECRETS=<file>` swaps it for a JSON file (tests only). Never the real gh: `KH_GH_BIN`.
 - Global flags own `-y -m -q -V -h`: never reuse these shorts in a verb (clap panics in debug).
 - `--dry-run`: `cx.store()` returns one `DryRun` per run; its reads do not see its own held-back
   writes, so ops that write then re-read preview from the old content. Verbs that write outside
@@ -44,5 +44,10 @@ One binary is the CLI, the palette plugin and the extension's native host (tests
 - argv 1 `chrome-extension://…` (checked in `main.rs` before clap): `native_host::run`.
 - `kh native-host install <extension id>`: `native_host::{migrate,install}` with
   `current_exe()` (kh) as the manifest path, like the plugin's `[cli] native-host install`.
-- `kh auth login|logout`: same `auth::{login,token}` code and keyring entry
-  (`kaihuman-palette` / `github-token`) as the plugin's `[cli] login|logout`.
+- Auth: the token is `KAIHUMAN_GITHUB_TOKEN`, else `gh auth token` (the GitHub CLI is a
+  prerequisite; `KH_GH_BIN` overrides the binary, tests point it at a fake sh script from
+  `apps/palette-plugin/tests/it/fake_gh.rs`, the harness at a missing file), else the legacy
+  keyring entry (`kaihuman-palette` / `github-token`), read only. kh stores no token.
+  `kh auth login [--repo o/n]` runs `gh auth login` unless gh already has a token (no gh = exit 3),
+  then checks and stores the repository (`auth::login::use_repo`, like the plugin's `[cli] login`);
+  `logout` removes only the legacy keyring token; `status` reports `source` env|gh|keyring|none.

@@ -16,7 +16,7 @@ pub fn run(cx: &Ctx, _args: Args) -> Result<(), KhError> {
         }
         Backend::Github { .. } => {
             v["api"] = cx.env.api.clone().into();
-            v["token"] = super::auth::token_source(cx).into();
+            v["token"] = super::auth::token_source(cx).unwrap_or("none").into();
         }
     }
     v["dry_run"] = cx.g.dry_run.into();

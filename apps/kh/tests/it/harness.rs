@@ -1,5 +1,6 @@
 //! Runs the real `kh` binary in a temp home against the fake GitHub (`Kh::new`) or a temp
-//! local folder (`kh.local()`). Never touches the real keyring (`KH_TEST_SECRETS`).
+//! local folder (`kh.local()`). Never touches the real keyring (`KH_TEST_SECRETS`) or the real
+//! gh (`KH_GH_BIN`, a missing file unless a test sets a fake).
 
 #![allow(dead_code)]
 
@@ -120,6 +121,8 @@ impl Kh {
             .env("XDG_STATE_HOME", h.join("state"))
             .env("KAIHUMAN_GITHUB_API", self.gh.api())
             .env("KH_TEST_SECRETS", self.secrets_file())
+            // Never the real gh: tests that want one set a fake (`fake_gh::FakeGh`).
+            .env("KH_GH_BIN", self.home.path().join("no-gh"))
             .current_dir(self.cwd.as_deref().unwrap_or(h))
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())

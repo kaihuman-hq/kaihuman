@@ -1,6 +1,8 @@
 //! The one integration-test binary of kh: a module per noun, all declared by T0 so lanes
 //! never edit this file. Each lane fills its own `<noun>.rs`.
 
+#[path = "../../../palette-plugin/tests/it/fake_gh.rs"]
+mod fake_gh;
 #[path = "../../../palette-plugin/tests/it/fake_github.rs"]
 mod fake_github;
 mod harness;

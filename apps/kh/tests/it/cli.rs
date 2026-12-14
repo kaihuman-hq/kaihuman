@@ -71,7 +71,7 @@ fn help_lists_every_noun() {
 fn help_agent_is_one_line_per_command() {
     let r = Kh::new().run(&["help", "--agent"]).ok();
     assert!(r.stdout.contains("kh repo use <repo>  # "), "{}", r.stdout);
-    assert!(r.stdout.contains("kh auth login [--paste]  # "));
+    assert!(r.stdout.contains("kh auth login  # "));
     assert!(r.stdout.lines().all(|l| l.starts_with("kh ")));
     let one = Kh::new().run(&["help", "--agent", "repo"]).ok();
     assert_eq!(one.stdout.lines().count(), 3, "{}", one.stdout);

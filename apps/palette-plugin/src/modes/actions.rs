@@ -9,7 +9,8 @@
 //!   `default` → a prompt (the widget's own for an entry file, else one `Note` line), answered by
 //!   `note-add`.
 //! - `switch-repo` → items `repo:<owner/name>`; Enter = `default` sets it.
-//! - `sync-now`, `open-console`, `login` (console login, URL row first).
+//! - `sync-now`, `open-console`, `login` (checks the gh login and the repository; the error
+//!   says to run `gh auth login` / `kh auth login --repo owner/name`).
 //!
 //! Not ported (browser only): pinned tab groups, importing the browser's bookmarks. The DeepL key
 //! is T2.6's.
@@ -171,9 +172,9 @@ impl KMode for Actions {
                 Ok(())
             }
             ("login", _) => {
-                // Waits for the console callback (minutes); the host exempts nothing here, so
-                // the first row (the URL) goes out at once and keeps the request alive.
-                let toast = crate::auth::login::console_login_req(cx, req)?;
+                // `gh auth login` needs a terminal: check the login and the repository, and when
+                // either is missing the error says what to run.
+                let toast = crate::auth::login::use_repo(cx, None)?;
                 req.done(Some(toast));
                 Ok(())
             }

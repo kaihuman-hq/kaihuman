@@ -1,7 +1,7 @@
 schema = 1
 protocol = 1
 name = "kaihuman"
-version = "0.1.0"
+version = "0.2.0"
 summary = "kaihuman notes, bookmarks, ideas and braindumps from GitHub"
 runtime = "exec"
 exec = ["sh", "./run.sh"]
@@ -102,7 +102,7 @@ title = "Open the kaihuman console"
 
 [[action]]
 id = "login"
-title = "Log in with the kaihuman console"
+title = "Check the GitHub login (gh)"
 
 [[view]]
 id = "braindump"

@@ -18,7 +18,7 @@ use std::io::{BufRead, Write};
 use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
 use std::sync::mpsc;
 use std::sync::{Arc, Mutex, RwLock};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use palette_core::proto::{
     self, Contribute, DetailFormat, Dirs, EditorEvent, Effect, EventName, HostMsg, Item, PluginMsg,
@@ -182,7 +182,15 @@ pub struct Cx {
     /// Built-in editor buffer revision of the last editor event (`u64::MAX` = none): per plugin
     /// instance, never process-wide (in-process tests run several plugins at once).
     editor_rev: Arc<AtomicU64>,
+    /// The last `gh auth token` answer and when: not one gh process per keystroke.
+    gh_token: Arc<Mutex<Option<GhAnswer>>>,
 }
+
+/// A `gh auth token` answer and when it was asked.
+type GhAnswer = (Instant, Option<String>);
+
+/// How long a `gh auth token` answer is reused.
+const GH_TOKEN_TTL: Duration = Duration::from_secs(60);
 
 /// Wall clock in ms since the epoch.
 pub fn now_ms() -> u64 {
@@ -209,6 +217,7 @@ impl Cx {
             hello: Arc::default(),
             serial: Arc::default(),
             editor_rev: Arc::new(AtomicU64::new(u64::MAX)),
+            gh_token: Arc::default(),
         }
     }
 
@@ -315,9 +324,25 @@ impl Cx {
         self.settings().repo().ok_or_else(|| config::NO_REPO.into())
     }
 
-    /// The GitHub token (env, then keyring).
+    /// The GitHub token (env, then `gh auth token`, then the legacy keyring).
     pub fn token(&self) -> Result<String, String> {
-        token::token(self.env.token.as_deref(), self.secrets.as_ref())
+        self.token_and_source().map(|(t, _)| t)
+    }
+
+    /// [`token`](Self::token) and where it came from.
+    pub fn token_and_source(&self) -> Result<(String, token::Source), String> {
+        let gh = || {
+            let mut cached = self.gh_token.lock().ok()?;
+            if let Some((at, t)) = cached.as_ref()
+                && at.elapsed() < GH_TOKEN_TTL
+            {
+                return t.clone();
+            }
+            let t = token::gh_token(&self.env).token();
+            *cached = Some((Instant::now(), t.clone()));
+            t
+        };
+        token::resolve(self.env.token.as_deref(), &gh, self.secrets.as_ref())
     }
 
     /// A client for the repository in use.
@@ -491,7 +516,7 @@ pub struct Setup {
     pub cli: CliFn,
 }
 
-/// Set by `magic-palette --mock`: the plugin never touches the OS keyring (in-memory store).
+/// Set by `magic-palette --mock`: the plugin never touches the OS keyring (in-memory store) or gh.
 pub const MOCK_ENV: &str = "MAGIC_PALETTE_MOCK";
 
 /// The keyring for this run: in memory under [`MOCK_ENV`], else the OS one.
@@ -504,11 +529,16 @@ pub fn secrets_for(mock: bool) -> Arc<dyn SecretStore> {
 }
 
 impl Setup {
-    /// Real environment, OS keyring (in memory under [`MOCK_ENV`]), wall clock, the full table.
+    /// Real environment, OS keyring and gh (in memory, no gh under [`MOCK_ENV`]), wall clock, the full table.
     pub fn from_os() -> Self {
+        let mock = std::env::var_os(MOCK_ENV).is_some_and(|v| !v.is_empty());
+        let mut env = Env::from_os();
+        if mock {
+            env.gh_bin = None;
+        }
         Setup {
-            env: Env::from_os(),
-            secrets: secrets_for(std::env::var_os(MOCK_ENV).is_some_and(|v| !v.is_empty())),
+            env,
+            secrets: secrets_for(mock),
             clock: Arc::new(now_ms),
             modes: modes_table(),
             contribute: Box::new(modes::contribute::ready),
@@ -723,7 +753,7 @@ fn dispatch(
             inputs,
             ..
         } => {
-            // Follow-ups of prompts sent while answering a `cli` request (e.g. `login --paste`).
+            // Follow-ups of prompts sent while answering a `cli` request (none sends one now).
             if action.starts_with("cli-") {
                 let act = Act {
                     action,

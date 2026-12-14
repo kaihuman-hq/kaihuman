@@ -18,6 +18,13 @@ Turborepo through package scripts. Ported from magic's `crates/palette-kaihuman`
   `palette_core::proto`. magic (magic-palette) is the host; it launches the plugin through
   `plugins/kaihuman/run.sh` (`runtime = "exec"` in `plugins/kaihuman/plugin.toml`).
 - `palette-core` is a git dependency pinned by `rev` in the root `Cargo.toml`; bump it on purpose.
+- Auth (`src/auth/token.rs`): `KAIHUMAN_GITHUB_TOKEN` > `gh auth token` (GitHub CLI, a
+  prerequisite; `Env::gh_bin` from `KH_GH_BIN`, none under `Env::under` and `MAGIC_PALETTE_MOCK`;
+  `Cx` reuses its answer for 60 s) > the legacy keyring entry `kaihuman-palette/github-token`
+  (read only; the `lifosy-palette` migration stays). Nothing writes a token. The palette cannot run
+  `gh auth login`: the `login` action and `[cli] login [--repo o/n]` only check the token and
+  store the repository (`auth::login::use_repo`); errors say to run `gh auth login`. `[cli] logout`
+  removes the legacy token. Tests use `tests/it/fake_gh.rs` (a sh script), never the real gh.
 - `kh auth login|logout` and `kh native-host install <id>` run the same code as the plugin `[cli]`
   (`src/cli.rs`); the native-host manifest points at `current_exe()`, i.e. `kh`.
 - `plugin::serve` is the pattern for testing the plugin loop with in-memory input.

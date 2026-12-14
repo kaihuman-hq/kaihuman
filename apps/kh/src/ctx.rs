@@ -134,9 +134,14 @@ impl Ctx {
         }
     }
 
-    /// `KAIHUMAN_GITHUB_TOKEN`, else the keyring; none = `Auth`.
+    /// `KAIHUMAN_GITHUB_TOKEN`, else `gh auth token`, else the legacy keyring; none = `Auth`.
     pub fn token(&self) -> Result<String, KhError> {
-        token::token(self.env.token.as_deref(), self.secrets().as_ref()).map_err(KhError::Auth)
+        self.token_and_source().map(|(t, _)| t)
+    }
+
+    /// [`token`](Self::token) and where it came from.
+    pub fn token_and_source(&self) -> Result<(String, token::Source), KhError> {
+        token::token(&self.env, self.secrets().as_ref()).map_err(KhError::Auth)
     }
 
     pub fn client(&self, repo: &str) -> Result<Client, KhError> {

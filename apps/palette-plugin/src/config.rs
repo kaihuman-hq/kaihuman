@@ -23,8 +23,11 @@ pub struct Env {
     pub state_home: PathBuf,
     /// `KAIHUMAN_GITHUB_API` or [`DEFAULT_API`], without a trailing `/`.
     pub api: String,
-    /// `KAIHUMAN_GITHUB_TOKEN` (development and tests; wins over the keyring).
+    /// `KAIHUMAN_GITHUB_TOKEN` (development and tests; wins over gh and the keyring).
     pub token: Option<String>,
+    /// The GitHub CLI asked for the token: `KH_GH_BIN` (tests) or `gh` on the `PATH`. None: gh
+    /// is not asked (test environments from [`Env::under`]).
+    pub gh_bin: Option<String>,
 }
 
 fn base(home: &Path, value: Option<std::ffi::OsString>, fallback: &str) -> PathBuf {
@@ -58,6 +61,11 @@ impl Env {
                 .trim_end_matches('/')
                 .to_string(),
             token: var("KAIHUMAN_GITHUB_TOKEN").filter(|t| !t.is_empty()),
+            gh_bin: Some(
+                var("KH_GH_BIN")
+                    .filter(|b| !b.is_empty())
+                    .unwrap_or_else(|| "gh".into()),
+            ),
             home,
         }
     }
@@ -72,6 +80,7 @@ impl Env {
             state_home: root.join("state"),
             api: api.trim_end_matches('/').to_string(),
             token: None,
+            gh_bin: None,
         }
     }
 
@@ -205,8 +214,7 @@ pub fn is_repo_name(value: &str) -> bool {
 }
 
 /// Shown wherever a repository is needed and none has been picked yet.
-pub const NO_REPO: &str = "No repository selected: log in with the kaihuman console, or run \
-                           `kh auth login --repo owner/name` (or \
+pub const NO_REPO: &str = "No repository selected: run `kh auth login --repo owner/name` (or \
                            `magic palette plugin run kaihuman -- login --repo owner/name`)";
 
 #[cfg(test)]
@@ -276,6 +284,7 @@ mod tests {
         assert_eq!(env.state_dir(), PathBuf::from("/h/.local/state/kaihuman"));
         assert_eq!(env.api, "http://127.0.0.1:9");
         assert_eq!(env.token, None);
+        assert_eq!(env.gh_bin.as_deref(), Some("gh"));
         let none = Env::from_vars(&|k| (k == "HOME").then(|| "/h".to_string()));
         assert_eq!(none.api, DEFAULT_API);
     }

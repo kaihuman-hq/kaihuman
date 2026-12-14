@@ -1,11 +1,13 @@
 //! `kh auth login|logout|status`. Owner: T0. Same token as the palette: `KAIHUMAN_GITHUB_TOKEN`,
-//! else the keyring entry `kaihuman-palette/github-token`.
+//! else `gh auth token` (the GitHub CLI is a prerequisite), else the legacy keyring entry
+//! `kaihuman-palette/github-token`. kh stores no token itself.
 
-use std::io::{BufRead, Write};
+use std::process::Stdio;
 use std::sync::Arc;
 
-use palette_kaihuman::auth::login::{Pending, TIMEOUT, store_login};
-use palette_kaihuman::auth::token;
+use palette_kaihuman::auth::login::use_repo;
+use palette_kaihuman::auth::token::{self, GhToken};
+use palette_kaihuman::cli::LOGGED_OUT;
 use palette_kaihuman::config::{Settings, is_repo_name};
 use palette_kaihuman::error::KhError;
 use palette_kaihuman::ops::Outcome;
@@ -21,27 +23,17 @@ pub struct Args {
 
 #[derive(Debug, clap::Subcommand)]
 enum Verb {
-    /// Log in through the kaihuman console (or --paste a token from stdin)
-    Login {
-        /// Read a GitHub token from stdin instead of opening the console
-        #[arg(long)]
-        paste: bool,
-    },
-    /// Forget the stored token
+    /// Log in with the GitHub CLI (`gh auth login`) and choose the repository (--repo)
+    Login,
+    /// Remove the legacy keyring token (`gh auth logout` logs gh out)
     Logout,
-    /// Token source and whether it can read the repository (exit 3 if not)
+    /// Token source (env, gh, keyring) and whether it can read the repository (exit 3 if not)
     Status,
 }
 
-/// `env`, `keyring` or none.
+/// `env`, `gh`, `keyring` or none.
 pub fn token_source(cx: &Ctx) -> Option<&'static str> {
-    if cx.env.token.is_some() {
-        return Some("env");
-    }
-    match token::stored_secret(cx.secrets().as_ref(), token::USER) {
-        Ok(Some(t)) if !t.is_empty() => Some("keyring"),
-        _ => None,
-    }
+    cx.token_and_source().ok().map(|(_, s)| s.as_str())
 }
 
 fn plugin_cx(cx: &Ctx) -> Cx {
@@ -53,7 +45,31 @@ fn plugin_cx(cx: &Ctx) -> Cx {
     )
 }
 
-/// `--repo` / `KH_REPO` if given (validated), else none (login falls back to the console's).
+/// Makes sure gh has a token: runs `gh auth login` (interactive, on this terminal) unless
+/// `gh auth token` already answers.
+fn gh_login(cx: &Ctx) -> Result<(), KhError> {
+    let bin = cx.env.gh_bin.as_deref().unwrap_or("gh");
+    match token::gh_token(&cx.env) {
+        GhToken::Token(_) => return Ok(()),
+        GhToken::Missing => return Err(KhError::Auth(token::GH_MISSING.into())),
+        GhToken::None => {}
+    }
+    let status = token::gh_command(&cx.env, bin, &["auth", "login"])
+        .stdin(Stdio::inherit())
+        // stdout is kh's (JSON) output: gh talks on stderr.
+        .stdout(Stdio::from(std::io::stderr()))
+        .stderr(Stdio::inherit())
+        .status()
+        .map_err(|_| KhError::Auth(token::GH_MISSING.into()))?;
+    if !status.success() || token::gh_token(&cx.env).token().is_none() {
+        return Err(KhError::Auth(
+            "`gh auth login` did not log in; run it yourself, then `kh auth login` again".into(),
+        ));
+    }
+    Ok(())
+}
+
+/// `--repo` / `KH_REPO` if given (validated), else none (login keeps the one in use).
 fn requested_repo(cx: &Ctx) -> Result<Option<String>, KhError> {
     match cx.g.repo.clone().or_else(|| cx.var("KH_REPO")) {
         Some(r) if !is_repo_name(&r) => {
@@ -85,31 +101,10 @@ pub fn run(cx: &Ctx, args: Args) -> Result<(), KhError> {
         return Err(KhError::Usage("auth login/logout have no --dry-run".into()));
     }
     match args.cmd {
-        Verb::Login { paste } => {
-            let pcx = plugin_cx(cx);
+        Verb::Login => {
             let repo = requested_repo(cx)?;
-            let message = if paste {
-                if cx.stdin_is_tty() {
-                    let _ = write!(std::io::stderr(), "GitHub token: ");
-                    let _ = std::io::stderr().flush();
-                }
-                let mut line = String::new();
-                std::io::stdin().lock().read_line(&mut line)?;
-                let t = line.trim();
-                if t.is_empty() {
-                    return Err(KhError::Usage("no token on stdin".into()));
-                }
-                store_login(&pcx, t, repo, None).map_err(login_error)?
-            } else {
-                let pending = Pending::start().map_err(KhError::Other)?;
-                let _ = writeln!(
-                    std::io::stderr(),
-                    "Open this page to log in (waiting up to 5 minutes):\n{}",
-                    pending.url()
-                );
-                let grant = pending.wait(TIMEOUT).map_err(KhError::Auth)?;
-                store_login(&pcx, &grant.token, repo, grant.repo).map_err(login_error)?
-            };
+            gh_login(cx)?;
+            let message = use_repo(&plugin_cx(cx), repo).map_err(login_error)?;
             let current = Settings::load(&cx.env).repo();
             let mut o = Outcome::new("auth.login").with("message", message);
             if let Some(r) = current {
@@ -120,11 +115,12 @@ pub fn run(cx: &Ctx, args: Args) -> Result<(), KhError> {
         }
         Verb::Logout => {
             token::forget_token(cx.secrets().as_ref()).map_err(KhError::Other)?;
-            let mut o = Outcome::new("auth.logout");
+            let mut note = LOGGED_OUT.to_string();
             if cx.env.token.is_some() {
-                o = o.with("note", "KAIHUMAN_GITHUB_TOKEN is still set");
+                note.push_str(" KAIHUMAN_GITHUB_TOKEN is still set.");
             }
-            cx.out.outcome(&o);
+            cx.out
+                .outcome(&Outcome::new("auth.logout").with("note", note));
             Ok(())
         }
         Verb::Status => {
@@ -134,7 +130,8 @@ pub fn run(cx: &Ctx, args: Args) -> Result<(), KhError> {
                 _ => Settings::load(&cx.env).repo(),
             };
             let mut v = serde_json::json!({
-                "logged_in": source.is_some(), "source": source, "repo": repo, "api": cx.env.api,
+                "logged_in": source.is_some(), "source": source.unwrap_or("none"), "repo": repo,
+                "api": cx.env.api,
             });
             let check = match (&repo, source) {
                 (Some(r), Some(_)) => Some(cx.client(r)?.can_read_repo()),

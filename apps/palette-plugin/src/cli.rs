@@ -1,8 +1,8 @@
-//! `plugin run kaihuman -- ...` commands: `login [--paste] [--repo o/n]`, `logout`,
+//! `plugin run kaihuman -- ...` commands: `login [--repo o/n]`, `logout`,
 //! `native-host install <extension id>`; `kh auth login|logout` and `kh native-host install` run
 //! the same code. Port of the CLI parts of REF `main.rs`.
 
-use palette_core::proto::{PromptStep, StepKind, Stream};
+use palette_core::proto::Stream;
 
 use crate::auth::{login, token};
 use crate::config::is_repo_name;
@@ -11,39 +11,41 @@ use crate::plugin::{Act, CliReq, Cx, Req};
 
 pub const USAGE: &str = "\
 usage: magic palette plugin run kaihuman -- <command>
-       login [--paste] [--repo owner/name]
+       login [--repo owner/name]
        logout
        native-host install <extension id>
 
-`login` opens the console in your browser and takes the token from there; `--paste` asks for one
-instead. `native-host install` lets the browser extension keep the same repository as the
-palette; the id is on chrome://extensions.
+The token comes from the GitHub CLI (a prerequisite, https://cli.github.com): log in with
+`gh auth login` in a terminal (or `kh auth login`, which runs it). `login` checks that the token
+can read the repository and makes it the one in use. `logout` removes the token an older palette
+kept in the keyring; `gh auth logout` logs the GitHub CLI out. `native-host install` lets the
+browser extension keep the same repository as the palette; the id is on chrome://extensions.
 
-With the kh CLI: `kh auth login [--paste] [--repo owner/name]`, `kh auth logout`,
+With the kh CLI: `kh auth login [--repo owner/name]`, `kh auth logout`, `kh auth status`,
 `kh native-host install <extension id>`.";
-
-/// The prompt `login --paste` sends; its answer comes back as an `action` of this name.
-pub const PASTE_ACTION: &str = "cli-login-paste";
 
 #[derive(Debug, PartialEq)]
 pub enum Cmd {
-    Login { repo: Option<String>, paste: bool },
+    Login { repo: Option<String> },
     Logout,
     InstallNativeHost { extension_id: String },
 }
+
+/// What `logout` says: the GitHub CLI stays logged in.
+pub const LOGGED_OUT: &str = "Removed the token an older palette kept in the keyring, if any. \
+                              The GitHub CLI is still logged in: `gh auth logout` logs it out.";
 
 /// `Err` is a usage error.
 pub fn parse(argv: &[String]) -> Result<Cmd, String> {
     let mut args = argv.iter().map(String::as_str);
     let cmd = match args.next() {
         Some("login") => {
-            let (mut repo, mut paste) = (None, false);
+            let mut repo = None;
             while let Some(arg) = args.next() {
                 match arg {
                     "--repo" => {
                         repo = Some(args.next().ok_or("--repo needs owner/name")?.to_string())
                     }
-                    "--paste" => paste = true,
                     other => return Err(format!("unexpected {other:?}\n\n{USAGE}")),
                 }
             }
@@ -52,7 +54,7 @@ pub fn parse(argv: &[String]) -> Result<Cmd, String> {
             {
                 return Err(format!("{repo} is not an owner/name repository"));
             }
-            return Ok(Cmd::Login { repo, paste });
+            return Ok(Cmd::Login { repo });
         }
         Some("logout") => Cmd::Logout,
         Some("native-host") => match (args.next(), args.next()) {
@@ -107,49 +109,15 @@ pub fn run(cx: &Cx, req: &Req, cli: &CliReq) -> Result<(), String> {
     };
     migrate_native_host(cx, req);
     match cmd {
-        Cmd::Login { repo, paste: false } => {
-            let msg = login::login(cx, repo, &|| req.is_cancelled(), &|url| {
-                req.cli_out(
-                    Stream::Err,
-                    &format!("Waiting for the console in your browser… (or open {url})"),
-                )
-            })?;
+        Cmd::Login { repo } => {
+            let msg = login::use_repo(cx, repo)?;
             req.cli_out(Stream::Out, &msg);
             req.done(None);
             Ok(())
         }
-        Cmd::Login { repo, paste: true } => {
-            if !cli.tty {
-                return Err("login --paste needs a terminal to ask for the token; \
-                            without one, run `login` (console) or set KAIHUMAN_GITHUB_TOKEN"
-                    .into());
-            }
-            let mut steps = vec![PromptStep {
-                name: "token".into(),
-                label: "GitHub token (needs contents read/write on the repo)".into(),
-                kind: StepKind::Masked,
-                placeholder: None,
-                value: None,
-                choices: vec![],
-                word: None,
-            }];
-            if repo.is_none() && cx.settings().repo().is_none() {
-                steps.push(PromptStep {
-                    name: "repo".into(),
-                    label: "Repository (owner/name)".into(),
-                    kind: StepKind::Text,
-                    placeholder: Some("owner/name".into()),
-                    value: None,
-                    choices: vec![],
-                    word: None,
-                });
-            }
-            req.prompt("Log in to kaihuman", PASTE_ACTION, repo, steps);
-            Ok(())
-        }
         Cmd::Logout => {
             token::forget_token(cx.secrets.as_ref())?;
-            req.cli_out(Stream::Out, "Logged out.");
+            req.cli_out(Stream::Out, LOGGED_OUT);
             req.done(None);
             Ok(())
         }
@@ -166,29 +134,10 @@ pub fn run(cx: &Cx, req: &Req, cli: &CliReq) -> Result<(), String> {
     }
 }
 
-/// Follow-up `action` named `cli-…` (a prompt sent while answering a `cli` request).
-pub fn action(cx: &Cx, req: &Req, act: &Act) -> Result<(), String> {
-    if act.action != PASTE_ACTION {
-        return Err(format!("kaihuman: unknown action {}", act.action));
-    }
-    let token = act.inputs.get("token").map(|t| t.trim()).unwrap_or("");
-    if token.is_empty() {
-        return Err("no token given".into());
-    }
-    let repo = act.item.clone().filter(|r| !r.is_empty()).or_else(|| {
-        act.inputs
-            .get("repo")
-            .map(|r| r.trim().to_string())
-            .filter(|r| !r.is_empty())
-    });
-    if let Some(repo) = &repo
-        && !is_repo_name(repo)
-    {
-        return Err(format!("{repo} is not an owner/name repository"));
-    }
-    let msg = login::store_login(cx, token, repo, None)?;
-    req.done(Some(msg));
-    Ok(())
+/// Follow-up `action` named `cli-…` (a prompt sent while answering a `cli` request): no command
+/// sends one any more.
+pub fn action(_cx: &Cx, _req: &Req, act: &Act) -> Result<(), String> {
+    Err(format!("kaihuman: unknown action {}", act.action))
 }
 
 #[cfg(test)]
@@ -201,20 +150,14 @@ mod tests {
 
     #[test]
     fn reads_login_with_an_optional_repository() {
+        assert_eq!(args(&["login"]), Ok(Cmd::Login { repo: None }));
         assert_eq!(
-            args(&["login"]),
+            args(&["login", "--repo", "o/r"]),
             Ok(Cmd::Login {
-                repo: None,
-                paste: false
+                repo: Some("o/r".into())
             })
         );
-        assert_eq!(
-            args(&["login", "--paste", "--repo", "o/r"]),
-            Ok(Cmd::Login {
-                repo: Some("o/r".into()),
-                paste: true
-            })
-        );
+        assert!(args(&["login", "--paste"]).is_err());
         assert!(args(&["login", "--repo"]).is_err());
         assert!(args(&["login", "--repo", "../x"]).is_err());
         assert_eq!(args(&["logout"]), Ok(Cmd::Logout));
