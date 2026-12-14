@@ -28,3 +28,12 @@ Turborepo through package scripts. Ported from magic's `crates/palette-kaihuman`
 - `kh auth login|logout` and `kh native-host install <id>` run the same code as the plugin `[cli]`
   (`src/cli.rs`); the native-host manifest points at `current_exe()`, i.e. `kh`.
 - `plugin::serve` is the pattern for testing the plugin loop with in-memory input.
+
+## Storage
+
+- `store::git::GitStore` (default, `doc/palette-plugin-plan.md` section 7): a clone under
+  `Env::clones_dir()`; kh syncs inline, the palette in the background (`Cx::files()`,
+  `Cx::sync_in_background`). Modes read and write repository files only through
+  `repo_files::Files` (clone or API); `cx.gh()` is for API-only calls (search, repos, login).
+- `Env::under` (tests) sets `api_store`; git tests use `tests/it/git_fixture.rs` (local bare
+  repos, never the network).

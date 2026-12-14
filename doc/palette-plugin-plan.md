@@ -3,7 +3,7 @@
 Date: 2026-12-14. Status: step 0 and lanes A-C implemented; `palette-core` pinned to magic rev
 `a72493d58a0aa17f8947c605803acf145dd08526`. Test counts at that rev, magic vs here (before the gh auth
 change): palette-kaihuman 1187 (+1 ignored) unit + 90 it both; kh 2 + 213 both. Auth now uses the gh CLI
-(see doc/progress.md).
+(see doc/progress.md). Storage is now a local git clone (section 7).
 
 Goal: retire the Tauri app `apps/desktop-palette`. The desktop palette becomes
 [magic-palette](https://github.com/boringdevtools/magic) plus a kaihuman CLI (`kh`) and a kaihuman
@@ -309,3 +309,44 @@ Acceptance:
 
 Not in this plan: changes to magic (section 4), merging `apps/cli` into `kh`, removing
 `apps/desktop-palette`.
+
+## 7. Storage: the local git clone (done 2026-12-14)
+
+Decision: `kh` and the plugin work on a git clone of the data repository instead of GitHub's
+contents API. The clone is the cache (no per-file requests, no TTL caches needed for freshness) and
+writes are ordinary commits.
+
+- `store/git.rs` (`GitStore`, kind `git`) implements the `Store` trait, so every `ops::*` use case
+  runs on it unchanged. Files are read from the work tree through `LocalStore` (same `content_sha`
+  versions and path checks); a commit = base check, write, `git add` + `git commit` of exactly
+  those paths with the op's message.
+- Sync modes: `Inline` (kh: fetch + fast-forward before reads once per freshness window, fetch
+  before and push after each write) and `Background` (palette: no network on reads or commits;
+  `Cx` runs `GitStore::sync` on a thread: when the window passed on a query, and after each write).
+- Rejected push: fetch, rebase, push again (4 tries). A rebase conflict on the write's own single
+  commit drops it (`refs/kh/retried`) and `edit_many` re-applies the op on the new content (up to
+  8 applies, jittered backoff); otherwise the local commit stays and the error is `Conflict`
+  (exit 4), also on the next writes until `kh repo sync` succeeds. Offline: the commit stays,
+  `Net` (exit 1). The palette notifies (`Effect::Notify`) when a push after a write fails.
+- Concurrency: `<git dir>/kh.lock` (`File::lock`), reentrant per thread; an edit holds it across
+  its reads and its commit, so local writers never interleave.
+- Hardening as `LocalStore`: `core.hooksPath=/dev/null`, fixed argv, `--` before paths and refs,
+  `GIT_TERMINAL_PROMPT=0`, no askpass. Auth: the user's helpers, then `gh auth git-credential`
+  (and an env helper for `KAIHUMAN_GITHUB_TOKEN`), passed with `-c`; nothing is written to config.
+  A fallback identity (`kh`) only when the clone has no `user.name`/`user.email`.
+- Where: `KH_CLONES_DIR` or `$XDG_DATA_HOME/kaihuman/repos/<owner>/<name>`; `palette.json`
+  `clones` for a clone elsewhere (`kh repo clone --path`). URL `https://github.com/<o>/<n>.git`
+  (`KH_GIT_BASE` for tests and mirrors). Freshness: `KH_FRESH_SECS` > `palette.json`
+  `fresh_secs` > 30 s.
+- Kept: the API store as an explicit fallback (`kh --api`, `KH_STORE=api`; the palette also uses
+  it while its first clone runs). `--dir` stays a plain folder (no pull or push). GitHub code
+  search, repos, work and the login check still use the API.
+- Tests (local bare repos, no network): `apps/palette-plugin/tests/it/git_store.rs` (clone,
+  read after a remote change, window, pushed commit, rejected push, same-line race re-applied,
+  conflict kept, offline then sync, background mode), `palette_git.rs` (background clone, read
+  then background fetch, push failure notification), `apps/kh/tests/it/git.rs` (end to end,
+  exit 4, two processes on one clone and on two clones). The older kh and plugin tests pin the
+  API store (`KH_STORE=api`, `Env::under`).
+- Not done: the palette's TTL caches (bookmarks, prompts, commands, settings) still apply on top
+  of the clone; `scripts/palette-parity.sh` (lane P) runs against the fake API and does not set
+  `KH_STORE=api` (the plugin falls back to the API while its clone of github.com fails).

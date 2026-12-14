@@ -71,6 +71,33 @@ Status of the commands below: see [Verification](#verification) at the end.
    **Check the GitHub login (gh)** in the palette's actions (`Ctrl K`) checks the token; the palette
    cannot run `gh auth login` itself, so its error says to run it in a terminal.
 
+5. **The local clone.** kh and the palette work on a git clone of the repository, not on the
+   GitHub API: the clone is the cache. `kh repo clone` makes it (the palette also clones on its
+   first query, in the background, and answers from the API until the clone is there). git uses
+   your credential helpers, then `gh auth git-credential` (and `KAIHUMAN_GITHUB_TOKEN` when set);
+   nothing is stored.
+
+   ```sh
+   kh repo clone                     # $XDG_DATA_HOME/kaihuman/repos/<owner>/<name>
+   kh repo clone --path ~/code/notes # or use (or make) a clone somewhere else
+   kh repo status                    # branch, ahead/behind, last fetch, changed files (no network)
+   kh repo sync                      # fetch, rebase local commits, push
+   ```
+
+   - **Reads**: `kh` fetches and fast-forwards before reading, at most once per freshness window
+     (30 s; `KH_FRESH_SECS` or `"fresh_secs"` in `palette.json`). The palette never waits on the
+     network: it reads the clone and fetches in the background when the window has passed.
+   - **Writes**: one commit per write, with the same message the API writes used. `kh` fetches,
+     commits and pushes before it returns; the palette commits and pushes in the background.
+   - **Conflicts**: a rejected push fetches and rebases, then pushes again. When the rebase
+     conflicts, kh drops its own commit (kept under `refs/kh/retried`) and applies the change
+     again on the new content. If that keeps failing, the local commit stays, `kh` exits 4 and
+     says how to resolve it (the palette shows a notification); `kh repo sync` retries. Offline, a
+     write is kept as a local commit (exit 1, "not pushed") and the next sync pushes it.
+   - A lock file in the clone's `.git` lets the palette and several `kh` runs share one clone.
+   - `kh --api …` or `KH_STORE=api` (also for the palette) uses the GitHub contents API as before.
+
+
 ## Key bindings
 
 The palette is a daemon; `magic palette toggle` starts it when needed. Bind the same two commands
@@ -155,7 +182,8 @@ the extension afterwards.
 
 ## `kh` in short
 
-`kh` is the agent-first CLI over a kaihuman repository (GitHub, or a local clone with `--dir`).
+`kh` is the agent-first CLI over a kaihuman repository: its git clone (default), the GitHub API
+with `--api`, or a plain folder with `--dir`.
 Reference: [`documentation.md`](documentation.md#kh--agent-cli). It is separate from the
 `kaihuman` TUI (`apps/cli`), which stays.
 

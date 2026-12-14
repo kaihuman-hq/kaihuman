@@ -1,5 +1,13 @@
 # Progress
 
+## 2026-12-14 — `kh` and the palette work on a local git clone
+
+- New store `GitStore` (`apps/palette-plugin/src/store/git.rs`), the default for `kh` and the palette plugin: reads fetch + fast-forward at most once per freshness window (30 s, `KH_FRESH_SECS` / `palette.json` `fresh_secs`); every write is one commit with the op's message, pushed at once by `kh`, in the background by the palette. Rejected push: rebase and retry; a conflicting rebase re-applies the op on the new content; a conflict that stays keeps the local commit and exits 4. Offline writes are kept and pushed by `kh repo sync`. A lock file shares the clone between the palette and `kh`; git runs with hooks off and gh as credential helper.
+- `kh repo clone [--path]`, `kh repo status`, `kh repo sync`; `kh status` shows backend `git` and the clone's state; `--api` / `KH_STORE=api` keeps the GitHub API store.
+- Palette: modes read through `Cx::files()` (clone, or the API until the first background clone is done); a failed background push is a notification. Plugin 0.3.0 (`github.com` added to `net`).
+- Fix: `LocalStore --commit` skipped modified tracked files (porcelain's leading space was trimmed); regression test.
+- Tests: local bare repositories, no network (store, palette, `kh` end to end incl. two processes at once). Plan section 7, guide, `documentation.md`, features updated.
+
 ## 2026-12-14 — Landing home: link to kh CLI docs
 
 - `landing-page-nextgen` home page: a `kh` CLI call-out in the docs section and a `kh CLI` footer link, both to `/docs/kh-cli/`.
