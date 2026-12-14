@@ -1,5 +1,6 @@
-//! Runs the real `kh` binary in a temp home against the fake GitHub (`Kh::new`) or a temp
-//! local folder (`kh.local()`). Never touches the real keyring (`KH_TEST_SECRETS`) or the real
+//! Runs the real `kh` binary in a temp home against the fake GitHub through the API store
+//! (`Kh::new`, `KH_STORE=api`), a clone of a local bare repository (`Kh::git`, the default
+//! store) or a temp local folder (`kh.local()`). Never touches the real keyring (`KH_TEST_SECRETS`) or the real
 //! gh (`KH_GH_BIN`, a missing file unless a test sets a fake).
 
 #![allow(dead_code)]
@@ -9,6 +10,7 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
 use crate::fake_github::FakeGithub;
+use crate::git_fixture::Remote;
 
 pub const REPO: &str = "me/notes";
 pub const TOKEN: &str = "tok";
@@ -22,6 +24,8 @@ pub struct Kh {
     /// `KAIHUMAN_GITHUB_TOKEN` (None: only the secrets file).
     pub token: Option<String>,
     pub cwd: Option<PathBuf>,
+    /// `Kh::git`: the bare remote; runs use the clone store (no `KH_STORE=api`).
+    pub remote: Option<Remote>,
 }
 
 #[derive(Debug)]
@@ -46,9 +50,10 @@ impl Run {
         l.into_iter().next().unwrap()
     }
 
-    /// The `{"error":{…}}` object on stderr.
+    /// The `{"error":{…}}` object: stderr's last line (warnings may come before it).
     pub fn error(&self) -> serde_json::Value {
-        serde_json::from_str(self.stderr.trim()).unwrap_or_else(|e| panic!("{e}: {self:?}"))
+        let last = self.stderr.trim().lines().last().unwrap_or_default();
+        serde_json::from_str(last).unwrap_or_else(|e| panic!("{e}: {self:?}"))
     }
 
     pub fn ok(self) -> Self {
@@ -67,9 +72,30 @@ impl Kh {
             unset: vec![],
             token: Some(TOKEN.into()),
             cwd: None,
+            remote: None,
         };
         kh.write_settings(&format!(r#"{{"repo":"{REPO}","repos":["{REPO}"]}}"#));
         kh
+    }
+
+    /// The git-clone store: `REPO` is a local bare repository seeded with `files`, cloned on
+    /// first use into `$XDG_DATA_HOME/kaihuman/repos`; no freshness window, no git config.
+    pub fn git(files: &[(&str, &str)]) -> Self {
+        let mut kh = Self::new();
+        let remote = Remote::new(kh.home.path(), REPO, files);
+        kh.set("KH_GIT_BASE", remote.base.to_str().unwrap())
+            .set("KH_FRESH_SECS", "0");
+        kh.remote = Some(remote);
+        kh
+    }
+
+    pub fn remote(&self) -> &Remote {
+        self.remote.as_ref().expect("Kh::git")
+    }
+
+    /// The clone `kh` makes for `REPO`.
+    pub fn clone_dir(&self) -> PathBuf {
+        self.home.path().join("data/kaihuman/repos").join(REPO)
     }
 
     /// No palette.json repository.
@@ -116,7 +142,16 @@ impl Kh {
         self.run_stdin(args, None)
     }
 
+    /// [`run`](Self::run) with extra env for this run only.
+    pub fn run_with(&self, extra: &[(&str, &str)], args: &[&str]) -> Run {
+        self.run_in(extra, args, None)
+    }
+
     pub fn run_stdin(&self, args: &[&str], stdin: Option<&str>) -> Run {
+        self.run_in(&[], args, stdin)
+    }
+
+    fn run_in(&self, extra: &[(&str, &str)], args: &[&str], stdin: Option<&str>) -> Run {
         let h = self.home.path();
         let mut c = Command::new(env!("CARGO_BIN_EXE_kh"));
         c.args(args)
@@ -128,17 +163,26 @@ impl Kh {
             .env("XDG_CACHE_HOME", h.join("cache"))
             .env("XDG_STATE_HOME", h.join("state"))
             .env("KAIHUMAN_GITHUB_API", self.gh.api())
-            .env("KH_TEST_SECRETS", self.secrets_file())
+            .env("KH_TEST_SECRETS", h.join("secrets.json"))
             // Never the real gh: tests that want one set a fake (`fake_gh::FakeGh`).
-            .env("KH_GH_BIN", self.home.path().join("no-gh"))
+            .env("KH_GH_BIN", h.join("no-gh"))
+            // the user's git config never leaks in (identity falls back to kh's)
+            .env("GIT_CONFIG_GLOBAL", "/dev/null")
+            .env("GIT_CONFIG_NOSYSTEM", "1")
             .current_dir(self.cwd.as_deref().unwrap_or(h))
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .stderr(Stdio::piped());
+        if self.remote.is_none() {
+            c.env("KH_STORE", "api");
+        }
         if let Some(t) = &self.token {
             c.env("KAIHUMAN_GITHUB_TOKEN", t);
         }
         for (k, v) in &self.env {
+            c.env(k, v);
+        }
+        for (k, v) in extra {
             c.env(k, v);
         }
         for k in &self.unset {

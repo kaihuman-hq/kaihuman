@@ -26,7 +26,7 @@ pub const DEFAULT_FRESH: Duration = Duration::from_secs(30);
 /// Push attempts after a rejection (each one fetches and rebases first).
 const PUSH_TRIES: usize = 4;
 /// Times an op is applied when its commit cannot be rebased (first try + re-applies).
-const APPLY_TRIES: usize = 3;
+const APPLY_TRIES: usize = 8;
 /// Where a dropped commit stays reachable after a re-apply.
 pub const RETRIED_REF: &str = "refs/kh/retried";
 
@@ -65,6 +65,38 @@ impl Default for GitOpts {
 pub fn remote_url(base: Option<&str>, repo: &str) -> String {
     let base = base.unwrap_or("https://github.com").trim_end_matches('/');
     format!("{base}/{repo}.git")
+}
+
+impl GitOpts {
+    /// From the environment and palette.json.
+    pub fn from_env(
+        env: &crate::config::Env,
+        settings: &crate::config::Settings,
+        mode: SyncMode,
+    ) -> Self {
+        GitOpts {
+            fresh: settings.fresh(env),
+            mode,
+            gh_bin: env.gh_bin.clone(),
+            env_token: env.token.is_some(),
+        }
+    }
+}
+
+/// `repo`'s clone ([`Settings::clone_dir`](crate::config::Settings::clone_dir)), cloned first
+/// when missing.
+pub fn for_repo(
+    env: &crate::config::Env,
+    settings: &crate::config::Settings,
+    repo: &str,
+    mode: SyncMode,
+) -> Result<GitStore, KhError> {
+    let dir = settings.clone_dir(env, repo);
+    let opts = GitOpts::from_env(env, settings, mode);
+    if dir.join(".git").exists() {
+        return GitStore::open(&dir, opts);
+    }
+    GitStore::clone_into(&remote_url(env.git_base.as_deref(), repo), &dir, opts)
 }
 
 /// What [`GitStore::sync`] did.
@@ -110,6 +142,25 @@ pub struct GitStore {
     may_reapply: AtomicBool,
     /// Test seam: runs before each push (another writer racing in).
     before_push: Mutex<Option<BeforePush>>,
+    /// The thread holding the clone lock through this value (the lock is reentrant per
+    /// thread: an edit holds it across its reads and its commit).
+    owner: Mutex<Option<std::thread::ThreadId>>,
+}
+
+/// The clone lock while held; `None` file = taken further up this thread.
+struct Held<'a> {
+    s: &'a GitStore,
+    file: Option<std::fs::File>,
+}
+
+impl Drop for Held<'_> {
+    fn drop(&mut self) {
+        if self.file.take().is_some()
+            && let Ok(mut o) = self.s.owner.lock()
+        {
+            *o = None;
+        }
+    }
 }
 
 type BeforePush = Box<dyn FnMut() + Send>;
@@ -265,6 +316,7 @@ impl GitStore {
             stuck: Mutex::new(None),
             may_reapply: AtomicBool::new(false),
             before_push: Mutex::new(None),
+            owner: Mutex::new(None),
         })
     }
 
@@ -307,9 +359,24 @@ impl GitStore {
         format!("refs/remotes/origin/{}", self.branch)
     }
 
-    /// Holds the clone's lock until dropped (blocks while another process has it).
-    fn lock(&self) -> Result<std::fs::File, KhError> {
-        lock_file(&self.git_dir.join("kh.lock"))
+    /// Holds the clone's lock until dropped (blocks while another process or thread has it;
+    /// free when this thread already holds it).
+    fn lock(&self) -> Result<Held<'_>, KhError> {
+        let me = std::thread::current().id();
+        if self.owner.lock().is_ok_and(|o| *o == Some(me)) {
+            return Ok(Held {
+                s: self,
+                file: None,
+            });
+        }
+        let file = lock_file(&self.git_dir.join("kh.lock"))?;
+        if let Ok(mut o) = self.owner.lock() {
+            *o = Some(me);
+        }
+        Ok(Held {
+            s: self,
+            file: Some(file),
+        })
     }
 
     fn stamp_file(&self) -> PathBuf {
@@ -473,7 +540,7 @@ impl GitStore {
             return;
         }
         let Ok(_l) = self.lock() else { return };
-        if !self.is_stale() {
+        if !self.is_stale() && self.opts.fresh > Duration::ZERO {
             return; // another process just did it
         }
         if let Err(e) = self.sync_locked() {
@@ -597,6 +664,13 @@ impl GitStore {
     }
 }
 
+/// 20-80 ms times the attempt, jittered so racing writers spread out.
+fn backoff(attempt: usize) -> Duration {
+    let mut b = [0u8; 1];
+    let _ = getrandom::fill(&mut b);
+    Duration::from_millis((20 + u64::from(b[0]) * 60 / 255) * attempt as u64)
+}
+
 /// Opens (creating) `path` and takes its exclusive lock; released when the file is dropped.
 fn lock_file(path: &Path) -> Result<std::fs::File, KhError> {
     let f = std::fs::OpenOptions::new()
@@ -642,6 +716,8 @@ impl Store for GitStore {
         message: &str,
         f: EditManyFn<'_>,
     ) -> Result<Commit, KhError> {
+        // reads and commit under one lock: no other local writer slips in between
+        let _l = self.lock()?;
         if let Ok(mut s) = self.stuck.lock() {
             *s = None;
         }
@@ -664,7 +740,12 @@ impl Store for GitStore {
                 self.s.read(path)
             }
             fn commit(&self, changes: &[Change], message: &str) -> Result<Commit, KhError> {
-                let left = self.left.load(Ordering::SeqCst).saturating_sub(1);
+                let before = self.left.load(Ordering::SeqCst);
+                if before < APPLY_TRIES {
+                    // another writer won the race: let it finish before reading again
+                    std::thread::sleep(backoff(APPLY_TRIES - before));
+                }
+                let left = before.saturating_sub(1);
                 self.left.store(left, Ordering::SeqCst);
                 self.s.may_reapply.store(left > 0, Ordering::SeqCst);
                 self.s.commit(changes, message)

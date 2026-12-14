@@ -28,6 +28,15 @@ pub struct Env {
     /// The GitHub CLI asked for the token: `KH_GH_BIN` (tests) or `gh` on the `PATH`. None: gh
     /// is not asked (test environments from [`Env::under`]).
     pub gh_bin: Option<String>,
+    /// `KH_GIT_BASE`: clone URLs are `<base>/<owner>/<name>.git` (tests, mirrors); none:
+    /// `https://github.com`.
+    pub git_base: Option<String>,
+    /// `KH_CLONES_DIR`: where clones go (default `$XDG_DATA_HOME/kaihuman/repos`).
+    pub clones_dir: Option<PathBuf>,
+    /// `KH_FRESH_SECS`: the freshness window (wins over palette.json `fresh_secs`).
+    pub fresh_secs: Option<u64>,
+    /// `KH_STORE=api`: GitHub's contents API instead of a clone.
+    pub api_store: bool,
 }
 
 fn base(home: &Path, value: Option<std::ffi::OsString>, fallback: &str) -> PathBuf {
@@ -66,6 +75,12 @@ impl Env {
                     .filter(|b| !b.is_empty())
                     .unwrap_or_else(|| "gh".into()),
             ),
+            git_base: var("KH_GIT_BASE").filter(|v| !v.is_empty()),
+            clones_dir: var("KH_CLONES_DIR")
+                .map(PathBuf::from)
+                .filter(|p| p.is_absolute()),
+            fresh_secs: var("KH_FRESH_SECS").and_then(|v| v.trim().parse().ok()),
+            api_store: var("KH_STORE").as_deref() == Some("api"),
             home,
         }
     }
@@ -81,6 +96,10 @@ impl Env {
             api: api.trim_end_matches('/').to_string(),
             token: None,
             gh_bin: None,
+            git_base: None,
+            clones_dir: None,
+            fresh_secs: None,
+            api_store: false,
         }
     }
 
@@ -141,6 +160,12 @@ impl Env {
     pub fn dumps_dir(&self) -> PathBuf {
         self.data_dir().join("dumps")
     }
+    /// Default home of the clones: `KH_CLONES_DIR` or `$XDG_DATA_HOME/kaihuman/repos`.
+    pub fn clones_dir(&self) -> PathBuf {
+        self.clones_dir
+            .clone()
+            .unwrap_or_else(|| self.data_dir().join("repos"))
+    }
 }
 
 /// Renames `old` to `new` when `old` exists and `new` does not; never merges or overwrites.
@@ -164,6 +189,12 @@ pub struct Settings {
     /// When the repository in use last changed (ms): extension and palette agree on the newer.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub repo_changed_at: Option<u64>,
+    /// Clones kept somewhere else than [`Env::clones_dir`] (`kh repo clone --path`).
+    #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    pub clones: std::collections::BTreeMap<String, PathBuf>,
+    /// Freshness window in seconds (reads within it do not fetch).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub fresh_secs: Option<u64>,
 }
 
 impl Settings {
@@ -188,6 +219,22 @@ impl Settings {
             self.repo_changed_at = Some(changed_at);
         }
         self.repo = Some(repo.to_string());
+    }
+
+    /// Where `repo`'s clone lives: palette.json's `clones`, else `<clones dir>/<owner>/<name>`.
+    pub fn clone_dir(&self, env: &Env, repo: &str) -> PathBuf {
+        self.clones
+            .get(repo)
+            .cloned()
+            .unwrap_or_else(|| env.clones_dir().join(repo))
+    }
+
+    /// The freshness window: `KH_FRESH_SECS`, palette.json, else the default.
+    pub fn fresh(&self, env: &Env) -> std::time::Duration {
+        env.fresh_secs
+            .or(self.fresh_secs)
+            .map(std::time::Duration::from_secs)
+            .unwrap_or(crate::store::git::DEFAULT_FRESH)
     }
 
     /// Everything the switcher lists, current one first if not already known.
@@ -258,6 +305,7 @@ mod tests {
             repo: Some("o/r".into()),
             repos: vec!["o/r".into()],
             repo_changed_at: Some(7),
+            ..Settings::default()
         };
         s.save(&env).unwrap();
         assert!(t.path().join("config/kaihuman/palette.json").is_file());

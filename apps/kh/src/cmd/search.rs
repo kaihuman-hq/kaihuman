@@ -31,7 +31,7 @@ pub struct Args {
 pub fn run(cx: &Ctx, args: Args) -> Result<(), KhError> {
     let query = args.query.join(" ");
     let hits = if args.remote {
-        let Backend::Github { repo, .. } = cx.backend()? else {
+        let (Backend::Github { repo, .. } | Backend::Git { repo, .. }) = cx.backend()? else {
             return Err(KhError::Usage("--remote needs a GitHub repository".into()));
         };
         search::remote(&cx.client(&repo)?, &query, args.limit)?

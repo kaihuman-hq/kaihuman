@@ -192,6 +192,8 @@ fn read_base(cx: &Ctx, base: &str) -> Result<Option<BTreeMap<String, String>>, K
             }
             read_git_base(&dir, base)
         }
+        // the clone holds the history: revisions are read locally
+        Backend::Git { dir, .. } => read_git_base(&dir, base),
         Backend::Github { repo, .. } => {
             let client = cx.client(&repo)?;
             let prefix = format!("{BUSINESS_ROOT}/");
@@ -317,7 +319,7 @@ fn enable(cx: &Ctx, from: &str) -> Result<(), KhError> {
         .map_err(|e| KhError::Usage(format!("{from}: {e}")))?;
     let profile = ops::profile_from_text(&text)?;
     // invoices and client data: never in a public repository
-    if let Backend::Github { repo, .. } = cx.backend()? {
+    if let Backend::Github { repo, .. } | Backend::Git { repo, .. } = cx.backend()? {
         let body = match cx.client(&repo)?.get(&format!("/repos/{repo}"), None) {
             Ok(palette_kaihuman::gh::client::Got::Found { body, .. }) => body,
             Ok(_) => return Err(KhError::NotFound(format!("{repo} does not exist"))),
