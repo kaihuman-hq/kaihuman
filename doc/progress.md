@@ -1,5 +1,9 @@
 # Progress
 
+## 2026-12-14 — Mobile: badge counts only due todos
+
+- The app icon badge now counts open todos due today or overdue (local date in the snapshot's time zone), not every open todo. Undated and future items stay out.
+
 ## 2026-12-12 — Mobile: open-todo count as app icon badge
 
 - The iOS app icon badge shows the number of open todos (backlog + in progress, the widget snapshot's counts). It updates with every replan (todo changes, background sync) and clears at 0 or when notifications are turned off. Needs notification permission; the prompt now requests the badge explicitly.
