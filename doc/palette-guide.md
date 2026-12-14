@@ -45,8 +45,13 @@ Status of the commands below: see [Verification](#verification) at the end.
    magic palette plugin list                  # kaihuman  kaihuman  <version>  enabled  ok
    ```
 
-   Add `-y` before the subcommand's arguments to skip the `[y/N]` question. Update with
+   Add `-y` (before or after the name) to skip the `[y/N]` question. Update with
    `magic palette plugin update kaihuman`.
+
+   `palette-index.toml` is on the default branch only once the palette work is merged; before
+   that, `marketplace add` answers `no palette-index.toml in the marketplace`. Do not use
+   `--ref <branch>` as a workaround: magic (at `a72493d`) writes `ref = …` into `palette.toml`,
+   which magic-palette then rejects, so it starts with defaults and loads no plugin.
 
    magic also ships its own bundled `kaihuman` plugin. Both use the same prefixes, so enable
    only one. `plugin install kaihuman` takes the configured marketplaces first, so ours wins.
@@ -142,9 +147,11 @@ The extension and the palette share the chosen repository through the native mes
 kh native-host install <extension id>
 ```
 
-It writes the host manifest for Chrome, Chromium, Brave, Edge and Vivaldi, pointing at the `kh`
-binary. An existing manifest from `kaihuman-palette native-host install` is rewritten to the new
-path and keeps its `allowed_origins`. Reload the extension afterwards.
+It writes the host manifest for every Chrome, Chromium, Brave, Edge and Vivaldi config directory
+it finds, pointing at the `kh` binary and allowing only the id you give. A manifest that
+`kaihuman-palette native-host install` wrote is overwritten, so pass the extension's current id.
+Manifests under the older name `com.lifosy.palette` are moved and keep their extensions. Reload
+the extension afterwards.
 
 ## `kh` in short
 
@@ -154,11 +161,24 @@ Reference: [`documentation.md`](documentation.md#kh--agent-cli). It is separate 
 
 ## Verification
 
-The code (`apps/kh`, `apps/palette-plugin`, `plugins/kaihuman`) was not yet on the branch when
-this guide was written, so these were checked against magic's documentation and its `kh` build
-only:
+Run on 2026-12-14 in a Linux container against this branch: `magic` and `magic-palette` built from
+magic `a72493d`, `kh` from this repository, a throwaway `HOME` and `XDG_*`, the fake GitHub API of
+the tests and a fake `gh`. The automated part is `scripts/palette-parity.sh` (results in
+[`palette-parity-report.md`](palette-parity-report.md)).
 
-- Run: `kh --help`, `kh help --agent`, `kh auth --help` (magic build of `kh`).
-- Not run: `magic` / `magic-palette` install, `marketplace add`, `plugin install|enable|list|update`,
-  `kh palette serve`, `kh native-host install`, the compositor bindings, `magic palette open
-  kaihuman.braindump`, `kh auth login`, `kh repo use`.
+- Run, as written: `cargo install --locked --path apps/kh` (then `kh --help` lists `palette` and
+  `native-host`), `kh help --agent`, `kh auth login` and `kh --repo owner/name auth login` (runs
+  `gh auth login` when gh has no token), `kh auth status`, `kh auth logout`, `kh repo use`,
+  `kh native-host install <id>`, `kh palette serve` (stdio), `magic palette plugin
+  install|enable|list|update kaihuman` with and without `-y`, `magic palette plugin run kaihuman --
+  login|native-host`, `magic palette theme list`, the "install kh" row without `kh` on `PATH`.
+- Run with a local marketplace (`MAGIC_TEACH_ALLOW_FILE=1`, a `file://` copy of this checkout):
+  `marketplace add`, then every mode through `magic palette query --plugins=all`.
+- Run against GitHub: `magic palette marketplace add kaihuman-hq/kaihuman` fails until the work is
+  merged (`no palette-index.toml`); with `--ref` on the branch it installs (ours wins over magic's
+  bundled plugin), but see the `--ref` warning above.
+- Checked only that it is reachable: `https://magic.boringdevtools.com/install.sh` (HTTP 200);
+  `cargo install … magic-palette` is the same crate built here from source.
+- Not run (needs a desktop session, manual): the compositor bindings, `magic palette toggle` and
+  `magic palette open kaihuman.braindump` (the daemon did not start on Xvfb in the container),
+  `magic doctor` on a real desktop, a real Secret Service, Chrome native messaging.

@@ -212,7 +212,8 @@ proto A2 'repo:o/r' '{"type":"action","id":1,"action":"switch-repo","item":null,
 proto A3 'Synced with GitHub' '{"type":"action","id":1,"action":"sync-now","item":null,"inputs":{}}'
 proto A4 'app\.kaihuman\.com' '{"type":"action","id":1,"action":"open-console","item":null,"inputs":{}}'
 proto A5 'Logged in \(token from env\)' '{"type":"action","id":1,"action":"login","item":null,"inputs":{}}'
-cmd A7 'env|o/r' "$KH_BIN" --json auth status
+q A6 'Set the DeepL API key' t hello
+cmd A7 '"repo_access":true' "$KH_BIN" --json auth status
 mkdir -p "$XDG_CONFIG_HOME/chromium"
 cmd A8 'com\.kaihuman\.palette' "$magic" palette plugin run kaihuman -- native-host install abcdefghijklmnopabcdefghijklmnop
 # Braindump window
@@ -220,7 +221,7 @@ proto B1 'open_view|braindump' '{"type":"action","id":1,"action":"new","item":"b
 proto B2 'Parity dump' '{"type":"event","name":"tick"}' '{"type":"query","id":1,"mode":"braindumps","text":"","submit":false,"main":false}'
 proto B7 '"status":"synced [0-9]{2}:[0-9]{2}"' '{"type":"event","name":"tick"}'
 # Auth, storage, integration
-cmd X3 '"source":"env"|env' "$KH_BIN" --json auth status
+cmd X3 '"source":"env"' "$KH_BIN" --json auth status
 cmd X6 'kaihuman/braindumps' find "$XDG_DATA_HOME/kaihuman" "$XDG_CACHE_HOME/kaihuman" -maxdepth 1
 cmd X5 '"repo":"o/r"|o/r' cat "$XDG_CONFIG_HOME/kaihuman/palette.json"
 mkdir -p "$XDG_CONFIG_HOME/google-chrome"

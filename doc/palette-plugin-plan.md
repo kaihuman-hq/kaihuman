@@ -225,7 +225,7 @@ braindump editor state).
 | DeepL key                     | none if X4 holds; else "Set the DeepL API key…" once                                           |
 | recents, translate history    | not migrated (new files under `…/magic/palette/`); state this in the docs                      |
 | key bindings                  | `kaihuman-palette-toggle` → `magic palette toggle`; `… braindump` → `magic palette open kaihuman.braindump`; window rule on title `kaihuman-braindump` stays |
-| native host manifest          | `kh native-host install <ext-id>` rewrites `com.kaihuman.palette` to the `kh` path (the port already migrates an existing manifest and keeps its `allowed_origins`) |
+| native host manifest          | `kh native-host install <ext-id>` rewrites `com.kaihuman.palette` to the `kh` path with that id (old `com.lifosy.palette` manifests are moved and keep their `allowed_origins`; an existing `com.kaihuman.palette` is overwritten) |
 | old binaries                  | stop the daemon (`kaihuman-palette quit`), remove both binaries by hand; documented, not automated |
 | engines/tools                 | none: `.kh/command-palette.settings.json` is read by the plugin                                |
 
@@ -250,7 +250,10 @@ stays (browser extension).
    `palette_kaihuman::{formats, gh::client, plugin::MODE_IDS, secrets_for}` for its fake GitHub
    data: it needs a generic demo plugin instead, or loses the kaihuman rows.
 4. Keep the `kaihuman.usage` → `usage` id mapping and the DeepL keyring fallback (X4) for a while.
-5. Nice to have: an `exec` form for a binary on `PATH` (or a checked release download), so compiled
+5. **`marketplace add --ref <branch>` breaks the palette** (found in the parity run): magic writes
+   `ref = …` into `palette.toml`'s marketplace entry, magic-palette rejects the unknown field,
+   starts with defaults and loads no plugin. Fix the parser or the writer.
+6. Nice to have: an `exec` form for a binary on `PATH` (or a checked release download), so compiled
    plugins need no `sh` launcher; a stable tag for protocol v1 instead of a `rev`.
 
 Until 3 lands, magic's bundled plugin and ours coexist; users enable one.
