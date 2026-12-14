@@ -28,6 +28,8 @@ jobs:
     outputs:
       full: ${{ steps.diff.outputs.full }}
       cli: ${{ steps.diff.outputs.cli }}
+      kh: ${{ steps.diff.outputs.kh }}
+      kh-root: ${{ steps.diff.outputs.kh-root }}
       einvoice: ${{ steps.diff.outputs.einvoice }}
       console: ${{ steps.diff.outputs.console }}
     steps:
@@ -48,6 +50,12 @@ jobs:
           {
             echo "full=$full"
             echo "cli=$([ "$full" = true ] && echo true || has '^apps/cli/')"
+            # The root Cargo workspace: `kh`, its palette plugin crate, the plugin files and index,
+            # its installer (tested by kh's test script) and release-plz.toml.
+            echo "kh=$([ "$full" = true ] && echo true || has '^(apps/(kh|palette-plugin)/|plugins/|palette-index\.toml$|Cargo\.(toml|lock)$|rust-toolchain\.toml$|release-plz\.toml$|apps/landing-page-nextgen/public/kh-install\.sh$)')"
+            # Files the kh tasks read that belong to no turbo package (or to another one), so
+            # `--affected` misses them.
+            echo "kh-root=$([ "$full" = true ] && echo false || has '^(plugins/|palette-index\.toml$|Cargo\.(toml|lock)$|rust-toolchain\.toml$|release-plz\.toml$|apps/landing-page-nextgen/public/kh-install\.sh$)')"
             echo "einvoice=$([ "$full" = true ] && echo true || has '^packages/formats/')"
             # What the console deploy bundles (deploy-magic-life-os.yaml), without the lockfile.
             echo "console=$(has '^(apps/console/|packages/(config|core|formats|ui)/)')"
@@ -85,6 +93,15 @@ jobs:
         with:
           workspaces: apps/cli
 
+      # `kh` and the palette plugin (root workspace, toolchain from rust-toolchain.toml, one
+      # target dir at the root). They need no system libraries: the keyring crate uses a pure
+      # Rust crypto backend and ureq brings its own TLS.
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        if: needs.changes.outputs.kh == 'true'
+        with:
+          workspaces: .
+          key: kh
+
       # Deploy-safety rules for the workflows themselves (pinned actions, no global npm, token only
       # in an environment). Needs no install, so it runs before the dependencies.
       - name: Lint workflows
@@ -101,6 +118,12 @@ jobs:
 
       - name: Test
         run: pnpm turbo run test $AFFECTED
+
+      # The plugin files, the index and the lockfile are checked by tests of the `kh` crates, but
+      # no turbo package owns them.
+      - name: Lint and test kh and the palette plugin
+        if: needs.changes.outputs.kh-root == 'true'
+        run: pnpm turbo run lint test --filter=@kaihuman/kh... --filter=@kaihuman/palette-plugin
 
   # The console deploy cannot push to main, so a pull request that changes the console bumps its
   # version itself (`pnpm --filter @kaihuman/app-console version:bump`).

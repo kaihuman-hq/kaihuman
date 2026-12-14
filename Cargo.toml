@@ -1,0 +1,25 @@
+# Rust workspace for the kaihuman CLI (`kh`) and its magic-palette plugin.
+# apps/cli and the Tauri app keep their own lockfiles and toolchain pins, so they stay outside.
+[workspace]
+resolver = "3"
+members = ["apps/kh", "apps/palette-plugin"]
+exclude = ["apps/cli", "apps/desktop-palette/src-tauri"]
+
+[workspace.dependencies]
+# Protocol v1 contract; bump the rev on purpose (doc/palette-plugin-plan.md).
+palette-core = { git = "https://github.com/boringdevtools/magic", rev = "a72493d58a0aa17f8947c605803acf145dd08526" }
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false
+
+[profile.release]
+lto = "thin"

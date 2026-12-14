@@ -1,0 +1,76 @@
+name: release-plz
+
+# The kh CLI's releases (release-plz.toml; the same setup as boringdevtools/magic). Push to main:
+# `release` tags `kh-v<version>` and creates the GitHub release when apps/kh/Cargo.toml has an
+# untagged version (right after a release PR merges), then `binaries` builds and attaches the
+# archives (kh-release.yml); `release-pr` opens or updates the release PR from conventional
+# commits. Tags made with GITHUB_TOKEN start no workflow, hence the workflow_call. Optional secret
+# RELEASE_PLZ_TOKEN (a PAT or GitHub App token with contents + pull-requests write) lets CI run on
+# the release PR; without it the PR is opened with GITHUB_TOKEN and its checks do not start.
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    if: github.repository_owner == 'kaihuman-hq'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Rust toolchain
+        run: rustup toolchain install # the one rust-toolchain.toml pins
+      - id: rp
+        uses: release-plz/action@9e6a522cd311cdbedafbbb111a9aa82d2f97f90b # v0.5
+        with:
+          command: release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - id: tag
+        if: steps.rp.outputs.releases_created == 'true'
+        env:
+          RELEASES: ${{ steps.rp.outputs.releases }}
+        run: echo "tag=$(jq -r '[.[] | select(.tag | startswith("kh-v"))][0].tag // empty' <<<"$RELEASES")" >> "$GITHUB_OUTPUT"
+
+  binaries:
+    needs: release
+    if: needs.release.outputs.tag != ''
+    permissions:
+      contents: write
+    uses: ./.github/workflows/kh-release.yml
+    with:
+      tag: ${{ needs.release.outputs.tag }}
+
+  release-pr:
+    needs: release
+    if: github.repository_owner == 'kaihuman-hq'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      pull-requests: write
+    concurrency:
+      group: release-plz-pr
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Rust toolchain
+        run: rustup toolchain install # the one rust-toolchain.toml pins
+      - uses: release-plz/action@9e6a522cd311cdbedafbbb111a9aa82d2f97f90b # v0.5
+        with:
+          command: release-pr
+        env:
+          GITHUB_TOKEN: ${{ secrets.RELEASE_PLZ_TOKEN || secrets.GITHUB_TOKEN }}
