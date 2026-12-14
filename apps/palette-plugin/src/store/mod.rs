@@ -1,5 +1,6 @@
 //! Where kaihuman files live (kh plan section 3). Frozen after T0: the trait, the types and the
-//! module list. Backends: GitHub ([`gh`]), a local work tree ([`local`]), memory ([`mem`], tests).
+//! module list. Backends: a git clone that pulls and pushes ([`git`], the default), GitHub's contents API
+//! ([`gh`], `--api`), a plain local work tree ([`local`]), memory ([`mem`], tests).
 //!
 //! Every write names what it was based on ([`Base`]); a backend refuses a stale base with
 //! [`KhError::Conflict`]. [`Store::edit`] / [`Store::edit_many`] re-read and re-apply once on a
@@ -8,6 +9,7 @@
 
 pub mod cache; // C1: content-addressed blob cache
 pub mod gh;
+pub mod git;
 pub mod local;
 pub mod mem;
 
@@ -122,39 +124,51 @@ pub trait Store: Send + Sync {
         message: &str,
         f: EditManyFn<'_>,
     ) -> Result<Commit, KhError> {
-        let mut last = None;
-        for _ in 0..2 {
-            let files = paths
-                .iter()
-                .map(|p| self.read(p))
-                .collect::<Result<Vec<_>, _>>()?;
-            let mut changes = Vec::new();
-            for (path, bytes) in f(&files)? {
-                let read = paths.iter().position(|p| *p == path).map(|i| &files[i]);
-                let base = match (read, &bytes) {
-                    (Some(Some(file)), _) => Base::Sha(file.sha.clone()),
-                    (Some(None), _) | (None, Some(_)) => Base::Absent,
-                    (None, None) => Base::Any,
-                };
-                let same = matches!((read, &bytes), (Some(Some(file)), Some(b)) if file.bytes == *b)
-                    || matches!((read, &bytes), (Some(None), None));
-                if !same {
-                    changes.push(Change { path, bytes, base });
-                }
-            }
-            if changes.is_empty() {
-                return Ok(Commit::default());
-            }
-            match self.commit(&changes, message) {
-                Err(KhError::Conflict(m)) => last = Some(m),
-                other => return other,
+        edit_many_with(self, paths, message, f, 2)
+    }
+}
+
+/// [`Store::edit_many`]'s loop with `attempts` tries (a backend that overrides `edit_many` can
+/// still use it).
+pub fn edit_many_with<S: Store + ?Sized>(
+    store: &S,
+    paths: &[&str],
+    message: &str,
+    f: EditManyFn<'_>,
+    attempts: usize,
+) -> Result<Commit, KhError> {
+    let mut last = None;
+    for _ in 0..attempts.max(1) {
+        let files = paths
+            .iter()
+            .map(|p| store.read(p))
+            .collect::<Result<Vec<_>, _>>()?;
+        let mut changes = Vec::new();
+        for (path, bytes) in f(&files)? {
+            let read = paths.iter().position(|p| *p == path).map(|i| &files[i]);
+            let base = match (read, &bytes) {
+                (Some(Some(file)), _) => Base::Sha(file.sha.clone()),
+                (Some(None), _) | (None, Some(_)) => Base::Absent,
+                (None, None) => Base::Any,
+            };
+            let same = matches!((read, &bytes), (Some(Some(file)), Some(b)) if file.bytes == *b)
+                || matches!((read, &bytes), (Some(None), None));
+            if !same {
+                changes.push(Change { path, bytes, base });
             }
         }
-        Err(KhError::Conflict(format!(
-            "{} (changed again after a retry)",
-            last.unwrap_or_default()
-        )))
+        if changes.is_empty() {
+            return Ok(Commit::default());
+        }
+        match store.commit(&changes, message) {
+            Err(KhError::Conflict(m)) => last = Some(m),
+            other => return other,
+        }
     }
+    Err(KhError::Conflict(format!(
+        "{} (changed again after a retry)",
+        last.unwrap_or_default()
+    )))
 }
 
 impl<S: Store + ?Sized> Store for std::sync::Arc<S> {
@@ -172,6 +186,14 @@ impl<S: Store + ?Sized> Store for std::sync::Arc<S> {
     }
     fn commit(&self, changes: &[Change], message: &str) -> Result<Commit, KhError> {
         (**self).commit(changes, message)
+    }
+    fn edit_many(
+        &self,
+        paths: &[&str],
+        message: &str,
+        f: EditManyFn<'_>,
+    ) -> Result<Commit, KhError> {
+        (**self).edit_many(paths, message, f)
     }
 }
 

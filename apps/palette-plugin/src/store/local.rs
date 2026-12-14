@@ -12,6 +12,8 @@ use crate::error::KhError;
 pub struct LocalStore {
     root: PathBuf,
     git_commit: bool,
+    /// Extra `-c key=value` pairs for every git run (the git store's fallback identity).
+    git_config: Vec<String>,
 }
 
 impl LocalStore {
@@ -19,7 +21,14 @@ impl LocalStore {
         LocalStore {
             root: root.into(),
             git_commit,
+            git_config: Vec::new(),
         }
+    }
+
+    /// Adds `-c` pairs to every git run.
+    pub(crate) fn with_git_config(mut self, pairs: Vec<String>) -> Self {
+        self.git_config = pairs;
+        self
     }
 
     pub fn root(&self) -> &Path {
@@ -131,7 +140,11 @@ impl LocalStore {
 
     /// `git add` + `git commit` of the paths git sees as changed (porcelain status); none
     /// (same bytes as HEAD, ignored, untracked and deleted) = no commit, `None`.
-    fn git_commit_paths(&self, paths: &[String], message: &str) -> Result<Option<String>, KhError> {
+    pub(crate) fn git_commit_paths(
+        &self,
+        paths: &[String],
+        message: &str,
+    ) -> Result<Option<String>, KhError> {
         let status = self.git(
             &["status", "--porcelain", "-z", "--untracked-files=all", "--"],
             paths,
@@ -162,6 +175,7 @@ impl LocalStore {
         let out = Command::new("git")
             .arg("-c")
             .arg("core.hooksPath=/dev/null")
+            .args(self.git_config.iter().flat_map(|c| ["-c", c.as_str()]))
             .arg("-C")
             .arg(&self.root)
             .args(args)
@@ -176,7 +190,8 @@ impl LocalStore {
                 String::from_utf8_lossy(&out.stderr).trim()
             )));
         }
-        Ok(String::from_utf8_lossy(&out.stdout).trim().to_string())
+        // trim_end only: porcelain's first entry may start with a space (` M path`)
+        Ok(String::from_utf8_lossy(&out.stdout).trim_end().to_string())
     }
 }
 
@@ -371,5 +386,10 @@ mod tests {
             )
             .unwrap();
         assert_eq!(none.sha, None);
+        // a tracked file changed (porcelain ` M a.md`, leading space) is committed too
+        let changed = s
+            .commit(&[Change::put("a.md", "3", Base::Any)], "kh: modify")
+            .unwrap();
+        assert!(changed.sha.is_some(), "modified tracked file committed");
     }
 }
