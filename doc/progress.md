@@ -1,5 +1,11 @@
 # Progress
 
+## 2026-12-14 — Docs: desktop palette via magic-palette and `kh`
+
+- `doc/palette-guide.md`: install magic, magic-palette and `kh`, `magic palette marketplace add kaihuman-hq/kaihuman`, plugin install/enable, login, Hyprland and sway bindings, the migration table from the plan, the native host for the browser extension, and what was run and what was not.
+- `doc/documentation.md`: `kh` section (output, exit codes, global options, command groups). `doc/features.md`: plugin and `kh` rows, desktop palette marked deprecated. `README.md`, `apps/desktop-palette/README.md` (deprecation note; the app is untouched) and the browser extension README point to the new setup.
+- Written before the code lane landed; the commands that need `apps/kh` or the plugin are marked "not run" in the guide.
+
 ## 2026-12-14 — Plan: replace desktop-palette with magic-palette
 
 - `doc/palette-plugin-plan.md`: parity checklist of `apps/desktop-palette` against magic-palette (ids, where each item lives, gaps), the recommended layout (`apps/kh` + `apps/palette-plugin` with a pinned `palette-core` git dependency, `plugins/kaihuman` as an exec plugin, this repo as a magic marketplace), migration, what magic itself needs, and lanes with acceptance checks. Plan only; no code changed.

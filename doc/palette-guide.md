@@ -1,0 +1,161 @@
+# Desktop palette with magic-palette and `kh`
+
+The desktop command palette is [magic-palette](https://github.com/boringdevtools/magic) plus a
+kaihuman plugin from this repository. It replaces the Tauri app `apps/desktop-palette`, which is
+deprecated (see [`palette-plugin-plan.md`](palette-plugin-plan.md) for the design and the parity
+checklist). The plugin and the agent CLI `kh` are one binary built from `apps/kh` and
+`apps/palette-plugin`; the plugin manifest is `plugins/kaihuman/` and the marketplace index is
+`palette-index.toml` at the repository root.
+
+Status of the commands below: see [Verification](#verification) at the end.
+
+## Install
+
+1. **magic and magic-palette.** `magic` is the one-line installer from the magic repository:
+
+   ```sh
+   curl -fsSL https://magic.boringdevtools.com/install.sh | sh
+   magic doctor
+   ```
+
+   `magic-palette` has no prebuilt release yet (magic's `docs/OWNER_TODO.md`), so build it:
+
+   ```sh
+   cargo install --locked --git https://github.com/boringdevtools/magic magic-palette
+   ```
+
+   Needs a Rust toolchain; on Wayland it uses the layer shell, elsewhere a plain window.
+
+2. **`kh`.** The plugin starts `kh palette serve`, so `kh` must be on `PATH`. Until the first
+   `kh-v…` release exists, build it from a clone of this repository:
+
+   ```sh
+   cargo install --locked --path apps/kh
+   kh --help
+   ```
+
+   Without `kh` the plugin answers every query with one row that says to install it.
+
+3. **Marketplace and plugin.** This repository is a magic marketplace:
+
+   ```sh
+   magic palette marketplace add kaihuman-hq/kaihuman
+   magic palette plugin install kaihuman      # installs disabled, asks for consent
+   magic palette plugin enable kaihuman
+   magic palette plugin list                  # kaihuman  kaihuman  <version>  enabled  ok
+   ```
+
+   Add `-y` before the subcommand's arguments to skip the `[y/N]` question. Update with
+   `magic palette plugin update kaihuman`.
+
+   magic also ships its own bundled `kaihuman` plugin. Both use the same prefixes, so enable
+   only one. `plugin install kaihuman` takes the configured marketplaces first, so ours wins.
+
+4. **Log in** once. The token goes to the keyring (service `kaihuman-palette`, user
+   `github-token`), the same entry the old palette used:
+
+   ```sh
+   kh auth login            # opens the kaihuman console in the browser
+   kh auth login --paste    # token from stdin, no browser
+   kh auth status
+   kh repo use owner/name   # the repository the palette works on
+   ```
+
+   Or use **Log in with the kaihuman console** in the palette's actions (`Ctrl K`).
+
+## Key bindings
+
+The palette is a daemon; `magic palette toggle` starts it when needed. Bind the same two commands
+to keys in your compositor.
+
+Hyprland (hyprlang):
+
+```ini
+bind = SUPER, SPACE, exec, magic palette toggle
+bind = SUPER SHIFT, D, exec, magic palette open kaihuman.braindump
+# the braindump window keeps its title
+windowrule = float, title:^(kaihuman-braindump)$
+windowrule = center, title:^(kaihuman-braindump)$
+windowrule = size 760 520, title:^(kaihuman-braindump)$
+```
+
+Hyprland 0.55+ (Lua):
+
+```lua
+hl.bind("SUPER + SPACE", hl.dsp.exec_cmd("magic palette toggle"))
+hl.bind("SUPER + SHIFT + D", hl.dsp.exec_cmd("magic palette open kaihuman.braindump"))
+```
+
+sway (`~/.config/sway/config`):
+
+```text
+bindsym $mod+space exec magic palette toggle
+bindsym $mod+Shift+d exec magic palette open kaihuman.braindump
+for_window [title="^kaihuman-braindump$"] floating enable, resize set 760 520, move position center
+```
+
+The palette overlay itself needs no window rule. Other layer-shell compositors (river, niri, KDE):
+bind the same two commands.
+
+## What the plugin gives you
+
+Same prefixes as the old palette: `>b` bookmarks, `>p` prompts, `>t` translate, `>r` repositories,
+`>g` GitHub search, `>gw` GitHub work, `>f` repository files, `>x` commands, `>d` braindumps,
+`>c` Claude Code, `>u` Claude usage, `>w` Wi-Fi, `>k` convert, `>s` symbols, `>q` capture, `>id`
+ideas, `>o` local files, `>a` ask AI, plus the link tools from
+`.kh/command-palette.settings.json`. Business capture (`todo acme: …`, `log …`, `timer …`,
+`stop timer`) works in the main search. Actions (`Ctrl K`): add a note, switch repository, sync
+with GitHub, open the console, log in. `?` lists everything; the full table of what maps where is
+section 1 of the plan.
+
+Differences from the old palette: themes in `palette.toml` (`magic palette theme list`); Enter
+on a symbol types it (copy is an action); `Ctrl+Shift+S` in the braindump saves into the
+download directory as `name (2).ext` instead of opening a dialog; the Claude usage refresh runs
+on a query, not on a background tick.
+
+## Migration from desktop-palette
+
+| What | Action |
+| --- | --- |
+| GitHub token (keyring) | None: same service and user. |
+| Current repository (`$XDG_CONFIG_HOME/kaihuman/palette.json`) | None: same file. |
+| Braindumps, old dumps, caches | None: same `$XDG_*/kaihuman/` directories. |
+| DeepL key | None if the chain `DEEPL_AUTH_KEY` → `~/.config/envvars/deepl.env` → keyring finds it; otherwise run **Set the DeepL API key…** once. |
+| Recents and translate history | Not migrated; they start empty under `$XDG_*/magic/palette/`. |
+| Key bindings | `kaihuman-palette-toggle` → `magic palette toggle`; `kaihuman-palette-toggle braindump` → `magic palette open kaihuman.braindump`. The window rule on the title `kaihuman-braindump` stays. |
+| Browser extension native host | Run `kh native-host install <extension id>` (below). |
+| Old binaries | Run `kaihuman-palette quit`, then delete `kaihuman-palette` and `kaihuman-palette-toggle` by hand. Nothing does it for you. |
+| Search engines and tools | None: the plugin reads `.kh/command-palette.settings.json`. |
+
+Both palettes can be installed side by side (different sockets and binaries), but do not leave
+both daemons running: each syncs the same local braindump directory.
+
+## Native host for the browser extension
+
+The extension and the palette share the chosen repository through the native messaging host
+`com.kaihuman.palette`. Run once, with the extension's id from `chrome://extensions`:
+
+```sh
+kh native-host install <extension id>
+```
+
+It writes the host manifest for Chrome, Chromium, Brave, Edge and Vivaldi, pointing at the `kh`
+binary. An existing manifest from `kaihuman-palette native-host install` is rewritten to the new
+path and keeps its `allowed_origins`. Reload the extension afterwards.
+
+## `kh` in short
+
+`kh` is the agent-first CLI over a kaihuman repository (GitHub, or a local clone with `--dir`).
+Reference: [`documentation.md`](documentation.md#kh--agent-cli). It is separate from the
+`kaihuman` TUI (`apps/cli`), which stays.
+
+## Verification
+
+The code (`apps/kh`, `apps/palette-plugin`, `plugins/kaihuman`) was not yet on the branch when
+this guide was written, so these were checked against magic's documentation and its `kh` build
+only:
+
+- Run: `kh --help`, `kh help --agent`, `kh auth --help` (magic build of `kh`).
+- Not run: `magic` / `magic-palette` install, `marketplace add`, `plugin install|enable|list|update`,
+  `kh palette serve`, `kh native-host install`, the compositor bindings, `magic palette open
+  kaihuman.braindump`, `kh auth login`, `kh repo use`.
