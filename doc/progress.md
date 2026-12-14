@@ -1,5 +1,12 @@
 # Progress
 
+## 2026-12-14 — Palette parity run (lane P)
+
+- `scripts/palette-parity.sh`: the tests' fake GitHub API as a process (`apps/palette-plugin/examples/fake_github.rs`), the plugin installed from this checkout through a `file://` magic marketplace, one query, protocol or CLI check per checklist row (43 checks, all pass).
+- `doc/palette-parity-report.md`: every checklist id classified: 33 pass (automated), 4 differ by the gh choice (accepted), 8 differ for the owner to accept, 17 need a real desktop, X10 is magic's gap, no fail.
+- Fix: `kh auth logout` no longer fails when no Secret Service is running (regression test).
+- Docs: gh login in the guide, `kh auth`, features, READMEs and plan rows A5/A7/X1/X2; the guide's "not run" commands were run and its Verification rewritten; the native-host text corrected; magic's `marketplace add --ref` bug noted in the plan (section 4).
+
 ## 2026-12-14 — `kh` and the kaihuman palette plugin live in this repo
 
 - Root Cargo workspace (`apps/kh`, `apps/palette-plugin`; toolchain 1.94.1); `palette-core` pinned to magic `a72493d58a0aa17f8947c605803acf145dd08526`. `apps/cli` and the Tauri app stay outside it.
