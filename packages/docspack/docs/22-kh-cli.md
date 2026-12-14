@@ -36,6 +36,25 @@ kh help --agent                   # one line per command, with its flags
 
 `owner/name` is your kaihuman data repository. `kh status` printing that repository confirms the install and the login. Output is JSON lines when piped (or with `--json`) and a table on a terminal. Exit codes: 0 ok, 1 error, 2 usage, 3 auth, 4 conflict, 5 not found, 6 invalid.
 
+## The local clone: sync and writes
+<!-- docspack: tags=kh,git,clone,sync,repo clone,repo status,repo sync,push,pull,conflict,offline,KH_FRESH_SECS,KH_STORE,api -->
+
+`kh` and the palette work on a git clone of your repository; the clone is the cache. The first command that needs the repository clones it, or clone it yourself:
+
+```sh
+kh repo clone                       # to $XDG_DATA_HOME/kaihuman/repos/<owner>/<name>
+kh repo clone --path ~/code/notes   # use an existing clone, or clone to that folder
+kh repo status                      # branch, ahead/behind, last fetch, changed files (no network)
+kh repo sync                        # fetch, rebase local commits, push
+```
+
+- **Reads** fetch and fast-forward first, at most once per freshness window (30 s; set `KH_FRESH_SECS` or `"fresh_secs"` in `palette.json`). If the fetch fails, `kh` warns on stderr and reads the clone as it is.
+- **Writes** are one commit each, with the command's commit message, pushed before `kh` returns. If the push is rejected, `kh` fetches, rebases and pushes again. If the rebase conflicts, it drops its own commit (kept under `refs/kh/retried`) and applies the change again on the new content.
+- **A conflict that stays** keeps the local commit, exits 4 and says how to resolve it; later writes also exit 4 until `kh repo sync` succeeds. **Offline**, a write is kept as a local commit (exit 1, "not pushed") and `kh repo sync` pushes it later.
+- git uses your credential helpers, then `gh auth git-credential` (or `KAIHUMAN_GITHUB_TOKEN`); nothing is stored. Hooks are off for kh's git runs. A lock file lets the palette and several `kh` runs share one clone.
+- The palette reads the clone without waiting on the network, fetches in the background, and pushes after a write in the background; a failed push shows a notification.
+- `kh --api …` or `KH_STORE=api` uses GitHub's contents API instead of a clone. `kh --dir <folder>` works on a plain folder with no pull or push.
+
 ## Using kaihuman with magic-palette
 <!-- docspack: tags=magic,magic-palette,palette,plugin,marketplace,kaihuman-hq/kaihuman -->
 
