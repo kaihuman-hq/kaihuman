@@ -103,8 +103,9 @@ the commands `palette` and `native-host` are added in this repository.
 cargo install --locked --path apps/kh
 kh help --agent        # one line per command, with its flags
 kh status              # which repository or folder kh works on, and how it was chosen
-kh auth login          # through the kaihuman console; --paste reads a token from stdin
-kh auth status         # token source; exit 3 when it cannot read the repository
+kh auth login          # runs `gh auth login` (the GitHub CLI is a prerequisite); --repo o/n picks the repo
+kh auth status         # token source (env, gh, keyring); exit 3 when it cannot read the repository
+kh auth logout         # removes the old desktop-palette keyring token (`gh auth logout` logs gh out)
 kh repo use owner/name # the current repository (shared with the palette: palette.json)
 kh --dir ~/code/notes todo list   # a local clone instead of GitHub
 kh todo add "Pay invoice" --due tomorrow --tag money
@@ -125,6 +126,8 @@ kh skills install      # the agent skill, for Claude Code and other agents
   offer draft invoice expense contract vat doc share`. `kh <group> --help` lists the verbs.
 - **Safety**: `command fill` prints and never runs; deleting needs `--yes` without a terminal;
   `file new` never overwrites.
+- **GitHub token**: `KAIHUMAN_GITHUB_TOKEN`, else `gh auth token`, else the old desktop-palette
+  keyring entry (`kaihuman-palette/github-token`, read only). kh writes no token.
 - **Palette plugin**: `kh palette serve` speaks the magic palette protocol v1 on stdio (started
   by the plugin, not by hand); `kh native-host install <extension id>` registers the Chrome
   native host `com.kaihuman.palette`.

@@ -51,17 +51,20 @@ Status of the commands below: see [Verification](#verification) at the end.
    magic also ships its own bundled `kaihuman` plugin. Both use the same prefixes, so enable
    only one. `plugin install kaihuman` takes the configured marketplaces first, so ours wins.
 
-4. **Log in** once. The token goes to the keyring (service `kaihuman-palette`, user
-   `github-token`), the same entry the old palette used:
+4. **Log in** once, with the [GitHub CLI](https://cli.github.com/) `gh`, which is a prerequisite.
+   kh and the plugin store no token of their own. They take the first of: `KAIHUMAN_GITHUB_TOKEN`,
+   `gh auth token`, the old palette's keyring entry (service `kaihuman-palette`, user
+   `github-token`, read only).
 
    ```sh
-   kh auth login            # opens the kaihuman console in the browser
-   kh auth login --paste    # token from stdin, no browser
-   kh auth status
+   kh auth login            # runs `gh auth login` unless gh is logged in already
+   kh --repo owner/name auth login   # …and work on this repository
+   kh auth status           # token source (env, gh, keyring) and whether it reads the repository
    kh repo use owner/name   # the repository the palette works on
    ```
 
-   Or use **Log in with the kaihuman console** in the palette's actions (`Ctrl K`).
+   **Check the GitHub login (gh)** in the palette's actions (`Ctrl K`) checks the token; the palette
+   cannot run `gh auth login` itself, so its error says to run it in a terminal.
 
 ## Key bindings
 
@@ -105,7 +108,7 @@ Same prefixes as the old palette: `>b` bookmarks, `>p` prompts, `>t` translate, 
 ideas, `>o` local files, `>a` ask AI, plus the link tools from
 `.kh/command-palette.settings.json`. Business capture (`todo acme: …`, `log …`, `timer …`,
 `stop timer`) works in the main search. Actions (`Ctrl K`): add a note, switch repository, sync
-with GitHub, open the console, log in. `?` lists everything; the full table of what maps where is
+with GitHub, open the console, check the GitHub login (gh). `?` lists everything; the full table of what maps where is
 section 1 of the plan.
 
 Differences from the old palette: themes in `palette.toml` (`magic palette theme list`); Enter
@@ -117,7 +120,7 @@ on a query, not on a background tick.
 
 | What | Action |
 | --- | --- |
-| GitHub token (keyring) | None: same service and user. |
+| GitHub token (keyring) | None: the old entry is still read. Run `gh auth login` once to move to gh; `kh auth logout` removes the old entry. |
 | Current repository (`$XDG_CONFIG_HOME/kaihuman/palette.json`) | None: same file. |
 | Braindumps, old dumps, caches | None: same `$XDG_*/kaihuman/` directories. |
 | DeepL key | None if the chain `DEEPL_AUTH_KEY` → `~/.config/envvars/deepl.env` → keyring finds it; otherwise run **Set the DeepL API key…** once. |

@@ -3,7 +3,9 @@
 > **Deprecated.** The desktop palette is moving to [magic-palette](https://github.com/boringdevtools/magic)
 > with the kaihuman plugin and the `kh` CLI from this repository: install, key bindings and migration
 > are in [`doc/palette-guide.md`](../../doc/palette-guide.md), the plan in
-> [`doc/palette-plugin-plan.md`](../../doc/palette-plugin-plan.md). This app stays as it is, built and
+> [`doc/palette-plugin-plan.md`](../../doc/palette-plugin-plan.md). The replacement needs the
+> [GitHub CLI](https://cli.github.com/) `gh` as a prerequisite: it logs in with `gh auth login`
+> (the token this app stored in the keyring is still read). This app stays as it is, built and
 > released as before, until the parity run signs off; then it is removed.
 
 The kaihuman command palette as a desktop overlay: press a key anywhere and the palette opens

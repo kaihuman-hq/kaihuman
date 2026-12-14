@@ -242,7 +242,7 @@ in the repository, built and released as today, until the parity run signs off.
 
 | Feature | Location | Added |
 |---------|----------|-------|
-| This repository is a magic marketplace: `magic palette marketplace add kaihuman-hq/kaihuman`, then `plugin install kaihuman` and `plugin enable kaihuman` give the desktop palette's modes, actions and braindump window with the same token, repository and data directories as the old palette | `palette-index.toml`, `plugins/kaihuman`, `doc/palette-guide.md` | 2026-12-14 |
+| This repository is a magic marketplace: `magic palette marketplace add kaihuman-hq/kaihuman`, then `plugin install kaihuman` and `plugin enable kaihuman` give the desktop palette's modes, actions and braindump window with the same repository and data directories as the old palette; GitHub login through the gh CLI (`gh auth token`, the old keyring token is still read) | `palette-index.toml`, `plugins/kaihuman`, `doc/palette-guide.md` | 2026-12-14 |
 | `kh`, the agent-first CLI over a repository (todos, ideas, files, knowledge base, bookmarks, business); also the plugin process (`kh palette serve`) and the browser extension's native host (`kh native-host install`) | `apps/kh`, `doc/documentation.md` | 2026-12-14 |
 
 ## CLI (`apps/cli`)

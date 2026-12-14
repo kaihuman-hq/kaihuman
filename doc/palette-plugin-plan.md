@@ -91,9 +91,9 @@ is from magic's docs and needs the parity lane (section 6, lane P).
 | A2  | Switch repository…                                             | `[[action]] switch-repo`                                           | PK    |
 | A3  | Sync with GitHub now                                           | `[[action]] sync-now`                                              | PK    |
 | A4  | Open the kaihuman console                                      | `[[action]] open-console`                                          | PK    |
-| A5  | Log in with the kaihuman console                               | `[[action]] login`                                                 | PK    |
+| A5  | Log in with the kaihuman console                               | `[[action]] login` = **Check the GitHub login (gh)**: checks the token, stores the repo; cannot run `gh auth login` | PK, DIFF (gh) |
 | A6  | Set the DeepL API key…                                         | row in `translate`                                                 | BASE  |
-| A7  | `kaihuman-palette login [--paste] [--repo o/n]`, `logout`      | `magic palette plugin run kaihuman -- login\|logout`; `kh auth`    | PK, DIFF (names) |
+| A7  | `kaihuman-palette login [--paste] [--repo o/n]`, `logout`      | `kh auth login` runs `gh auth login`, `--repo o/n`; no `--paste`; `logout` removes the old keyring token; `magic palette plugin run kaihuman -- login\|logout` | PK, DIFF (names, gh) |
 | A8  | `kaihuman-palette native-host install <ext-id>`                | `magic palette plugin run kaihuman -- native-host install <id>`    | PK, DIFF (names) |
 
 ### Braindump window
@@ -112,8 +112,8 @@ is from magic's docs and needs the parity lane (section 6, lane P).
 
 | id  | desktop-palette today                                                                   | magic                                                                       | where |
 | --- | --------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- | ----- |
-| X1  | console login: `app.kaihuman.com/auth/cli?port&state`, loopback POST callback, 5 min    | `auth/login.rs`                                                             | PK    |
-| X2  | token in keyring service `kaihuman-palette`, user `github-token`                        | same entry, same attributes (code: `auth/token.rs`)                         | PK    |
+| X1  | console login: `app.kaihuman.com/auth/cli?port&state`, loopback POST callback, 5 min    | removed on the user's request: login through the gh CLI (`gh auth login`)   | DIFF (gh) |
+| X2  | token in keyring service `kaihuman-palette`, user `github-token`                        | order `KAIHUMAN_GITHUB_TOKEN` > `gh auth token` > that entry (read only, `auth/token.rs`) | PK, DIFF (gh first) |
 | X3  | env `KAIHUMAN_GITHUB_TOKEN`, `KAIHUMAN_GITHUB_API`                                      | same                                                                        | PK    |
 | X4  | DeepL key: `DEEPL_AUTH_KEY` > `envvars/deepl.env` > keyring `deepl-api-key`             | same chain; keyring `magic-palette/translate`, falls back to the old entry (code comment; magic's notes say "re-enter": check) | BASE, DIFF? |
 | X5  | repo choice `$XDG_CONFIG_HOME/kaihuman/palette.json`                                    | same file                                                                   | PK    |
