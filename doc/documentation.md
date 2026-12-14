@@ -101,7 +101,9 @@ separate program. Output below is from `kh --help` of the magic build the code w
 the commands `palette` and `native-host` are added in this repository.
 
 ```sh
-cargo install --locked --path apps/kh
+curl -fsSL https://kaihuman.com/kh-install.sh | sh   # latest kh-v release (or: cargo install --locked --path apps/kh)
+kh update              # self-update from the latest kh-v release (--check: only report; --version X: pin)
+kh doctor              # setup checks: kh on PATH, git, gh, token, repository, magic
 kh help --agent        # one line per command, with its flags
 kh status              # which repository or folder kh works on, and how it was chosen
 kh auth login          # runs `gh auth login` (the GitHub CLI is a prerequisite); --repo o/n picks the repo

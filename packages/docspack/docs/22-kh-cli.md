@@ -10,15 +10,35 @@
 - `curl` and `tar` for the install script.
 
 ## Installing kh
-<!-- docspack: tags=kh,install,install.sh,KAIHUMAN_BIN,release,kh-v,SHA256SUMS,cargo -->
+<!-- docspack: tags=kh,install,kh-install.sh,update,kh update,uninstall,doctor,kh doctor,release,kh-v,sha256,KH_VERSION,KH_INSTALL_DIR,cargo -->
 
 ```sh
-curl -fsSL https://kaihuman.com/install.sh | KAIHUMAN_BIN=kh sh
+curl -fsSL https://kaihuman.com/kh-install.sh | sh
 ```
 
-`sh -s kh` instead of `KAIHUMAN_BIN=kh` works too. Without either, the script installs the `kaihuman` TUI. It picks the prebuilt `kh` for your system (Linux x86_64 or arm64, macOS Apple silicon or Intel) from the latest `kh-v…` GitHub release, checks its SHA-256 against the release's `SHA256SUMS`, and installs `kh` to `~/.local/bin`. Add that directory to `PATH` if the script says so. Set `KAIHUMAN_VERSION` to pin a version, `KAIHUMAN_INSTALL_DIR` to install elsewhere.
+The script picks the prebuilt `kh` for your system (Linux x86_64 or arm64, static musl builds; macOS Apple silicon or Intel) from the latest `kh-v…` GitHub release, checks its SHA-256 against the archive's `.sha256` file, and installs `kh` to `~/.local/bin`. Add that directory to `PATH` if the script says so. Re-running it upgrades in place.
 
-The release archives are `kh-<version>-<platform>.tar.gz` (platform: `linux-x86_64`, `linux-aarch64`, `darwin-arm64`, `darwin-x86_64`) on the [`kh-v*` releases](https://github.com/kaihuman-hq/kaihuman/releases). To build from a clone of the repository instead (needs Rust):
+```sh
+curl -fsSL https://kaihuman.com/kh-install.sh | KH_VERSION=0.2.0 sh      # pin a version
+curl -fsSL https://kaihuman.com/kh-install.sh | sh -s -- --bin-dir ~/bin  # install elsewhere (or KH_INSTALL_DIR)
+curl -fsSL https://kaihuman.com/kh-install.sh | sh -s -- --uninstall      # remove kh; settings and clones stay
+```
+
+The older `curl -fsSL https://kaihuman.com/install.sh | KAIHUMAN_BIN=kh sh` still works: it runs `kh-install.sh`. Without `KAIHUMAN_BIN=kh`, `install.sh` installs the `kaihuman` TUI.
+
+## Updating and checking kh
+<!-- docspack: tags=kh,update,kh update,self-update,check,doctor,kh doctor -->
+
+```sh
+kh update --check       # is a newer kh-v release out? (JSON: current, latest, update_available)
+kh update               # download it, check its SHA-256, replace this kh in place (asks; --yes skips)
+kh update --version 0.2.0 --yes   # install that release, also an older one
+kh doctor               # kh on PATH, git, gh, the token, the repository, magic; exit 1 if git is missing
+```
+
+`kh update` replaces the binary it runs from, so it needs write access to that directory (else reinstall with the script into a directory you own).
+
+The release archives are `kh-<version>-<target>.tar.gz` plus `.sha256` (target: `x86_64-unknown-linux-musl`, `aarch64-unknown-linux-musl`, `x86_64-apple-darwin`, `aarch64-apple-darwin`) on the [`kh-v*` releases](https://github.com/kaihuman-hq/kaihuman/releases). To build from a clone of the repository instead (needs Rust):
 
 ```sh
 cargo install --locked --path apps/kh

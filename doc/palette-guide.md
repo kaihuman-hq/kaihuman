@@ -26,13 +26,17 @@ Status of the commands below: see [Verification](#verification) at the end.
 
    Needs a Rust toolchain; on Wayland it uses the layer shell, elsewhere a plain window.
 
-2. **`kh`.** The plugin starts `kh palette serve`, so `kh` must be on `PATH`. Until the first
-   `kh-v…` release exists, build it from a clone of this repository:
+2. **`kh`.** The plugin starts `kh palette serve`, so `kh` must be on `PATH`. Install the latest
+   `kh-v…` release (checksum verified, to `~/.local/bin`; `kh update` upgrades it later,
+   `sh -s -- --uninstall` removes it):
 
    ```sh
-   cargo install --locked --path apps/kh
-   kh --help
+   curl -fsSL https://kaihuman.com/kh-install.sh | sh
+   kh doctor
    ```
+
+   Before the first `kh-v…` release, or on another platform, build it from a clone of this
+   repository: `cargo install --locked --path apps/kh`.
 
    Without `kh` the plugin answers every query with one row that says to install it.
 
