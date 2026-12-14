@@ -1,0 +1,17 @@
+[package]
+name = "kh"
+version = "0.1.0"
+edition = "2024"
+publish = false
+license = "AGPL-3.0-only"
+description = "kh: agent-first CLI for a kaihuman repository, and the magic-palette plugin process"
+
+[lints]
+workspace = true
+
+[[bin]]
+name = "kh"
+path = "src/main.rs"
+
+[dependencies]
+palette-kaihuman = { path = "../palette-plugin" }

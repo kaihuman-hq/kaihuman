@@ -1,0 +1,4 @@
+# Same pin as apps/cli: rustfmt output changes between releases.
+[toolchain]
+channel = "1.94.1"
+components = ["rustfmt", "clippy"]
