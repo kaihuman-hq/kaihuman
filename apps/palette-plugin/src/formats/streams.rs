@@ -40,7 +40,7 @@ pub struct Url {
 fn encode(s: &str, set: &str) -> String {
     let mut out = String::new();
     for b in s.bytes() {
-        if b < 0x21 && b != b' ' || b == b' ' || b > 0x7e || set.as_bytes().contains(&b) {
+        if !(0x21..=0x7e).contains(&b) || set.as_bytes().contains(&b) {
             out.push_str(&format!("%{b:02X}"));
         } else {
             out.push(b as char);
