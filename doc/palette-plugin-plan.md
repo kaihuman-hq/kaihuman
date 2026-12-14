@@ -1,6 +1,9 @@
 # Replace desktop-palette with magic-palette: analysis and plan
 
-Date: 2026-12-14. Status: plan only, nothing implemented.
+Date: 2026-12-14. Status: step 0 and lanes A-C implemented; `palette-core` pinned to magic rev
+`a72493d58a0aa17f8947c605803acf145dd08526`. Test counts at that rev, magic vs here (before the gh auth
+change): palette-kaihuman 1187 (+1 ignored) unit + 90 it both; kh 2 + 213 both. Auth now uses the gh CLI
+(see doc/progress.md).
 
 Goal: retire the Tauri app `apps/desktop-palette`. The desktop palette becomes
 [magic-palette](https://github.com/boringdevtools/magic) plus a kaihuman CLI (`kh`) and a kaihuman

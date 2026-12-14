@@ -1,5 +1,15 @@
 # Progress
 
+## 2026-12-14 — `kh` and the kaihuman palette plugin live in this repo
+
+- Root Cargo workspace (`apps/kh`, `apps/palette-plugin`; toolchain 1.94.1); `palette-core` pinned to magic `a72493d58a0aa17f8947c605803acf145dd08526`. `apps/cli` and the Tauri app stay outside it.
+- `apps/palette-plugin` (crate `palette-kaihuman`) and `apps/kh` are magic's crates moved here. Same test counts as magic at the pinned rev before the auth change (palette-kaihuman 1187 + 1 ignored unit, 90 integration; kh 2 + 213).
+- `kh palette serve` runs the plugin over stdio (protocol v1, other `hello` versions refused). `kh chrome-extension://<id>/` is the native host, and `kh native-host install <id>` registers it.
+- GitHub auth uses the gh CLI. Token order: `KAIHUMAN_GITHUB_TOKEN`, then `gh auth token`, then the old desktop-palette keyring entry (read only). `kh auth login` runs `gh auth login`. The console loopback login and `--paste` are removed.
+- `plugins/kaihuman` (0.2.0) is an exec plugin through `run.sh`, which shows an "install kh" row when `kh` is missing. `palette-index.toml` makes this repo a magic marketplace; a test checks the index against the plugin's sha256.
+- CI: `kh` change filter, rust-cache, root `cargo audit`, `kh-v*` release job, `install.sh` with `KAIHUMAN_BIN=kh` (tested).
+- Run: magic `plugin lint` ok, plus a local marketplace add, install and enable, and the query returned the "install kh" row. Not run: real GitHub data, the keyring, the workflows on GitHub.
+
 ## 2026-12-14 — Docs: desktop palette via magic-palette and `kh`
 
 - `doc/palette-guide.md`: install magic, magic-palette and `kh`, `magic palette marketplace add kaihuman-hq/kaihuman`, plugin install/enable, login, Hyprland and sway bindings, the migration table from the plan, the native host for the browser extension, and what was run and what was not.
