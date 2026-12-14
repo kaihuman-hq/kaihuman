@@ -1,10 +1,10 @@
-name: "Release CLI, kh and Desktop Palette"
+name: "Release CLI and Desktop Palette"
 
 # A tag `cli-v<version>` builds the `kaihuman` CLI for Linux x86_64 and arm64 and macOS (Apple
-# silicon and Intel; the Intel build is cross-compiled on the arm runner); a
-# tag `kh-v<version>` builds the `kh` agent CLI and palette plugin binary (root Cargo workspace) for
-# the same four platforms; a tag `desktop-v<version>` builds the desktop palette for Linux x86_64. The version must be the one
-# in the app's Cargo.toml. The tarballs are attached to a GitHub release for the tag.
+# silicon and Intel; the Intel build is cross-compiled on the arm runner); a tag
+# `desktop-v<version>` builds the desktop palette for Linux x86_64. The version must be the one
+# in the app's Cargo.toml. The tarballs are attached to a GitHub release for the tag. `kh-v*` releases
+# are made by release-plz.yml and kh-release.yml.
 #
 # Linux builds run on the oldest supported Ubuntu, so the binaries also run on older glibc.
 
@@ -12,7 +12,6 @@ on:
   push:
     tags:
       - "cli-v*"
-      - "kh-v*"
       - "desktop-v*"
 
 permissions:
@@ -70,50 +69,6 @@ jobs:
           path: apps/cli/release/*.tar.gz
           if-no-files-found: error
 
-  kh:
-    if: startsWith(github.ref_name, 'kh-v')
-    strategy:
-      matrix:
-        include:
-          - { os: ubuntu-22.04, name: linux-x86_64 }
-          - { os: ubuntu-22.04-arm, name: linux-aarch64 }
-          - { os: macos-14, name: darwin-arm64 }
-          - { os: macos-14, name: darwin-x86_64, target: x86_64-apple-darwin }
-    runs-on: ${{ matrix.os }}
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Check the tag names the Cargo.toml version
-        env:
-          TAG: ${{ github.ref_name }}
-        run: |
-          version=$(sed -n 's/^version = "\(.*\)"$/\1/p' apps/kh/Cargo.toml | head -n 1)
-          [ "$TAG" = "kh-v$version" ] || { echo "Tag $TAG does not match apps/kh/Cargo.toml version $version"; exit 1; }
-
-      - name: Add the cross-compile target
-        if: matrix.target
-        run: rustup target add ${{ matrix.target }}
-
-      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
-        with:
-          workspaces: .
-          key: kh-${{ matrix.name }}
-
-      - name: Test
-        if: "!matrix.target"
-        run: cargo test -p palette-kaihuman -p kh
-
-      - name: Build and package
-        env:
-          TARGET: ${{ matrix.target }}
-        run: cargo build --release -p kh ${TARGET:+--target "$TARGET"} && sh .github/scripts/package-kh.sh
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: kh-${{ matrix.name }}
-          path: target/package/*.tar.gz
-          if-no-files-found: error
-
   desktop:
     if: startsWith(github.ref_name, 'desktop-v')
     runs-on: ubuntu-22.04
@@ -165,8 +120,8 @@ jobs:
           if-no-files-found: error
 
   release:
-    needs: [cli, kh, desktop]
-    # Two of the three build jobs are always skipped; release once the other succeeded.
+    needs: [cli, desktop]
+    # One of the two build jobs is always skipped; release once the other succeeded.
     if: ${{ !cancelled() && !contains(needs.*.result, 'failure') }}
     runs-on: ubuntu-latest
     permissions:
@@ -186,7 +141,6 @@ jobs:
           (cd dist && sha256sum -- *.tar.gz > SHA256SUMS)
           case "$TAG" in
             cli-v*) title="CLI ${TAG#cli-v}"; notes="The kaihuman CLI. Install: curl -fsSL https://kaihuman.com/install.sh | sh" ;;
-            kh-v*) title="kh ${TAG#kh-v}"; notes="The kaihuman agent CLI and palette plugin. Install: curl -fsSL https://kaihuman.com/install.sh | KAIHUMAN_BIN=kh sh" ;;
             desktop-v*) title="Desktop palette ${TAG#desktop-v}"; notes="Linux (Wayland) desktop palette. Unpack and run ./install.sh." ;;
           esac
           gh release create "$TAG" dist/*.tar.gz dist/SHA256SUMS --repo "$GITHUB_REPOSITORY" --title "$title" --notes "$notes"

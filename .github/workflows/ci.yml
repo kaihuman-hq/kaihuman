@@ -50,10 +50,12 @@ jobs:
           {
             echo "full=$full"
             echo "cli=$([ "$full" = true ] && echo true || has '^apps/cli/')"
-            # The root Cargo workspace: `kh`, its palette plugin crate, the plugin files and index.
-            echo "kh=$([ "$full" = true ] && echo true || has '^(apps/(kh|palette-plugin)/|plugins/|palette-index\.toml$|Cargo\.(toml|lock)$|rust-toolchain\.toml$)')"
-            # Files the Rust tasks read that belong to no turbo package, so `--affected` misses them.
-            echo "kh-root=$([ "$full" = true ] && echo false || has '^(plugins/|palette-index\.toml$|Cargo\.(toml|lock)$|rust-toolchain\.toml$)')"
+            # The root Cargo workspace: `kh`, its palette plugin crate, the plugin files and index,
+            # its installer (tested by kh's test script) and release-plz.toml.
+            echo "kh=$([ "$full" = true ] && echo true || has '^(apps/(kh|palette-plugin)/|plugins/|palette-index\.toml$|Cargo\.(toml|lock)$|rust-toolchain\.toml$|release-plz\.toml$|apps/landing-page-nextgen/public/kh-install\.sh$)')"
+            # Files the kh tasks read that belong to no turbo package (or to another one), so
+            # `--affected` misses them.
+            echo "kh-root=$([ "$full" = true ] && echo false || has '^(plugins/|palette-index\.toml$|Cargo\.(toml|lock)$|rust-toolchain\.toml$|release-plz\.toml$|apps/landing-page-nextgen/public/kh-install\.sh$)')"
             echo "einvoice=$([ "$full" = true ] && echo true || has '^packages/formats/')"
             # What the console deploy bundles (deploy-magic-life-os.yaml), without the lockfile.
             echo "console=$(has '^(apps/console/|packages/(config|core|formats|ui)/)')"
