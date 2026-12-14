@@ -3,7 +3,8 @@ protocol = 1
 name = "kaihuman"
 version = "0.1.0"
 summary = "kaihuman notes, bookmarks, ideas and braindumps from GitHub"
-runtime = "bundled"
+runtime = "exec"
+exec = ["sh", "./run.sh"]
 background = true
 
 [permissions]

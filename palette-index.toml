@@ -1,0 +1,10 @@
+schema = 1
+name = "kaihuman"
+
+[[plugin]]
+name = "kaihuman"
+path = "plugins/kaihuman"
+runtime = "exec"
+summary = "kaihuman notes, bookmarks, ideas and braindumps from GitHub"
+version = "0.1.0"
+sha256 = "f8dadd4c23d87103564af83002641e0c149c7b5f4ae96069e23658f8bc6f8498"

@@ -3,6 +3,7 @@
 
 mod fake_github;
 mod harness;
+mod index; // marketplace index vs plugins/kaihuman
 
 mod gh; // T4.1
 mod plugin; // T4.1
