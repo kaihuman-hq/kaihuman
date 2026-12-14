@@ -34,7 +34,7 @@ fn save(cx: &Cx, text: &str) -> Result<(String, String), String> {
         crate::ops::kb::add(o, None, text, &[]).map_err(blank)
     })?;
     let path = out.path.ok_or("the capture has no path")?;
-    let url = console_file_url(&path, cx.gh()?.repo());
+    let url = console_file_url(&path, &cx.repo()?);
     Ok((path, url))
 }
 

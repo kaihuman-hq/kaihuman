@@ -75,7 +75,7 @@ impl Port for LivePort<'_> {
 
     fn sync(&mut self, now: u64) -> Result<Vec<Braindump>, String> {
         let s = store(self.cx)?;
-        let gh = self.cx.gh()?;
+        let gh = self.cx.files()?;
         sync(&s, &gh, now)?;
         Ok(s.list())
     }
@@ -320,7 +320,7 @@ impl Braindumps {
     fn delete(&self, cx: &Cx, req: &Req, id: &str) -> Result<(), String> {
         let title = braindump_title(&Self::text_of(cx, id)?);
         let s = self.remove_here(cx, id)?;
-        let synced = cx.gh().and_then(|gh| sync(&s, &gh, cx.now_ms()));
+        let synced = cx.files().and_then(|gh| sync(&s, &gh, cx.now_ms()));
         req.done(Some(match synced {
             Ok(()) => format!("Deleted {title}"),
             Err(e) => format!("Deleted {title} here; the repo follows on the next sync ({e})"),
@@ -338,7 +338,7 @@ impl Braindumps {
         let slug = make_idea(&mut LivePort { cx }, &text, title, now)
             .map_err(|e| format!("not made an idea — {e}; the braindump is kept"))?;
         let s = self.remove_here(cx, id)?;
-        let synced = cx.gh().and_then(|gh| sync(&s, &gh, cx.now_ms()));
+        let synced = cx.files().and_then(|gh| sync(&s, &gh, cx.now_ms()));
         req.done(Some(match synced {
             Ok(()) => format!("idea {slug} made, braindump deleted"),
             Err(e) => format!("idea {slug} made, braindump deleted here ({e})"),

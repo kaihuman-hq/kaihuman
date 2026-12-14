@@ -23,11 +23,11 @@ use crate::formats::ideas::{
     IDEAS_FOLDER, Idea, IdeaEdit, IdeaRef, IdeaSlug, NewIdea, OPEN_IDEA_STATUSES, find_ideas,
     idea_activity, idea_slug_of, new_idea, parse_idea,
 };
-use crate::gh::client::{Client, Read};
+use crate::gh::client::Read;
 use crate::gh::paths::console_file_url;
 use crate::ops::{Ctx as OpCtx, ideas as ops_ideas};
 use crate::plugin::{Act, Cx, KMode, Query, Req, item_id};
-use crate::store::gh::GhStore;
+use crate::repo_files::Files;
 
 const MODE: &str = "ideas";
 
@@ -93,7 +93,7 @@ fn is_listed_file(kind: &str, path: &str) -> bool {
 }
 
 /// Every idea: the unchanged ones from the cache, the rest read from GitHub. Writes the cache.
-fn fetch(cx: &Cx, gh: &Client) -> Result<Vec<IdeaFile>, String> {
+fn fetch(cx: &Cx, gh: &Files) -> Result<Vec<IdeaFile>, String> {
     let file = cx.env.cache_file("ideas.json");
     let known = read_json::<IdeaCache>(&file)
         .filter(|c| c.repo == gh.repo())
@@ -125,7 +125,7 @@ fn fetch(cx: &Cx, gh: &Client) -> Result<Vec<IdeaFile>, String> {
     Ok(files)
 }
 
-fn listed(gh: &Client, files: Vec<IdeaFile>) -> Vec<Listed> {
+fn listed(gh: &Files, files: Vec<IdeaFile>) -> Vec<Listed> {
     files
         .into_iter()
         .filter_map(|file| {
@@ -259,7 +259,7 @@ fn rejected(slug: &str, update: bool) -> String {
 
 impl KMode for Ideas {
     fn query(&self, cx: &Cx, req: &Req, q: &Query) -> Result<(), String> {
-        let gh = cx.gh()?;
+        let gh = cx.files()?;
         let ideas = listed(&gh, fetch(cx, &gh)?);
         req.items(idea_items(&ideas, &q.text, &super::now_zoned(cx)), false);
         Ok(())
@@ -267,13 +267,13 @@ impl KMode for Ideas {
 
     fn action(&self, cx: &Cx, req: &Req, act: &Act) -> Result<(), String> {
         let item = act.item.as_deref().unwrap_or("");
-        let gh = cx.gh()?;
+        let gh = cx.files()?;
         let edit = IdeaEdit {
             now: super::now_zoned(cx),
             author: IDEA_AUTHOR.into(),
         };
-        let store = GhStore::new(cx.gh()?);
-        let mut octx = OpCtx::new(&store, edit.now.clone());
+        let store = gh.store();
+        let mut octx = OpCtx::new(&*store, edit.now.clone());
         match (act.action.as_str(), item.split_once(':')) {
             ("default", Some(("new", title))) => {
                 let ideas = listed(&gh, fetch(cx, &gh)?);
@@ -310,6 +310,7 @@ impl KMode for Ideas {
                     KhError::Conflict(_) => rejected(slug, false),
                     e => e.to_string(),
                 })?;
+                gh.wrote();
                 req.done(Some(format!("New idea {slug}")));
                 Ok(())
             }
@@ -331,6 +332,7 @@ impl KMode for Ideas {
                         e => e.to_string(),
                     },
                 )?;
+                gh.wrote();
                 req.done(Some(format!("Logged on {slug}")));
                 Ok(())
             }

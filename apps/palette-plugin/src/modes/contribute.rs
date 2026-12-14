@@ -16,8 +16,9 @@ use crate::formats::settings::{
     self, PALETTE_SETTINGS_PATH, PaletteToolSetting, RepoPaletteSettings, SearchEngineSetting,
     usable_palette_settings,
 };
-use crate::gh::client::{Client, Read};
+use crate::gh::client::Read;
 use crate::plugin::Cx;
+use crate::repo_files::Files;
 
 /// As the prompts cache: a change in the console shows on a later start.
 pub const TTL_MS: u64 = 5 * 60 * 1000;
@@ -63,7 +64,7 @@ pub fn from_content(content: Option<&str>) -> Contribute {
     }
 }
 
-fn fetch(gh: &Client, now: u64) -> Result<Stamped<Option<String>>, String> {
+fn fetch(gh: &Files, now: u64) -> Result<Stamped<Option<String>>, String> {
     let content = match gh.read(PALETTE_SETTINGS_PATH, None)? {
         Read::Found { content, .. } => Some(content),
         Read::Missing | Read::NotModified => None,
@@ -76,7 +77,7 @@ fn fetch(gh: &Client, now: u64) -> Result<Stamped<Option<String>>, String> {
 pub fn ready(cx: &Cx) -> Option<Contribute> {
     let file = cx.env.cache_file(CACHE_FILE);
     let now = cx.now_ms();
-    let gh = cx.gh().ok();
+    let gh = cx.files().ok();
     let Ok(repo) = cx.repo() else {
         return Some(from_content(None));
     };

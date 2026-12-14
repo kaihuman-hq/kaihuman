@@ -216,6 +216,7 @@ struct Resp {
 }
 
 /// GitHub REST client for one repository.
+#[derive(Clone)]
 pub struct Client {
     agent: ureq::Agent,
     api: String,

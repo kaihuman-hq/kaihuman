@@ -85,7 +85,7 @@ impl Env {
         }
     }
 
-    /// Every dir rooted in `root` (tests): `root/{config,data,cache,state}`.
+    /// Every dir rooted in `root` (tests): `root/{config,data,cache,state}`; the API store.
     pub fn under(root: &Path, api: &str) -> Self {
         Env {
             home: root.to_path_buf(),
@@ -99,7 +99,8 @@ impl Env {
             git_base: None,
             clones_dir: None,
             fresh_secs: None,
-            api_store: false,
+            // tests talk to the fake GitHub unless they opt into a clone
+            api_store: true,
         }
     }
 

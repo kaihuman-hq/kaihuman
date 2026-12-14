@@ -10,6 +10,7 @@ use super::reconcile::{
 use super::store::{Store, Synced, is_braindump_id, repo_path, title};
 use crate::formats::braindumps::BRAINDUMP_FOLDER;
 use crate::gh::client::{Client, Delete, Put, Read};
+use crate::repo_files::Files;
 
 /// The GitHub calls a sync makes, so the rules are testable without GitHub.
 pub trait Remote {
@@ -19,6 +20,35 @@ pub trait Remote {
     fn delete(&self, path: &str, sha: &str, message: &str) -> Result<Delete, String>;
     /// `(id, sha)` of each braindump in the repo.
     fn list(&self) -> Result<Vec<(String, String)>, String>;
+}
+
+impl Remote for crate::repo_files::Files {
+    fn read(&self, path: &str) -> Result<Option<Synced>, String> {
+        Ok(match Files::read(self, path, None)? {
+            Read::Found { content, sha, .. } => Some(Synced { sha, text: content }),
+            Read::Missing | Read::NotModified => None,
+        })
+    }
+
+    fn put(&self, path: &str, text: &str, sha: Option<&str>, message: &str) -> Result<Put, String> {
+        Files::put(self, path, text, sha, message)
+    }
+
+    fn delete(&self, path: &str, sha: &str, message: &str) -> Result<Delete, String> {
+        Files::delete(self, path, sha, message)
+    }
+
+    fn list(&self) -> Result<Vec<(String, String)>, String> {
+        Ok(self
+            .folder(BRAINDUMP_FOLDER)?
+            .into_iter()
+            .filter(|e| e.kind == "file")
+            .filter_map(|e| {
+                let id = e.name.strip_suffix(".md")?;
+                is_braindump_id(id).then(|| (id.to_string(), e.sha))
+            })
+            .collect())
+    }
 }
 
 impl Remote for Client {
