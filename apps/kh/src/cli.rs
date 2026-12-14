@@ -64,6 +64,10 @@ pub enum Noun {
     Repo(cmd::repo::Args),
     /// Command list (`kh help --agent`: one line per command)
     Help(cmd::help::Args),
+    /// Update kh in place from the latest kh-v GitHub release
+    Update(cmd::update::Args),
+    /// Check the setup: kh on PATH, git, gh, the token, the repository, magic
+    Doctor(cmd::doctor::Args),
     /// Files: list, cat, url, new, put, edit, mv, mvdir, rm
     File(cmd::file::Args),
     /// Search file names and contents of every kind
@@ -161,6 +165,8 @@ impl Noun {
             Noun::Auth(a) => cmd::auth::run(cx, a),
             Noun::Repo(a) => cmd::repo::run(cx, a),
             Noun::Help(a) => cmd::help::run(cx, a),
+            Noun::Update(a) => cmd::update::run(cx, a),
+            Noun::Doctor(a) => cmd::doctor::run(cx, a),
             Noun::File(a) => cmd::file::run(cx, a),
             Noun::Search(a) => cmd::search::run(cx, a),
             Noun::Note(a) => cmd::note::run(cx, a),

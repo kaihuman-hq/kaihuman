@@ -11,6 +11,7 @@ pub mod contract; // D2
 pub mod csv; // B1
 pub mod dash; // B2
 pub mod doc; // D2
+pub mod doctor; // release lane
 pub mod draft; // D2
 pub mod dump; // C2
 pub mod event; // B1
@@ -45,6 +46,7 @@ pub mod time; // B1
 pub mod todo; // A2
 pub mod travel; // B2
 pub mod tz; // B2
+pub mod update; // release lane
 pub mod vacation; // B2
 pub mod vat; // D2
 pub mod wiki; // C2 // E2

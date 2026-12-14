@@ -54,6 +54,7 @@ mod time; // B1
 mod todo; // A2
 mod travel; // B2
 mod tz; // B2
+mod update; // release lane: update, doctor
 mod vacation; // B2
 mod vat; // D2
 mod wiki; // C2 // E2

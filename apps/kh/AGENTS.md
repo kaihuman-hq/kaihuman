@@ -54,3 +54,13 @@ One binary is the CLI, the palette plugin and the extension's native host (tests
   `kh auth login [--repo o/n]` runs `gh auth login` unless gh already has a token (no gh = exit 3),
   then checks and stores the repository (`auth::login::use_repo`, like the plugin's `[cli] login`);
   `logout` removes only the legacy keyring token; `status` reports `source` env|gh|keyring|none.
+
+## Releases, `kh update`, `kh doctor`
+
+- release-plz (`release-plz.toml`, `.github/workflows/release-plz.yml`) opens a release PR from
+  conventional commits; merging tags `kh-v<version>` and `kh-release.yml` attaches
+  `kh-<version>-<target>.tar.gz` + `.sha256`. Never bump the version or push tags by hand.
+- `cmd/update.rs` (self-update; `KH_API_URL` = release list, `KH_DOWNLOAD_BASE` = download base)
+  and `cmd/doctor.rs` are binary-level, so they live here, not in `palette-kaihuman`. Targets and
+  asset names must match `kh-release.yml` and `apps/landing-page-nextgen/public/kh-install.sh`
+  (test: `scripts/test-install.sh`, part of `pnpm test`).
