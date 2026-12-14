@@ -357,6 +357,12 @@ importers:
         specifier: ^4.6.6
         version: 4.6.7
 
+  apps/kh:
+    dependencies:
+      '@kaihuman/palette-plugin':
+        specifier: workspace:*
+        version: link:../palette-plugin
+
   apps/landing-page:
     dependencies:
       '@tailwindcss/vite':
@@ -482,6 +488,8 @@ importers:
       react-native-worklets:
         specifier: 0.13.0
         version: 0.13.0(@babel/core@7.28.6(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.28.6(supports-color@8.1.1))(supports-color@8.1.1))(react-native@0.88.1(@babel/core@7.28.6(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.28.6(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1)
+
+  apps/palette-plugin: {}
 
   apps/share-worker:
     dependencies:

@@ -1,0 +1,13 @@
+{
+  "name": "@kaihuman/palette-plugin",
+  "version": "0.1.0",
+  "license": "AGPL-3.0-only",
+  "private": true,
+  "scripts": {
+    "build": "cargo build --release -p palette-kaihuman",
+    "lint": "cargo fmt -p palette-kaihuman --check && cargo clippy -p palette-kaihuman --all-targets -- -D warnings",
+    "format": "cargo fmt -p palette-kaihuman",
+    "fix": "cargo fmt -p palette-kaihuman",
+    "test": "cargo test -p palette-kaihuman"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "name": "@kaihuman/kh",
+  "version": "0.1.0",
+  "license": "AGPL-3.0-only",
+  "private": true,
+  "scripts": {
+    "build": "cargo build --release -p kh",
+    "lint": "cargo fmt -p kh --check && cargo clippy -p kh --all-targets -- -D warnings",
+    "format": "cargo fmt -p kh",
+    "fix": "cargo fmt -p kh",
+    "test": "cargo test -p kh && sh scripts/test-install.sh"
+  },
+  "dependencies": {
+    "@kaihuman/palette-plugin": "workspace:*"
+  }
+}

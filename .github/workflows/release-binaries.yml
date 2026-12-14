@@ -1,9 +1,10 @@
 name: "Release CLI and Desktop Palette"
 
 # A tag `cli-v<version>` builds the `kaihuman` CLI for Linux x86_64 and arm64 and macOS (Apple
-# silicon and Intel; the Intel build is cross-compiled on the arm runner); a
-# tag `desktop-v<version>` builds the desktop palette for Linux x86_64. The version must be the one
-# in the app's Cargo.toml. The tarballs are attached to a GitHub release for the tag.
+# silicon and Intel; the Intel build is cross-compiled on the arm runner); a tag
+# `desktop-v<version>` builds the desktop palette for Linux x86_64. The version must be the one
+# in the app's Cargo.toml. The tarballs are attached to a GitHub release for the tag. `kh-v*` releases
+# are made by release-plz.yml and kh-release.yml.
 #
 # Linux builds run on the oldest supported Ubuntu, so the binaries also run on older glibc.
 

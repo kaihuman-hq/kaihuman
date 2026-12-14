@@ -1,0 +1,25 @@
+# release-plz (the same setup as boringdevtools/magic), for the `kh` CLI only: on every push to
+# main .github/workflows/release-plz.yml opens or updates a release PR (version bump in
+# apps/kh/Cargo.toml + apps/kh/CHANGELOG.md from conventional commits); merging it tags
+# `kh-v<version>` and creates the GitHub release, then kh-release.yml attaches the archives.
+# Other apps keep their own tags (cli-v*, desktop-v*, extension), so the prefix keeps them apart.
+[workspace]
+git_only = true # versions come from git tags; nothing is published to crates.io
+git_tag_name = "kh-v{{ version }}"
+git_release_enable = true
+git_release_name = "kh {{ version }}"
+semver_check = false
+dependencies_update = false
+pr_labels = ["release"]
+
+[[package]]
+name = "kh"
+changelog_path = "apps/kh/CHANGELOG.md"
+# kh ships the palette plugin's logic, so its commits belong in kh's changelog.
+changelog_include = ["palette-kaihuman"]
+
+# The plugin crate has its own version (plugins/kaihuman/plugin.toml, palette-index.toml) and no
+# tag or release: it rides inside the kh binary.
+[[package]]
+name = "palette-kaihuman"
+release = false

@@ -45,3 +45,6 @@ apps/console/src/version.ts
 # docspack local index and hook log (per machine)
 .docspack/
 dist-*
+
+# Rust workspace (apps/kh, apps/palette-plugin)
+/target
