@@ -145,6 +145,10 @@ pub enum Noun {
     Doc(cmd::doc::Args),
     /// Share links
     Share(cmd::share::Args),
+    /// The magic-palette plugin process (`serve`)
+    Palette(cmd::palette::Args),
+    /// Register kh as the browser extension's native messaging host
+    NativeHost(cmd::native_host::Args),
 }
 
 impl Noun {
@@ -196,6 +200,8 @@ impl Noun {
             Noun::Vat(a) => cmd::vat::run(cx, a),
             Noun::Doc(a) => cmd::doc::run(cx, a),
             Noun::Share(a) => cmd::share::run(cx, a),
+            Noun::Palette(a) => cmd::palette::run(cx, a),
+            Noun::NativeHost(a) => cmd::native_host::run(cx, a),
         }
     }
 }

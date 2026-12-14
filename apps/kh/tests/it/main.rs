@@ -31,6 +31,7 @@ mod log; // C2
 mod navbar; // B2
 mod note; // C1
 mod offer; // D1
+mod palette; // palette plan lane B
 mod payment; // D1
 mod project; // D1
 mod prompt; // C2

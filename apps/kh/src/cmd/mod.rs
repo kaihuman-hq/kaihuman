@@ -23,9 +23,11 @@ pub mod invoice; // D2
 pub mod kb; // C2
 pub mod later; // B2
 pub mod log; // C2
+pub mod native_host; // palette plan lane B
 pub mod navbar; // B2
 pub mod note; // C1
 pub mod offer; // D1
+pub mod palette; // palette plan lane B
 pub mod payment; // D1
 pub mod project; // D1
 pub mod prompt; // C2

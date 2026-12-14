@@ -49,6 +49,8 @@ const NOUNS: &[&str] = &[
     "vat",
     "doc",
     "share",
+    "palette",
+    "native-host",
 ];
 
 #[test]

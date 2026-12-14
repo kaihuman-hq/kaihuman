@@ -1,10 +1,12 @@
 # kh
 
 Binary `kh` only: args (`src/cli.rs`), context (`src/ctx.rs`), output (`src/out.rs`), one file per
-noun (`src/cmd/<noun>.rs`). All logic lives in `crates/palette-kaihuman` (`store/`, `ops/`,
-`formats/`, `search.rs`). Plan: `docs/plans/kh-cli-plan.md`.
+noun (`src/cmd/<noun>.rs`). All logic lives in `apps/palette-plugin` (crate `palette-kaihuman`:
+`store/`, `ops/`, `formats/`, `search.rs`). Copied from magic `crates/kh`; plan for this repo:
+`doc/palette-plugin-plan.md` (magic's `docs/plans/kh-cli-plan.md` named the lanes below).
 
-- Scripts pass `-p kh`; lint `cargo clippy -p kh --all-targets -D warnings`, tests `cargo nextest run -p kh`.
+- Scripts pass `-p kh`: lint `cargo clippy -p kh --all-targets -- -D warnings`, format
+  `cargo fmt -p kh`, tests `cargo test -p kh`.
 - Frozen after T0: `cli.rs` (noun list, global flags, dispatch), `ctx.rs`, `out.rs`, `main.rs`, exit
   codes. A lane replaces only its own `cmd/<noun>.rs` `Args` + `run` (keep the names) and adds
   `tests/it/<noun>.rs` plus its `mod` line in `tests/it/main.rs`.
@@ -15,7 +17,7 @@ noun (`src/cmd/<noun>.rs`). All logic lives in `crates/palette-kaihuman` (`store
   ops context: `cx.op(&*store)` (`KH_NOW` fixes the clock in tests, `--message` override).
 - Destructive verbs call `cx.confirm("…")?` (`--yes`, tty `y/N`, else usage error).
 - Tests: `tests/it/harness.rs` runs the real binary (`Kh::new()`), fake GitHub from
-  `palette-kaihuman/tests/it/fake_github.rs` (`#[path]`), temp local dir. Never the real keyring:
+  `apps/palette-plugin/tests/it/fake_github.rs` (`#[path]`), temp local dir. Never the real keyring:
   `KH_TEST_SECRETS=<file>` swaps it for a JSON file (tests only).
 - Global flags own `-y -m -q -V -h`: never reuse these shorts in a verb (clap panics in debug).
 - `--dry-run`: `cx.store()` returns one `DryRun` per run; its reads do not see its own held-back
@@ -24,9 +26,23 @@ noun (`src/cmd/<noun>.rs`). All logic lives in `crates/palette-kaihuman` (`store
 
 ## Use cases shared with the palette
 
-`palette-kaihuman/src/ops/<noun>.rs` holds the use cases; a `cmd/<noun>.rs` only parses args and
+`apps/palette-plugin/src/ops/<noun>.rs` holds the use cases; a `cmd/<noun>.rs` only parses args and
 prints. Palette modes that write call the same ops over `GhStore::new(cx.gh()?)` (ideas mode:
 `ops::ideas::{new,log}`, `OpCtx.message` = the palette's commit message). Business nouns: `business
 client project btime payment offer draft invoice expense contract vat doc` (ops `business_base`,
-`business_docs`; pure rules in `formats/business/`). Gaps and deviations: `docs/agents/project.md`
-(bullet `kh`).
+`business_docs`; pure rules in `formats/business/`). Gaps and deviations
+were tracked in magic's `docs/agents/project.md` (bullet `kh`).
+
+## kh palette
+
+One binary is the CLI, the palette plugin and the extension's native host (tests:
+`tests/it/palette.rs`).
+
+- `kh palette serve`: the plugin process, `palette_kaihuman::plugin::serve` on stdin/stdout
+  (protocol v1), what magic-palette's `--plugin kaihuman` runs. A first `hello` with `v` other than
+  1 gets one `error` line and exit 2. `KH_TEST_SECRETS` swaps the keyring here too.
+- argv 1 `chrome-extension://…` (checked in `main.rs` before clap): `native_host::run`.
+- `kh native-host install <extension id>`: `native_host::{migrate,install}` with
+  `current_exe()` (kh) as the manifest path, like the plugin's `[cli] native-host install`.
+- `kh auth login|logout`: same `auth::{login,token}` code and keyring entry
+  (`kaihuman-palette` / `github-token`) as the plugin's `[cli] login|logout`.
