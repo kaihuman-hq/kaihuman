@@ -1,5 +1,13 @@
 # Progress
 
+## 2026-12-14 — Landing home: link to kh CLI docs
+
+- `landing-page-nextgen` home page: a `kh` CLI call-out in the docs section and a `kh CLI` footer link, both to `/docs/kh-cli/`.
+
+## 2026-12-14 — Landing page: install `kh` and use it with magic-palette
+
+- New docs page `packages/docspack/docs/22-kh-cli.md` (rendered at `/docs/kh-cli/` by `landing-page-nextgen`, shipped in `@kaihuman/docspack`): prerequisites (git, gh, `gh auth login`), `install.sh` with `KAIHUMAN_BIN=kh` and the `kh-v*` release archives, `kh auth login --repo`, `kh status`, and the magic-palette marketplace and plugin commands, linking `doc/palette-guide.md`. No clone-store commands are documented; they had not landed.
+
 ## 2026-12-14 — Palette parity run (lane P)
 
 - `scripts/palette-parity.sh`: the tests' fake GitHub API as a process (`apps/palette-plugin/examples/fake_github.rs`), the plugin installed from this checkout through a `file://` magic marketplace, one query, protocol or CLI check per checklist row (43 checks, all pass).
