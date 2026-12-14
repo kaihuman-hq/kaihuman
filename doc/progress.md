@@ -1,5 +1,9 @@
 # Progress
 
+## 2026-12-14 — Plan: replace desktop-palette with magic-palette
+
+- `doc/palette-plugin-plan.md`: parity checklist of `apps/desktop-palette` against magic-palette (ids, where each item lives, gaps), the recommended layout (`apps/kh` + `apps/palette-plugin` with a pinned `palette-core` git dependency, `plugins/kaihuman` as an exec plugin, this repo as a magic marketplace), migration, what magic itself needs, and lanes with acceptance checks. Plan only; no code changed.
+
 ## 2026-12-12 — Mobile: open-todo count as app icon badge
 
 - The iOS app icon badge shows the number of open todos (backlog + in progress, the widget snapshot's counts). It updates with every replan (todo changes, background sync) and clears at 0 or when notifications are turned off. Needs notification permission; the prompt now requests the badge explicitly.
