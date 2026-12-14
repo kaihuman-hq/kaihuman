@@ -206,7 +206,8 @@ pub fn is_repo_name(value: &str) -> bool {
 
 /// Shown wherever a repository is needed and none has been picked yet.
 pub const NO_REPO: &str = "No repository selected: log in with the kaihuman console, or run \
-                           `magic palette plugin run kaihuman -- login --repo owner/name`";
+                           `kh auth login --repo owner/name` (or \
+                           `magic palette plugin run kaihuman -- login --repo owner/name`)";
 
 #[cfg(test)]
 mod tests {

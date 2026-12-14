@@ -1,20 +1,23 @@
-# Rust tool
+# palette-kaihuman (`apps/palette-plugin`)
 
-A crate in the root Cargo workspace (`Cargo.toml`, `crates/*`), run by Turborepo through package scripts.
+Rust lib crate in the root Cargo workspace (`Cargo.toml`: `apps/kh`, `apps/palette-plugin`), run by
+Turborepo through package scripts. Ported from magic's `crates/palette-kaihuman`; plan:
+`doc/palette-plugin-plan.md`.
 
-- Scripts always pass `-p <crate>`; never `--workspace` (it would pull in `src-tauri`, which needs webkit2gtk).
-- `build` is `cargo build --release -p <crate>`; Turbo caches `$TURBO_ROOT$/target/release/<crate>`.
-- Lint is `cargo clippy -D warnings`, format is `cargo fmt --check`, tests run with `cargo nextest`.
-- `typecheck` is `cargo check -p <crate> --all-targets`.
-- `Cargo.lock` lives at the repo root and is committed; edit dependencies with `cargo add -p <crate>`.
-- This is for in-repo tools. For a distributed CLI (npm, GitHub release) use `rust-cli`.
-- One integration-test binary per crate: `tests/it/main.rs` with `mod` per topic, not one file per test (each top-level file in `tests/` links its own binary and slows CI).
-- Crate graph: split a kitchen-sink crate whose parts change apart; keep proc-macro crates and
-  heavy derive deps at the leaves, not in a crate everything depends on. Local rebuilds: set
-  `RUSTC_WRAPPER=sccache` if you have it (CI restores `target/` with its cache instead).
+- Scripts: `pnpm --filter @kaihuman/palette-plugin test|lint` (`cargo test -p palette-kaihuman`;
+  `cargo fmt -p palette-kaihuman --check` + `cargo clippy -p palette-kaihuman --all-targets -- -D warnings`).
+  Always pass `-p <crate>`, never `--workspace`.
+- Toolchain pinned in the root `rust-toolchain.toml`. `Cargo.lock` lives at the repo root and is
+  committed; edit dependencies with `cargo add -p palette-kaihuman`.
+- One integration-test binary: `tests/it/main.rs` with `mod` per topic, not one file per test.
+- `src/formats` ports `packages/formats`, which stays the reference; change both together.
 
-## palette-kaihuman
+## kh palette
 
-- Plan: `docs/plans/palette-3-plan.md` M4; port source was the kaihuman TypeScript (`docs/plans/palette-ref/`, removed after M5; see git history). Runs as `magic-palette --plugin kaihuman`, protocol from `palette_core::proto`.
-- Module lists frozen after M0; `tests/it/main.rs` mod lines belong to T4.1. `test` uses `--no-tests=pass` until T4.1 adds tests.
-- Reference bundled plugin for `docs/plugins/` (`runtime = "bundled"`, `plugins/kaihuman/plugin.toml`); `plugin::serve` is the pattern for testing a Rust plugin loop with in-memory input.
+- The plugin runs as `kh palette serve` (`apps/kh` calls `plugin::run()`), stdio protocol v1 from
+  `palette_core::proto`. magic (magic-palette) is the host; it launches the plugin through
+  `plugins/kaihuman/run.sh` (`runtime = "exec"` in `plugins/kaihuman/plugin.toml`).
+- `palette-core` is a git dependency pinned by `rev` in the root `Cargo.toml`; bump it on purpose.
+- `kh auth login|logout` and `kh native-host install <id>` run the same code as the plugin `[cli]`
+  (`src/cli.rs`); the native-host manifest points at `current_exe()`, i.e. `kh`.
+- `plugin::serve` is the pattern for testing the plugin loop with in-memory input.

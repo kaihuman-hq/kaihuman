@@ -14,8 +14,8 @@ pub const SERVICE: &str = "kaihuman-palette";
 pub const OLD_SERVICE: &str = "lifosy-palette";
 pub const USER: &str = "github-token";
 
-pub const NOT_LOGGED_IN: &str = "Not logged in: run \"Log in with the kaihuman console\" or \
-                                 `magic palette plugin run kaihuman -- login`";
+pub const NOT_LOGGED_IN: &str = "Not logged in: run \"Log in with the kaihuman console\", \
+                                 `kh auth login` or `magic palette plugin run kaihuman -- login`";
 
 /// A keyring: `(service, user)` → secret.
 pub trait SecretStore: Send + Sync {

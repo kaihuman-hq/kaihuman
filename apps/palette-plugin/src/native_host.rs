@@ -1,13 +1,14 @@
 //! Chrome native messaging, so the browser extension and the palette work on the same repository.
 //!
-//! Chrome starts `magic-palette chrome-extension://<id>/` when the extension sends a message, and
+//! Chrome starts `kh chrome-extension://<id>/` when the extension sends a message, and
 //! each message is 4 bytes of length (native byte order) and that much JSON, both ways. Only
 //! `SYNC_REPO` is understood: each side sends the repository it uses and when that last changed,
 //! the newer choice wins, and the answer is the winner, for the extension to take.
 //!
-//! `magic palette plugin run kaihuman -- native-host install <extension id>` registers the
-//! `magic-palette` binary with the browsers found under `$XDG_CONFIG_HOME`. Port of REF
-//! `native_host.rs`.
+//! `kh native-host install <extension id>` (or
+//! `magic palette plugin run kaihuman -- native-host install <extension id>`) registers the
+//! running binary (`current_exe()`, normally `kh`) with the browsers found under
+//! `$XDG_CONFIG_HOME`. Port of REF `native_host.rs`.
 
 use std::io::{Read, Write};
 use std::path::{Path, PathBuf};

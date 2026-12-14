@@ -1,5 +1,6 @@
 //! `plugin run kaihuman -- ...` commands: `login [--paste] [--repo o/n]`, `logout`,
-//! `native-host install <extension id>`. Port of the CLI parts of REF `main.rs`.
+//! `native-host install <extension id>`; `kh auth login|logout` and `kh native-host install` run
+//! the same code. Port of the CLI parts of REF `main.rs`.
 
 use palette_core::proto::{PromptStep, StepKind, Stream};
 
@@ -16,7 +17,10 @@ usage: magic palette plugin run kaihuman -- <command>
 
 `login` opens the console in your browser and takes the token from there; `--paste` asks for one
 instead. `native-host install` lets the browser extension keep the same repository as the
-palette; the id is on chrome://extensions.";
+palette; the id is on chrome://extensions.
+
+With the kh CLI: `kh auth login [--paste] [--repo owner/name]`, `kh auth logout`,
+`kh native-host install <extension id>`.";
 
 /// The prompt `login --paste` sends; its answer comes back as an `action` of this name.
 pub const PASTE_ACTION: &str = "cli-login-paste";
