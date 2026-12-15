@@ -1,5 +1,9 @@
 # Progress
 
+## 2026-12-15 — `install.sh` says it installs the kaihuman TUI and points to `kh-install.sh`
+
+- `install.sh` installs the `kaihuman` TUI from `cli-v*` releases (newest: 0.1.0); the `kh-v0.1.1` release is `kh`, which `kh-install.sh` installs. The download line now names the TUI, and the closing text gives the `kh-install.sh` command, so a newer kh release no longer looks like a stale installer. Regression test in `apps/cli/scripts/test-install.sh`.
+
 ## 2026-12-15 — `kh-install.sh` puts kh on PATH
 
 - When the install directory is not on `PATH`, the installer appends `export PATH="<dir>:$PATH" # added by kh-install.sh` to the login shell's config (`~/.zshrc`, `~/.bashrc` or `~/.bash_profile` on macOS, `~/.config/fish/conf.d/kh.fish`, else `~/.profile`), once. `--no-modify-path` / `KH_NO_MODIFY_PATH=1` keep the old hint. `--uninstall` removes the line. Tests in `apps/kh/scripts/test-install.sh`.
