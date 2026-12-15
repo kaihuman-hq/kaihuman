@@ -3,6 +3,7 @@
 ## 2026-12-15 — `kh-install.sh` puts kh on PATH
 
 - When the install directory is not on `PATH`, the installer appends `export PATH="<dir>:$PATH" # added by kh-install.sh` to the login shell's config (`~/.zshrc`, `~/.bashrc` or `~/.bash_profile` on macOS, `~/.config/fish/conf.d/kh.fish`, else `~/.profile`), once. `--no-modify-path` / `KH_NO_MODIFY_PATH=1` keep the old hint. `--uninstall` removes the line. Tests in `apps/kh/scripts/test-install.sh`.
+- `apps/kh/tests/it/update.rs` retries running the copied kh on `ExecutableFileBusy` (ETXTBSY race with parallel tests' forks; failed CI once).
 
 ## 2026-12-15 — Bundle open Dependabot updates
 
