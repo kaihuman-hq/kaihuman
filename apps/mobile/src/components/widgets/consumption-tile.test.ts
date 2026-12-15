@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  addConsumptionReading,
   compareSeries,
   consumptionModel,
   consumptionView,
@@ -101,5 +102,23 @@ describe('meter reset', () => {
     );
     const view = consumptionView(csv, new Date('2026-01-03'));
     expect(view.meters[0]?.lastPeriodUse).toBe(4);
+  });
+
+  const RESET = ['created,Gas[unit:m³]', '2026-01-01,100', '2026-01-02,110', '2026-01-03,4'].join(
+    '\n',
+  );
+
+  it('accepts a lower reading on entry as a meter reset', () => {
+    const base = ['created,Gas[unit:m³]', '2026-01-01,100', '2026-01-02,110'].join('\n');
+    const res = addConsumptionReading(base, '2026-01-03', { Gas: '4' }, new Date('2026-01-03'));
+    expect(res.ok).toBe(true);
+    if (res.ok) expect(res.content).toContain('2026-01-03,4');
+  });
+
+  it('counts the new reading as usage in recent days and year totals', () => {
+    const view = consumptionView(RESET, new Date('2026-01-03'));
+    expect(view.recent[0]?.use.Gas).toBe(4);
+    expect(view.years[0]?.total.Gas).toBe(14);
+    expect(consumptionModel(RESET).monthly.every((m) => (m.totalByKey.Gas ?? 0) >= 0)).toBe(true);
   });
 });
