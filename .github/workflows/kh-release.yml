@@ -1,0 +1,98 @@
+name: kh-release
+
+# Builds the kh archives that kh-install.sh and `kh update` expect:
+#   kh-<version>-<target>.tar.gz (+ .sha256) containing kh-<version>-<target>/{kh,LICENSE}
+# and attaches them to the GitHub release (targets as in boringdevtools/magic: Linux musl, so the
+# binaries need no particular glibc, and macOS). Normally called by release-plz.yml with the tag
+# it created; a manually pushed `kh-v*` tag works too.
+on:
+  push:
+    tags: ["kh-v[0-9]*"]
+  workflow_call:
+    inputs:
+      tag:
+        description: release tag, e.g. kh-v0.1.2
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { target: x86_64-unknown-linux-musl, os: ubuntu-latest, cross: false }
+          - { target: aarch64-unknown-linux-musl, os: ubuntu-latest, cross: true }
+          - { target: x86_64-apple-darwin, os: macos-latest, cross: false }
+          - { target: aarch64-apple-darwin, os: macos-latest, cross: false }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    env:
+      TAG: ${{ inputs.tag || github.ref_name }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+      - name: Rust toolchain (rust-toolchain.toml)
+        run: rustup toolchain install && rustup target add ${{ matrix.target }}
+      - name: Tag matches the crate version
+        run: |
+          v="${TAG#kh-v}"
+          c=$(sed -n 's/^version = "\(.*\)"$/\1/p' apps/kh/Cargo.toml | head -n 1)
+          [ "$v" = "$c" ] || { echo "tag $v != apps/kh/Cargo.toml version $c"; exit 1; }
+      - name: Install musl tools
+        if: contains(matrix.target, 'linux-musl') && !matrix.cross
+        run: sudo apt-get update && sudo apt-get install -y musl-tools
+      - name: Install cross
+        if: matrix.cross
+        run: cargo install cross --locked
+      - name: Build
+        run: |
+          if [ "${{ matrix.cross }}" = true ]; then
+            cross build --release -p kh --target ${{ matrix.target }}
+          else
+            cargo build --release -p kh --target ${{ matrix.target }}
+          fi
+      - name: Package
+        run: |
+          name="kh-${TAG#kh-v}-${{ matrix.target }}"
+          mkdir "$name"
+          cp "target/${{ matrix.target }}/release/kh" LICENSE "$name/"
+          tar -czf "$name.tar.gz" "$name"
+          if command -v sha256sum >/dev/null; then sha256sum "$name.tar.gz" > "$name.tar.gz.sha256"; else shasum -a 256 "$name.tar.gz" > "$name.tar.gz.sha256"; fi
+      - uses: actions/upload-artifact@v7
+        with:
+          name: kh-${{ matrix.target }}
+          path: kh-*.tar.gz*
+
+  release:
+    needs: build
+    # Attach whatever built: a failed target (or a macOS runner stuck in the queue) only warns.
+    # Re-running the failed jobs later uploads the rest (--clobber).
+    if: always() && needs.build.result != 'skipped'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: kh-*
+          merge-multiple: true
+      - name: Publish to the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          ls kh-*.tar.gz >/dev/null 2>&1 || { echo "::error::no archives built"; exit 1; }
+          for t in x86_64-unknown-linux-musl aarch64-unknown-linux-musl x86_64-apple-darwin aarch64-apple-darwin; do
+            ls kh-*-"$t".tar.gz >/dev/null 2>&1 || echo "::warning::$t missing: re-run the failed build jobs"
+          done
+          # release-plz already created the release with the changelog: just attach the archives.
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" --clobber kh-*.tar.gz*
+          else
+            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --title "kh ${TAG#kh-v}" --generate-notes kh-*.tar.gz*
+          fi

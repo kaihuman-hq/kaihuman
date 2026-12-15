@@ -80,7 +80,7 @@ pub fn new() -> Box<dyn KMode> {
 
 impl KMode for Commands {
     fn query(&self, cx: &Cx, req: &Req, _q: &Query) -> Result<(), String> {
-        let files = repo_files(cx, cx.gh()?, SUFFIX, CACHE_FILE)?;
+        let files = repo_files(cx, cx.files()?, SUFFIX, CACHE_FILE)?;
         if files.is_empty() {
             return Err("No .commands.md files in this repository yet".into());
         }
@@ -109,7 +109,7 @@ impl KMode for Commands {
             .rsplit_once(':')
             .and_then(|(p, i)| Some((p, i.parse::<usize>().ok()?)))
             .ok_or("unknown command")?;
-        let files = repo_files(cx, cx.gh()?, SUFFIX, CACHE_FILE)?;
+        let files = repo_files(cx, cx.files()?, SUFFIX, CACHE_FILE)?;
         let entry = files
             .iter()
             .filter(|f| f.path == path)

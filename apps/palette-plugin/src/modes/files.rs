@@ -199,7 +199,7 @@ pub fn new() -> Box<dyn KMode> {
 
 impl KMode for Files {
     fn query(&self, cx: &Cx, req: &Req, _q: &Query) -> Result<(), String> {
-        let gh = cx.gh()?;
+        let gh = cx.files()?;
         let paths = entry_file_paths(&gh.tree()?);
         if paths.is_empty() {
             return Err("No todo lists, action logs, events, prompts or commands yet".into());

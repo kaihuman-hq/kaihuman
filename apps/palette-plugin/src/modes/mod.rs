@@ -17,7 +17,6 @@ pub mod work;
 use crate::error::KhError;
 use crate::ops::Ctx as OpCtx;
 use crate::plugin::Cx;
-use crate::store::gh::GhStore;
 
 /// Now as the ops read it: the plugin clock in the system zone.
 pub(crate) fn now_zoned(cx: &Cx) -> jiff::Zoned {
@@ -26,11 +25,15 @@ pub(crate) fn now_zoned(cx: &Cx) -> jiff::Zoned {
         .to_zoned(jiff::tz::TimeZone::system())
 }
 
-/// Runs a `kh` op against the repository on GitHub, as the palette (the writes `kh` makes).
+/// Runs a `kh` op on the repository's files ([`Cx::files`]: the clone, pushed in the background
+/// after a write, or GitHub's API), as the palette (the writes `kh` makes).
 pub(crate) fn run_op<T>(
     cx: &Cx,
     f: impl FnOnce(&OpCtx) -> Result<T, KhError>,
 ) -> Result<T, String> {
-    let store = GhStore::new(cx.gh()?);
-    f(&OpCtx::new(&store, now_zoned(cx))).map_err(|e| e.to_string())
+    let files = cx.files()?;
+    let store = files.store();
+    let r = f(&OpCtx::new(&*store, now_zoned(cx))).map_err(|e| e.to_string())?;
+    files.wrote();
+    Ok(r)
 }

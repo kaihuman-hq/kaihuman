@@ -1,5 +1,46 @@
 # Progress
 
+## 2026-12-15 — `kh-install.sh` puts kh on PATH
+
+- When the install directory is not on `PATH`, the installer appends `export PATH="<dir>:$PATH" # added by kh-install.sh` to the login shell's config (`~/.zshrc`, `~/.bashrc` or `~/.bash_profile` on macOS, `~/.config/fish/conf.d/kh.fish`, else `~/.profile`), once. `--no-modify-path` / `KH_NO_MODIFY_PATH=1` keep the old hint. `--uninstall` removes the line. Tests in `apps/kh/scripts/test-install.sh`.
+- `apps/kh/tests/it/update.rs` retries running the copied kh on `ExecutableFileBusy` (ETXTBSY race with parallel tests' forks; failed CI once).
+
+## 2026-12-15 — Bundle open Dependabot updates
+
+- One branch for Dependabot PRs #179–#243: vite ^7.3.7, vitest/@vitest/coverage-v8 ^4.1.11, postcss ^8.5.23, storybook and addons ^10.6.2, lockfile-only bumps (babel, browserslist, hono, @hono/node-server, MCP SDK, js-yaml, qs, lodash-es, node-forge, and others), the GitHub Actions group, and the `apps/cli` Rust updates (reqwest 0.13, rusqlite 0.41, warp 0.4, base64 0.23, minor/patch group) plus `cookie` 0.18.3 in the Tauri lockfile.
+- warp 0.4 dropped `bind_ephemeral`: `apps/cli` login binds a `tokio` listener on port 0 and serves it with `incoming`. reqwest 0.13 needs the `query` and `form` features.
+- `service-worker.today.test.ts`: its `beforeEach` (fresh import of the service worker) gets 30 s; under CI load it hit the 10 s hook timeout, on Dependabot runs too.
+- Storybook 10.6 types story args strictly: `NewFileWizard.stories.tsx` types its mock file system as `TileDef`.
+
+## 2026-12-14 — Mobile: badge counts only due todos
+
+- The app icon badge now counts open todos due today or overdue (local date in the snapshot's time zone), not every open todo. Undated and future items stay out.
+
+## 2026-12-14 — `kh` releases with release-plz; `kh-install.sh`, `kh update`, `kh doctor`
+
+- Releases follow boringdevtools/magic: `release-plz.toml` (git-only, no crates.io; only `kh` is released, `palette-kaihuman` has `release = false` and its commits go into kh's changelog via `changelog_include`; tag `kh-v<version>`, changelog `apps/kh/CHANGELOG.md`). `.github/workflows/release-plz.yml` on push to main: `release` tags and creates the GitHub release after a release PR merges, then calls `kh-release.yml`; `release-pr` opens/updates the release PR. `kh-release.yml` builds `kh-<version>-<target>.tar.gz` + `.sha256` for `x86_64`/`aarch64-unknown-linux-musl` (aarch64 via `cross`) and `x86_64`/`aarch64-apple-darwin`, and attaches what built (a failed target only warns). Also runs on a manually pushed `kh-v*` tag.
+- Removed the hand-made `kh` job and `kh-v*` trigger from `release-binaries.yml` and `.github/scripts/package-kh.sh` (archive names change from `linux-x86_64`-style to target triples; per-archive `.sha256` instead of `SHA256SUMS`).
+- `apps/landing-page-nextgen/public/kh-install.sh` (served at `https://kaihuman.com/kh-install.sh`), modelled on magic's `install.sh`: latest `kh-v` release (other apps' tags and prereleases ignored), `KH_VERSION`/`--version`, `KH_INSTALL_DIR`/`--bin-dir`, `--uninstall`, SHA-256 check, atomic replace. `install.sh` with `KAIHUMAN_BIN=kh` now runs it, so the TUI install is unchanged. Tests: `apps/kh/scripts/test-install.sh` (in kh's `test` script; CI runs it when the installer or `release-plz.toml` changes) and the kh part of `apps/cli/scripts/test-install.sh`.
+- `kh update [--check] [--version X]` (like `magic update`, without the daily hint): highest `kh-v` release from the release list (`KH_API_URL`), archive + `.sha256` from `KH_DOWNLOAD_BASE`, replaces the running binary; asks unless `--yes`. `kh doctor`: kh/PATH, git (required), gh, token, repository, magic. Tests against a fake release server (`apps/kh/tests/it/update.rs`).
+- **Owner TODO:** optional secret `RELEASE_PLZ_TOKEN` (fine-grained PAT or GitHub App token for `kaihuman-hq/kaihuman` with Contents and Pull requests read/write) so CI runs on release PRs; without it release-plz uses `GITHUB_TOKEN` and the release PR's checks do not start. Allow GitHub Actions to create pull requests (Settings → Actions → General → Workflow permissions). Merge the first release PR to publish `kh-v0.1.0` (no `kh-v` tag exists yet).
+- Unverified: the workflows have not run (no actionlint here; YAML parses and `lint-workflows` passes); musl and `cross` builds not tried locally; whether `changelog_include` alone makes plugin-only commits trigger a kh release.
+
+## 2026-12-14 — `kh` and the palette work on a local git clone
+
+- New store `GitStore` (`apps/palette-plugin/src/store/git.rs`), the default for `kh` and the palette plugin: reads fetch + fast-forward at most once per freshness window (30 s, `KH_FRESH_SECS` / `palette.json` `fresh_secs`); every write is one commit with the op's message, pushed at once by `kh`, in the background by the palette. Rejected push: rebase and retry; a conflicting rebase re-applies the op on the new content; a conflict that stays keeps the local commit and exits 4. Offline writes are kept and pushed by `kh repo sync`. A lock file shares the clone between the palette and `kh`; git runs with hooks off and gh as credential helper.
+- `kh repo clone [--path]`, `kh repo status`, `kh repo sync`; `kh status` shows backend `git` and the clone's state; `--api` / `KH_STORE=api` keeps the GitHub API store.
+- Palette: modes read through `Cx::files()` (clone, or the API until the first background clone is done); a failed background push is a notification. Plugin 0.3.0 (`github.com` added to `net`).
+- Fix: `LocalStore --commit` skipped modified tracked files (porcelain's leading space was trimmed); regression test.
+- Tests: local bare repositories, no network (store, palette, `kh` end to end incl. two processes at once). Plan section 7, guide, `documentation.md`, features updated.
+
+## 2026-12-14 — Landing home: link to kh CLI docs
+
+- `landing-page-nextgen` home page: a `kh` CLI call-out in the docs section and a `kh CLI` footer link, both to `/docs/kh-cli/`.
+
+## 2026-12-14 — Landing page: install `kh` and use it with magic-palette
+
+- New docs page `packages/docspack/docs/22-kh-cli.md` (rendered at `/docs/kh-cli/` by `landing-page-nextgen`, shipped in `@kaihuman/docspack`): prerequisites (git, gh, `gh auth login`), `install.sh` with `KAIHUMAN_BIN=kh` and the `kh-v*` release archives, `kh auth login --repo`, `kh status`, and the magic-palette marketplace and plugin commands, linking `doc/palette-guide.md`. No clone-store commands are documented; they had not landed.
+
 ## 2026-12-14 — Palette parity run (lane P)
 
 - `scripts/palette-parity.sh`: the tests' fake GitHub API as a process (`apps/palette-plugin/examples/fake_github.rs`), the plugin installed from this checkout through a `file://` magic marketplace, one query, protocol or CLI check per checklist row (43 checks, all pass).
@@ -27,6 +68,12 @@
 
 - `doc/palette-plugin-plan.md`: parity checklist of `apps/desktop-palette` against magic-palette (ids, where each item lives, gaps), the recommended layout (`apps/kh` + `apps/palette-plugin` with a pinned `palette-core` git dependency, `plugins/kaihuman` as an exec plugin, this repo as a magic marketplace), migration, what magic itself needs, and lanes with acceptance checks. Plan only; no code changed.
 
+## 2026-12-13 — Consumption: meter reset and blank cells
+
+- A reading lower than the one before counts as a new meter that started at 0: usage is the new reading. All deltas now come from one shared pass, `withDeltas` in `packages/formats/src/consumption.ts`, used by `parseConsumption` and `addConsumptionEntry`.
+- Fix: a blank cell no longer zeroes the next usage. The previous reading is the column's last finite one, so a reset behind blanks still counts (100, blank, 130 gives 0, 0, 30).
+- Fix: `addConsumptionEntry` recomputes all deltas, so an entry inserted mid-series also corrects the next one.
+- Mobile already used the parsed deltas; regression tests added for entering a lower reading, recent usage and year totals after a reset. Console version bumped.
 ## 2026-12-12 — Mobile: open-todo count as app icon badge
 
 - The iOS app icon badge shows the number of open todos (backlog + in progress, the widget snapshot's counts). It updates with every replan (todo changes, background sync) and clears at 0 or when notifications are turned off. Needs notification permission; the prompt now requests the badge explicitly.

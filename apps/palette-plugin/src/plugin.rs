@@ -29,6 +29,8 @@ use crate::auth::token::{self, SecretStore};
 use crate::config::{self, Env, Settings};
 use crate::gh::client::Client;
 use crate::modes;
+use crate::repo_files::{AfterWrite, Files};
+use crate::store::git::{self, GitOpts, GitStore, SyncMode};
 
 /// Mode ids, as in `plugins/kaihuman/plugin.toml` (`[[mode]] id`), plus `actions` (global
 /// actions; never queried).
@@ -184,6 +186,21 @@ pub struct Cx {
     editor_rev: Arc<AtomicU64>,
     /// The last `gh auth token` answer and when: not one gh process per keystroke.
     gh_token: Arc<Mutex<Option<GhAnswer>>>,
+    /// The repository's clone and its background jobs.
+    git: Arc<Mutex<GitState>>,
+}
+
+/// [`Cx::files`]'s clone: opened once, fetched and pushed off the request threads.
+#[derive(Default)]
+struct GitState {
+    open: Option<(String, Arc<GitStore>)>,
+    /// A first clone of this repository is running.
+    cloning: Option<String>,
+    /// A sync runs; `again` = one more was asked meanwhile (`true`: after a write).
+    syncing: bool,
+    again: Option<bool>,
+    /// What the last background sync said (`None` = fine).
+    last_error: Option<String>,
 }
 
 /// A `gh auth token` answer and when it was asked.
@@ -218,6 +235,7 @@ impl Cx {
             serial: Arc::default(),
             editor_rev: Arc::new(AtomicU64::new(u64::MAX)),
             gh_token: Arc::default(),
+            git: Arc::default(),
         }
     }
 
@@ -350,6 +368,113 @@ impl Cx {
         let token = self.token()?;
         let repo = self.repo()?;
         Ok(Client::new(&self.env.api, &token, &repo))
+    }
+
+    /// The repository's files: its clone (`$XDG_DATA_HOME/kaihuman/repos/<o>/<n>` or palette.json
+    /// `clones`), never waiting on the network; GitHub's API with `KH_STORE=api` or while the
+    /// first clone runs in the background. A stale clone starts a background fetch.
+    pub fn files(&self) -> Result<Files, String> {
+        let repo = self.repo()?;
+        if self.env.api_store {
+            return Ok(Files::api(self.gh()?));
+        }
+        let store = {
+            let mut st = self.git.lock().map_err(|e| e.to_string())?;
+            match &st.open {
+                Some((r, s)) if *r == repo => Some(s.clone()),
+                _ => {
+                    st.open = None;
+                    let settings = self.settings();
+                    let dir = settings.clone_dir(&self.env, &repo);
+                    if dir.join(".git").exists() {
+                        let opts = GitOpts::from_env(&self.env, &settings, SyncMode::Background);
+                        let s = Arc::new(GitStore::open(&dir, opts).map_err(|e| e.to_string())?);
+                        st.open = Some((repo.clone(), s.clone()));
+                        Some(s)
+                    } else {
+                        None
+                    }
+                }
+            }
+        };
+        let Some(store) = store else {
+            self.clone_in_background(&repo);
+            return Ok(Files::api(self.gh()?));
+        };
+        if store.is_stale() {
+            self.sync_in_background(store.clone(), false);
+        }
+        let cx = self.clone();
+        let s = store.clone();
+        let after: AfterWrite = Arc::new(move || cx.sync_in_background(s.clone(), true));
+        Ok(Files::git(&repo, store, Some(after)))
+    }
+
+    /// The last background sync's error (`None`: fine or none yet).
+    pub fn sync_error(&self) -> Option<String> {
+        self.git.lock().ok().and_then(|g| g.last_error.clone())
+    }
+
+    fn clone_in_background(&self, repo: &str) {
+        {
+            let Ok(mut st) = self.git.lock() else { return };
+            if st.cloning.is_some() {
+                return;
+            }
+            st.cloning = Some(repo.to_string());
+        }
+        let cx = self.clone();
+        let repo = repo.to_string();
+        std::thread::spawn(move || {
+            let r = git::for_repo(&cx.env, &cx.settings(), &repo, SyncMode::Background);
+            if let Ok(mut st) = cx.git.lock() {
+                st.cloning = None;
+                st.last_error = r.as_ref().err().map(|e| e.to_string());
+                if let Ok(s) = r {
+                    st.open = Some((repo, Arc::new(s)));
+                }
+            }
+        });
+    }
+
+    /// Fetch + rebase + push on a thread of its own; one at a time (a request meanwhile runs
+    /// once more after it). After a write, a failure is a notification: the commit stays in the
+    /// clone and the next sync retries.
+    pub fn sync_in_background(&self, store: Arc<GitStore>, wrote: bool) {
+        {
+            let Ok(mut st) = self.git.lock() else { return };
+            if st.syncing {
+                st.again = Some(st.again.unwrap_or(false) || wrote);
+                return;
+            }
+            st.syncing = true;
+        }
+        let cx = self.clone();
+        std::thread::spawn(move || {
+            let mut notify = wrote;
+            loop {
+                let r = store.sync();
+                let again = {
+                    let Ok(mut st) = cx.git.lock() else { return };
+                    st.last_error = r.as_ref().err().map(|e| e.to_string());
+                    let again = st.again.take();
+                    st.syncing = again.is_some();
+                    again
+                };
+                if let Err(e) = &r
+                    && (notify || e.code() == "conflict")
+                {
+                    cx.effect(Effect::Notify {
+                        title: "kaihuman: not pushed yet".into(),
+                        body: format!("Saved in the local clone. {e}"),
+                    });
+                }
+                match again {
+                    Some(w) => notify = w,
+                    None => break,
+                }
+            }
+        });
     }
 
     /// A client for `repo` (login check, repo switcher).

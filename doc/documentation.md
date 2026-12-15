@@ -93,21 +93,29 @@ All commands accept `--json`. A todo is `{id, list, status, text, tags[], priori
 
 ## `kh` — agent CLI
 
-`kh` (`apps/kh`) is the agent-first CLI over a kaihuman repository, on GitHub or in a local clone.
+`kh` (`apps/kh`) is the agent-first CLI over a kaihuman repository, worked on through a local git
+clone that it keeps in sync (or GitHub's API with `--api`, or a plain folder with `--dir`).
 It is also the desktop palette's plugin process (`kh palette serve`) and the browser extension's
 native host; setup is in [`palette-guide.md`](palette-guide.md). The `kaihuman` TUI above is a
 separate program. Output below is from `kh --help` of the magic build the code was ported from;
 the commands `palette` and `native-host` are added in this repository.
 
 ```sh
-cargo install --locked --path apps/kh
+curl -fsSL https://kaihuman.com/kh-install.sh | sh   # latest kh-v release (or: cargo install --locked --path apps/kh)
+                       # adds ~/.local/bin to PATH in your shell config (--no-modify-path: skip)
+kh update              # self-update from the latest kh-v release (--check: only report; --version X: pin)
+kh doctor              # setup checks: kh on PATH, git, gh, token, repository, magic
 kh help --agent        # one line per command, with its flags
 kh status              # which repository or folder kh works on, and how it was chosen
 kh auth login          # runs `gh auth login` (the GitHub CLI is a prerequisite); --repo o/n picks the repo
 kh auth status         # token source (env, gh, keyring); exit 3 when it cannot read the repository
 kh auth logout         # removes the old desktop-palette keyring token (`gh auth logout` logs gh out)
 kh repo use owner/name # the current repository (shared with the palette: palette.json)
-kh --dir ~/code/notes todo list   # a local clone instead of GitHub
+kh repo clone          # clone it to $XDG_DATA_HOME/kaihuman/repos/<owner>/<name> (--path: elsewhere or an existing clone)
+kh repo status         # the clone: branch, ahead/behind, last fetch, changed files (no network)
+kh repo sync           # fetch, rebase local commits, push (exit 4 on a real conflict)
+kh --api todo list     # GitHub's contents API instead of the clone (KH_STORE=api)
+kh --dir ~/code/notes todo list   # a plain folder: no pull, no push (--commit: git commit too)
 kh todo add "Pay invoice" --due tomorrow --tag money
 echo "an idea" | kh idea new
 kh kb find "sync"
@@ -117,9 +125,19 @@ kh skills install      # the agent skill, for Claude Code and other agents
 - **Output**: JSON lines when stdout is not a terminal (or `--json`), else a table (`--plain`
   forces the table). Exit codes: 0 ok, 1 error, 2 usage, 3 auth, 4 conflict, 5 not found,
   6 invalid.
-- **Global options**: `--repo <owner/name>` (`KH_REPO`), `--dir <path>` (`KH_DIR`), `--json`,
-  `--plain`, `--dry-run` (print changes, write nothing), `-y/--yes` (confirm destructive steps),
-  `--commit` (`KH_COMMIT=1`; local clone: `git commit` each write), `-m/--message`, `-q/--quiet`.
+- **Global options**: `--repo <owner/name>` (`KH_REPO`), `--dir <path>` (`KH_DIR`), `--api`
+  (`KH_STORE=api`), `--json`, `--plain`, `--dry-run` (print changes, write nothing), `-y/--yes`
+  (confirm destructive steps), `--commit` (`KH_COMMIT=1`; `--dir`: `git commit` each write),
+  `-m/--message`, `-q/--quiet`.
+- **The clone** (default store for a repository): reads fetch and fast-forward at most once per
+  freshness window (`KH_FRESH_SECS`, `palette.json` `fresh_secs`, default 30 s; a failed fetch is
+  a warning and the clone answers as it is); each write is one commit, pushed before kh returns.
+  A rejected push rebases and retries; a conflicting rebase re-applies the change on the new
+  content (the dropped commit stays under `refs/kh/retried`); a conflict that remains keeps the
+  local commit and exits 4. Offline, the commit is kept (exit 1) and `kh repo sync` pushes it.
+  Clone location: `KH_CLONES_DIR` or `$XDG_DATA_HOME/kaihuman/repos`, per repository
+  `palette.json` `clones` (`kh repo clone --path`). Auth: your git credential helpers, then
+  `gh auth git-credential` (or `KAIHUMAN_GITHUB_TOKEN`); git runs with hooks off and no prompts.
 - **Command groups**: `status auth repo help file search note dash navbar todo log kb wiki idea
   dump prompt command skills bookmark settings later streams rss travel vacation tz habit event
   time stocks consumption csv sheet` and, for business: `business client project btime payment

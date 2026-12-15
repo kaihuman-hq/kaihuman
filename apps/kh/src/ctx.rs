@@ -11,6 +11,7 @@ use palette_kaihuman::error::KhError;
 use palette_kaihuman::gh::client::Client;
 use palette_kaihuman::ops;
 use palette_kaihuman::store::gh::GhStore;
+use palette_kaihuman::store::git::{self, SyncMode};
 use palette_kaihuman::store::local::LocalStore;
 use palette_kaihuman::store::{DryRun, Store};
 
@@ -20,8 +21,21 @@ use crate::out::Out;
 /// Which store a run uses, and why (`kh status`).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Backend {
-    Local { dir: PathBuf, source: &'static str },
-    Github { repo: String, source: &'static str },
+    Local {
+        dir: PathBuf,
+        source: &'static str,
+    },
+    /// The repository's clone: fetch + fast-forward before reads, commit + push per write.
+    Git {
+        repo: String,
+        dir: PathBuf,
+        source: &'static str,
+    },
+    /// GitHub's contents API (`--api` / `KH_STORE=api`).
+    Github {
+        repo: String,
+        source: &'static str,
+    },
 }
 
 impl Backend {
@@ -29,6 +43,9 @@ impl Backend {
         match self {
             Backend::Local { dir, source } => serde_json::json!({
                 "backend": "local", "dir": dir.display().to_string(), "source": source,
+            }),
+            Backend::Git { repo, dir, source } => serde_json::json!({
+                "backend": "git", "repo": repo, "dir": dir.display().to_string(), "source": source,
             }),
             Backend::Github { repo, source } => serde_json::json!({
                 "backend": "github", "repo": repo, "source": source,
@@ -83,7 +100,8 @@ impl Ctx {
     }
 
     /// First match: `--dir` or `--repo` (both = usage error), `KH_DIR`, `KH_REPO`, cwd in a work tree with `.kh/`,
-    /// palette.json's current repository. None: usage error.
+    /// palette.json's current repository. None: usage error. A repository is worked on through
+    /// its clone, or GitHub's API with `--api` / `KH_STORE=api`.
     pub fn backend(&self) -> Result<Backend, KhError> {
         let local = |d: String, source| {
             let dir = self.cwd.join(d);
@@ -98,7 +116,11 @@ impl Ctx {
                     "{repo}: not an owner/name repository"
                 )));
             }
-            Ok(Backend::Github { repo, source })
+            if self.api() {
+                return Ok(Backend::Github { repo, source });
+            }
+            let dir = Settings::load(&self.env).clone_dir(&self.env, &repo);
+            Ok(Backend::Git { repo, dir, source })
         };
         match (self.g.dir.clone(), self.g.repo.clone()) {
             (Some(_), Some(_)) => {
@@ -124,6 +146,21 @@ impl Ctx {
             "no repository: pass --repo owner/name or --dir <clone>, or run `kh repo use owner/name`"
                 .into(),
         ))
+    }
+
+    /// `--api` or `KH_STORE=api`.
+    pub fn api(&self) -> bool {
+        self.g.api || self.env.api_store
+    }
+
+    /// The repository's clone (cloned when missing), syncing inline.
+    pub fn git_store(&self, repo: &str) -> Result<git::GitStore, KhError> {
+        git::for_repo(
+            &self.env,
+            &Settings::load(&self.env),
+            repo,
+            SyncMode::Inline,
+        )
     }
 
     /// The keyring, or the JSON file `KH_TEST_SECRETS` names (tests only).
@@ -157,6 +194,7 @@ impl Ctx {
         }
         let inner: Box<dyn Store> = match self.backend()? {
             Backend::Local { dir, .. } => Box::new(LocalStore::new(dir, self.git_commit())),
+            Backend::Git { repo, .. } => Box::new(self.git_store(&repo)?),
             Backend::Github { repo, .. } => Box::new(GhStore::new(self.client(&repo)?)),
         };
         if !self.g.dry_run {

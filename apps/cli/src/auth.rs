@@ -117,8 +117,11 @@ impl AuthManager {
         let callback = callback_route(expected_state, tx);
 
         // We need the port to tell the console where to redirect.
-        let (addr, server) = warp::serve(callback).bind_ephemeral(([127, 0, 0, 1], 0));
-        let port = addr.port();
+        let listener = tokio::net::TcpListener::bind((std::net::Ipv4Addr::LOCALHOST, 0))
+            .await
+            .context("Failed to bind the login callback port")?;
+        let port = listener.local_addr()?.port();
+        let server = warp::serve(callback).incoming(listener).run();
 
         // 2. Open Browser
         let url = format!("{}?port={}&state={}", CONSOLE_URL, port, state);

@@ -126,7 +126,7 @@ pub fn run(cx: &Ctx, args: Args) -> Result<(), KhError> {
         Verb::Status => {
             let source = token_source(cx);
             let repo = match cx.backend() {
-                Ok(Backend::Github { repo, .. }) => Some(repo),
+                Ok(Backend::Github { repo, .. } | Backend::Git { repo, .. }) => Some(repo),
                 _ => Settings::load(&cx.env).repo(),
             };
             let mut v = serde_json::json!({

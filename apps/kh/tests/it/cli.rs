@@ -74,7 +74,7 @@ fn help_agent_is_one_line_per_command() {
     assert!(r.stdout.contains("kh auth login  # "));
     assert!(r.stdout.lines().all(|l| l.starts_with("kh ")));
     let one = Kh::new().run(&["help", "--agent", "repo"]).ok();
-    assert_eq!(one.stdout.lines().count(), 3, "{}", one.stdout);
+    assert_eq!(one.stdout.lines().count(), 6, "{}", one.stdout);
 }
 
 #[test]

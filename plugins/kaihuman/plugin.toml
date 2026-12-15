@@ -1,14 +1,14 @@
 schema = 1
 protocol = 1
 name = "kaihuman"
-version = "0.2.0"
-summary = "kaihuman notes, bookmarks, ideas and braindumps from GitHub"
+version = "0.3.0"
+summary = "kaihuman notes, bookmarks, ideas and braindumps from a git clone of your GitHub repository"
 runtime = "exec"
 exec = ["sh", "./run.sh"]
 background = true
 
 [permissions]
-net = ["api.github.com", "app.kaihuman.com", "api.anthropic.com"]
+net = ["github.com", "api.github.com", "app.kaihuman.com", "api.anthropic.com"]
 run = ["xdg-open"]
 secrets = ["github-token"]
 listen = "127.0.0.1"

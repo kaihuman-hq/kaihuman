@@ -38,7 +38,9 @@ pub fn new() -> Box<dyn KMode> {
 /// The quick-note files the console's dashboard config lists; none when there is no config (or
 /// no access to it, like the extension).
 fn quick_notes(cx: &Cx) -> Vec<String> {
-    let Ok(gh) = cx.gh() else { return Vec::new() };
+    let Ok(gh) = cx.files() else {
+        return Vec::new();
+    };
     let Ok(Read::Found { content, .. }) = gh.read(DASHBOARD_CONFIG, None) else {
         return Vec::new();
     };
@@ -161,6 +163,14 @@ impl KMode for Actions {
                 gh.can_read_repo()?;
                 // Ignore the hourly budget: what is cached is read again on the next query.
                 let _ = std::fs::remove_file(cx.env.cache_file("ideas.json"));
+                // The clone: fetch, rebase and push off this request.
+                if let Ok(files) = cx.files()
+                    && let Some(store) = files.git_store()
+                {
+                    cx.sync_in_background(store, true);
+                    req.done(Some("Syncing the local clone with GitHub".into()));
+                    return Ok(());
+                }
                 req.done(Some("Synced with GitHub".into()));
                 Ok(())
             }

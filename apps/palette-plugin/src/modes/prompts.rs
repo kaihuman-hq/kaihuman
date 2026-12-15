@@ -10,8 +10,9 @@ use palette_core::proto::{Effect, Item};
 
 use crate::cache::{Stamped, cached};
 use crate::formats::prompts::{Prompt, parse_prompts};
-use crate::gh::client::{Client, Read, TreeEntry};
+use crate::gh::client::{Read, TreeEntry};
 use crate::plugin::{Act, Cx, KMode, Query, Req, item_id};
+use crate::repo_files::Files;
 
 /// A cache younger than this answers on its own; an older one is refreshed behind the answer.
 pub const TTL_MS: u64 = 5 * 60 * 1000;
@@ -33,7 +34,7 @@ pub fn file_paths(tree: &[TreeEntry], suffix: &str) -> Vec<String> {
 }
 
 /// One tree listing to find the files, then one read per file.
-fn fetch(gh: &Client, suffix: &str) -> Result<Vec<RepoFile>, String> {
+fn fetch(gh: &Files, suffix: &str) -> Result<Vec<RepoFile>, String> {
     let mut files = Vec::new();
     for path in file_paths(&gh.tree()?, suffix) {
         if let Read::Found { content, .. } = gh.read(&path, None)? {
@@ -47,7 +48,7 @@ fn fetch(gh: &Client, suffix: &str) -> Result<Vec<RepoFile>, String> {
 /// cache answers and is refreshed behind it; only a missing or other-repo one waits.
 pub(crate) fn repo_files(
     cx: &Cx,
-    gh: Client,
+    gh: Files,
     suffix: &'static str,
     cache_name: &str,
 ) -> Result<Vec<RepoFile>, String> {
@@ -106,7 +107,7 @@ pub fn new() -> Box<dyn KMode> {
 
 impl KMode for Prompts {
     fn query(&self, cx: &Cx, req: &Req, _q: &Query) -> Result<(), String> {
-        let files = repo_files(cx, cx.gh()?, ".prompts.md", "prompts.json")?;
+        let files = repo_files(cx, cx.files()?, ".prompts.md", "prompts.json")?;
         if files.is_empty() {
             return Err("No .prompts.md files in this repository yet".into());
         }
@@ -133,7 +134,7 @@ impl KMode for Prompts {
             .rsplit_once(':')
             .and_then(|(p, i)| Some((p, i.parse::<usize>().ok()?)))
             .ok_or("unknown prompt")?;
-        let files = repo_files(cx, cx.gh()?, ".prompts.md", "prompts.json")?;
+        let files = repo_files(cx, cx.files()?, ".prompts.md", "prompts.json")?;
         let body = files
             .iter()
             .filter(|f| f.path == path)

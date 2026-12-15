@@ -118,7 +118,7 @@ pub fn run(cx: &Ctx, args: Args) -> Result<(), KhError> {
             Ok(())
         }
         Verb::Url { path } => {
-            let Backend::Github { repo, .. } = cx.backend()? else {
+            let (Backend::Github { repo, .. } | Backend::Git { repo, .. }) = cx.backend()? else {
                 return Err(KhError::Usage(
                     "file url needs a GitHub repository (--repo)".into(),
                 ));

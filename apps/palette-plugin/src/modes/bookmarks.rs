@@ -17,8 +17,9 @@ use palette_core::proto::{Effect, Item, MAX_ITEMS};
 
 use crate::cache::{Stamped, cached};
 use crate::formats::safe_url::to_safe_url;
-use crate::gh::client::{Client, Read};
+use crate::gh::client::Read;
 use crate::plugin::{Act, Cx, KMode, Query, Req, item_id};
+use crate::repo_files::Files;
 
 /// The repo file the console and the browser extension share.
 pub const BOOKMARKS_PATH: &str = ".kh/browser.bookmarks.json";
@@ -170,7 +171,7 @@ fn search_offer(query: &str) -> Item {
 
 /// Fetches the file; a 304 only restamps what is cached, a missing file is no bookmarks.
 fn refresh(
-    gh: &Client,
+    gh: &Files,
     known: Option<Stamped<Vec<Bookmark>>>,
     now: u64,
 ) -> Result<Stamped<Vec<Bookmark>>, String> {
@@ -189,7 +190,7 @@ fn refresh(
 }
 
 /// Cache first: only a missing or other-repo cache waits on GitHub.
-fn load(cx: &Cx, gh: Client) -> Result<Vec<Bookmark>, String> {
+fn load(cx: &Cx, gh: Files) -> Result<Vec<Bookmark>, String> {
     let repo = gh.repo().to_string();
     let now = cx.now_ms();
     let file = cx.env.cache_file(CACHE_FILE);
@@ -201,7 +202,7 @@ fn load(cx: &Cx, gh: Client) -> Result<Vec<Bookmark>, String> {
 
 /// For the main search: the cache when it is for this repo (stale = refreshed behind), else
 /// nothing now and a fetch on a background thread for the next keystroke.
-fn load_main(cx: &Cx, gh: Client) -> Vec<Bookmark> {
+fn load_main(cx: &Cx, gh: Files) -> Vec<Bookmark> {
     let file = cx.env.cache_file(CACHE_FILE);
     let usable = crate::cache::read_json::<Stamped<Vec<Bookmark>>>(&file)
         .is_some_and(|c| c.is_for(gh.repo()));
@@ -234,13 +235,13 @@ impl KMode for Bookmarks {
         }
         let all = if q.main {
             // Main search: never an error row, never a wait on GitHub.
-            let Ok(gh) = cx.gh() else {
+            let Ok(gh) = cx.files() else {
                 req.items(Vec::new(), false);
                 return Ok(());
             };
             load_main(cx, gh)
         } else {
-            load(cx, cx.gh()?)?
+            load(cx, cx.files()?)?
         };
         let mut items = Vec::new();
         if q.main {
@@ -288,7 +289,7 @@ impl KMode for Bookmarks {
             return Err(format!("unknown action {}", act.action));
         }
         let id = act.item.as_deref().ok_or("no bookmark chosen")?;
-        let all = load(cx, cx.gh()?)?;
+        let all = load(cx, cx.files()?)?;
         let b = all
             .iter()
             .find(|b| b.id == id)

@@ -92,7 +92,7 @@ fn write_capture(o: &OpCtx, w: &WritingCapture) -> Result<Outcome, KhError> {
 
 impl Business {
     fn load(&self, cx: &Cx) -> Result<Arc<Loaded>, String> {
-        let gh = cx.gh()?;
+        let gh = cx.files()?;
         let now = cx.now_ms();
         if let Ok(slot) = self.loaded.lock()
             && let Some(l) = slot.as_ref()

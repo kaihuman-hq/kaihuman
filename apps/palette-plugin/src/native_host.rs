@@ -236,6 +236,7 @@ mod tests {
             repo: Some(repo.into()),
             repos: vec![repo.into()],
             repo_changed_at: changed_at,
+            ..Settings::default()
         }
     }
 

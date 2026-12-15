@@ -8,7 +8,7 @@
     "lint": "cargo fmt -p kh --check && cargo clippy -p kh --all-targets -- -D warnings",
     "format": "cargo fmt -p kh",
     "fix": "cargo fmt -p kh",
-    "test": "cargo test -p kh"
+    "test": "cargo test -p kh && sh scripts/test-install.sh"
   },
   "dependencies": {
     "@kaihuman/palette-plugin": "workspace:*"

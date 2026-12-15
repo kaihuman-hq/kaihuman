@@ -1,8 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/preact-vite';
+import type { TileDef } from '../Layouts/MainApp';
 import { NewFileWizard } from './NewFileWizard';
 
 // Mock data for the file system
-const mockFileSystem = {
+const mockFileSystem: { columns: { items: TileDef[] }[] } = {
   columns: [
     {
       items: [

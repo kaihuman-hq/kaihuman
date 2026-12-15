@@ -1,6 +1,6 @@
 [package]
 name = "kh"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 publish = false
 license = "AGPL-3.0-only"
@@ -18,8 +18,12 @@ clap = { version = "4", features = ["derive"] }
 jiff = "0.2"
 palette-kaihuman = { path = "../palette-plugin" }
 serde_json = "1"
+# kh update: download, verify and unpack a release archive
+flate2 = "1"
+sha2 = "0.10"
+tar = "0.4"
+ureq = "3"
 
 [dev-dependencies]
 base64 = "0.22"
-sha2 = "0.10"
 tempfile = "3"

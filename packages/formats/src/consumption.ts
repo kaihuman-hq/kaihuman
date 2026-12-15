@@ -155,6 +155,32 @@ export function readingDelta(prev: number, curr: number): number {
   return curr < prev ? curr : curr - prev;
 }
 
+/**
+ * Daily usage for date-ordered entries. The previous reading of a column is its last finite one,
+ * so blank/NaN cells neither zero the next delta nor hide a meter reset behind them. The first
+ * finite reading of a column has no predecessor and counts as 0.
+ */
+export function withDeltas(
+  columns: readonly ColumnMeta[],
+  entries: ReadonlyArray<Omit<DailyEntry, 'deltas'>>,
+): DailyEntry[] {
+  const last: Record<string, number> = {};
+  return entries.map((entry) => {
+    const deltas: Record<string, number> = {};
+    for (const col of columns) {
+      const curr = entry.readings[col.key];
+      const prev = last[col.key];
+      if (curr === undefined || Number.isNaN(curr)) {
+        deltas[col.key] = 0;
+        continue;
+      }
+      deltas[col.key] = prev === undefined ? 0 : readingDelta(prev, curr);
+      last[col.key] = curr;
+    }
+    return { ...entry, deltas };
+  });
+}
+
 export function parseConsumption(raw: string): { data: ConsumptionData; modified: boolean } {
   const lines = raw.split('\n').filter((l) => l.trim());
   const empty: ConsumptionData = {
@@ -261,32 +287,14 @@ export function parseConsumption(raw: string): { data: ConsumptionData; modified
   // Re-sort after inserting interpolated rows
   filled.sort((a, b) => a.date.getTime() - b.date.getTime());
 
-  // Compute daily deltas
-  const entries: DailyEntry[] = filled.map((row, i) => {
-    const prev = filled[i - 1];
-    const deltas: Record<string, number> = {};
-    for (const col of columns) {
-      const curr = row.readings[col.key];
-      const prevVal = prev?.readings[col.key];
-      if (
-        i === 0 ||
-        curr === undefined ||
-        Number.isNaN(curr) ||
-        prevVal === undefined ||
-        Number.isNaN(prevVal)
-      ) {
-        deltas[col.key] = 0;
-      } else {
-        deltas[col.key] = readingDelta(prevVal, curr);
-      }
-    }
-    return {
+  const entries = withDeltas(
+    columns,
+    filled.map((row) => ({
       date: toISODate(row.date),
       readings: { ...row.readings },
-      deltas,
       interpolated: row.interpolated,
-    };
-  });
+    })),
+  );
 
   return {
     data: { rawHeaderLine: headerLine, firstColName, secondColName, columns, entries },
@@ -419,28 +427,10 @@ export function addConsumptionEntry(
 ): ConsumptionData {
   if (data.entries.some((e) => e.date === date)) return data;
 
-  const sorted = [...data.entries].sort((a, b) => a.date.localeCompare(b.date));
-  const prevEntry = sorted.filter((e) => e.date < date).at(-1);
-
-  const deltas: Record<string, number> = {};
-  for (const col of data.columns) {
-    const curr = readings[col.key];
-    const prevVal = prevEntry?.readings[col.key];
-    if (
-      curr === undefined ||
-      Number.isNaN(curr) ||
-      prevVal === undefined ||
-      Number.isNaN(prevVal)
-    ) {
-      deltas[col.key] = 0;
-    } else {
-      deltas[col.key] = readingDelta(prevVal, curr);
-    }
-  }
-
-  const newEntry: DailyEntry = { date, readings, deltas, interpolated: false };
+  const newEntry: DailyEntry = { date, readings, deltas: {}, interpolated: false };
   const entries = [...data.entries, newEntry].sort((a, b) => a.date.localeCompare(b.date));
-  return { ...data, entries };
+  // Recompute all: inserting before later entries changes their predecessor too.
+  return { ...data, entries: withDeltas(data.columns, entries) };
 }
 
 export function getYearlyStats(data: ConsumptionData): YearlyStats[] {

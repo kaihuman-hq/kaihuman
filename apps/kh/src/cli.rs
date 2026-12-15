@@ -7,7 +7,7 @@ use palette_kaihuman::error::KhError;
 use crate::cmd;
 use crate::ctx::Ctx;
 
-/// Agent-first CLI for a kaihuman repository (GitHub or a local clone).
+/// Agent-first CLI for a kaihuman repository (a git clone it keeps in sync, or a local folder).
 ///
 /// Output: jsonl when stdout is not a terminal (or --json), else a table. Exit codes: 0 ok,
 /// 1 error, 2 usage, 3 auth, 4 conflict, 5 not found, 6 invalid.
@@ -22,12 +22,15 @@ pub struct Cli {
 
 #[derive(Clone, Debug, Default, clap::Args)]
 pub struct Global {
-    /// GitHub repository owner/name (env KH_REPO)
+    /// GitHub repository owner/name, worked on through its clone (env KH_REPO)
     #[arg(long, global = true, value_name = "OWNER/NAME")]
     pub repo: Option<String>,
-    /// Local clone instead of GitHub (env KH_DIR)
+    /// A plain local folder: no pull, no push (env KH_DIR)
     #[arg(long, global = true, value_name = "PATH")]
     pub dir: Option<String>,
+    /// GitHub's contents API instead of the clone (env KH_STORE=api)
+    #[arg(long, global = true)]
+    pub api: bool,
     /// One JSON object per line, also on a terminal
     #[arg(long, global = true)]
     pub json: bool,
@@ -40,7 +43,7 @@ pub struct Global {
     /// Confirm destructive steps without asking
     #[arg(long, short = 'y', global = true)]
     pub yes: bool,
-    /// Local clone: also `git commit` each write (env KH_COMMIT=1)
+    /// --dir folder: also `git commit` each write (env KH_COMMIT=1)
     #[arg(long, global = true)]
     pub commit: bool,
     /// Commit message instead of the command's own
@@ -57,10 +60,14 @@ pub enum Noun {
     Status(cmd::status::Args),
     /// Log in, log out, show the token state
     Auth(cmd::auth::Args),
-    /// List, pick and show the current repository
+    /// List, pick, clone, sync and show the current repository
     Repo(cmd::repo::Args),
     /// Command list (`kh help --agent`: one line per command)
     Help(cmd::help::Args),
+    /// Update kh in place from the latest kh-v GitHub release
+    Update(cmd::update::Args),
+    /// Check the setup: kh on PATH, git, gh, the token, the repository, magic
+    Doctor(cmd::doctor::Args),
     /// Files: list, cat, url, new, put, edit, mv, mvdir, rm
     File(cmd::file::Args),
     /// Search file names and contents of every kind
@@ -158,6 +165,8 @@ impl Noun {
             Noun::Auth(a) => cmd::auth::run(cx, a),
             Noun::Repo(a) => cmd::repo::run(cx, a),
             Noun::Help(a) => cmd::help::run(cx, a),
+            Noun::Update(a) => cmd::update::run(cx, a),
+            Noun::Doctor(a) => cmd::doctor::run(cx, a),
             Noun::File(a) => cmd::file::run(cx, a),
             Noun::Search(a) => cmd::search::run(cx, a),
             Noun::Note(a) => cmd::note::run(cx, a),
