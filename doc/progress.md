@@ -1,5 +1,9 @@
 # Progress
 
+## 2026-12-14 — Mobile: badge counts only due todos
+
+- The app icon badge now counts open todos due today or overdue (local date in the snapshot's time zone), not every open todo. Undated and future items stay out.
+
 ## 2026-12-14 — `kh` releases with release-plz; `kh-install.sh`, `kh update`, `kh doctor`
 
 - Releases follow boringdevtools/magic: `release-plz.toml` (git-only, no crates.io; only `kh` is released, `palette-kaihuman` has `release = false` and its commits go into kh's changelog via `changelog_include`; tag `kh-v<version>`, changelog `apps/kh/CHANGELOG.md`). `.github/workflows/release-plz.yml` on push to main: `release` tags and creates the GitHub release after a release PR merges, then calls `kh-release.yml`; `release-pr` opens/updates the release PR. `kh-release.yml` builds `kh-<version>-<target>.tar.gz` + `.sha256` for `x86_64`/`aarch64-unknown-linux-musl` (aarch64 via `cross`) and `x86_64`/`aarch64-apple-darwin`, and attaches what built (a failed target only warns). Also runs on a manually pushed `kh-v*` tag.

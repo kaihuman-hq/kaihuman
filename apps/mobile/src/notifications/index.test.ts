@@ -16,9 +16,13 @@ vi.mock('expo-notifications', () => ({
 vi.mock('react-native', () => ({ Platform: { OS: 'ios' }, Linking: {} }));
 vi.mock('../adapters/widget-bridge.js', () => ({
   currentSnapshot: () => ({
-    items: [],
+    items: [
+      { status: 'backlog', dueDate: '2000-01-01' },
+      { status: 'in-progress', dueDate: '2000-01-02' },
+      { status: 'backlog', dueDate: '2999-01-01' },
+    ],
     milestones: [],
-    counts: { inbox: 1, inProgress: 1, backlog: 1 },
+    timeZone: 'UTC',
   }),
   SNAPSHOT_DEBOUNCE_MS: 0,
   snapshotPaths: {},
@@ -44,11 +48,11 @@ describe('rescheduleNotifications', () => {
     expect(sync.mock.calls[0]?.[3]).toEqual({ hideTodoText });
   });
 
-  it('sets the badge to the open-todo count, and clears it when disabled', async () => {
+  it('sets the badge to the due-todo count, and clears it when disabled', async () => {
     badge.mockClear();
     notificationSettings.value = { ...DEFAULT_NOTIFICATION_SETTINGS, enabled: true };
     await rescheduleNotifications();
-    expect(badge).toHaveBeenLastCalledWith(3);
+    expect(badge).toHaveBeenLastCalledWith(2);
     notificationSettings.value = { ...DEFAULT_NOTIFICATION_SETTINGS, enabled: false };
     await rescheduleNotifications();
     expect(badge).toHaveBeenLastCalledWith(0);
