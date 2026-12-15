@@ -1,5 +1,9 @@
 # Progress
 
+## 2026-12-15 — Palette guide: magic-palette ships with magic, one-command plugin install
+
+- `doc/palette-guide.md` and `packages/docspack/docs/22-kh-cli.md`: `magic-palette` comes with the magic installer and `magic update` (since magic v0.1.14), the plugin installs with `magic palette plugin add kaihuman-hq/kaihuman` (magic newer than v0.1.14; the three-step way stays for v0.1.14), `>u` is set up with `magic palette usage setup`. Dropped the outdated `--ref` and "no prebuilt release" notes.
+
 ## 2026-12-15 — `kh-install.sh` puts kh on PATH
 
 - When the install directory is not on `PATH`, the installer appends `export PATH="<dir>:$PATH" # added by kh-install.sh` to the login shell's config (`~/.zshrc`, `~/.bashrc` or `~/.bash_profile` on macOS, `~/.config/fish/conf.d/kh.fish`, else `~/.profile`), once. `--no-modify-path` / `KH_NO_MODIFY_PATH=1` keep the old hint. `--uninstall` removes the line. Tests in `apps/kh/scripts/test-install.sh`.
