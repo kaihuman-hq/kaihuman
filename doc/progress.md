@@ -4,6 +4,7 @@
 
 - One branch for Dependabot PRs #179–#243: vite ^7.3.7, vitest/@vitest/coverage-v8 ^4.1.11, postcss ^8.5.23, storybook and addons ^10.6.2, lockfile-only bumps (babel, browserslist, hono, @hono/node-server, MCP SDK, js-yaml, qs, lodash-es, node-forge, and others), the GitHub Actions group, and the `apps/cli` Rust updates (reqwest 0.13, rusqlite 0.41, warp 0.4, base64 0.23, minor/patch group) plus `cookie` 0.18.3 in the Tauri lockfile.
 - warp 0.4 dropped `bind_ephemeral`: `apps/cli` login binds a `tokio` listener on port 0 and serves it with `incoming`. reqwest 0.13 needs the `query` and `form` features.
+- `service-worker.today.test.ts`: its `beforeEach` (fresh import of the service worker) gets 30 s; under CI load it hit the 10 s hook timeout, on Dependabot runs too.
 - Storybook 10.6 types story args strictly: `NewFileWizard.stories.tsx` types its mock file system as `TileDef`.
 
 ## 2026-12-14 — Mobile: badge counts only due todos

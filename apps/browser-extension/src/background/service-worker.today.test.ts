@@ -122,7 +122,9 @@ beforeEach(async () => {
   });
   vi.stubGlobal('fetch', fetchMock);
   await import('./service-worker');
-});
+  // Each test re-imports the whole service worker after resetModules; on a loaded CI runner
+  // (cargo builds in parallel) that cold import has taken over the default 10 s.
+}, 30_000);
 
 const call = (msg: any) =>
   new Promise<any>((resolve, reject) => {
