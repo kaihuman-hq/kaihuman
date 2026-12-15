@@ -14,20 +14,20 @@ path = "src/main.rs"
 ratatui = "0.29.0"
 crossterm = "0.28.1"
 tokio = { version = "1.43.0", features = ["full"] }
-reqwest = { version = "0.12.12", features = ["json", "blocking"] }
+reqwest = { version = "0.13.5", features = ["json", "blocking", "query", "form"] }
 serde = { version = "1.0.217", features = ["derive"] }
 serde_json = "1.0.138"
 directories = "6.0.0"
 anyhow = "1.0.95"
 clap = { version = "4.5.28", features = ["derive"] }
-warp = "0.3.7"
+warp = { version = "0.4.4", features = ["server", "test"] }
 webbrowser = "1.0.3"
 futures-util = "0.3.31"
 tui-textarea = "0.7.0"
 copypasta = "0.10.1"
-base64 = "0.22.1"
-getrandom = "0.2"
+base64 = "0.23.1"
+getrandom = { version = "0.2", features = ["std"] }
 chrono = "0.4.43"
-rusqlite = { version = "0.32", features = ["bundled"] }
+rusqlite = { version = "0.41.1", features = ["bundled"] }
 csv = "1"
 chrono-tz = "0.10"
