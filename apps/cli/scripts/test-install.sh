@@ -27,6 +27,10 @@ run() {
 run > "$work/out.txt"
 [ "$("$work/bin/kaihuman")" = "fake kaihuman" ] || { echo "FAIL: binary not installed"; exit 1; }
 grep -q "kaihuman skills install" "$work/out.txt" || { echo "FAIL: no next steps"; exit 1; }
+# kh releases (kh-v*) are a different binary: point there, so a newer kh release is not mistaken
+# for a stale installer.
+grep -q "kh-install.sh | sh" "$work/out.txt" || { echo "FAIL: no kh installer hint"; exit 1; }
+grep -q "kaihuman TUI 9.9.9" "$work/out.txt" || { echo "FAIL: binary not named"; exit 1; }
 
 rm -rf "$work/bin"
 echo tampered >> "$rel/$name.tar.gz"

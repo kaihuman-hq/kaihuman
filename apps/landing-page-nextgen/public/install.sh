@@ -1,5 +1,5 @@
 #!/bin/sh
-# Installs the kaihuman CLI from its GitHub release:
+# Installs the kaihuman TUI (`cli-v*` releases) from its GitHub release:
 #   curl -fsSL https://kaihuman.com/install.sh | sh
 # `kh` (the agent CLI and palette plugin binary) has its own installer, kh-install.sh:
 #   curl -fsSL https://kaihuman.com/kh-install.sh | sh
@@ -54,7 +54,7 @@ name=$bin-$version-$platform
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 
-echo "Downloading $bin $version ($platform)"
+echo "Downloading the kaihuman TUI $version ($platform)"
 curl -fsSL -o "$tmp/$name.tar.gz" "$base/$name.tar.gz" || die "download failed: $base/$name.tar.gz"
 curl -fsSL -o "$tmp/SHA256SUMS" "$base/SHA256SUMS" || die "download failed: $base/SHA256SUMS"
 
@@ -83,4 +83,7 @@ Next:
   kaihuman                  open the app; it signs you in with GitHub in your browser
   kaihuman skills install   teach your AI agents (Claude Code, Codex, Gemini...) to use it
   kaihuman todo list --json
+
+Looking for kh, the agent CLI (kh-v releases)? It has its own installer:
+  curl -fsSL https://kaihuman.com/kh-install.sh | sh
 NEXT
