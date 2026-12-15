@@ -11,20 +11,17 @@ Status of the commands below: see [Verification](#verification) at the end.
 
 ## Install
 
-1. **magic and magic-palette.** `magic` is the one-line installer from the magic repository:
+1. **magic and magic-palette.** One installer puts both in `~/.local/bin` (`magic-palette` is
+   in the same release archive as `magic` since v0.1.14):
 
    ```sh
    curl -fsSL https://magic.boringdevtools.com/install.sh | sh
    magic doctor
    ```
 
-   `magic-palette` has no prebuilt release yet (magic's `docs/OWNER_TODO.md`), so build it:
-
-   ```sh
-   cargo install --locked --git https://github.com/boringdevtools/magic magic-palette
-   ```
-
-   Needs a Rust toolchain; on Wayland it uses the layer shell, elsewhere a plain window.
+   `magic update` updates both. An install from before v0.1.14 gets `magic-palette` on the second
+   `magic update` (or run the installer again). On Wayland the palette uses the layer shell,
+   elsewhere a plain window.
 
 2. **`kh`.** The plugin starts `kh palette serve`, so `kh` must be on `PATH`. Install the latest
    `kh-v…` release (checksum verified, to `~/.local/bin`; `kh update` upgrades it later,
@@ -40,25 +37,26 @@ Status of the commands below: see [Verification](#verification) at the end.
 
    Without `kh` the plugin answers every query with one row that says to install it.
 
-3. **Marketplace and plugin.** This repository is a magic marketplace:
+3. **Plugin.** This repository is a magic marketplace. With magic newer than v0.1.14, one command
+   adds the marketplace, installs and enables the plugin and restarts a running palette:
+
+   ```sh
+   magic palette plugin add kaihuman-hq/kaihuman   # -y skips the [y/N] question
+   magic palette plugin list                       # kaihuman  kaihuman  <version>  enabled  ok
+   ```
+
+   With magic v0.1.14 the same takes three steps:
 
    ```sh
    magic palette marketplace add kaihuman-hq/kaihuman
    magic palette plugin install kaihuman      # installs disabled, asks for consent
    magic palette plugin enable kaihuman
-   magic palette plugin list                  # kaihuman  kaihuman  <version>  enabled  ok
+   magic palette quit                         # the next toggle starts it with the plugin
    ```
 
-   Add `-y` (before or after the name) to skip the `[y/N]` question. Update with
-   `magic palette plugin update kaihuman`.
-
-   `palette-index.toml` is on the default branch only once the palette work is merged; before
-   that, `marketplace add` answers `no palette-index.toml in the marketplace`. Do not use
-   `--ref <branch>` as a workaround: magic (at `a72493d`) writes `ref = …` into `palette.toml`,
-   which magic-palette then rejects, so it starts with defaults and loads no plugin.
-
-   magic also ships its own bundled `kaihuman` plugin. Both use the same prefixes, so enable
-   only one. `plugin install kaihuman` takes the configured marketplaces first, so ours wins.
+   Update with `magic palette plugin update kaihuman`. magic also ships its own bundled
+   `kaihuman` plugin with the same prefixes: `plugin add` disables it; with the three steps keep
+   only one enabled.
 
 4. **Log in** once, with the [GitHub CLI](https://cli.github.com/) `gh`, which is a prerequisite.
    kh and the plugin store no token of their own. They take the first of: `KAIHUMAN_GITHUB_TOKEN`,
@@ -140,7 +138,7 @@ bind the same two commands.
 
 Same prefixes as the old palette: `>b` bookmarks, `>p` prompts, `>t` translate, `>r` repositories,
 `>g` GitHub search, `>gw` GitHub work, `>f` repository files, `>x` commands, `>d` braindumps,
-`>c` Claude Code, `>u` Claude usage, `>w` Wi-Fi, `>k` convert, `>s` symbols, `>q` capture, `>id`
+`>c` Claude Code, `>u` Claude usage (set it up once with `magic palette usage setup`), `>w` Wi-Fi, `>k` convert, `>s` symbols, `>q` capture, `>id`
 ideas, `>o` local files, `>a` ask AI, plus the link tools from
 `.kh/command-palette.settings.json`. Business capture (`todo acme: …`, `log …`, `timer …`,
 `stop timer`) works in the main search. Actions (`Ctrl K`): add a note, switch repository, sync
@@ -206,11 +204,7 @@ the tests and a fake `gh`. The automated part is `scripts/palette-parity.sh` (re
   login|native-host`, `magic palette theme list`, the "install kh" row without `kh` on `PATH`.
 - Run with a local marketplace (`MAGIC_TEACH_ALLOW_FILE=1`, a `file://` copy of this checkout):
   `marketplace add`, then every mode through `magic palette query --plugins=all`.
-- Run against GitHub: `magic palette marketplace add kaihuman-hq/kaihuman` fails until the work is
-  merged (`no palette-index.toml`); with `--ref` on the branch it installs (ours wins over magic's
-  bundled plugin), but see the `--ref` warning above.
-- Checked only that it is reachable: `https://magic.boringdevtools.com/install.sh` (HTTP 200);
-  `cargo install … magic-palette` is the same crate built here from source.
+- Checked only that it is reachable: `https://magic.boringdevtools.com/install.sh` (HTTP 200).
 - Not run (needs a desktop session, manual): the compositor bindings, `magic palette toggle` and
   `magic palette open kaihuman.braindump` (the daemon did not start on Xvfb in the container),
   `magic doctor` on a real desktop, a real Secret Service, Chrome native messaging.
