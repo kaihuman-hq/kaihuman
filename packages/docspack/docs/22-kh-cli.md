@@ -78,13 +78,11 @@ kh repo sync                        # fetch, rebase local commits, push
 ## Using kaihuman with magic-palette
 <!-- docspack: tags=magic,magic-palette,palette,plugin,marketplace,kaihuman-hq/kaihuman -->
 
-The desktop palette is [magic-palette](https://github.com/boringdevtools/magic) plus the kaihuman plugin from this repository; the plugin starts `kh palette serve`, so `kh` must be on `PATH`. With `magic` and `magic-palette` installed (see the guide below):
+The desktop palette is [magic-palette](https://github.com/boringdevtools/magic) plus the kaihuman plugin from this repository; the plugin starts `kh palette serve`, so `kh` must be on `PATH`. Install `magic` (it includes `magic-palette`) with `curl -fsSL https://magic.boringdevtools.com/install.sh | sh`, then add the plugin:
 
 ```sh
-magic palette marketplace add kaihuman-hq/kaihuman
-magic palette plugin install kaihuman      # installs disabled, asks for consent
-magic palette plugin enable kaihuman
-magic palette plugin list                  # kaihuman  kaihuman  <version>  enabled  ok
+magic palette plugin add kaihuman-hq/kaihuman   # magic newer than v0.1.14: marketplace + install + enable + restart
+magic palette plugin list                       # kaihuman  kaihuman  <version>  enabled  ok
 ```
 
-Add `-y` to skip the `[y/N]` question; update with `magic palette plugin update kaihuman`. Log in once with `kh auth login` as above. Key bindings, prefixes (`>b` bookmarks, `>t` translate, `>g` GitHub search, …), and the migration from the old Tauri palette are in [doc/palette-guide.md](https://github.com/kaihuman-hq/kaihuman/blob/main/doc/palette-guide.md).
+With magic v0.1.14 run `magic palette marketplace add kaihuman-hq/kaihuman`, `magic palette plugin install kaihuman` and `magic palette plugin enable kaihuman` instead. Add `-y` to skip the `[y/N]` question; update with `magic palette plugin update kaihuman`. Log in once with `kh auth login` as above. Key bindings, prefixes (`>b` bookmarks, `>t` translate, `>g` GitHub search, …), and the migration from the old Tauri palette are in [doc/palette-guide.md](https://github.com/kaihuman-hq/kaihuman/blob/main/doc/palette-guide.md).
