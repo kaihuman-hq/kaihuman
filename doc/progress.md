@@ -1,5 +1,9 @@
 # Progress
 
+## 2026-12-15 — `kh-install.sh` puts kh on PATH
+
+- When the install directory is not on `PATH`, the installer appends `export PATH="<dir>:$PATH" # added by kh-install.sh` to the login shell's config (`~/.zshrc`, `~/.bashrc` or `~/.bash_profile` on macOS, `~/.config/fish/conf.d/kh.fish`, else `~/.profile`), once. `--no-modify-path` / `KH_NO_MODIFY_PATH=1` keep the old hint. `--uninstall` removes the line. Tests in `apps/kh/scripts/test-install.sh`.
+
 ## 2026-12-15 — Bundle open Dependabot updates
 
 - One branch for Dependabot PRs #179–#243: vite ^7.3.7, vitest/@vitest/coverage-v8 ^4.1.11, postcss ^8.5.23, storybook and addons ^10.6.2, lockfile-only bumps (babel, browserslist, hono, @hono/node-server, MCP SDK, js-yaml, qs, lodash-es, node-forge, and others), the GitHub Actions group, and the `apps/cli` Rust updates (reqwest 0.13, rusqlite 0.41, warp 0.4, base64 0.23, minor/patch group) plus `cookie` 0.18.3 in the Tauri lockfile.

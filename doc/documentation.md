@@ -102,6 +102,7 @@ the commands `palette` and `native-host` are added in this repository.
 
 ```sh
 curl -fsSL https://kaihuman.com/kh-install.sh | sh   # latest kh-v release (or: cargo install --locked --path apps/kh)
+                       # adds ~/.local/bin to PATH in your shell config (--no-modify-path: skip)
 kh update              # self-update from the latest kh-v release (--check: only report; --version X: pin)
 kh doctor              # setup checks: kh on PATH, git, gh, token, repository, magic
 kh help --agent        # one line per command, with its flags
