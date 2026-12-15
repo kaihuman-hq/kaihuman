@@ -97,16 +97,27 @@ fn copy_kh() -> (tempfile::TempDir, PathBuf) {
 }
 
 fn kh(exe: &Path, base: &str, args: &[&str]) -> std::process::Output {
-    Command::new(exe)
-        .args(args)
-        .env_clear()
-        .env("PATH", std::env::var("PATH").unwrap_or_default())
-        .env("HOME", exe.parent().unwrap())
-        .env("KH_API_URL", format!("{base}/releases"))
-        .env("KH_DOWNLOAD_BASE", format!("{base}/dl"))
-        .env("KH_GH_BIN", exe.parent().unwrap().join("no-gh"))
-        .output()
-        .unwrap()
+    let mut tries = 0;
+    loop {
+        let out = Command::new(exe)
+            .args(args)
+            .env_clear()
+            .env("PATH", std::env::var("PATH").unwrap_or_default())
+            .env("HOME", exe.parent().unwrap())
+            .env("KH_API_URL", format!("{base}/releases"))
+            .env("KH_DOWNLOAD_BASE", format!("{base}/dl"))
+            .env("KH_GH_BIN", exe.parent().unwrap().join("no-gh"))
+            .output();
+        match out {
+            // Linux: a child forked by a parallel test can still hold the write fd of the binary
+            // copy just made, so exec fails with ETXTBSY until that child execs or exits.
+            Err(e) if e.kind() == std::io::ErrorKind::ExecutableFileBusy && tries < 50 => {
+                tries += 1;
+                std::thread::sleep(std::time::Duration::from_millis(20));
+            }
+            r => return r.unwrap(),
+        }
+    }
 }
 
 fn json(o: &std::process::Output) -> serde_json::Value {

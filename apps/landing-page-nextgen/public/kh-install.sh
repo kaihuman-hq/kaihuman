@@ -10,12 +10,14 @@
 # Env vars:
 #   KH_VERSION       pin a release, e.g. 0.2.0 or kh-v0.2.0 (default: the latest kh release)
 #   KH_INSTALL_DIR   install directory (default: ~/.local/bin)
+#   KH_NO_MODIFY_PATH=1  do not add the install directory to PATH in your shell config
 #   KH_DOWNLOAD_BASE / KH_API_URL  override the release locations (mirrors, tests)
 #
 # Flags:
 #   --bin-dir DIR    same as KH_INSTALL_DIR
 #   --version V      same as KH_VERSION
-#   --uninstall      remove kh (your data, settings and clones stay)
+#   --no-modify-path same as KH_NO_MODIFY_PATH=1
+#   --uninstall      remove kh and its PATH line (your data, settings and clones stay)
 #   -h, --help       show this help
 
 set -eu
@@ -24,6 +26,10 @@ REPO="kaihuman-hq/kaihuman"
 INSTALL_DIR="${KH_INSTALL_DIR:-$HOME/.local/bin}"
 VERSION="${KH_VERSION:-}"
 UNINSTALL=0
+MODIFY_PATH=1
+[ "${KH_NO_MODIFY_PATH:-}" = 1 ] && MODIFY_PATH=0
+# Tags the line this script adds to a shell config, so a re-run skips it and --uninstall finds it.
+PATH_MARK="# added by kh-install.sh"
 
 log() { printf '%s\n' "$*"; }
 err() { printf 'kh-install.sh: %s\n' "$*" >&2; }
@@ -34,13 +40,14 @@ die() {
 
 usage() {
   cat <<'USAGE'
-Usage: kh-install.sh [--bin-dir DIR] [--version V] [--uninstall]
+Usage: kh-install.sh [--bin-dir DIR] [--version V] [--no-modify-path] [--uninstall]
 
 Installs the kh binary from its latest GitHub release (checksum verified).
 
 Env vars:
   KH_VERSION       pin a release (e.g. 0.2.0); default: latest
   KH_INSTALL_DIR   install directory; default: ~/.local/bin
+  KH_NO_MODIFY_PATH=1  leave your shell config alone
 USAGE
 }
 
@@ -56,6 +63,7 @@ while [ $# -gt 0 ]; do
       [ $# -gt 0 ] || die "--version requires an argument"
       VERSION="$1"
       ;;
+    --no-modify-path) MODIFY_PATH=0 ;;
     --uninstall) UNINSTALL=1 ;;
     -h | --help)
       usage
@@ -85,6 +93,50 @@ fetch_stdout() {
   else
     die "curl or wget is required"
   fi
+}
+
+# The config file of the user's login shell ($SHELL), where the PATH line goes.
+shell_rc() {
+  case "$(basename "${SHELL:-sh}")" in
+    zsh) echo "${ZDOTDIR:-$HOME}/.zshrc" ;;
+    bash)
+      # macOS Terminal starts login shells, which read .bash_profile, not .bashrc.
+      if [ "$(uname -s)" = Darwin ]; then echo "$HOME/.bash_profile"; else echo "$HOME/.bashrc"; fi
+      ;;
+    fish) echo "$HOME/.config/fish/conf.d/kh.fish" ;;
+    *) echo "$HOME/.profile" ;;
+  esac
+}
+
+add_to_path() {
+  case ":$PATH:" in *":$INSTALL_DIR:"*) return 0 ;; esac
+  rc=$(shell_rc)
+  case "$rc" in
+    *.fish) line="fish_add_path \"$INSTALL_DIR\" $PATH_MARK" ;;
+    *) line="export PATH=\"$INSTALL_DIR:\$PATH\" $PATH_MARK" ;;
+  esac
+  if [ "$MODIFY_PATH" -eq 0 ]; then
+    err "warning: ${INSTALL_DIR} is not on your PATH; add to your shell config:"
+    log "    $line"
+    return 0
+  fi
+  if [ -f "$rc" ] && grep -qF "$line" "$rc"; then
+    :
+  else
+    mkdir -p "$(dirname "$rc")" && printf '\n%s\n' "$line" >> "$rc" ||
+      die "cannot write ${rc} (re-run with --no-modify-path and add ${INSTALL_DIR} to PATH yourself)"
+    log "Added ${INSTALL_DIR} to PATH in ${rc}"
+  fi
+  log "Open a new terminal, or run: export PATH=\"${INSTALL_DIR}:\$PATH\""
+}
+
+remove_from_path() {
+  for rc in "${ZDOTDIR:-$HOME}/.zshrc" "$HOME/.bashrc" "$HOME/.bash_profile" "$HOME/.profile" "$HOME/.config/fish/conf.d/kh.fish"; do
+    [ -f "$rc" ] && grep -qF "$PATH_MARK" "$rc" || continue
+    grep -vF "$PATH_MARK" "$rc" > "$rc.kh.$$" || true
+    cat "$rc.kh.$$" > "$rc" && rm -f "$rc.kh.$$"
+    log "removed the kh PATH line from ${rc}"
+  done
 }
 
 # Must match the targets in .github/workflows/kh-release.yml and `kh update`.
@@ -174,13 +226,7 @@ do_install() {
     log "Installed kh ${version} to ${INSTALL_DIR}"
   fi
 
-  case ":$PATH:" in
-    *":$INSTALL_DIR:"*) ;;
-    *)
-      err "warning: ${INSTALL_DIR} is not on your PATH; add to your shell rc file:"
-      log "    export PATH=\"${INSTALL_DIR}:\$PATH\""
-      ;;
-  esac
+  add_to_path
 
   cat <<'NEXT'
 
@@ -200,6 +246,7 @@ do_uninstall() {
   else
     log "no kh in ${INSTALL_DIR}"
   fi
+  remove_from_path
   log "Your settings (~/.config/kaihuman) and clones (~/.local/share/kaihuman) are kept."
 }
 
