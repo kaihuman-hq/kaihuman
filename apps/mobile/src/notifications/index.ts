@@ -9,6 +9,7 @@ import {
   type WidgetBridge,
 } from '../adapters/widget-bridge.js';
 import { type ContentWatcher, watchContent } from '../sync/content-change.js';
+import { applyBadge } from './badge.js';
 import { type NotificationSettings, planNotifications } from './planner.js';
 import { handleResponse } from './responses.js';
 import {
@@ -44,18 +45,23 @@ const api: NotificationsApi = {
     }),
 };
 
+// Throws on web; applyBadge swallows it.
+const setBadge = (count: number) => Notifications.setBadgeCountAsync(count);
+
 let queue: Promise<unknown> = Promise.resolve();
 
 async function reschedule(): Promise<void> {
   const settings = notificationSettings.value;
   if (!settings.enabled) {
     await cancelAllOwned(api);
+    await applyBadge(setBadge, undefined);
     return;
   }
   const permission = await Notifications.getPermissionsAsync();
   if (!permission.granted) return;
   const snapshot = currentSnapshot();
   if (!snapshot) return;
+  await applyBadge(setBadge, snapshot);
   const { todos, milestones } = todosFromSnapshot(snapshot);
   const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
   const planned = planNotifications(todos, milestones, settings, Date.now(), tz);
@@ -165,7 +171,9 @@ export async function setNotificationsEnabled(on: boolean): Promise<'granted' | 
   if (on) {
     let permission = await Notifications.getPermissionsAsync();
     if (!permission.granted && permission.canAskAgain) {
-      permission = await Notifications.requestPermissionsAsync();
+      permission = await Notifications.requestPermissionsAsync({
+        ios: { allowAlert: true, allowBadge: true, allowSound: true },
+      });
     }
     if (!permission.granted) result = 'denied';
   }

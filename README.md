@@ -42,7 +42,7 @@ Known gaps:
 The [releases page](https://github.com/kaihuman-hq/kaihuman/releases) has:
 
 - **CLI** (`cli-v…`): `kaihuman` for Linux x86_64 and macOS arm64.
-- **Desktop palette** (`desktop-v…`): Linux x86_64, Wayland. Unpack it and run `./install.sh`.
+- **Desktop palette** (`desktop-v…`, deprecated): Linux x86_64, Wayland. Unpack it and run `./install.sh`. Its replacement is magic-palette with the kaihuman plugin and `kh`, logged in through the GitHub CLI `gh`: [`doc/palette-guide.md`](doc/palette-guide.md).
 - **Browser extension** (`extension-v…`): the Chrome Web Store zip.
 
 ## CLI — quick start
