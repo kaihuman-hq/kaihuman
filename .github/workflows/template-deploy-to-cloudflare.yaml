@@ -66,9 +66,8 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Build monorepo
-        run: pnpm run build
-
+      # Only the target and its workspace dependencies (turbo `^build`): a full `pnpm run build`
+      # also builds the Rust apps, whose parallel rustup installs race and failed every deploy.
       - name: Build Target
         run: pnpm run "$BUILD_TARGET"
         env:
