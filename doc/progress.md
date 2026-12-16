@@ -1,5 +1,9 @@
 # Progress
 
+## 2026-12-16 — Layout polish post-merge check
+
+- Extension `tokens.css` defines `--k-dot-s` and `--k-dot-l` (light and dark), so the shared `Chip` dot is no longer blank. Other derived tokens already matched `brand-tokens.css`.
+
 ## 2026-12-16 — Extension layout polish
 
 - Inter now loads in the new tab and side panel (font CSS is imported from the JS entries).

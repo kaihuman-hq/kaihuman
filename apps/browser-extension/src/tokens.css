@@ -59,6 +59,8 @@
   --k-data-4: var(--k-fg);
   --k-hue-s: 55%;
   --k-hue-l: 52%;
+  --k-dot-s: 55%;
+  --k-dot-l: 52%;
 }
 [data-theme="dark"] {
   color-scheme: dark;
@@ -95,6 +97,8 @@
   --k-shadow-card: none;
   --k-hue-s: 50%;
   --k-hue-l: 62%;
+  --k-dot-s: 50%;
+  --k-dot-l: 62%;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -132,5 +136,7 @@
     --k-shadow-card: none;
     --k-hue-s: 50%;
     --k-hue-l: 62%;
+    --k-dot-s: 50%;
+    --k-dot-l: 62%;
   }
 }
