@@ -63,7 +63,7 @@ const choose = (label: string, value: string) => {
   });
 };
 const names = () =>
-  [...host.querySelectorAll('.divide-y .font-bold')].map((e) => e.textContent).filter(Boolean);
+  [...host.querySelectorAll('[data-destination-name]')].map((e) => e.textContent).filter(Boolean);
 
 beforeEach(() => {
   host = document.createElement('div');
@@ -94,7 +94,7 @@ describe('VacationWidget', () => {
     act(() => {
       render(<VacationWidget content="" mode="SMALL" />, host);
     });
-    expect(host.textContent).toContain('No Destinations Yet');
+    expect(host.textContent).toContain('No destinations yet');
   });
 
   it('status filter hides dropped destinations', () => {
@@ -127,9 +127,9 @@ describe('VacationWidget', () => {
     const onEditMeta = vi.fn();
     mount('FOCUS', { onEditDestination, onEditMeta });
     expect(host.querySelectorAll('input, textarea')).toHaveLength(0);
-    clickText('EDIT');
+    clickText('Edit');
     expect(onEditDestination).toHaveBeenCalledWith('d1');
-    clickText('DETAILS');
+    clickText('Details');
     expect(onEditMeta).toHaveBeenCalled();
   });
 });

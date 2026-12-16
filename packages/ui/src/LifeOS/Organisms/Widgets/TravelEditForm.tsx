@@ -44,7 +44,7 @@ export const TravelEditForm = ({ content, tripId, onChange, onDone }: TravelEdit
       <div className="w-full text-[var(--los-fg)] p-4 flex flex-col gap-4">
         <MonoText className="text-[var(--los-muted)]">Trip not found.</MonoText>
         <button type="button" onClick={onDone} className={smallButtonClass}>
-          BACK
+          Back
         </button>
       </div>
     );

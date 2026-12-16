@@ -4,6 +4,7 @@ import { cn } from '../../utils';
 type ButtonProps = h.JSX.HTMLAttributes<HTMLButtonElement> & {
   kind?: 'primary' | 'secondary' | 'ghost' | 'danger';
   size?: 'md' | 'sm';
+  type?: 'button' | 'submit';
   disabled?: boolean;
 };
 
@@ -47,6 +48,7 @@ type IconButtonProps = h.JSX.HTMLAttributes<HTMLButtonElement> & {
   label: string;
   size?: 40 | 32 | 28;
   kind?: 'ghost' | 'glass';
+  disabled?: boolean;
   children?: ComponentChildren;
 };
 

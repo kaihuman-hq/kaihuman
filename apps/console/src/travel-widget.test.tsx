@@ -105,7 +105,7 @@ describe('TravelWidget small tile', () => {
     act(() => {
       render(<TravelWidget content="" mode="SMALL" />, host);
     });
-    expect(host.textContent).toContain('No Trips Yet');
+    expect(host.textContent).toContain('No trips yet');
   });
 });
 
@@ -242,7 +242,7 @@ describe('TravelEditForm', () => {
   it('shows a message for a trip that is not in the file', () => {
     const { onDone } = mountEdit(withTrips(), 'missing');
     expect(host.textContent).toContain('Trip not found');
-    clickText('BACK');
+    clickText('Back');
     expect(onDone).toHaveBeenCalled();
   });
 

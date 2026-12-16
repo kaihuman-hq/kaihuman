@@ -19,15 +19,13 @@ import {
   type YearlyStats,
 } from './ConsumptionLogic';
 
+// Neutral ramp: years are told apart by lightness, never by hue.
 const YEAR_COLORS = [
-  '#60a5fa',
-  '#4ade80',
-  '#f59e0b',
-  '#f87171',
-  '#a78bfa',
-  '#34d399',
-  '#fb923c',
-  '#e879f9',
+  'var(--k-fg)',
+  'var(--k-fg2)',
+  'var(--k-mut)',
+  'var(--k-ring-hi)',
+  'var(--k-ring-mid)',
 ];
 
 function formatNum(n: number): string {
@@ -74,7 +72,7 @@ export const ConsumptionWidget = ({
   if (mode !== 'FOCUS') {
     if (data.columns.length === 0) {
       return (
-        <div className="p-4 text-[var(--los-muted)] font-mono text-xs">
+        <div className="p-4 text-[var(--k-mut)] text-k-body">
           Open in focus mode to configure columns
         </div>
       );
@@ -92,17 +90,17 @@ const RecentTable = ({ data, compact }: { data: ConsumptionData; compact?: boole
   const byDate = useMemo(() => new Map(data.entries.map((e) => [e.date, e])), [data.entries]);
 
   if (recent.length === 0) {
-    return <div className="p-4 text-[var(--los-muted)] font-mono text-xs">No entries yet</div>;
+    return <div className="p-4 text-[var(--k-mut)] text-k-body">No entries yet</div>;
   }
 
   return (
     <div className="w-full h-full overflow-auto custom-scrollbar p-2">
-      <table className="w-full text-xs font-mono border-collapse">
+      <table className="w-full text-k-body border-collapse">
         <thead>
-          <tr className="border-b border-[var(--los-border)]">
-            <th className="text-left py-1 px-2 text-[var(--los-muted)]">Date</th>
+          <tr className="border-b border-[var(--k-edge)]">
+            <th className="text-left py-1 px-2 text-[var(--k-mut)]">Date</th>
             {data.columns.map((col) => (
-              <th key={col.key} className="text-right py-1 px-2 text-[var(--los-muted)]">
+              <th key={col.key} className="text-right py-1 px-2 text-[var(--k-mut)]">
                 {compact ? col.title.slice(0, 8) : col.title}
                 {col.unit ? ` (${col.unit})` : ''}
               </th>
@@ -114,11 +112,11 @@ const RecentTable = ({ data, compact }: { data: ConsumptionData; compact?: boole
             <tr
               key={entry.date}
               className={cn(
-                'border-b border-[var(--los-border)]',
+                'border-b border-[var(--k-edge)]',
                 entry.interpolated ? 'opacity-40 italic' : '',
               )}
             >
-              <td className="py-1 px-2 text-[var(--los-muted)]">
+              <td className="py-1 px-2 text-[var(--k-mut)]">
                 {compact ? entry.date.slice(5) : entry.date}
               </td>
               {data.columns.map((col) => {
@@ -130,7 +128,7 @@ const RecentTable = ({ data, compact }: { data: ConsumptionData; compact?: boole
                       ? formatNum(delta)
                       : '–'}
                     {lastYear !== undefined && !Number.isNaN(lastYear) && lastYear > 0 && (
-                      <span className="ml-1 text-[var(--los-muted)] opacity-70">
+                      <span className="ml-1 text-[var(--k-mut)] opacity-70">
                         ({formatNum(lastYear)})
                       </span>
                     )}
@@ -207,33 +205,33 @@ const SmallWidget = ({
     return (
       <div className="p-3 space-y-2 overflow-auto h-full custom-scrollbar">
         <div className="flex items-center justify-between mb-1">
-          <span className="text-k-chip font-mono text-[var(--los-muted)]">New Entry</span>
+          <span className="text-k-chip text-[var(--k-mut)]">New entry</span>
           <button
             type="button"
             onClick={() => {
               setAdding(false);
               setError(null);
             }}
-            className="text-[var(--los-muted)] hover:text-[var(--los-fg)] transition-colors font-mono text-xs leading-none"
+            className="text-[var(--k-mut)] hover:text-[var(--k-fg)] transition-colors text-k-body leading-none"
           >
             ✕
           </button>
         </div>
         <div>
-          <div className="text-k-chip font-mono text-[var(--los-muted)] mb-0.5">DATE</div>
+          <div className="text-k-chip text-[var(--k-mut)] mb-0.5">Date</div>
           <input
             type="date"
             value={date}
             onInput={(e) => setDate(e.currentTarget.value)}
-            className="bg-transparent border-b border-[var(--los-border)] py-0.5 text-xs font-mono focus:outline-none focus:border-[var(--los-accent)] text-[var(--los-fg)] w-full"
+            className="bg-transparent border-b border-[var(--k-edge)] py-0.5 text-k-body focus:outline-none focus:border-[var(--k-acc)] text-[var(--k-fg)] w-full"
           />
         </div>
         {data.columns.map((col) => {
           const last = lastReadings[col.key];
           return (
             <div key={col.key}>
-              <div className="text-k-chip font-mono text-[var(--los-muted)] mb-0.5">
-                {col.title.toUpperCase()}
+              <div className="text-k-chip text-[var(--k-mut)] mb-0.5">
+                {col.title}
                 {col.unit ? ` (${col.unit})` : ''}
                 {last !== undefined ? (
                   <span className="ml-1 opacity-50">last: {formatNum(last)}</span>
@@ -246,16 +244,16 @@ const SmallWidget = ({
                   setReadings((prev) => ({ ...prev, [col.key]: e.currentTarget.value }))
                 }
                 placeholder={last !== undefined ? String(Math.round(last)) : '0'}
-                className="w-full bg-transparent border-b border-[var(--los-border)] py-0.5 text-xs font-mono focus:outline-none focus:border-[var(--los-accent)] text-[var(--los-fg)]"
+                className="w-full bg-transparent border-b border-[var(--k-edge)] py-0.5 text-k-body focus:outline-none focus:border-[var(--k-acc)] text-[var(--k-fg)]"
               />
             </div>
           );
         })}
-        {error && <div className="text-red-400 text-k-chip font-mono">{error}</div>}
+        {error && <div className="text-[var(--k-bad)] text-k-chip">{error}</div>}
         <button
           type="button"
           onClick={handleSubmit}
-          className="px-3 py-1 bg-[var(--los-accent-dim)] text-[var(--los-accent)] text-k-chip font-mono hover:opacity-80 transition-opacity"
+          className="px-3 py-1 bg-[var(--k-paper2)] text-[var(--k-fg2)] text-k-chip hover:opacity-80 transition-opacity"
         >
           ADD
         </button>
@@ -267,20 +265,16 @@ const SmallWidget = ({
     <div className="flex items-stretch h-full w-full">
       {/* Yearly totals */}
       <div className="flex-1 flex flex-col justify-center gap-2 p-3 min-w-0">
-        <div className="text-k-chip font-mono text-[var(--los-muted)]">{currentYear}</div>
+        <div className="text-k-chip text-[var(--k-mut)]">{currentYear}</div>
         {data.columns.map((col) => {
           const total = yearlyTotals[col.key];
           return (
             <div key={col.key} className="flex items-baseline gap-1.5 min-w-0">
-              <span className="text-k-chip font-mono text-[var(--los-muted)] truncate shrink-0">
-                {col.title}
-              </span>
-              <span className="text-sm font-mono font-bold text-[var(--los-fg)] tabular-nums">
+              <span className="text-k-chip text-[var(--k-mut)] truncate shrink-0">{col.title}</span>
+              <span className="text-k-row text-[var(--k-fg)] tabular-nums">
                 {total !== undefined && !Number.isNaN(total) ? formatNum(total) : '–'}
               </span>
-              {col.unit && (
-                <span className="text-k-chip font-mono text-[var(--los-muted)]">{col.unit}</span>
-              )}
+              {col.unit && <span className="text-k-chip text-[var(--k-mut)]">{col.unit}</span>}
             </div>
           );
         })}
@@ -290,7 +284,7 @@ const SmallWidget = ({
       <button
         type="button"
         onClick={() => (onOpenAdd ? onOpenAdd() : setAdding(true))}
-        className="flex items-center justify-center w-10 shrink-0 border-l border-[var(--los-border)] text-[var(--los-muted)] hover:text-[var(--los-accent)] hover:bg-[var(--los-accent-dim)] transition-colors font-mono text-lg leading-none"
+        className="flex items-center justify-center w-10 shrink-0 border-l border-[var(--k-edge)] text-[var(--k-mut)] hover:text-[var(--k-fg)] hover:bg-[var(--k-paper2)] transition-colors text-lg leading-none"
         title="Add entry"
       >
         +
@@ -327,12 +321,12 @@ const FocusView = ({
   const activeYear = selectedYear ?? years[years.length - 1] ?? new Date().getFullYear();
 
   const TABS: { id: FocusTab; label: string }[] = [
-    { id: 'RECENT', label: 'RECENT' },
-    { id: 'MONTHLY', label: 'MONTHLY' },
-    { id: 'YEARLY', label: 'YEARLY' },
-    { id: 'COMPARE', label: 'COMPARE' },
-    { id: 'ADD', label: 'ADD' },
-    { id: 'COLUMNS', label: 'COLUMNS' },
+    { id: 'RECENT', label: 'Recent' },
+    { id: 'MONTHLY', label: 'Monthly' },
+    { id: 'YEARLY', label: 'Yearly' },
+    { id: 'COMPARE', label: 'Compare' },
+    { id: 'ADD', label: 'Add' },
+    { id: 'COLUMNS', label: 'Columns' },
   ];
 
   const showMetricSelector = (tab === 'MONTHLY' || tab === 'COMPARE') && data.columns.length > 1;
@@ -341,17 +335,17 @@ const FocusView = ({
   return (
     <div className="flex flex-col h-full w-full">
       {/* Toolbar */}
-      <div className="flex items-center flex-wrap gap-1 px-4 pt-4 pb-2 border-b border-[var(--los-border)] flex-shrink-0">
+      <div className="flex items-center flex-wrap gap-1 px-4 pt-4 pb-2 flex-shrink-0">
         {TABS.map(({ id, label }) => (
           <button
             key={id}
             type="button"
             onClick={() => setTab(id)}
             className={cn(
-              'px-3 py-1.5 text-k-chip font-mono transition-colors rounded-sm',
+              'px-3 py-1.5 text-k-ui transition-colors rounded-full',
               tab === id
-                ? 'bg-[var(--los-accent-dim)] text-[var(--los-accent)]'
-                : 'text-[var(--los-muted)] hover:text-[var(--los-fg)]',
+                ? 'bg-[var(--k-paper2)] text-[var(--k-fg2)]'
+                : 'text-[var(--k-mut)] hover:text-[var(--k-fg)]',
             )}
           >
             {label}
@@ -365,10 +359,10 @@ const FocusView = ({
               type="button"
               onClick={() => setSelectedMetricKey(col.key)}
               className={cn(
-                'px-2 py-0.5 text-k-chip font-mono rounded-full border transition-colors',
+                'px-3 py-1 text-k-chip rounded-full border transition-colors',
                 activeMetricKey === col.key
-                  ? 'bg-[var(--los-accent-dim)] text-[var(--los-accent)] border-[var(--los-accent)]'
-                  : 'text-[var(--los-muted)] border-[var(--los-border)] hover:text-[var(--los-fg)]',
+                  ? 'bg-[var(--k-paper2)] text-[var(--k-fg2)] border-[var(--k-fg2)]'
+                  : 'text-[var(--k-mut)] border-[var(--k-edge)] hover:text-[var(--k-fg)]',
               )}
             >
               {col.title}
@@ -379,7 +373,7 @@ const FocusView = ({
           <select
             value={activeYear}
             onChange={(e) => setSelectedYear(Number((e.target as HTMLSelectElement).value))}
-            className="text-k-chip font-mono bg-[var(--los-bg)] text-[var(--los-fg)] border border-[var(--los-border)] rounded-sm px-2 py-1"
+            className="text-k-chip bg-[var(--k-pane)] text-[var(--k-fg)] border border-[var(--k-edge)] rounded-sm px-2 py-1"
           >
             {years.map((y) => (
               <option key={y} value={y}>
@@ -463,34 +457,34 @@ const ColumnsTab = ({
   return (
     <div className="p-4 space-y-6">
       {data.columns.length > 0 && (
-        <table className="w-full text-xs font-mono border-collapse">
+        <table className="w-full text-k-body border-collapse">
           <thead>
-            <tr className="border-b border-[var(--los-border)]">
-              <th className="text-left py-1.5 px-2 text-[var(--los-muted)]">Key</th>
-              <th className="text-left py-1.5 px-2 text-[var(--los-muted)]">Title</th>
-              <th className="text-left py-1.5 px-2 text-[var(--los-muted)]">Unit</th>
-              <th className="text-right py-1.5 px-2 text-[var(--los-muted)]">Yearly Target</th>
-              <th className="text-center py-1.5 px-2 text-[var(--los-muted)]">↑ Better</th>
+            <tr className="border-b border-[var(--k-edge)]">
+              <th className="text-left py-1.5 px-2 text-[var(--k-mut)]">Key</th>
+              <th className="text-left py-1.5 px-2 text-[var(--k-mut)]">Title</th>
+              <th className="text-left py-1.5 px-2 text-[var(--k-mut)]">Unit</th>
+              <th className="text-right py-1.5 px-2 text-[var(--k-mut)]">Yearly Target</th>
+              <th className="text-center py-1.5 px-2 text-[var(--k-mut)]">↑ Better</th>
               <th className="py-1.5 px-2" />
             </tr>
           </thead>
           <tbody>
             {data.columns.map((col) => (
-              <tr key={col.key} className="border-b border-[var(--los-border)]">
-                <td className="py-1.5 px-2 text-[var(--los-muted)]">{col.key}</td>
+              <tr key={col.key} className="border-b border-[var(--k-edge)]">
+                <td className="py-1.5 px-2 text-[var(--k-mut)]">{col.key}</td>
                 <td className="py-1.5 px-2">{col.title}</td>
                 <td className="py-1.5 px-2">{col.unit || '–'}</td>
                 <td className="py-1.5 px-2 text-right tabular-nums">
                   {col.yearlyTarget > 0 ? col.yearlyTarget : '–'}
                 </td>
-                <td className="py-1.5 px-2 text-center text-[var(--los-muted)]">
+                <td className="py-1.5 px-2 text-center text-[var(--k-mut)]">
                   {col.higherIsBetter ? '✓' : '–'}
                 </td>
                 <td className="py-1.5 px-2 text-right">
                   <button
                     type="button"
                     onClick={() => onDataChange(removeColumn(data, col.key))}
-                    className="text-[var(--los-muted)] hover:text-red-400 transition-colors"
+                    className="text-[var(--k-mut)] hover:text-[var(--k-bad)] transition-colors"
                   >
                     ✕
                   </button>
@@ -501,47 +495,47 @@ const ColumnsTab = ({
         </table>
       )}
 
-      <div className="space-y-3 border border-[var(--los-border)] p-4">
-        <div className="text-k-chip font-mono text-[var(--los-muted)]">Add Column</div>
+      <div className="space-y-3 border border-[var(--k-edge)] p-4">
+        <div className="text-k-chip text-[var(--k-mut)]">Add Column</div>
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <div className="text-k-chip font-mono text-[var(--los-muted)] mb-1">KEY *</div>
+            <div className="text-k-chip text-[var(--k-mut)] mb-1">KEY *</div>
             <input
               type="text"
               value={key}
               onInput={(e) => setKey(e.currentTarget.value)}
               placeholder="e.g. Strom"
-              className="w-full bg-transparent border-b border-[var(--los-border)] py-1 text-sm font-mono focus:outline-none focus:border-[var(--los-accent)] text-[var(--los-fg)]"
+              className="w-full bg-transparent border-b border-[var(--k-edge)] py-1 text-k-body focus:outline-none focus:border-[var(--k-acc)] text-[var(--k-fg)]"
             />
           </div>
           <div>
-            <div className="text-k-chip font-mono text-[var(--los-muted)] mb-1">DISPLAY TITLE</div>
+            <div className="text-k-chip text-[var(--k-mut)] mb-1">Display title</div>
             <input
               type="text"
               value={title}
               onInput={(e) => setTitle(e.currentTarget.value)}
               placeholder="e.g. Electricity"
-              className="w-full bg-transparent border-b border-[var(--los-border)] py-1 text-sm font-mono focus:outline-none focus:border-[var(--los-accent)] text-[var(--los-fg)]"
+              className="w-full bg-transparent border-b border-[var(--k-edge)] py-1 text-k-body focus:outline-none focus:border-[var(--k-acc)] text-[var(--k-fg)]"
             />
           </div>
           <div>
-            <div className="text-k-chip font-mono text-[var(--los-muted)] mb-1">UNIT</div>
+            <div className="text-k-chip text-[var(--k-mut)] mb-1">Unit</div>
             <input
               type="text"
               value={unit}
               onInput={(e) => setUnit(e.currentTarget.value)}
               placeholder="e.g. kWh"
-              className="w-full bg-transparent border-b border-[var(--los-border)] py-1 text-sm font-mono focus:outline-none focus:border-[var(--los-accent)] text-[var(--los-fg)]"
+              className="w-full bg-transparent border-b border-[var(--k-edge)] py-1 text-k-body focus:outline-none focus:border-[var(--k-acc)] text-[var(--k-fg)]"
             />
           </div>
           <div>
-            <div className="text-k-chip font-mono text-[var(--los-muted)] mb-1">YEARLY TARGET</div>
+            <div className="text-k-chip text-[var(--k-mut)] mb-1">Yearly target</div>
             <input
               type="number"
               value={yearlyTarget}
               onInput={(e) => setYearlyTarget(e.currentTarget.value)}
               placeholder="e.g. 3500"
-              className="w-full bg-transparent border-b border-[var(--los-border)] py-1 text-sm font-mono focus:outline-none focus:border-[var(--los-accent)] text-[var(--los-fg)]"
+              className="w-full bg-transparent border-b border-[var(--k-edge)] py-1 text-k-body focus:outline-none focus:border-[var(--k-acc)] text-[var(--k-fg)]"
             />
           </div>
         </div>
@@ -550,18 +544,18 @@ const ColumnsTab = ({
             type="checkbox"
             checked={higherIsBetter}
             onChange={(e) => setHigherIsBetter(e.currentTarget.checked)}
-            className="accent-[var(--los-accent)] cursor-pointer"
+            className="accent-[var(--k-acc)] cursor-pointer"
           />
-          <span className="text-k-chip font-mono text-[var(--los-muted)]">
+          <span className="text-k-chip text-[var(--k-mut)]">
             Higher is better (e.g. solar production)
           </span>
         </label>
-        {error && <div className="text-red-400 text-k-chip font-mono">{error}</div>}
+        {error && <div className="text-[var(--k-bad)] text-k-chip">{error}</div>}
         <button
           type="button"
           onClick={handleAdd}
           disabled={!key.trim()}
-          className="px-4 py-1.5 bg-[var(--los-accent-dim)] text-[var(--los-accent)] text-k-chip font-mono hover:opacity-80 disabled:opacity-40 disabled:cursor-not-allowed transition-opacity"
+          className="px-4 py-1.5 bg-[var(--k-paper2)] text-[var(--k-fg2)] text-k-chip hover:opacity-80 disabled:opacity-40 disabled:cursor-not-allowed transition-opacity"
         >
           ADD COLUMN
         </button>
@@ -600,7 +594,7 @@ const AddEntryTab = ({
 
   if (data.columns.length === 0) {
     return (
-      <div className="p-4 text-[var(--los-muted)] font-mono text-xs">
+      <div className="p-4 text-[var(--k-mut)] text-k-body">
         Add columns first before adding entries.
       </div>
     );
@@ -628,12 +622,12 @@ const AddEntryTab = ({
   return (
     <div className="p-4 space-y-4">
       <div className="space-y-1">
-        <div className="text-k-chip font-mono text-[var(--los-muted)]">DATE *</div>
+        <div className="text-k-chip text-[var(--k-mut)]">Date *</div>
         <input
           type="date"
           value={date}
           onInput={(e) => setDate(e.currentTarget.value)}
-          className="bg-transparent border-b border-[var(--los-border)] py-1 text-sm font-mono focus:outline-none focus:border-[var(--los-accent)] text-[var(--los-fg)]"
+          className="bg-transparent border-b border-[var(--k-edge)] py-1 text-k-body focus:outline-none focus:border-[var(--k-acc)] text-[var(--k-fg)]"
         />
       </div>
       <div className="grid grid-cols-2 gap-3">
@@ -641,8 +635,8 @@ const AddEntryTab = ({
           const last = lastReadings[col.key];
           return (
             <div key={col.key}>
-              <div className="text-k-chip font-mono text-[var(--los-muted)] mb-1">
-                {col.title.toUpperCase()}
+              <div className="text-k-chip text-[var(--k-mut)] mb-1">
+                {col.title}
                 {col.unit ? ` (${col.unit})` : ''}
                 {last !== undefined ? (
                   <span className="ml-1 opacity-50">last: {formatNum(last)}</span>
@@ -655,17 +649,17 @@ const AddEntryTab = ({
                   setReadings((prev) => ({ ...prev, [col.key]: e.currentTarget.value }))
                 }
                 placeholder={last !== undefined ? String(Math.round(last)) : '0'}
-                className="w-full bg-transparent border-b border-[var(--los-border)] py-1 text-sm font-mono focus:outline-none focus:border-[var(--los-accent)] text-[var(--los-fg)]"
+                className="w-full bg-transparent border-b border-[var(--k-edge)] py-1 text-k-body focus:outline-none focus:border-[var(--k-acc)] text-[var(--k-fg)]"
               />
             </div>
           );
         })}
       </div>
-      {error && <div className="text-red-400 text-k-chip font-mono">{error}</div>}
+      {error && <div className="text-[var(--k-bad)] text-k-chip">{error}</div>}
       <button
         type="button"
         onClick={handleSubmit}
-        className="px-4 py-1.5 bg-[var(--los-accent-dim)] text-[var(--los-accent)] text-k-chip font-mono hover:opacity-80 transition-opacity"
+        className="px-4 py-1.5 bg-[var(--k-paper2)] text-[var(--k-fg2)] text-k-chip hover:opacity-80 transition-opacity"
       >
         ADD ENTRY
       </button>
@@ -694,16 +688,16 @@ const MonthlyView = ({
 
   return (
     <div className="p-4 overflow-x-auto">
-      <table className="w-full text-xs font-mono border-collapse">
+      <table className="w-full text-k-body border-collapse">
         <thead>
-          <tr className="border-b border-[var(--los-border)]">
-            <th className="text-left py-1.5 px-2 text-[var(--los-muted)]">Month</th>
-            <th className="text-right py-1.5 px-2 text-[var(--los-muted)]">
+          <tr className="border-b border-[var(--k-edge)]">
+            <th className="text-left py-1.5 px-2 text-[var(--k-mut)]">Month</th>
+            <th className="text-right py-1.5 px-2 text-[var(--k-mut)]">
               Total{col?.unit ? ` (${col.unit})` : ''}
             </th>
-            <th className="text-right py-1.5 px-2 text-[var(--los-muted)]">Avg / day</th>
-            <th className="text-right py-1.5 px-2 text-[var(--los-muted)]">vs {year - 1}</th>
-            <th className="text-right py-1.5 px-2 text-[var(--los-muted)]">Days</th>
+            <th className="text-right py-1.5 px-2 text-[var(--k-mut)]">Avg / day</th>
+            <th className="text-right py-1.5 px-2 text-[var(--k-mut)]">vs {year - 1}</th>
+            <th className="text-right py-1.5 px-2 text-[var(--k-mut)]">Days</th>
           </tr>
         </thead>
         <tbody>
@@ -714,7 +708,7 @@ const MonthlyView = ({
             return (
               <tr
                 key={month}
-                className="border-b border-[var(--los-border)] hover:bg-[var(--los-bg-hover,rgba(255,255,255,0.03))]"
+                className="border-b border-[var(--k-edge)] hover:bg-[var(--k-paper2)]"
               >
                 <td className="py-1.5 px-2">{name}</td>
                 <td className="py-1.5 px-2 text-right tabular-nums">
@@ -728,7 +722,7 @@ const MonthlyView = ({
                     ? (() => {
                         const isGood = col?.higherIsBetter ? change > 0 : change < 0;
                         return (
-                          <span className={isGood ? 'text-green-400' : 'text-red-400'}>
+                          <span className={isGood ? 'text-[var(--k-fg)]' : 'text-[var(--k-bad)]'}>
                             {change > 0 ? '+' : ''}
                             {change.toFixed(1)}%
                           </span>
@@ -736,7 +730,7 @@ const MonthlyView = ({
                       })()
                     : '–'}
                 </td>
-                <td className="py-1.5 px-2 text-right text-[var(--los-muted)]">
+                <td className="py-1.5 px-2 text-right text-[var(--k-mut)]">
                   {stats?.daysCount ?? '–'}
                 </td>
               </tr>
@@ -758,25 +752,25 @@ const YearlyView = ({
   yearlyStats: YearlyStats[];
 }) => (
   <div className="p-4 overflow-x-auto">
-    <table className="w-full text-xs font-mono border-collapse">
+    <table className="w-full text-k-body border-collapse">
       <thead>
-        <tr className="border-b border-[var(--los-border)]">
-          <th className="text-left py-1.5 px-2 text-[var(--los-muted)]">Year</th>
+        <tr className="border-b border-[var(--k-edge)]">
+          <th className="text-left py-1.5 px-2 text-[var(--k-mut)]">Year</th>
           {data.columns.map((col) => (
-            <th key={col.key} className="text-right py-1.5 px-2 text-[var(--los-muted)]">
+            <th key={col.key} className="text-right py-1.5 px-2 text-[var(--k-mut)]">
               {col.title}
               {col.unit ? ` (${col.unit})` : ''}
             </th>
           ))}
-          <th className="text-right py-1.5 px-2 text-[var(--los-muted)]">Days</th>
+          <th className="text-right py-1.5 px-2 text-[var(--k-mut)]">Days</th>
         </tr>
       </thead>
       <tbody>
         {yearlyStats.map((stats, idx) => {
           const prev = yearlyStats[idx - 1];
           return (
-            <tr key={stats.year} className="border-b border-[var(--los-border)]">
-              <td className="py-1.5 px-2 font-bold text-[var(--los-fg)]">{stats.year}</td>
+            <tr key={stats.year} className="border-b border-[var(--k-edge)]">
+              <td className="py-1.5 px-2 text-k-row text-[var(--k-fg)]">{stats.year}</td>
               {data.columns.map((col) => {
                 const total = stats.totalByKey[col.key] ?? 0;
                 const prevTotal = prev?.totalByKey[col.key];
@@ -788,21 +782,21 @@ const YearlyView = ({
                 const trendColor = trend
                   ? col.higherIsBetter
                     ? isUp
-                      ? 'text-green-400'
-                      : 'text-red-400'
+                      ? 'text-[var(--k-fg)]'
+                      : 'text-[var(--k-bad)]'
                     : isUp
-                      ? 'text-red-400'
-                      : 'text-green-400'
+                      ? 'text-[var(--k-bad)]'
+                      : 'text-[var(--k-fg)]'
                   : '';
                 return (
                   <td key={col.key} className="py-1.5 px-2 text-right tabular-nums">
                     {formatNum(total)}
-                    {pct !== null && <span className="ml-1 text-[var(--los-muted)]">({pct}%)</span>}
+                    {pct !== null && <span className="ml-1 text-[var(--k-mut)]">({pct}%)</span>}
                     {trend && <span className={cn('ml-1 text-k-chip', trendColor)}>{trend}</span>}
                   </td>
                 );
               })}
-              <td className="py-1.5 px-2 text-right text-[var(--los-muted)]">{stats.daysCount}</td>
+              <td className="py-1.5 px-2 text-right text-[var(--k-mut)]">{stats.daysCount}</td>
             </tr>
           );
         })}
@@ -899,10 +893,10 @@ const CompareView = ({
               type="button"
               onClick={() => setChartMode(m)}
               className={cn(
-                'px-2 py-1 text-k-chip font-mono rounded-sm transition-colors',
+                'px-2 py-1 text-k-chip rounded-sm transition-colors',
                 chartMode === m
-                  ? 'bg-[var(--los-accent-dim)] text-[var(--los-accent)]'
-                  : 'text-[var(--los-muted)] hover:text-[var(--los-fg)]',
+                  ? 'bg-[var(--k-paper2)] text-[var(--k-fg2)]'
+                  : 'text-[var(--k-mut)] hover:text-[var(--k-fg)]',
               )}
             >
               {m === 'avg' ? 'Avg / day' : 'Cumulative'}
@@ -914,14 +908,14 @@ const CompareView = ({
         <div className="flex flex-wrap gap-2">
           {years.map((year, i) => {
             const active = activeYears.has(year);
-            const color = YEAR_COLORS[i % YEAR_COLORS.length] ?? '#60a5fa';
+            const color = YEAR_COLORS[i % YEAR_COLORS.length] ?? 'var(--k-fg)';
             return (
               <button
                 key={year}
                 type="button"
                 onClick={() => toggleYear(year)}
                 className={cn(
-                  'flex items-center gap-1.5 px-2 py-0.5 rounded-sm text-k-chip font-mono transition-opacity',
+                  'flex items-center gap-1.5 px-2 py-0.5 rounded-sm text-k-chip transition-opacity',
                   active ? 'opacity-100' : 'opacity-30',
                 )}
               >
@@ -933,7 +927,7 @@ const CompareView = ({
         </div>
       </div>
 
-      <div className="text-k-chip font-mono text-[var(--los-muted)] mb-2">{modeLabel}</div>
+      <div className="text-k-chip text-[var(--k-mut)] mb-2">{modeLabel}</div>
 
       <div ref={chartRef} className="w-full h-[400px]">
         {width > 0 && height > 0 && (
@@ -949,7 +943,7 @@ const CompareView = ({
                     y1={y}
                     x2={width - PAD.right}
                     y2={y}
-                    stroke="var(--los-border)"
+                    stroke="var(--k-edge)"
                     strokeOpacity={0.4}
                     strokeDasharray="3 3"
                   />
@@ -957,8 +951,8 @@ const CompareView = ({
                     x={PAD.left - 5}
                     y={y + 4}
                     textAnchor="end"
-                    fill="var(--los-muted)"
-                    className="font-mono text-k-chip"
+                    fill="var(--k-mut)"
+                    className="text-k-chip"
                   >
                     {val >= 1000 ? `${(val / 1000).toFixed(1)}k` : val.toFixed(1)}
                   </text>
@@ -973,8 +967,8 @@ const CompareView = ({
                 x={getX(i)}
                 y={height - 8}
                 textAnchor="middle"
-                fill="var(--los-muted)"
-                className="font-mono text-k-chip"
+                fill="var(--k-mut)"
+                className="text-k-chip"
               >
                 {name}
               </text>
@@ -984,7 +978,7 @@ const CompareView = ({
             {years.map((year, yi) => {
               if (!activeYears.has(year)) return null;
               const points = yearData[yi] ?? [];
-              const color = YEAR_COLORS[yi % YEAR_COLORS.length] ?? '#60a5fa';
+              const color = YEAR_COLORS[yi % YEAR_COLORS.length] ?? 'var(--k-fg)';
               const pathD = buildPath(points);
               const lastIdx = points.reduce<number>((acc, v, i) => (v !== null ? i : acc), -1);
               return (
@@ -1004,7 +998,7 @@ const CompareView = ({
                         x={getX(lastIdx) + 6}
                         y={getY(labelVal) + 4}
                         fill={color}
-                        className="font-mono text-k-chip"
+                        className="text-k-chip"
                       >
                         {year}
                       </text>

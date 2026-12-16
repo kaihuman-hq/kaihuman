@@ -32,10 +32,28 @@ const CLEAN: { path: string; patterns: PatternName[] }[] = [
     'ActionLogWidget.tsx',
     'TimezoneWidget.tsx',
     'BoardOverviewWidget.tsx',
+    'TravelWidget.tsx',
+    'VacationWidget.tsx',
+    'BookmarksWidget.tsx',
+    'ConsumptionWidget.tsx',
+    'CommandsWidget.tsx',
+    'RssWidget.tsx',
+    'StocksWidget.tsx',
+    'BudgetWidget.tsx',
+    'DataCollectionWidget.tsx',
+    'DataCollectionChart.tsx',
+    'PromptsWidget.tsx',
+    'ReadItLaterWidget.tsx',
+    'CsvTableView.tsx',
+    'CompactWidgetLayout.tsx',
   ].map((f) => ({
     path: `Organisms/Widgets/${f}`,
     patterns: ['tiny', 'caps', 'tracking', 'upper', 'lime', 'hue', 'hex'] as PatternName[],
   })),
+  {
+    path: 'Organisms/LogView.tsx',
+    patterns: ['tiny', 'caps', 'tracking', 'upper', 'lime', 'hue', 'hex'],
+  },
 ];
 
 const GUARD_OK = '// guard-ok:';

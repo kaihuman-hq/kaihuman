@@ -11,6 +11,8 @@ import {
 import { Archive, Check, ExternalLink, RefreshCw, RotateCcw, Trash2 } from 'lucide-preact';
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { cn } from '../../../utils';
+import { Button, IconButton } from '../../Atoms/Button';
+import { Chip, hueOf } from '../../Atoms/Chip';
 import { MonoHeader, MonoText } from '../../Atoms/Typography';
 import { CompactList, CompactWidgetLayout } from './CompactWidgetLayout';
 
@@ -122,19 +124,19 @@ export const ReadItLaterWidget = ({
     return (
       <div className="flex flex-col h-full w-full overflow-hidden">
         {newItems.length === 0 ? (
-          <div className="flex-1 flex flex-col items-center justify-center text-[var(--los-muted)] p-4 text-center">
-            <Check className="w-8 h-8 mb-2 opacity-50" />
-            <MonoText>All caught up!</MonoText>
+          <div className="flex-1 flex flex-col items-center justify-center text-[var(--k-mut)] p-4 text-center">
+            <Check size={32} strokeWidth={1.7} className="mb-2 opacity-50" />
+            <MonoText>All caught up</MonoText>
           </div>
         ) : (
-          <div className="divide-y divide-[var(--los-border)] overflow-y-auto">
+          <div className="divide-y divide-[var(--k-edge)] overflow-y-auto">
             {newItems.map((item) => (
               <ItemRow
                 key={item.id}
                 item={item}
                 onPrimary={() => handleMarkAsRead(item.id)}
-                primaryIcon={<Check className="w-4 h-4" />}
-                primaryLabel="Mark Read"
+                primaryIcon={<Check size={16} strokeWidth={1.7} />}
+                primaryLabel="Mark read"
               />
             ))}
           </div>
@@ -146,10 +148,10 @@ export const ReadItLaterWidget = ({
   if (mode === 'MOBILE_COLLAPSED') {
     return (
       <div className="flex flex-col items-center justify-center h-full w-full p-4 text-center">
-        <MonoHeader className="text-5xl font-bold text-[var(--los-fg)] mb-1">
+        <MonoHeader className="text-k-title tabular-nums text-[var(--k-fg)] mb-1">
           {newItems.length}
         </MonoHeader>
-        <MonoText className="text-k-chip text-[var(--los-muted)]">SAVED ITEMS</MonoText>
+        <MonoText className="text-k-meta text-[var(--k-mut)]">Saved items</MonoText>
       </div>
     );
   }
@@ -157,18 +159,15 @@ export const ReadItLaterWidget = ({
   if (mode === 'MOBILE_EXPANDED') {
     return (
       <CompactWidgetLayout>
-        <div className="flex justify-between items-center shrink-0 border-b border-[var(--los-border)] pb-2">
-          <MonoHeader className="text-xs text-[var(--los-muted)]">READING LIST</MonoHeader>
-          <MonoText className="text-k-chip text-[var(--los-accent)]">
-            {newItems.length} ITEMS
-          </MonoText>
+        <div className="flex justify-end items-center shrink-0 pb-2">
+          <MonoText className="text-k-meta text-[var(--k-mut)]">{newItems.length} items</MonoText>
         </div>
 
         <CompactList>
           {newItems.length === 0 ? (
-            <div className="flex flex-col items-center justify-center h-full text-[var(--los-muted)] text-center">
-              <Check className="w-8 h-8 mb-2 opacity-50" />
-              <MonoText>All caught up!</MonoText>
+            <div className="flex flex-col items-center justify-center h-full text-[var(--k-mut)] text-center">
+              <Check size={32} strokeWidth={1.7} className="mb-2 opacity-50" />
+              <MonoText>All caught up</MonoText>
             </div>
           ) : (
             <div className="flex flex-col gap-2">
@@ -177,8 +176,8 @@ export const ReadItLaterWidget = ({
                   key={item.id}
                   item={item}
                   onPrimary={() => handleMarkAsRead(item.id)}
-                  primaryIcon={<Check className="w-4 h-4" />}
-                  primaryLabel="Mark Read"
+                  primaryIcon={<Check size={16} strokeWidth={1.7} />}
+                  primaryLabel="Mark read"
                   compact={true}
                 />
               ))}
@@ -194,25 +193,21 @@ export const ReadItLaterWidget = ({
   if (focusMode === 'ARCHIVE') {
     return (
       <div className="flex flex-col h-full w-full">
-        <div className="border-b border-[var(--los-border)] p-2 flex justify-between items-center bg-[var(--los-bg)]">
-          <MonoText className="text-[var(--los-muted)] text-xs">
-            ARCHIVED ITEMS ({readItems.length})
+        <div className="p-2 flex justify-between items-center">
+          <MonoText className="text-[var(--k-mut)] text-k-meta">
+            Archived items ({readItems.length})
           </MonoText>
           {readItems.length > 0 && (
-            <button
-              type="button"
-              onClick={handleDeleteAllRead}
-              className="flex items-center gap-2 text-xs text-red-500 hover:text-red-400 font-mono px-2 py-1 rounded hover:bg-red-500/10 transition-colors"
-            >
-              <Trash2 className="w-3 h-3" />
-              DELETE ALL
-            </button>
+            <Button kind="danger" size="sm" onClick={handleDeleteAllRead}>
+              <Trash2 size={16} strokeWidth={1.7} />
+              Delete all
+            </Button>
           )}
         </div>
-        <div className="flex-1 overflow-y-auto divide-y divide-[var(--los-border)]">
+        <div className="flex-1 overflow-y-auto divide-y divide-[var(--k-edge)]">
           {readItems.length === 0 ? (
-            <div className="flex flex-col items-center justify-center h-full text-[var(--los-muted)]">
-              <Archive className="w-8 h-8 mb-2 opacity-50" />
+            <div className="flex flex-col items-center justify-center h-full text-[var(--k-mut)]">
+              <Archive size={32} strokeWidth={1.7} className="mb-2 opacity-50" />
               <MonoText>No archived items.</MonoText>
             </div>
           ) : (
@@ -221,8 +216,8 @@ export const ReadItLaterWidget = ({
                 key={item.id}
                 item={item}
                 onPrimary={() => handleMarkAsNew(item.id)}
-                primaryIcon={<RotateCcw className="w-4 h-4" />}
-                primaryLabel="Mark New"
+                primaryIcon={<RotateCcw size={16} strokeWidth={1.7} />}
+                primaryLabel="Mark new"
                 onDelete={() => handleDelete(item.id)}
               />
             ))
@@ -235,26 +230,22 @@ export const ReadItLaterWidget = ({
   // Default Focus Widget View (New Items)
   return (
     <div className="flex flex-col h-full w-full">
-      <div className="border-b border-[var(--los-border)] p-2 flex justify-between items-center bg-[var(--los-bg)]">
-        <MonoText className="text-[var(--los-muted)] text-xs">
-          READING LIST ({newItems.length})
+      <div className="p-2 flex justify-between items-center">
+        <MonoText className="text-[var(--k-mut)] text-k-meta">
+          Reading list ({newItems.length})
         </MonoText>
         {mergedItems.length > 0 && onChange && (
-          <button
-            type="button"
-            onClick={handleClearAll}
-            className="flex items-center gap-2 text-xs text-red-500 hover:text-red-400 font-mono px-2 py-1 rounded hover:bg-red-500/10 transition-colors"
-          >
-            <Trash2 className="w-3 h-3" />
-            CLEAR ALL
-          </button>
+          <Button kind="danger" size="sm" onClick={handleClearAll}>
+            <Trash2 size={16} strokeWidth={1.7} />
+            Clear all
+          </Button>
         )}
       </div>
-      <div className="flex-1 overflow-y-auto divide-y divide-[var(--los-border)]">
+      <div className="flex-1 overflow-y-auto divide-y divide-[var(--k-edge)]">
         {newItems.length === 0 ? (
-          <div className="flex flex-col items-center justify-center h-full text-[var(--los-muted)]">
-            <Check className="w-8 h-8 mb-2 opacity-50" />
-            <MonoText>All caught up!</MonoText>
+          <div className="flex flex-col items-center justify-center h-full text-[var(--k-mut)]">
+            <Check size={32} strokeWidth={1.7} className="mb-2 opacity-50" />
+            <MonoText>All caught up</MonoText>
           </div>
         ) : (
           newItems.map((item) => (
@@ -262,8 +253,8 @@ export const ReadItLaterWidget = ({
               key={item.id}
               item={item}
               onPrimary={() => handleMarkAsRead(item.id)}
-              primaryIcon={<Check className="w-4 h-4" />}
-              primaryLabel="Mark Read"
+              primaryIcon={<Check size={16} strokeWidth={1.7} />}
+              primaryLabel="Mark read"
             />
           ))
         )}
@@ -304,26 +295,25 @@ const ItemRow = ({
   };
 
   return (
-    <div className="py-3 px-2 group hover:bg-white/5 transition-colors flex flex-col gap-3 items-start">
+    <div className="py-3 px-2 group hover:bg-[var(--k-paper2)] rounded-[14px] transition-colors flex flex-col gap-3 items-start">
       <div className="w-full">
         <SafeLink href={item.url} className="block">
-          <MonoText className="font-bold text-[var(--los-fg)] hover:text-[var(--los-accent)] whitespace-normal break-words block mb-1">
+          <MonoText className="text-k-row text-[var(--k-fg)] whitespace-normal break-words block mb-1">
             {item.name || item.url}
           </MonoText>
         </SafeLink>
-        <div className="flex gap-2 text-k-chip text-[var(--los-muted)]">
-          <span>{new Date(item.createdAt).toLocaleDateString()}</span>
+        <div className="flex items-center gap-2 text-k-meta text-[var(--k-mut)]">
+          <span className="text-k-time tabular-nums">
+            {new Date(item.createdAt).toLocaleDateString()}
+          </span>
           {item.tags && item.tags.length > 0 && (
             <>
               <span>•</span>
               <div className="flex gap-1">
                 {item.tags.map((tag) => (
-                  <span
-                    key={tag}
-                    className="bg-[var(--los-border)] px-1 rounded text-[var(--los-fg)] opacity-70"
-                  >
-                    #{tag}
-                  </span>
+                  <Chip key={tag} kind="label" hue={hueOf(tag)}>
+                    {tag}
+                  </Chip>
                 ))}
               </div>
             </>
@@ -334,54 +324,52 @@ const ItemRow = ({
       {/* Actions - Always Horizontal below */}
       <div
         className={cn(
-          'flex flex-row gap-3 mt-1 border-t border-[var(--los-border)] pt-2 shrink-0 w-full justify-end',
+          'flex flex-row gap-2 mt-1 pt-2 shrink-0 w-full justify-end',
           compact ? 'py-1 mt-0' : 'pt-2',
         )}
       >
-        <button
-          type="button"
+        <IconButton
+          label={primaryLabel}
+          size={32}
           onClick={(e) => {
             e.stopPropagation();
             handlePrimary();
           }}
-          title={primaryLabel}
           disabled={primaryState === 'LOADING'}
-          className="flex-none flex justify-center p-2 hover:bg-[var(--los-accent)] hover:text-[var(--los-bg)] text-[var(--los-muted)] rounded transition-colors disabled:opacity-50"
         >
           {primaryState === 'LOADING' ? (
-            <RefreshCw className="w-4 h-4 animate-spin" />
+            <RefreshCw size={16} strokeWidth={1.7} className="animate-spin" />
           ) : (
             primaryIcon
           )}
-        </button>
+        </IconButton>
 
         {item.url && (
           <SafeLink
             href={item.url}
             title="Open"
-            className="flex-none flex justify-center p-2 hover:text-[var(--los-fg)] text-[var(--los-muted)] rounded transition-colors"
+            className="flex-none flex size-8 items-center justify-center hover:bg-[var(--k-paper2)] text-[var(--k-fg2)] rounded-full transition-colors"
           >
-            <ExternalLink className="w-5 h-5" />
+            <ExternalLink size={16} strokeWidth={1.7} />
           </SafeLink>
         )}
 
         {onDelete && (
-          <button
-            type="button"
+          <IconButton
+            label="Delete"
+            size={32}
             onClick={(e) => {
               e.stopPropagation();
               handleDelete();
             }}
-            title="Delete"
             disabled={deleteState === 'LOADING'}
-            className="flex-none flex justify-center p-2 hover:text-red-500 text-[var(--los-muted)] rounded transition-colors disabled:opacity-50"
           >
             {deleteState === 'LOADING' ? (
-              <RefreshCw className="w-5 h-5 animate-spin" />
+              <RefreshCw size={16} strokeWidth={1.7} className="animate-spin" />
             ) : (
-              <Trash2 className="w-5 h-5" />
+              <Trash2 size={16} strokeWidth={1.7} />
             )}
-          </button>
+          </IconButton>
         )}
       </div>
     </div>

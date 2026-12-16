@@ -2,6 +2,9 @@ import { toSafeUrl } from '@kaihuman/formats';
 import { ExternalLink, Pencil, Pin, Star, Trash2 } from 'lucide-preact';
 import { useMemo, useState } from 'preact/hooks';
 import { cn } from '../../../utils';
+import { Button } from '../../Atoms/Button';
+import { Chip, hueOf } from '../../Atoms/Chip';
+import { Segmented } from '../../Atoms/Segmented';
 import { MonoHeader, MonoText } from '../../Atoms/Typography';
 import {
   type Bookmark,
@@ -69,12 +72,12 @@ export const BookmarksWidget = ({
     return (
       <div
         className={cn(
-          'flex flex-col h-full w-full justify-center items-center text-[var(--los-muted)]',
+          'flex flex-col h-full w-full justify-center items-center text-[var(--k-mut)]',
           className,
         )}
       >
-        <Star size={24} className="mb-2 opacity-50" />
-        <MonoText>No Bookmarks Yet</MonoText>
+        <Star size={24} strokeWidth={1.7} className="mb-2 opacity-50" />
+        <MonoText>No bookmarks yet</MonoText>
       </div>
     );
   }
@@ -82,10 +85,10 @@ export const BookmarksWidget = ({
   if (mode === 'MOBILE_COLLAPSED') {
     return (
       <div className={cn('flex flex-col items-center justify-center h-full w-full p-4', className)}>
-        <MonoHeader className="text-5xl font-bold text-[var(--los-fg)] mb-1">
+        <MonoHeader className="text-k-title tabular-nums text-[var(--k-fg)] mb-1">
           {config.bookmarks.length}
         </MonoHeader>
-        <MonoText className="text-k-chip text-[var(--los-muted)]">BOOKMARKS</MonoText>
+        <MonoText className="text-k-meta text-[var(--k-mut)]">Bookmarks</MonoText>
       </div>
     );
   }
@@ -93,7 +96,7 @@ export const BookmarksWidget = ({
   if (mode === 'SMALL') {
     return (
       <div className={cn('flex flex-col h-full w-full overflow-hidden', className)}>
-        <div className="divide-y divide-[var(--los-border)] overflow-y-auto">
+        <div className="divide-y divide-[var(--k-edge)] overflow-y-auto">
           {config.bookmarks.slice(0, SMALL_LIMIT).map((bookmark) => (
             <BookmarkRow key={bookmark.id} bookmark={bookmark} />
           ))}
@@ -105,14 +108,13 @@ export const BookmarksWidget = ({
   if (mode === 'MOBILE_EXPANDED') {
     return (
       <CompactWidgetLayout className={className}>
-        <div className="flex justify-between items-center shrink-0 border-b border-[var(--los-border)] pb-2">
-          <MonoHeader className="text-xs text-[var(--los-muted)]">BOOKMARKS</MonoHeader>
-          <MonoText className="text-k-chip text-[var(--los-accent)]">
-            {config.bookmarks.length} SAVED
+        <div className="flex justify-end items-center shrink-0 pb-2">
+          <MonoText className="text-k-meta text-[var(--k-mut)]">
+            {config.bookmarks.length} saved
           </MonoText>
         </div>
         <CompactList>
-          <div className="divide-y divide-[var(--los-border)]">
+          <div className="divide-y divide-[var(--k-edge)]">
             {config.bookmarks.map((bookmark) => (
               <BookmarkRow key={bookmark.id} bookmark={bookmark} />
             ))}
@@ -124,42 +126,29 @@ export const BookmarksWidget = ({
 
   return (
     <div className={cn('flex flex-col h-full w-full', className)}>
-      <div className="border-b border-[var(--los-border)] p-2 flex flex-col gap-2 bg-[var(--los-bg)]">
+      <div className="p-2 flex flex-col gap-2">
         <div className="flex items-center justify-between gap-2">
           <input
             type="text"
             value={query}
             onInput={(e) => setQuery(e.currentTarget.value)}
             placeholder="Search bookmarks..."
-            className="flex-1 bg-transparent border border-[var(--los-border)] focus:border-[var(--los-accent)] px-2 py-1 text-xs font-mono text-[var(--los-fg)] focus:outline-none placeholder:text-[var(--los-muted)]/50"
+            className="flex-1 bg-[var(--k-pane)] border border-[var(--k-edge)] rounded-[14px] focus:border-[var(--k-acc)] px-3 py-2 text-k-body text-[var(--k-fg)] focus:outline-none placeholder:text-[var(--k-mut)]"
           />
-          <MonoText className="text-[var(--los-muted)] text-xs whitespace-nowrap">
+          <MonoText className="text-[var(--k-mut)] text-k-meta whitespace-nowrap">
             {visible.length}/{config.bookmarks.length}
           </MonoText>
         </div>
-        <div className="flex items-center gap-1">
-          {(
-            [
-              ['NEWEST', 'NEWEST'],
-              ['LEAST_USED', 'LEAST USED'],
-              ['MOST_USED', 'MOST USED'],
-            ] as [BookmarkSort, string][]
-          ).map(([value, label]) => (
-            <button
-              key={value}
-              type="button"
-              onClick={() => setSort(value)}
-              className={cn(
-                'text-k-chip font-mono px-1.5 py-0.5 border transition-colors',
-                sort === value
-                  ? 'border-[var(--los-accent)] text-[var(--los-accent)]'
-                  : 'border-[var(--los-border)] text-[var(--los-muted)] hover:text-[var(--los-fg)]',
-              )}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
+        <Segmented<BookmarkSort>
+          label="Sort bookmarks"
+          value={sort}
+          onChange={setSort}
+          options={[
+            { value: 'NEWEST', label: 'Newest' },
+            { value: 'LEAST_USED', label: 'Least used' },
+            { value: 'MOST_USED', label: 'Most used' },
+          ]}
+        />
         {tags.length > 0 && (
           <div className="flex flex-wrap gap-1">
             {tags.map((tag) => (
@@ -168,22 +157,22 @@ export const BookmarksWidget = ({
                 type="button"
                 onClick={() => setActiveTag(activeTag === tag ? null : tag)}
                 className={cn(
-                  'text-k-chip font-mono px-1.5 py-0.5 border transition-colors',
-                  activeTag === tag
-                    ? 'border-[var(--los-accent)] text-[var(--los-accent)]'
-                    : 'border-[var(--los-border)] text-[var(--los-muted)] hover:text-[var(--los-fg)]',
+                  'rounded-full transition-colors',
+                  activeTag === tag && 'ring-1 ring-[var(--k-fg2)]',
                 )}
               >
-                #{tag}
+                <Chip kind={activeTag === tag ? 'selected' : 'label'} hue={hueOf(tag)}>
+                  {tag}
+                </Chip>
               </button>
             ))}
           </div>
         )}
       </div>
-      <div className="flex-1 overflow-y-auto divide-y divide-[var(--los-border)]">
+      <div className="flex-1 overflow-y-auto divide-y divide-[var(--k-edge)]">
         {visible.length === 0 ? (
-          <div className="flex flex-col items-center justify-center h-full text-[var(--los-muted)]">
-            <Star className="w-8 h-8 mb-2 opacity-50" />
+          <div className="flex flex-col items-center justify-center h-full text-[var(--k-mut)]">
+            <Star size={32} strokeWidth={1.7} className="mb-2 opacity-50" />
             <MonoText>No bookmarks match.</MonoText>
           </div>
         ) : (
@@ -224,7 +213,7 @@ const formatUsage = (bookmark: Bookmark) => {
 };
 
 const editorInputClass =
-  'w-full bg-transparent border border-[var(--los-border)] focus:border-[var(--los-accent)] px-2 py-1 text-xs font-mono text-[var(--los-fg)] focus:outline-none';
+  'w-full bg-transparent border border-[var(--k-edge)] focus:border-[var(--k-acc)] px-3 py-2 text-k-body text-[var(--k-fg)] focus:outline-none rounded-[14px]';
 
 const BookmarkEditor = ({
   bookmark,
@@ -250,7 +239,7 @@ const BookmarkEditor = ({
       onKeyDown={(e) => {
         if (e.key === 'Escape') onCancel();
       }}
-      className="py-2 px-2 flex flex-col gap-1.5 bg-white/5"
+      className="py-2 px-2 flex flex-col gap-1.5 bg-[var(--k-paper2)] rounded-[14px]"
     >
       <input
         type="text"
@@ -268,22 +257,14 @@ const BookmarkEditor = ({
         placeholder="https://example.com"
         className={editorInputClass}
       />
-      {error && <div className="text-k-chip text-red-500 font-mono">{error}</div>}
+      {error && <div className="text-k-meta text-[var(--k-bad)]">{error}</div>}
       <div className="flex gap-2">
-        <button
-          type="submit"
-          disabled={!url.trim()}
-          className="text-k-chip font-mono px-2 py-0.5 bg-[var(--los-accent)] text-black hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed"
-        >
-          SAVE
-        </button>
-        <button
-          type="button"
-          onClick={onCancel}
-          className="text-k-chip font-mono px-2 py-0.5 border border-[var(--los-border)] text-[var(--los-muted)] hover:text-[var(--los-fg)]"
-        >
-          CANCEL
-        </button>
+        <Button type="submit" kind="secondary" size="sm" disabled={!url.trim()}>
+          Save
+        </Button>
+        <Button kind="ghost" size="sm" onClick={onCancel}>
+          Cancel
+        </Button>
       </div>
     </form>
   );
@@ -304,26 +285,21 @@ const BookmarkRow = ({
   const href = toSafeUrl(bookmark.url);
 
   return (
-    <div className="py-2 px-2 group hover:bg-white/5 transition-colors flex items-start gap-2">
+    <div className="py-2 px-2 group hover:bg-[var(--k-paper2)] rounded-[14px] transition-colors flex items-start gap-2">
       <div className="min-w-0 flex-1">
         <SafeLink href={href} className="block">
-          <MonoText className="font-bold text-[var(--los-fg)] hover:text-[var(--los-accent)] whitespace-normal break-words block">
+          <MonoText className="text-k-row text-[var(--k-fg)] whitespace-normal break-words block">
             {bookmark.title}
           </MonoText>
         </SafeLink>
-        <div className="flex flex-wrap gap-2 text-k-chip text-[var(--los-muted)] mt-0.5">
+        <div className="flex flex-wrap items-center gap-2 text-k-meta text-[var(--k-mut)] mt-0.5">
           <span className="truncate max-w-[220px]">{bookmark.url}</span>
-          {created && <span>{created}</span>}
-          <span className={bookmark.useCount === 0 ? 'text-[var(--los-accent)]' : undefined}>
-            {formatUsage(bookmark)}
-          </span>
+          {created && <span className="text-k-time tabular-nums">{created}</span>}
+          <span>{formatUsage(bookmark)}</span>
           {bookmark.tags.map((tag) => (
-            <span
-              key={tag}
-              className="bg-[var(--los-border)] px-1 rounded text-[var(--los-fg)] opacity-70"
-            >
-              #{tag}
-            </span>
+            <Chip key={tag} kind="label" hue={hueOf(tag)}>
+              {tag}
+            </Chip>
           ))}
         </div>
       </div>
@@ -333,9 +309,9 @@ const BookmarkRow = ({
           <SafeLink
             href={href}
             title="Open"
-            className="p-1.5 text-[var(--los-muted)] hover:text-[var(--los-fg)] transition-colors"
+            className="p-1.5 text-[var(--k-mut)] hover:text-[var(--k-fg)] transition-colors"
           >
-            <ExternalLink className="w-4 h-4" />
+            <ExternalLink size={16} strokeWidth={1.7} />
           </SafeLink>
         )}
         {onEdit && (
@@ -347,9 +323,9 @@ const BookmarkRow = ({
             }}
             title="Edit title and link"
             aria-label="Edit"
-            className="p-1.5 text-[var(--los-muted)] hover:text-[var(--los-fg)] transition-colors"
+            className="p-1.5 text-[var(--k-mut)] hover:text-[var(--k-fg)] transition-colors"
           >
-            <Pencil className="w-4 h-4" />
+            <Pencil size={16} strokeWidth={1.7} />
           </button>
         )}
         {onTogglePin && (
@@ -364,11 +340,11 @@ const BookmarkRow = ({
             className={cn(
               'p-1.5 transition-colors',
               bookmark.pinned
-                ? 'text-[var(--los-accent)] hover:text-[var(--los-fg)]'
-                : 'text-[var(--los-muted)] hover:text-[var(--los-accent)]',
+                ? 'text-[var(--k-fg2)] hover:text-[var(--k-fg)]'
+                : 'text-[var(--k-mut)] hover:text-[var(--k-fg)]',
             )}
           >
-            <Pin className="w-4 h-4" fill={bookmark.pinned ? 'currentColor' : 'none'} />
+            <Pin size={16} strokeWidth={1.7} fill={bookmark.pinned ? 'currentColor' : 'none'} />
           </button>
         )}
         {onDelete && (
@@ -380,9 +356,9 @@ const BookmarkRow = ({
             }}
             title="Delete"
             aria-label="Delete"
-            className="p-1.5 text-[var(--los-muted)] hover:text-red-500 transition-colors"
+            className="p-1.5 text-[var(--k-mut)] hover:text-[var(--k-bad)] transition-colors"
           >
-            <Trash2 className="w-4 h-4" />
+            <Trash2 size={16} strokeWidth={1.7} />
           </button>
         )}
       </div>

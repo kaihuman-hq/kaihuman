@@ -3,6 +3,7 @@ import { Bookmark, Check, MessageSquare, RefreshCw, Rss, Trash2 } from 'lucide-p
 import { memo } from 'preact/compat';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { cn } from '../../../utils';
+import { Button, IconButton } from '../../Atoms/Button';
 import { MonoHeader, MonoText } from '../../Atoms/Typography';
 import { CompactList, CompactWidgetLayout } from './CompactWidgetLayout';
 import {
@@ -146,27 +147,26 @@ const RssWidgetInternal = ({
   return (
     <div className={cn('flex flex-col w-full', mode === 'SMALL' ? 'h-full' : 'min-h-full')}>
       {config.feedOptions.length === 0 && (
-        <div className="flex-1 flex flex-col items-center justify-center text-[var(--los-muted)] p-4 text-center">
-          <Rss className="w-8 h-8 mb-2 opacity-50" />
+        <div className="flex-1 flex flex-col items-center justify-center text-[var(--k-mut)] p-4 text-center">
+          <Rss size={32} strokeWidth={1.7} className="mb-2 opacity-50" />
           <MonoText>No RSS feeds configured.</MonoText>
-          {mode === 'SMALL' && <MonoText className="text-xs mt-1">Focus to add feeds.</MonoText>}
+          {mode === 'SMALL' && (
+            <MonoText className="text-k-meta mt-1">Focus to add feeds.</MonoText>
+          )}
         </div>
       )}
 
       {mode === 'MOBILE_COLLAPSED' ? (
         <div className="flex flex-col items-center justify-center h-full w-full p-4 text-center">
-          <MonoHeader className="text-5xl font-bold text-[var(--los-accent)] mb-1">
+          <MonoHeader className="text-k-title tabular-nums text-[var(--k-fg)] mb-1">
             {items.length}
           </MonoHeader>
-          <MonoText className="text-k-chip text-[var(--los-muted)]">UNREAD ITEMS</MonoText>
+          <MonoText className="text-k-meta text-[var(--k-mut)]">Unread items</MonoText>
         </div>
       ) : mode === 'MOBILE_EXPANDED' ? (
         <CompactWidgetLayout>
-          <div className="flex justify-between items-center shrink-0 border-b border-[var(--los-border)] pb-2">
-            <MonoHeader className="text-xs text-[var(--los-muted)]">FEEDS</MonoHeader>
-            <MonoText className="text-k-chip text-[var(--los-accent)]">
-              {items.length} UNREAD
-            </MonoText>
+          <div className="flex justify-end items-center shrink-0 pb-2">
+            <MonoText className="text-k-meta text-[var(--k-mut)]">{items.length} unread</MonoText>
           </div>
 
           <CompactList>
@@ -184,22 +184,22 @@ const RssWidgetInternal = ({
       ) : (
         <>
           {isLoading && !hasItems && config.feedOptions.length > 0 && (
-            <div className="flex-1 flex items-center justify-center text-[var(--los-muted)]">
-              <RefreshCw className="w-4 h-4 animate-spin mr-2" />
+            <div className="flex-1 flex items-center justify-center text-[var(--k-mut)]">
+              <RefreshCw size={16} strokeWidth={1.7} className="animate-spin mr-2" />
               <MonoText>Fetching feeds...</MonoText>
             </div>
           )}
 
           {!isLoading && !hasItems && config.feedOptions.length > 0 && (
-            <div className="flex-1 flex items-center justify-center text-[var(--los-muted)]">
-              <Check className="w-8 h-8 mb-2 opacity-50" />
-              <MonoText>All caught up!</MonoText>
+            <div className="flex-1 flex items-center justify-center text-[var(--k-mut)]">
+              <Check size={32} strokeWidth={1.7} className="mb-2 opacity-50" />
+              <MonoText>All caught up</MonoText>
             </div>
           )}
 
           <div
             className={cn(
-              'divide-y divide-[var(--los-border)]',
+              'divide-y divide-[var(--k-edge)]',
               mode === 'SMALL' ? 'overflow-y-auto' : 'overflow-visible',
             )}
           >
@@ -257,17 +257,17 @@ const RssItemRow = memo(
     };
 
     return (
-      <div className="py-3 px-1 group hover:bg-white/5 transition-colors">
+      <div className="py-3 px-2 group hover:bg-[var(--k-paper2)] rounded-[14px] transition-colors">
         <div className="flex flex-col gap-2 items-start">
           <div className="w-full">
             <SafeLink href={item.link} className="block">
-              <MonoText className="font-bold text-[var(--los-fg)] hover:text-[var(--los-accent)] whitespace-normal break-words block">
+              <MonoText className="text-k-row text-[var(--k-fg)] whitespace-normal break-words block">
                 {item.title}
               </MonoText>
             </SafeLink>
             {mode === 'FOCUS' && item.description && (
               // Plain text from `parseFeedXml`; never markup.
-              <div className="text-xs text-[var(--los-muted)] line-clamp-2 mt-1">
+              <div className="text-k-body text-[var(--k-mut)] line-clamp-2 mt-1">
                 {item.description}
               </div>
             )}
@@ -275,61 +275,54 @@ const RssItemRow = memo(
               {mode !== 'MOBILE_EXPANDED' && item.comments && (
                 <SafeLink
                   href={item.comments}
-                  className="flex items-center text-k-chip text-[var(--los-muted)] hover:text-[var(--los-fg)]"
+                  className="flex items-center text-k-meta text-[var(--k-mut)] hover:text-[var(--k-fg)]"
                 >
-                  <MessageSquare className="w-3 h-3 mr-1" />
+                  <MessageSquare size={16} strokeWidth={1.7} className="mr-1" />
                   Comments
                 </SafeLink>
               )}
               {mode !== 'MOBILE_EXPANDED' && (
-                <span className="text-k-chip text-[var(--los-muted)]">
+                <span className="text-k-time tabular-nums text-[var(--k-mut)]">
                   {item.pubDate ? new Date(item.pubDate).toLocaleDateString() : ''}
                 </span>
               )}
             </div>
           </div>
 
-          <div className="flex flex-row gap-3 mt-1 border-t border-[var(--los-border)] pt-2 shrink-0 w-full justify-end">
-            <button
-              type="button"
-              title="Mark as Read"
+          <div className="flex flex-row gap-3 mt-1 pt-2 shrink-0 w-full justify-end">
+            <IconButton
+              label="Mark as read"
+              size={32}
               disabled={readState === 'LOADING'}
               onClick={(e) => {
                 e.stopPropagation();
                 handleRead();
               }}
-              className="flex-none flex justify-center p-2 hover:bg-[var(--los-accent)] hover:text-[var(--los-bg)] text-[var(--los-muted)] rounded transition-colors disabled:opacity-50"
             >
               {readState === 'LOADING' ? (
-                <RefreshCw className="w-5 h-5 animate-spin" />
+                <RefreshCw size={16} strokeWidth={1.7} className="animate-spin" />
               ) : (
-                <Check className="w-5 h-5" />
+                <Check size={16} strokeWidth={1.7} />
               )}
-            </button>
+            </IconButton>
 
-            <button
-              type="button"
-              title="Read It Later"
+            <IconButton
+              label="Read it later"
+              size={32}
               disabled={rilState === 'LOADING' || rilState === 'SUCCESS'}
               onClick={(e) => {
                 e.stopPropagation();
                 handleRil();
               }}
-              className={cn(
-                'flex-none flex justify-center p-2 rounded transition-colors disabled:opacity-50',
-                rilState === 'SUCCESS'
-                  ? 'text-green-500'
-                  : 'hover:text-[var(--los-accent)] text-[var(--los-muted)]',
-              )}
             >
               {rilState === 'LOADING' ? (
-                <RefreshCw className="w-5 h-5 animate-spin" />
+                <RefreshCw size={16} strokeWidth={1.7} className="animate-spin" />
               ) : rilState === 'SUCCESS' ? (
-                <Check className="w-5 h-5" />
+                <Check size={16} strokeWidth={1.7} />
               ) : (
-                <Bookmark className="w-5 h-5" />
+                <Bookmark size={16} strokeWidth={1.7} />
               )}
-            </button>
+            </IconButton>
           </div>
         </div>
       </div>
@@ -367,34 +360,26 @@ export const RssFeedManager = ({
           value={url}
           onChange={(e) => setUrl(e.currentTarget.value)}
           placeholder="https://example.com/feed.xml"
-          className="bg-transparent border border-[var(--los-border)] p-2 flex-1 font-mono text-sm focus:outline-none focus:border-[var(--los-accent)]"
+          className="bg-[var(--k-pane)] border border-[var(--k-edge)] rounded-[14px] px-3 py-2 flex-1 text-k-body focus:outline-none focus:border-[var(--k-acc)]"
         />
-        <button
-          type="button"
-          onClick={handleAdd}
-          className="bg-[var(--los-fg)] text-[var(--los-bg)] px-4 hover:opacity-80 font-bold text-xs"
-        >
+        <Button kind="secondary" onClick={handleAdd}>
           Add
-        </button>
+        </Button>
       </div>
       <div className="space-y-2">
         {config.feedOptions.map((feed) => (
           <div
             key={feed.id}
-            className="flex items-center justify-between border border-[var(--los-border)] p-2"
+            className="flex items-center justify-between rounded-[14px] bg-[var(--k-pane)] px-3 py-2"
           >
-            <span className="font-mono text-xs truncate flex-1 mr-2">{feed.url}</span>
-            <button
-              type="button"
-              onClick={() => handleRemove(feed.id)}
-              className="text-[var(--los-muted)] hover:text-red-500"
-            >
-              <Trash2 className="w-4 h-4" />
-            </button>
+            <span className="text-k-body truncate flex-1 mr-2">{feed.url}</span>
+            <IconButton label="Remove feed" size={28} onClick={() => handleRemove(feed.id)}>
+              <Trash2 size={16} strokeWidth={1.7} />
+            </IconButton>
           </div>
         ))}
         {config.feedOptions.length === 0 && (
-          <div className="text-[var(--los-muted)] text-center text-xs py-4">
+          <div className="text-[var(--k-mut)] text-center text-k-body py-4">
             No feeds configured
           </div>
         )}

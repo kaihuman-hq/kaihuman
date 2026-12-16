@@ -22,10 +22,10 @@ const LEVEL_KEYS = ['level', 'severity'];
 
 function levelColor(val: string): string {
   const v = val.toLowerCase();
-  if (v === 'error' || v === 'fatal') return 'text-red-400';
-  if (v === 'warn' || v === 'warning') return 'text-yellow-400';
-  if (v === 'info') return 'text-[var(--los-accent)]';
-  return 'text-[var(--los-muted)]';
+  if (v === 'error' || v === 'fatal') return 'text-[var(--k-bad)]';
+  if (v === 'warn' || v === 'warning') return 'text-[var(--k-warn)]';
+  if (v === 'info') return 'text-[var(--k-fg2)]';
+  return 'text-[var(--k-mut)]';
 }
 
 export interface LogViewProps {
@@ -69,12 +69,12 @@ export const LogView = ({ entries }: LogViewProps) => {
   const lvlKey = LEVEL_KEYS.find((k) => columns.includes(k));
 
   return (
-    <div className="flex flex-col w-full h-full overflow-hidden bg-[var(--los-bg)]">
-      <div className="flex items-center gap-3 p-2 border-b border-[var(--los-border)]">
+    <div className="flex flex-col w-full h-full overflow-hidden bg-[var(--k-pane)]">
+      <div className="flex items-center gap-3 p-2 border-b border-[var(--k-edge)]">
         <input
           type="text"
           placeholder="Search logs..."
-          className="flex-1 bg-[var(--los-bg)] border border-[var(--los-border)] px-2 py-1 text-xs font-mono text-[var(--los-fg)] focus:outline-none focus:border-[var(--los-accent)] placeholder:text-[var(--los-muted)]"
+          className="flex-1 bg-[var(--k-pane)] border border-[var(--k-edge)] rounded-[14px] px-3 py-2 text-k-body text-[var(--k-fg)] focus:outline-none focus:border-[var(--k-acc)] placeholder:text-[var(--k-mut)]"
           value={search}
           // biome-ignore lint/a11y/noAutofocus: log search is the primary action in LOG mode
           autoFocus
@@ -83,16 +83,16 @@ export const LogView = ({ entries }: LogViewProps) => {
             setPage(0);
           }}
         />
-        <MonoLabel className="text-xs shrink-0">{filtered.length} entries</MonoLabel>
+        <MonoLabel className="text-k-meta shrink-0">{filtered.length} entries</MonoLabel>
       </div>
 
       <div className="flex-1 overflow-auto">
         <table className="w-full text-left border-collapse">
-          <thead className="sticky top-0 bg-[var(--los-bg)] z-10">
+          <thead className="sticky top-0 bg-[var(--k-pane)] z-10">
             <tr>
               {columns.map((col) => (
-                <th key={col} className="p-2 border-b border-[var(--los-border)] whitespace-nowrap">
-                  <MonoLabel className="text-xs font-bold">{col}</MonoLabel>
+                <th key={col} className="p-2 border-b border-[var(--k-edge)] whitespace-nowrap">
+                  <MonoLabel className="text-k-meta">{col}</MonoLabel>
                 </th>
               ))}
             </tr>
@@ -108,11 +108,11 @@ export const LogView = ({ entries }: LogViewProps) => {
                     key={i}
                     onClick={() => hasComplex && setExpandedRow(isExpanded ? null : row)}
                     className={cn(
-                      'border-b border-[var(--los-border)]/50 transition-colors last:border-0',
+                      'border-b border-[var(--k-edge)]/50 transition-colors last:border-0',
                       hasComplex
-                        ? 'cursor-pointer hover:bg-[var(--los-accent)]/5'
-                        : 'hover:bg-[var(--los-border)]/10',
-                      isExpanded && 'bg-[var(--los-accent)]/5',
+                        ? 'cursor-pointer hover:bg-[var(--k-paper2)]'
+                        : 'hover:bg-[var(--k-paper2)]',
+                      isExpanded && 'bg-[var(--k-paper2)]',
                     )}
                   >
                     {columns.map((col) => {
@@ -126,14 +126,14 @@ export const LogView = ({ entries }: LogViewProps) => {
                           title={isComplex(raw) ? JSON.stringify(raw) : val}
                         >
                           {isLevel ? (
-                            <span className={cn('text-xs font-mono font-bold', levelColor(val))}>
-                              {val.toUpperCase()}
+                            <span className={cn('text-k-body capitalize', levelColor(val))}>
+                              {val}
                             </span>
                           ) : (
                             <MonoText
                               className={cn(
-                                'text-xs truncate block',
-                                isComplex(raw) && 'text-[var(--los-accent)]',
+                                'text-k-body truncate block',
+                                isComplex(raw) && 'text-[var(--k-fg2)]',
                               )}
                             >
                               {val}
@@ -149,16 +149,16 @@ export const LogView = ({ entries }: LogViewProps) => {
                       key={`${i}-expanded`}
                     >
                       <td colSpan={columns.length} className="p-0">
-                        <div className="p-3 border-b border-[var(--los-border)] bg-[var(--los-bg)]">
+                        <div className="p-3 border-b border-[var(--k-edge)] bg-[var(--k-pane)]">
                           <div className="flex flex-col gap-2">
                             {Object.entries(row).map(([key, val]) => {
                               if (!isComplex(val)) return null;
                               return (
                                 <div key={key}>
-                                  <MonoLabel className="text-k-chip text-[var(--los-muted)] mb-1 block">
+                                  <MonoLabel className="text-k-meta text-[var(--k-mut)] mb-1 block">
                                     {key}
                                   </MonoLabel>
-                                  <pre className="text-xs font-mono text-[var(--los-fg)] whitespace-pre-wrap break-all bg-[var(--los-border)]/10 p-2 rounded">
+                                  <pre className="text-k-body text-[var(--k-fg)] whitespace-pre-wrap break-all bg-[var(--k-paper2)] p-3 rounded-[14px]">
                                     {JSON.stringify(val, null, 2)}
                                   </pre>
                                 </div>
@@ -175,7 +175,7 @@ export const LogView = ({ entries }: LogViewProps) => {
             {paged.length === 0 && (
               <tr>
                 <td colSpan={columns.length} className="p-8 text-center">
-                  <MonoText className="text-[var(--los-muted)]">No entries match</MonoText>
+                  <MonoText className="text-[var(--k-mut)]">No entries match</MonoText>
                 </td>
               </tr>
             )}
@@ -184,25 +184,25 @@ export const LogView = ({ entries }: LogViewProps) => {
       </div>
 
       {totalPages > 1 && (
-        <div className="flex items-center justify-between px-3 py-2 border-t border-[var(--los-border)] shrink-0">
+        <div className="flex items-center justify-between px-3 py-2 border-t border-[var(--k-edge)] shrink-0">
           <button
             type="button"
             onClick={() => setPage((p) => Math.max(0, p - 1))}
             disabled={safePage === 0}
-            className="p-1 text-[var(--los-muted)] hover:text-[var(--los-fg)] disabled:opacity-30"
+            className="p-1 text-[var(--k-mut)] hover:text-[var(--k-fg)] disabled:opacity-30"
           >
-            <ChevronLeft size={14} />
+            <ChevronLeft size={16} strokeWidth={1.7} />
           </button>
-          <MonoText className="text-k-chip text-[var(--los-muted)]">
+          <MonoText className="text-k-meta text-[var(--k-mut)] tabular-nums">
             {safePage + 1} / {totalPages} ({filtered.length} entries)
           </MonoText>
           <button
             type="button"
             onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
             disabled={safePage >= totalPages - 1}
-            className="p-1 text-[var(--los-muted)] hover:text-[var(--los-fg)] disabled:opacity-30"
+            className="p-1 text-[var(--k-mut)] hover:text-[var(--k-fg)] disabled:opacity-30"
           >
-            <ChevronRight size={14} />
+            <ChevronRight size={16} strokeWidth={1.7} />
           </button>
         </div>
       )}
