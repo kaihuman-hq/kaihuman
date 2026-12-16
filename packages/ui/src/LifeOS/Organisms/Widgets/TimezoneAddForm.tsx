@@ -74,7 +74,7 @@ export const TimezoneAddForm = ({ onAdd, onCancel }: TimezoneAddFormProps) => {
                 </MonoText>
                 <Plus
                   size={14}
-                  className="opacity-0 group-hover:opacity-100 transition-opacity text-[var(--los-accent)]"
+                  className="opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 transition-opacity text-[var(--los-accent)]"
                 />
               </div>
             </button>

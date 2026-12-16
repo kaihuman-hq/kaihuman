@@ -344,7 +344,9 @@ export const MillerColumn = ({
                 label="File options"
                 size={28}
                 class={cn(
-                  !active && activeMenu?.id !== tile.id && 'opacity-0 group-hover:opacity-100',
+                  !active &&
+                    activeMenu?.id !== tile.id &&
+                    'opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100',
                 )}
                 onClick={(e: MouseEvent) => handleMenuTrigger(e, tile.id.toString())}
               >

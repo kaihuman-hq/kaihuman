@@ -175,7 +175,7 @@ export const TimezoneWidget = ({ content, mode, className, onChange }: TimezoneW
                       };
                       onChange(JSON.stringify(newData, null, 2));
                     }}
-                    className="opacity-0 group-hover:opacity-100 text-[var(--k-mut)] hover:text-[var(--k-bad)] transition-all p-1"
+                    className="opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 text-[var(--k-mut)] hover:text-[var(--k-bad)] transition-all p-1"
                   >
                     <Trash2 size={16} strokeWidth={1.7} />
                   </button>
