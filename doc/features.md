@@ -215,10 +215,10 @@
 |---------|----------|-------|
 | GitHub OAuth sign-in for the console as a Cloudflare Worker without storage bindings: `/login`, `/callback` with a state cookie, token handed straight to the console | `auth.kaihuman.com` | 2026-10-09 |
 
-## Desktop palette (`apps/desktop-palette`, deprecated)
+## Desktop palette (Tauri app, removed 2026-12-16)
 
-The Tauri app is deprecated in favour of magic-palette plus the kaihuman plugin (below); it stays
-in the repository, built and released as today, until the parity run signs off.
+The Tauri app (`apps/desktop-palette`) was replaced by magic-palette plus the kaihuman plugin
+(below) and removed from the repository on 2026-12-16. The table records what it had.
 
 | Feature | Location | Added |
 |---------|----------|-------|
