@@ -439,7 +439,7 @@ export const TasksBoardPage = () => {
 
   return (
     <>
-      <div class="h-[calc(100vh-3rem)] md:h-[calc(100vh-2rem)] w-screen flex bg-[var(--los-bg)] text-[var(--los-fg)] overflow-hidden relative">
+      <div class="h-[calc(100vh-3rem)] md:h-[calc(100vh-2rem)] w-screen flex text-[var(--los-fg)] overflow-hidden relative">
         <aside class="hidden md:block w-[200px] shrink-0 border-r border-[var(--los-border)]">
           {sidebar}
         </aside>

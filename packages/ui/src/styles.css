@@ -5,31 +5,22 @@
 /* biome-ignore lint/suspicious/noUnknownAtRules: tailwind directive */
 @tailwind utilities;
 
-/* Custom Scrollbar Styles to match LifeOS Theme */
+/* One scrollbar for every app. */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 8px;
+  height: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: var(--los-bg);
-  border-left: 1px solid var(--los-border);
+  background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--los-muted);
-  /* Darker thumb */
-  border-radius: 3px;
-  transition: background 0.2s ease;
+  background: var(--k-line2);
+  border-radius: 999px;
 }
 
-::-webkit-scrollbar-thumb:hover {
-  background: var(--los-accent);
-  /* Accent color on hover */
-}
-
-/* For Firefox */
 * {
   scrollbar-width: thin;
-  scrollbar-color: var(--los-muted) var(--los-bg);
+  scrollbar-color: var(--k-line2) transparent;
 }

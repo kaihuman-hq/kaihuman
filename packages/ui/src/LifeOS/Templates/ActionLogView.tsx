@@ -424,7 +424,7 @@ export const ActionLogView = ({ onNavigateBack }: ActionLogViewProps) => {
 
   // ── Render ───────────────────────────────────────────────────────────────────
   return (
-    <div className="h-[calc(100vh-2rem)] w-screen flex flex-col bg-[var(--los-bg)] text-[var(--los-fg)] font-mono overflow-hidden">
+    <div className="h-[calc(100vh-2rem)] w-screen flex flex-col text-[var(--los-fg)] font-mono overflow-hidden">
       {/* Header */}
       <div className="h-14 border-b border-[var(--los-border)] flex items-center gap-3 px-4 shrink-0">
         {onNavigateBack && (

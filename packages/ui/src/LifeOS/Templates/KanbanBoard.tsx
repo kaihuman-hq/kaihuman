@@ -1560,7 +1560,7 @@ export const KanbanBoard = ({
   const isLoading = todoFilePaths.some((p) => !openFiles[p]);
 
   return (
-    <div className="h-[calc(100vh-3rem)] md:h-[calc(100vh-2rem)] w-screen flex flex-col bg-[var(--los-bg)] text-[var(--los-fg)] overflow-hidden">
+    <div className="h-[calc(100vh-3rem)] md:h-[calc(100vh-2rem)] w-screen flex flex-col text-[var(--los-fg)] overflow-hidden">
       {/* Header */}
       <div className="min-h-14 border-b border-[var(--los-border)] flex flex-wrap items-center gap-4 px-4 md:px-6 py-2 shrink-0">
         <div className="flex items-center gap-4 shrink-0">

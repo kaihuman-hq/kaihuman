@@ -255,7 +255,7 @@ export const CheatsheetPage = () => {
 
   return (
     <>
-      <div class="h-[calc(100vh-2rem)] w-screen flex flex-col bg-[var(--los-bg)] text-[var(--los-fg)] font-mono overflow-hidden">
+      <div class="h-[calc(100vh-2rem)] w-screen flex flex-col text-[var(--los-fg)] font-mono overflow-hidden">
         {/* Header */}
         <div class="h-14 border-b border-[var(--los-border)] flex items-center gap-4 px-6 shrink-0">
           <button

@@ -1409,7 +1409,7 @@ abbreviations: undefined
       onTouchEnd={onTouchEnd}
     >
       {showCommits && (
-        <div className="fixed inset-0 z-50 bg-[var(--los-bg)] animate-in fade-in zoom-in-95 duration-200 flex flex-col">
+        <div className="fixed inset-0 z-50 bg-[var(--k-bg)] animate-in fade-in zoom-in-95 duration-200 flex flex-col">
           <div className="flex items-center justify-between p-4 border-b border-[var(--los-border)]">
             <div className="flex items-center gap-2">
               <GitCommit className="text-[var(--los-accent)]" size={20} />
@@ -1430,7 +1430,7 @@ abbreviations: undefined
       )}
 
       {showGraph && (
-        <div className="fixed inset-0 z-50 bg-[var(--los-bg)] animate-in fade-in zoom-in-95 duration-200 flex flex-col">
+        <div className="fixed inset-0 z-50 bg-[var(--k-bg)] animate-in fade-in zoom-in-95 duration-200 flex flex-col">
           <div className="absolute top-4 right-4 z-50">
             <button
               type="button"
@@ -1454,7 +1454,7 @@ abbreviations: undefined
 
       {/* Wiki View Overlay */}
       {showWiki && (
-        <div className="fixed inset-0 z-50 bg-[var(--los-bg)] animate-in fade-in zoom-in-95 duration-200 flex flex-col">
+        <div className="fixed inset-0 z-50 bg-[var(--k-bg)] animate-in fade-in zoom-in-95 duration-200 flex flex-col">
           <WikiView rootPath={layoutStore.activeWikiRoot.value || ''} />
           <div className="absolute top-3 right-4 z-50">
             <button
@@ -1895,7 +1895,7 @@ abbreviations: undefined
 
       {/* Dump Mode Overlay */}
       {showDumpMode && (
-        <div className="fixed inset-0 z-50 bg-[var(--los-bg)] animate-in fade-in zoom-in-95 duration-200 flex flex-col">
+        <div className="fixed inset-0 z-50 bg-[var(--k-bg)] animate-in fade-in zoom-in-95 duration-200 flex flex-col">
           <div className="flex items-center justify-between p-4 border-b border-[var(--los-border)]">
             <div className="flex items-center gap-2">
               <FileText className="text-[var(--los-accent)]" size={20} />

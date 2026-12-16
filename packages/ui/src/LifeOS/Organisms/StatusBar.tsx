@@ -669,7 +669,7 @@ export const StatusBar = ({
         className={cn(
           'fixed bottom-0 left-0 right-0 z-[1000] bg-[var(--los-bg)] border-t border-[var(--los-border)] h-14 shadow-2xl overflow-hidden',
           // Desktop: a sidebar on the window background, no panel edge.
-          'md:top-0 md:right-auto md:bottom-0 md:h-auto md:w-[244px] md:border-0 md:shadow-none md:bg-transparent md:overflow-visible',
+          'md:top-0 md:right-auto md:bottom-0 md:h-auto md:w-[248px] md:border-0 md:shadow-none md:bg-transparent md:overflow-visible',
         )}
       >
         {/* ── Desktop drawer content (hidden on mobile) ───────────────── */}

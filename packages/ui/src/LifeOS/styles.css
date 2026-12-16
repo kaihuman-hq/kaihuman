@@ -4,7 +4,7 @@
 :root {
   --los-bg: var(--k-bg);
   --los-fg: var(--k-fg);
-  --los-border: var(--k-line);
+  --los-border: var(--k-edge);
   --los-accent: var(--k-acc);
   --los-accent-rgb: 47, 111, 214;
   --los-accent-dim: var(--k-acc-sub);
@@ -94,17 +94,18 @@
 .glass-tile {
   background: var(--los-glass-bg);
   border: 1px solid var(--los-glass-border);
-  box-shadow: var(--k-lift-1);
+  box-shadow: var(--k-shadow-card);
   border-radius: var(--k-radius-card);
 }
 
 .glass-tile {
-  background: var(--los-glass-tile-bg);
-  transition: box-shadow 0.2s ease;
+  background: var(--k-card);
+  border-color: var(--k-edge);
+  transition: border-color 0.2s ease;
 }
 
 .glass-tile:hover {
-  box-shadow: var(--k-lift-2);
+  border-color: var(--k-line2);
 }
 
 .cyber-grid-bg {
@@ -131,16 +132,9 @@
   --tw-gradient-from: var(--los-bg);
 }
 
-/* Desktop shell: pages live inside one rounded card (.kh-shell, see console App). Single-side
-   borders were row/panel rules; the target uses gaps and tone instead. */
+/* Desktop shell: flat --k-bg page beside the sidebar (.kh-shell, see console App); cards sit on it.
+   Single-side borders were row/panel rules; the target uses gaps and tone instead. */
 @media (min-width: 768px) {
-  .kh-shell .glass-tile {
-    background: transparent;
-    border: 0;
-    box-shadow: none;
-    border-radius: 0;
-    margin: 0;
-  }
   .kh-shell .w-screen {
     width: 100%;
   }

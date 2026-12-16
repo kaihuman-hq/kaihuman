@@ -43,7 +43,7 @@
     /* Fix for iOS Safari: As of iOS 26, Safari no longer uses theme-color meta tag.
        Instead, it derives the status bar color from the background-color of html/body.
        This ensures the top bar matches our dark theme. */
-    background-color: var(--k-bg);
+    background-color: var(--k-pane);
   }
 
   #app {
@@ -51,23 +51,5 @@
     height: 100%;
     overflow: hidden;
     max-width: 100%;
-  }
-
-  ::-webkit-scrollbar {
-    width: 6px;
-    height: 6px;
-  }
-
-  ::-webkit-scrollbar-track {
-    background: var(--k-pane);
-  }
-
-  ::-webkit-scrollbar-thumb {
-    background: var(--k-line2);
-    border-radius: 9999px;
-  }
-
-  ::-webkit-scrollbar-thumb:hover {
-    background: var(--k-mut);
   }
 }

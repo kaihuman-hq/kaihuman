@@ -12,7 +12,7 @@ export function DemoBanner() {
   return (
     <aside
       aria-label="Demo mode"
-      class="fixed inset-x-0 mx-auto w-fit bottom-20 sm:bottom-6 md:left-[244px] z-[100] flex whitespace-nowrap items-center gap-3 rounded-full bg-[var(--los-glass-bg)] backdrop-blur-md px-4 py-2 text-xs shadow-[var(--k-lift-2)] max-w-[calc(100vw-2rem)]"
+      class="fixed inset-x-0 mx-auto w-fit bottom-20 sm:bottom-6 md:left-[248px] z-[100] flex whitespace-nowrap items-center gap-3 rounded-full bg-[var(--los-glass-bg)] backdrop-blur-md px-4 py-2 text-xs shadow-[var(--k-lift-2)] max-w-[calc(100vw-2rem)]"
     >
       <span class="text-[var(--los-muted)] sm:hidden">Demo · not saved</span>
       <span class="text-[var(--los-muted)] hidden sm:inline">
