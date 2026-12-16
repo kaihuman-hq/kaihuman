@@ -2081,8 +2081,8 @@ abbreviations: undefined
           menuItems={
             dragEnabled
               ? [
-                  { label: 'Save Order', onClick: handleDragSave },
-                  { label: 'Cancel Reorder', onClick: handleDragCancel },
+                  { label: 'Save order', onClick: handleDragSave },
+                  { label: 'Cancel reorder', onClick: handleDragCancel },
                 ]
               : [
                   ...(layoutStore.remoteConfig.value
@@ -2106,8 +2106,8 @@ abbreviations: undefined
                       if (showDumpMode) setShowDumpMode(false);
                     },
                   },
-                  { label: 'New File', onClick: () => setShowNewFileWizard(true) },
-                  { label: 'Quick Note', onClick: handleQuickNote },
+                  { label: 'New file', onClick: () => setShowNewFileWizard(true) },
+                  { label: 'Quick note', onClick: handleQuickNote },
                   {
                     label: 'Search',
                     // Fix 1.21: Add Search to Magic Menu (works on mobile)
@@ -2116,9 +2116,9 @@ abbreviations: undefined
                   ...(onShortcutsClick ? [{ label: 'Shortcuts', onClick: onShortcutsClick }] : []),
                   ...(onBoardClick ? [{ label: 'Stream', onClick: onBoardClick }] : []),
                   ...(onTasksClick ? [{ label: 'Tasks', onClick: onTasksClick }] : []),
-                  ...(onActionLogClick ? [{ label: 'Action Log', onClick: onActionLogClick }] : []),
+                  ...(onActionLogClick ? [{ label: 'Action log', onClick: onActionLogClick }] : []),
                   ...(onKnowledgeClick
-                    ? [{ label: 'Knowledge Base', onClick: onKnowledgeClick }]
+                    ? [{ label: 'Knowledge base', onClick: onKnowledgeClick }]
                     : []),
                   ...(onIdeasClick ? [{ label: 'Ideas', onClick: onIdeasClick }] : []),
                   ...(onBusinessClick ? [{ label: 'Business', onClick: onBusinessClick }] : []),
@@ -2151,7 +2151,7 @@ abbreviations: undefined
                     },
                   },
                   ...(layoutStore.remoteConfig.value && !showFiles && activeTileId === null
-                    ? [{ label: 'Edit Layout', onClick: handleDragStartLogic }]
+                    ? [{ label: 'Edit layout', onClick: handleDragStartLogic }]
                     : []),
                 ]
           }

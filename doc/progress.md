@@ -1,5 +1,10 @@
 # Progress
 
+## 2026-12-16 — Sentence case menu labels, sidebar chevrons
+
+- Menu and navbar labels use sentence case: New file, Quick note, Action log, Knowledge base, Save order, Cancel reorder, Edit layout. The mobile sheet exclusion list matches the new "Quick note" label.
+- Sidebar back and disclosure arrows are `ChevronLeft` and `ChevronRight` instead of a rotated `ChevronUp`.
+
 ## 2026-12-16 — One sidebar on every page, menu as float
 
 - `StatusBar` builds its destinations from `navbar-items.ts` and the shared stores (layout config, file tree, auth), so every page shows Business, Dashboards and the account row. The placeholder menu items and the `~` breadcrumb are gone.

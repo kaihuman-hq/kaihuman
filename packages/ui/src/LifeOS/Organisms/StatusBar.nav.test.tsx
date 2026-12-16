@@ -84,7 +84,7 @@ describe('StatusBar sidebar', () => {
       full.filter((l) => l !== 'kai/life' && !/^Kai/.test(l ?? '')),
     );
     expect(host.textContent).toContain('Kai');
-    expect(host.textContent).not.toContain('New File');
+    expect(host.textContent).not.toContain('New file');
   });
 
   it.each(['/', '/board'])('marks exactly one item current on %s', (path) => {

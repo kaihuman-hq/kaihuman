@@ -7,6 +7,8 @@ import {
   navigationStore,
 } from '@kaihuman/core';
 import {
+  ChevronLeft,
+  ChevronRight,
   ChevronUp,
   GitBranch,
   Home,
@@ -123,7 +125,7 @@ const RepoSubView = ({
         onClick={onBack}
         className="cursor-pointer hover:text-[var(--los-accent)] flex items-center gap-1"
       >
-        <ChevronUp className="rotate-[-90deg]" size={16} />
+        <ChevronLeft size={16} />
         <MonoLabel>BACK</MonoLabel>
       </div>
       <MonoLabel className="text-[var(--los-accent)] ml-auto">REPOSITORIES</MonoLabel>
@@ -200,7 +202,7 @@ const WorkspaceSubView = ({
         onClick={onBack}
         className="cursor-pointer hover:text-[var(--los-accent)] flex items-center gap-1"
       >
-        <ChevronUp className="rotate-[-90deg]" size={16} />
+        <ChevronLeft size={16} />
         <MonoLabel>BACK</MonoLabel>
       </div>
       <MonoLabel className="text-[var(--los-accent)] ml-auto">WORKSPACES</MonoLabel>
@@ -295,7 +297,7 @@ export const DashboardsNav = ({
 };
 
 // Items excluded from the mobile More sheet — handled by tabs
-const SHEET_EXCLUDED = new Set(['Dashboard', 'Stream', 'Quick Note', 'Shortcuts']);
+const SHEET_EXCLUDED = new Set(['Dashboard', 'Stream', 'Quick note', 'Shortcuts']);
 
 // ---------------------------------------------------------------------------
 // RecentFilesSubView
@@ -315,7 +317,7 @@ const RecentFilesSubView = ({ recentFiles, onClose, onBack }: RecentFilesSubView
         onClick={onBack}
         className="text-[var(--los-muted)] hover:text-[var(--los-fg)] transition-colors"
       >
-        <ChevronUp className="-rotate-90" size={16} />
+        <ChevronLeft size={16} />
       </button>
       <MonoLabel className="text-xs text-[var(--los-muted)]">RECENT FILES</MonoLabel>
     </div>
@@ -522,7 +524,7 @@ const MobileMoreSheet = ({
                     className="flex items-center justify-between px-6 h-12 cursor-pointer hover:bg-[var(--los-accent)]/5 hover:text-[var(--los-accent)] transition-colors"
                   >
                     <MonoText className="text-sm">Recent Files</MonoText>
-                    <ChevronUp className="rotate-90" size={14} />
+                    <ChevronRight size={14} />
                   </div>
                   <div className="h-px bg-[var(--los-border)] my-1 mx-4" />
                 </>
@@ -550,7 +552,7 @@ const MobileMoreSheet = ({
                     >
                       <MonoText className="text-sm">{item.label}</MonoText>
                       {(item.type === 'REPOS' || item.type === 'WORKSPACES') && (
-                        <ChevronUp className="rotate-90" size={14} />
+                        <ChevronRight size={14} />
                       )}
                     </div>
                   </div>
@@ -736,7 +738,7 @@ export const StatusBar = ({
                   <Row
                     key={item.label}
                     title={item.label || (item.type === 'REPOS' ? 'Repositories' : 'Workspaces')}
-                    right={toSub ? <ChevronUp className="rotate-90" size={14} /> : undefined}
+                    right={toSub ? <ChevronRight size={14} /> : undefined}
                     onClick={() => {
                       if (toSub) {
                         navigationStore.desktopDrawerMode.value = toSub;
@@ -928,7 +930,11 @@ export const StatusBar = ({
                 <img src={account.avatar_url} alt="" className="size-7 shrink-0 rounded-full" />
               ) : (
                 <span className="size-7 shrink-0 rounded-full bg-[var(--k-pane)] text-[var(--k-fg2)] flex items-center justify-center text-k-meta font-semibold">
-                  {accountName.slice(0, 1).toLocaleUpperCase()}
+                  {
+                    accountName
+                      .slice(0, 1)
+                      .toUpperCase() // guard-ok: avatar initial
+                  }
                 </span>
               )}
               <span className="flex-1 min-w-0 flex flex-col">
