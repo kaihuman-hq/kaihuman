@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'preact/hooks';
+import { Button } from '../../Atoms/Button';
 import { MonoLabel } from '../../Atoms/Typography';
 import {
   type BudgetTransaction,
@@ -201,12 +202,9 @@ export const BudgetAddForm = ({ transactions, onAdd }: BudgetAddFormProps) => {
         />
       </div>
 
-      <button
-        type="submit"
-        className="mt-4 bg-[var(--los-cta)] text-[var(--los-on-cta)] font-bold py-2 px-4 rounded-sm hover:opacity-90 text-xs"
-      >
-        Add Transaction
-      </button>
+      <Button type="submit" kind="secondary" size="sm" className="mt-4">
+        Add transaction
+      </Button>
     </form>
   );
 };

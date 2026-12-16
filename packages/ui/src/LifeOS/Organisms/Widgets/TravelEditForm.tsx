@@ -11,6 +11,7 @@ import {
 import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-preact';
 import { useState } from 'preact/hooks';
 import { cn } from '../../../utils';
+import { Button } from '../../Atoms/Button';
 import { MonoHeader, MonoText } from '../../Atoms/Typography';
 import { STEP_FIELDS, STEP_ICON, STEP_LABEL, STEP_TYPES } from './TravelMeta';
 
@@ -145,14 +146,14 @@ export const TravelEditForm = ({ content, tripId, onChange, onDone }: TravelEdit
               </option>
             ))}
           </select>
-          <button
-            type="button"
+          <Button
+            kind="secondary"
+            size="sm"
             aria-label="Add step"
             onClick={() => patch({ steps: [...draft.steps, emptyStep(newType)] })}
-            className="text-k-chip font-mono px-2 py-1 bg-[var(--los-cta)] text-[var(--los-on-cta)] hover:opacity-90"
           >
-            ADD STEP
-          </button>
+            Add step
+          </Button>
         </div>
       </div>
 
