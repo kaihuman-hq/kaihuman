@@ -62,12 +62,16 @@ const CLEAN: { path: string; patterns: PatternName[] }[] = [
     path: 'Organisms/LogView.tsx',
     patterns: ['tiny', 'caps', 'tracking', 'upper', 'lime', 'hue', 'hex'],
   },
-  ...['Molecules/MillerColumn.tsx', 'Molecules/Tile.tsx', 'Organisms/FileBrowser.tsx'].map(
-    (path) => ({
-      path,
-      patterns: ['tiny', 'caps', 'tracking', 'upper', 'lime', 'hue', 'hex'] as PatternName[],
-    }),
-  ),
+  ...[
+    'Molecules/MillerColumn.tsx',
+    'Molecules/Tile.tsx',
+    'Organisms/FileBrowser.tsx',
+    'Organisms/RepositorySelector.tsx',
+    'Organisms/WikiView.tsx',
+  ].map((path) => ({
+    path,
+    patterns: ['tiny', 'caps', 'tracking', 'upper', 'lime', 'hue', 'hex'] as PatternName[],
+  })),
   ...[
     'KanbanBoard.tsx',
     'StreamsBoard.tsx',
