@@ -42,6 +42,8 @@ export function Row(p: {
   right?: ComponentChildren;
   onClick?: () => void;
   href?: string;
+  /** Set when the row toggles a region below it. */
+  expanded?: boolean;
 }) {
   const cls =
     'flex w-full min-w-0 items-center gap-3 rounded-[14px] px-4 py-3 text-left text-inherit no-underline border-0 bg-transparent hover:bg-[var(--k-paper2)] focus-visible:outline-2 focus-visible:outline-[var(--k-acc)]';
@@ -71,7 +73,13 @@ export function Row(p: {
   }
   if (p.onClick) {
     return (
-      <button data-kind="row" type="button" class={cls} onClick={p.onClick}>
+      <button
+        data-kind="row"
+        type="button"
+        class={cls}
+        onClick={p.onClick}
+        aria-expanded={p.expanded}
+      >
         {inner}
       </button>
     );

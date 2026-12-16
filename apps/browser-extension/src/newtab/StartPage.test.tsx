@@ -158,11 +158,9 @@ const mount = async (settled: () => boolean) => {
 };
 
 const titlesIn = (list: string) =>
-  [
-    ...host.querySelectorAll(
-      `ul[aria-label="${list}"] > li > button:first-child > span:last-child > span:first-child`,
-    ),
-  ].map((span) => span.textContent);
+  [...host.querySelectorAll(`ul[aria-label="${list}"] > li [data-truncate]`)].map(
+    (span) => span.textContent,
+  );
 const pinnedTitles = () => titlesIn('Pinned');
 const recentTitles = () => titlesIn('Likely next');
 
@@ -423,7 +421,7 @@ describe('StartPage', () => {
     expect(star('Home').getAttribute('aria-pressed')).toBe('true');
     expect(star('Home').textContent).toBe('★');
     const chip = star('Home').previousElementSibling as HTMLElement;
-    expect(chip.className).toContain('bg-nt-pin-hover');
+    expect(chip.getAttribute('data-favorite')).toBe('true');
     // The star is not a load: the window's pinned tabs stay as they are.
     expect(sent.some((message) => message.type === 'LOAD_PINNED_TAB_GROUP')).toBe(false);
 
@@ -635,20 +633,16 @@ describe('StartPage', () => {
       path: 'r.readitlater.json',
     });
     const readLaterNames = () =>
-      [...host.querySelectorAll('ul[aria-label="Read later"] > li > button:first-child')].map(
-        (button) => button.getAttribute('title'),
+      [...host.querySelectorAll('ul[aria-label="Read later"] > li [data-truncate]')].map(
+        (title) => title.textContent,
       );
     TODAY = { ...emptyToday(), readLater: [item('r2'), item('r1'), item('r3')] };
     // A refresh lands after a new ranking: r3 gone, r4 new, the rest in another order.
     FRESHER = { ...emptyToday(), readLater: [item('r1'), item('r4'), item('r2')] };
     await mount(() => host.textContent?.includes('Read r2') ?? false);
-    await waitFor(() => readLaterNames().includes('https://r4.example/'));
+    await waitFor(() => readLaterNames().includes('Read r4'));
 
-    expect(readLaterNames()).toEqual([
-      'https://r2.example/',
-      'https://r1.example/',
-      'https://r4.example/',
-    ]);
+    expect(readLaterNames()).toEqual(['Read r2', 'Read r1', 'Read r4']);
   });
 
   it('marks a read-later item read', async () => {
@@ -703,8 +697,8 @@ describe('StartPage', () => {
       expect(list.textContent).toContain('12m ago');
 
       (list.querySelector('button[aria-expanded]') as HTMLButtonElement).click();
-      await waitFor(() => list.querySelector('.whitespace-pre-wrap') !== null);
-      expect(list.querySelector('.whitespace-pre-wrap')?.textContent).toBe(
+      await waitFor(() => list.querySelector('[data-braindump-text]') !== null);
+      expect(list.querySelector('[data-braindump-text]')?.textContent).toBe(
         'Call the bank\nabout the card\nthen the trip',
       );
     });
@@ -958,7 +952,7 @@ describe('StartPage', () => {
     expect(host.textContent).toContain('No bookmarks match. Enter searches the repo and the web.');
   });
 
-  it('tags DEV, INT and PROD links in the recent list', async () => {
+  it('tags DEV, INT and PROD links in the recent list with an env chip', async () => {
     BOOKMARKS = [
       bookmark('Control PROD', '2026-09-03T10:00:00.000Z'),
       { ...bookmark('Console', '2026-09-02T10:00:00.000Z'), tags: ['int'] },
@@ -966,10 +960,27 @@ describe('StartPage', () => {
     ];
     await mount(() => host.textContent?.includes('Wiki') ?? false);
 
-    const tags = [...host.querySelectorAll('ul[aria-label="Likely next"] li button')]
-      .filter((button) => !button.hasAttribute('aria-pressed'))
-      .map((button) => button.querySelector('span')?.textContent);
-    expect(tags).toEqual(['PROD', 'INT', '—']);
+    const tags = [...host.querySelectorAll('ul[aria-label="Likely next"] > li')].map(
+      (row) => row.querySelector('[data-env]')?.getAttribute('data-env') ?? null,
+    );
+    expect(tags).toEqual(['prod', 'int', null]);
+  });
+
+  it('renders no env chip for a bookmark without an env tag', async () => {
+    BOOKMARKS = [bookmark('Wiki', '2026-09-01T10:00:00.000Z')];
+    await mount(() => host.textContent?.includes('Wiki') ?? false);
+
+    const row = host.querySelector('ul[aria-label="Likely next"] > li') as HTMLElement;
+    expect(row.textContent).toContain('Wiki');
+    expect(row.querySelector('[data-env]')).toBeNull();
+  });
+
+  it('renders an env chip for a bookmark tagged prod', async () => {
+    BOOKMARKS = [{ ...bookmark('Wiki', '2026-09-01T10:00:00.000Z'), tags: ['prod'] }];
+    await mount(() => host.textContent?.includes('Wiki') ?? false);
+
+    const chip = host.querySelector('ul[aria-label="Likely next"] > li [data-env="prod"]');
+    expect(chip?.textContent).toBe('prod');
   });
 
   it('focuses the search on / and opens a pinned bookmark by its number', async () => {

@@ -24,7 +24,7 @@ import {
 } from '../background/bookmarks';
 import { type ServiceStatus, STATUS_CACHE_TTL_MS } from '../background/service-status';
 import { DEFAULT_ACTION_LOG_PATH, type TodaySummary } from '../background/today';
-import { Kbd, SectionHead } from '../components/atoms';
+import { Chip, EmptyLine, Kbd, Row, SectionHead } from '../components/atoms';
 import { CONSOLE_URL, consoleFileUrl } from '../console';
 import { askHandler } from '../palette/ask';
 import { notesMode } from '../palette/notes-mode';
@@ -113,11 +113,7 @@ const plural = (count: number) => `${count} tab${count === 1 ? '' : 's'}`;
 
 const isMac = () => navigator.userAgent.includes('Mac');
 
-const ENVIRONMENT_TAG: Record<Environment, string> = {
-  DEV: 'border-nt-dev text-nt-dev',
-  INT: 'border-nt-int text-nt-int',
-  PROD: 'border-nt-prod text-nt-prod',
-};
+const ENVIRONMENT_HUE: Record<Environment, number> = { DEV: 210, INT: 40, PROD: 0 };
 
 /** Keys typed into a field are text, not shortcuts — in the palette's shadow root too. */
 const isTextField = (target: EventTarget | undefined): target is HTMLElement =>
@@ -740,6 +736,7 @@ export function StartPage() {
   const noMatch = query.trim() !== '' && pinned.length === 0 && recent.length === 0;
   const error = (message: string) => <p class="text-[12px] text-nt-prod break-words">{message}</p>;
 
+  // A pinned link keeps its ring; the others show it on hover or focus only.
   const pinButton = (bookmark: Bookmark, place: string) => (
     <button
       type="button"
@@ -748,8 +745,10 @@ export function StartPage() {
       aria-pressed={bookmark.pinned}
       aria-label={bookmark.pinned ? `Unpin ${bookmark.title}` : `Pin ${bookmark.title}`}
       title={bookmark.pinned ? 'Unpin' : 'Pin'}
-      class={`absolute top-1/2 -translate-y-1/2 ${place} text-[12px] disabled:opacity-50 ${
-        bookmark.pinned ? 'text-nt-accent hover:text-nt-fg' : 'text-nt-icon hover:text-nt-accent'
+      class={`absolute top-1/2 -translate-y-1/2 ${place} text-nt-meta disabled:opacity-50 focus-visible:opacity-100 ${
+        bookmark.pinned
+          ? 'text-[var(--k-fg)]'
+          : 'text-[var(--k-mut)] opacity-0 hover:text-[var(--k-fg)] group-hover:opacity-100'
       }`}
     >
       {bookmark.pinned ? '●' : '○'}
@@ -840,7 +839,7 @@ export function StartPage() {
               />
               {pinError && error(pinError)}
               {allPinned.length === 0 ? (
-                <p class="text-[13px] text-nt-faint">Nothing pinned yet — ○ on a link pins it.</p>
+                <EmptyLine>Nothing pinned yet — ○ on a link pins it.</EmptyLine>
               ) : (
                 <ul
                   aria-label="Pinned"
@@ -855,23 +854,20 @@ export function StartPage() {
                         <button
                           type="button"
                           onClick={() => openBookmark(bookmark)}
-                          class="w-full h-full flex items-center gap-3 border border-nt-pin p-[14px] pr-9 text-left group-hover:border-nt-accent group-hover:bg-nt-pin-hover"
+                          class="w-full h-full flex items-center gap-3 rounded-[16px] border border-[var(--k-edge)] bg-[var(--k-card)] p-[14px] pr-9 text-left hover:bg-[var(--k-paper2)] focus-visible:outline-2 focus-visible:outline-[var(--k-acc)]"
                           title={bookmark.url}
                         >
-                          <span
-                            aria-hidden="true"
-                            class="w-[22px] h-[22px] shrink-0 flex items-center justify-center border border-nt-accent text-[12px] text-nt-accent"
-                          >
-                            {key <= PIN_KEYS ? key : ''}
-                          </span>
-                          <span class="flex-1 min-w-0 flex flex-col gap-[3px]">
-                            <span class="text-[14px] truncate">{bookmark.title}</span>
-                            <span class="text-[11px] text-nt-muted truncate">
+                          <Kbd>{key <= PIN_KEYS ? key : ''}</Kbd>
+                          <span class="flex-1 min-w-0 flex flex-col">
+                            <span data-truncate class="truncate text-nt-row">
+                              {bookmark.title}
+                            </span>
+                            <span class="truncate text-nt-meta text-[var(--k-mut)]">
                               {hostOf(bookmark.url)}
                             </span>
                           </span>
                         </button>
-                        {pinButton(bookmark, 'right-[14px]')}
+                        {pinButton(bookmark, 'right-3')}
                       </li>
                     );
                   })}
@@ -884,9 +880,9 @@ export function StartPage() {
               {tabGroupsError && error(tabGroupsError)}
               {tabGroups.length === 0 ? (
                 !tabGroupsError && (
-                  <p class="text-[13px] text-nt-faint">
+                  <EmptyLine>
                     No tab groups yet — pin some tabs and save them from the popup.
-                  </p>
+                  </EmptyLine>
                 )
               ) : (
                 <ul aria-label="Pinned tab groups" class="flex flex-wrap gap-2">
@@ -910,16 +906,16 @@ export function StartPage() {
                               ? `${group.name} is loaded — click to restore its pinned tabs`
                               : `Pin the tabs of ${group.name} in this window`
                           }
-                          class={`flex items-baseline gap-[10px] border py-2 pl-3 pr-8 text-[14px] text-left hover:border-nt-accent disabled:opacity-50 ${
+                          aria-pressed={active}
+                          data-favorite={group.favorite}
+                          class={`flex h-8 items-center gap-2 rounded-full pl-3 pr-8 text-nt-ui text-left focus-visible:outline-2 focus-visible:outline-[var(--k-acc)] disabled:opacity-50 ${
                             active
-                              ? 'border-nt-accent'
-                              : group.favorite
-                                ? 'border-nt-pin'
-                                : 'border-nt-control'
-                          } ${group.favorite ? 'bg-nt-pin-hover text-nt-accent' : ''}`}
+                              ? 'bg-[var(--k-acc-sub)] text-[var(--k-acc-text)]'
+                              : 'bg-[var(--k-pane)] text-[var(--k-fg)] hover:bg-[var(--k-paper2)]'
+                          }`}
                         >
                           <span>{group.name}</span>
-                          <span class="text-[11px] text-nt-muted">
+                          <span class="text-nt-time opacity-70">
                             {loadingGroupId === group.id ? 'Loading…' : plural(group.tabCount)}
                           </span>
                         </button>
@@ -934,10 +930,10 @@ export function StartPage() {
                               : `Add ${group.name} to favourites`
                           }
                           title={group.favorite ? 'Unfavourite' : 'Favourite'}
-                          class={`absolute right-2.5 top-1/2 -translate-y-1/2 text-[12px] disabled:opacity-50 ${
+                          class={`absolute right-3 top-1/2 -translate-y-1/2 text-nt-meta disabled:opacity-50 ${
                             group.favorite
-                              ? 'text-nt-accent hover:text-nt-fg'
-                              : 'text-nt-icon hover:text-nt-accent'
+                              ? 'text-[var(--k-fg)]'
+                              : 'text-[var(--k-mut)] hover:text-[var(--k-fg)]'
                           }`}
                         >
                           {group.favorite ? '★' : '☆'}
@@ -954,42 +950,33 @@ export function StartPage() {
               {bookmarksError ? (
                 error(bookmarksError)
               ) : bookmarks.length === 0 ? (
-                <p class="text-[13px] text-nt-faint">
+                <EmptyLine>
                   No bookmarks yet — bookmark a page from the popup or the palette.
-                </p>
+                </EmptyLine>
               ) : (
                 recent.length > 0 && (
-                  <ul
-                    aria-label="Likely next"
-                    class="grid grid-cols-[repeat(auto-fill,minmax(300px,1fr))] gap-x-6 border-t border-nt-divider"
-                  >
+                  <ul aria-label="Likely next" class="grid grid-cols-1 gap-0.5 sm:grid-cols-2">
                     {recent.map((bookmark) => {
                       const environment = bookmarkEnvironment(bookmark);
                       return (
-                        <li key={bookmark.id} class="group relative border-b border-nt-row">
-                          <button
-                            type="button"
+                        <li key={bookmark.id} class="group relative min-w-0">
+                          <Row
+                            title={bookmark.title}
+                            meta={hostOf(bookmark.url)}
                             onClick={() => openBookmark(bookmark)}
-                            class="w-full flex items-center gap-3 py-[10px] pl-1 pr-7 text-left group-hover:bg-nt-row-hover"
-                            title={bookmark.url}
-                          >
-                            <span
-                              class={`w-10 shrink-0 py-[2px] border text-center text-[10px] font-bold ${
-                                environment
-                                  ? ENVIRONMENT_TAG[environment]
-                                  : 'border-nt-divider text-nt-divider'
-                              }`}
-                            >
-                              {environment ?? '—'}
-                            </span>
-                            <span class="flex-1 min-w-0 flex flex-col gap-[2px]">
-                              <span class="text-[13px] truncate">{bookmark.title}</span>
-                              <span class="text-[11px] text-nt-muted truncate">
-                                {hostOf(bookmark.url)}
+                            right={
+                              <span class="mr-6 flex">
+                                {environment && (
+                                  <span data-env={environment.toLowerCase()}>
+                                    <Chip kind="label" hue={ENVIRONMENT_HUE[environment]}>
+                                      {environment.toLowerCase()}
+                                    </Chip>
+                                  </span>
+                                )}
                               </span>
-                            </span>
-                          </button>
-                          {pinButton(bookmark, 'right-1')}
+                            }
+                          />
+                          {pinButton(bookmark, 'right-4')}
                         </li>
                       );
                     })}
@@ -997,9 +984,7 @@ export function StartPage() {
                 )
               )}
               {noMatch && (
-                <p class="text-[13px] text-nt-muted px-1 py-2">
-                  No bookmarks match. Enter searches the repo and the web.
-                </p>
+                <EmptyLine>No bookmarks match. Enter searches the repo and the web.</EmptyLine>
               )}
             </section>
 
@@ -1131,7 +1116,7 @@ export function StartPage() {
                   {captureLog[capture].map((entry) => (
                     <li
                       key={`${entry.time}:${entry.text}`}
-                      class="flex gap-[10px] py-1.5 border-b border-nt-row text-[12px]"
+                      class="flex gap-[10px] py-1.5 border-b border-nt-rule text-[12px]"
                     >
                       <span class="shrink-0 text-nt-faint tabular-nums">{entry.time}</span>
                       <span class="min-w-0 break-words text-pretty">{entry.text}</span>

@@ -44,12 +44,12 @@ body {
 }
 
 /* Air, not lines: rows are separated by space. */
-.border-b:is(.border-nt-row, .border-nt-divider, .border-\[var\(--los-border\)\]):not(header),
-.border-t:is(.border-nt-row, .border-nt-divider, .border-\[var\(--los-border\)\]) {
+.border-b:is(.border-nt-rule, .border-nt-divider, .border-\[var\(--los-border\)\]):not(header),
+.border-t:is(.border-nt-rule, .border-nt-divider, .border-\[var\(--los-border\)\]) {
   border-color: transparent;
 }
 :is(ul, li, div).border-t.border-nt-divider,
-:is(ul, li).border-b.border-nt-row {
+:is(ul, li).border-b.border-nt-rule {
   padding-block: 2px;
 }
 

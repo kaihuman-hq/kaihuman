@@ -55,7 +55,7 @@ function ItemActions({
   const [editing, setEditing] = useState(false);
   const others = streams.filter((s) => s.id !== streamId);
   return (
-    <div class="flex flex-col gap-2 border-t border-nt-row pt-2">
+    <div class="flex flex-col gap-2 border-t border-nt-rule pt-2">
       {others.length > 0 && (
         <div class="flex flex-wrap items-center gap-1">
           <span class="pr-1 text-[11px] text-nt-muted">Move to</span>
@@ -434,7 +434,7 @@ export function StreamSection(props: Props) {
               Empty. Pin the open tab above or drag an item here.
             </p>
           ) : (
-            <ul class="flex flex-col divide-y divide-nt-row">
+            <ul class="flex flex-col divide-y divide-nt-rule">
               {open.map((item) => (
                 <ItemRow
                   key={item.id}

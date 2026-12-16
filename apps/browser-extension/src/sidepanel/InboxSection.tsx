@@ -115,7 +115,7 @@ function PinMenu({ row, file, onDone }: { row: InboxRow; file: StreamsFile; onDo
     void pin(streamId, [{ op: 'addStream', streamId, name, at: new Date().toISOString() }]);
   };
   return (
-    <div class="flex flex-col gap-1.5 border-t border-nt-row pt-2">
+    <div class="flex flex-col gap-1.5 border-t border-nt-rule pt-2">
       <span class="text-[11px] text-nt-muted">Pin to a stream</span>
       {naming ? (
         <NewStreamInput
@@ -314,7 +314,7 @@ function Section({
     <section class="flex flex-col" data-section={title}>
       <Heading title={title} count={shown.length} />
       {shown.length > 0 && (
-        <ul class="flex flex-col divide-y divide-nt-row">
+        <ul class="flex flex-col divide-y divide-nt-rule">
           {shown.map((row) => (
             <Row
               key={row.key}

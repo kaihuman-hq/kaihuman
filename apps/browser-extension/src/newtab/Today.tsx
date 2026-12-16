@@ -8,7 +8,7 @@ import type { Theme } from '../background/ai/digest';
 import { availability } from '../background/ai/model';
 import { readAiSettings } from '../background/ai/settings';
 import { EVENTS_HORIZON_DAYS, HABIT_WEEK_DAYS, type TodaySummary } from '../background/today';
-import { Button, SectionHead } from '../components/atoms';
+import { Button, Card, EmptyLine, IconButton, Row, SectionHead } from '../components/atoms';
 import { send } from '../palette/port';
 
 const linkButton = 'text-left hover:text-nt-accent truncate';
@@ -312,7 +312,7 @@ export function Trackers(props: {
           return (
             <li
               key={habit.path}
-              class="flex items-center gap-[10px] py-[10px] border-b border-nt-row"
+              class="flex items-center gap-[10px] py-[10px] border-b border-nt-rule"
             >
               {/* The console's habit files have no undo, so a tick stays for the day. */}
               <button
@@ -376,7 +376,7 @@ export function Resurface(props: { today: TodaySummary; onOpenIdea: (title: stri
         {resurface.map((idea) => (
           <li
             key={idea.path}
-            class="flex items-center gap-[10px] py-[10px] border-b border-nt-row min-w-0"
+            class="flex items-center gap-[10px] py-[10px] border-b border-nt-rule min-w-0"
           >
             <button
               type="button"
@@ -406,62 +406,52 @@ export function ReadLater(props: {
     <section class="flex flex-col gap-3 [&>[data-kind=section-head]]:mb-0">
       <SectionHead title="Read later" meta={`${unreadCount} unread`} />
       {readLater.length === 0 ? (
-        <p class="text-[13px] text-nt-faint">Nothing saved.</p>
+        <EmptyLine>Nothing saved yet</EmptyLine>
       ) : (
-        <ul aria-label="Read later" class="flex flex-col gap-[10px]">
-          {readLater.map((item) => (
-            <li
-              key={item.id}
-              class="flex items-center gap-4 border border-nt-control px-[14px] py-3"
-            >
-              <button
-                type="button"
-                class="group flex-1 min-w-0 flex flex-col gap-[3px] text-left"
-                onClick={() => onOpenUrl(item.url)}
-                title={item.url}
-              >
-                <span class="text-[14px] truncate group-hover:text-nt-accent">{item.name}</span>
-                {readLaterReasons[item.id] && (
-                  <span class="text-[12px] text-nt-accent truncate">
-                    {readLaterReasons[item.id]}
-                  </span>
+        <ul aria-label="Read later" class="flex flex-col gap-0.5">
+          {readLater.map((item) => {
+            const reason = readLaterReasons[item.id];
+            const saved = [
+              item.createdAt > 0 && `saved ${new Date(item.createdAt).toLocaleDateString('en-US')}`,
+              item.readMinutes ? `${item.readMinutes} min` : '',
+            ]
+              .filter(Boolean)
+              .join(' · ');
+            return (
+              <li key={item.id} class="flex items-center gap-1">
+                <div class="flex-1 min-w-0">
+                  <Row
+                    title={item.name}
+                    body={[reason, item.summary].filter(Boolean).join(' · ') || undefined}
+                    meta={saved || undefined}
+                    onClick={() => onOpenUrl(item.url)}
+                  />
+                </div>
+                {archive.includes(item.id) && (
+                  <Button
+                    kind="ghost"
+                    size="sm"
+                    onClick={() => props.onReadDone(item.path, item.id)}
+                    disabled={busyPath !== null}
+                    aria-label={`Archive ${item.name}`}
+                    title="Unread for over two months: mark as read"
+                  >
+                    Archive?
+                  </Button>
                 )}
-                {item.summary && (
-                  <span class="text-[12px] text-nt-muted line-clamp-2">{item.summary}</span>
-                )}
-                {(item.createdAt > 0 || item.readMinutes) && (
-                  <span class="text-[11px] text-nt-muted">
-                    {item.createdAt > 0 &&
-                      `saved ${new Date(item.createdAt).toLocaleDateString('en-US')}`}
-                    {item.createdAt > 0 && item.readMinutes ? ' · ' : ''}
-                    {item.readMinutes ? `${item.readMinutes} min` : ''}
-                  </span>
-                )}
-              </button>
-              {archive.includes(item.id) && (
-                <button
-                  type="button"
+                <Button
+                  kind="ghost"
+                  size="sm"
                   onClick={() => props.onReadDone(item.path, item.id)}
                   disabled={busyPath !== null}
-                  aria-label={`Archive ${item.name}`}
-                  title="Unread for over two months: mark as read"
-                  class="shrink-0 whitespace-nowrap text-[12px] text-nt-muted hover:text-nt-accent disabled:opacity-50"
+                  aria-label={`Mark ${item.name} as read`}
+                  title="Mark as read"
                 >
-                  Archive?
-                </button>
-              )}
-              <button
-                type="button"
-                onClick={() => props.onReadDone(item.path, item.id)}
-                disabled={busyPath !== null}
-                aria-label={`Mark ${item.name} as read`}
-                title="Mark as read"
-                class="shrink-0 whitespace-nowrap text-[12px] text-nt-muted hover:text-nt-accent disabled:opacity-50"
-              >
-                {busyPath === `${item.path}#${item.id}` ? '…' : '✓ read'}
-              </button>
-            </li>
-          ))}
+                  {busyPath === `${item.path}#${item.id}` ? '…' : '✓ read'}
+                </Button>
+              </li>
+            );
+          })}
         </ul>
       )}
     </section>
@@ -561,7 +551,7 @@ export function Braindumps(props: {
                 type="button"
                 disabled={digesting}
                 onClick={() => void digest()}
-                class="ml-3 text-nt-muted hover:text-nt-accent disabled:opacity-50"
+                class="ml-3 text-[var(--k-fg2)] hover:text-[var(--k-fg)] disabled:opacity-50"
               >
                 {digesting ? 'Digesting…' : 'Digest'}
               </button>
@@ -603,74 +593,72 @@ export function Braindumps(props: {
         </ul>
       )}
       {braindumps.length === 0 ? (
-        <p class="text-[13px] text-nt-faint">Nothing waiting.</p>
+        <EmptyLine>Nothing waiting.</EmptyLine>
       ) : (
-        <ul aria-label="Braindumps" class="flex flex-col gap-[10px]">
-          {braindumps.map((dump) => {
-            const expanded = open === dump.path;
-            const rest = preview(dump.text, dump.title);
-            return (
-              <li
-                key={dump.path}
-                class="flex items-start gap-4 border border-nt-control px-[14px] py-3"
-              >
-                <button
-                  type="button"
-                  class="group flex-1 min-w-0 flex flex-col gap-[3px] text-left"
-                  onClick={() => setOpen(expanded ? null : dump.path)}
-                  aria-expanded={expanded}
-                >
-                  <span class="text-[14px] truncate group-hover:text-nt-accent">{dump.title}</span>
-                  {expanded ? (
-                    <span class="text-[12px] whitespace-pre-wrap break-words">{dump.text}</span>
-                  ) : (
-                    rest && <span class="text-[12px] text-nt-muted truncate">{rest}</span>
+        <Card class="p-2!">
+          <ul aria-label="Braindumps" class="m-0 flex list-none flex-col gap-0.5 p-0">
+            {braindumps.map((dump) => {
+              const expanded = open === dump.path;
+              const rest = preview(dump.text, dump.title);
+              const asking = confirming === dump.path;
+              return (
+                <li key={dump.path} class="group">
+                  <div class="flex items-center gap-1">
+                    <div class="flex-1 min-w-0">
+                      <Row
+                        title={dump.title}
+                        meta={expanded ? undefined : rest || undefined}
+                        right={ageLabel(dump.createdAt, props.now)}
+                        onClick={() => setOpen(expanded ? null : dump.path)}
+                        expanded={expanded}
+                      />
+                    </div>
+                    <span
+                      class={`flex shrink-0 items-center focus-within:opacity-100 group-hover:opacity-100 ${
+                        asking || busyPath === dump.path ? '' : 'opacity-0'
+                      }`}
+                    >
+                      <IconButton
+                        label="Open in the console"
+                        size={28}
+                        onClick={() => props.onOpenFile(dump.path)}
+                      >
+                        ↗
+                      </IconButton>
+                      <IconButton
+                        label={asking ? `Really delete ${dump.title}` : `Delete ${dump.title}`}
+                        size={28}
+                        class={asking ? 'w-auto! px-2 text-nt-chip text-[var(--k-bad)]' : ''}
+                        disabled={busyPath !== null}
+                        onClick={() => {
+                          if (!asking) {
+                            setConfirming(dump.path);
+                            return;
+                          }
+                          setConfirming(null);
+                          props.onDelete(dump.path, dump.sha);
+                        }}
+                        onBlur={() =>
+                          setConfirming((current) => (current === dump.path ? null : current))
+                        }
+                      >
+                        {busyPath === dump.path ? '…' : asking ? 'delete?' : '✕'}
+                      </IconButton>
+                    </span>
+                  </div>
+                  {expanded && (
+                    <p
+                      data-braindump-text
+                      class="m-0 whitespace-pre-wrap break-words px-4 pb-3 text-nt-body text-[var(--k-fg2)]"
+                    >
+                      {dump.text}
+                    </p>
                   )}
-                  <span class="text-[11px] text-nt-faint">
-                    {ageLabel(dump.createdAt, props.now)}
-                  </span>
-                </button>
-                <div class="shrink-0 flex flex-col items-end gap-[6px] text-[12px]">
-                  <button
-                    type="button"
-                    onClick={() => props.onOpenFile(dump.path)}
-                    title="Open in the console"
-                    class="text-nt-muted hover:text-nt-accent"
-                  >
-                    open
-                  </button>
-                  <button
-                    type="button"
-                    disabled={busyPath !== null}
-                    onClick={() => {
-                      if (confirming !== dump.path) {
-                        setConfirming(dump.path);
-                        return;
-                      }
-                      setConfirming(null);
-                      props.onDelete(dump.path, dump.sha);
-                    }}
-                    onBlur={() =>
-                      setConfirming((current) => (current === dump.path ? null : current))
-                    }
-                    aria-label={
-                      confirming === dump.path
-                        ? `Really delete ${dump.title}`
-                        : `Delete ${dump.title}`
-                    }
-                    class={`disabled:opacity-50 ${
-                      confirming === dump.path
-                        ? 'text-nt-prod'
-                        : 'text-nt-muted hover:text-nt-accent'
-                    }`}
-                  >
-                    {busyPath === dump.path ? '…' : confirming === dump.path ? 'delete?' : 'delete'}
-                  </button>
-                </div>
-              </li>
-            );
-          })}
-        </ul>
+                </li>
+              );
+            })}
+          </ul>
+        </Card>
       )}
     </section>
   );
