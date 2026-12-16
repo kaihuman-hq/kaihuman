@@ -31,6 +31,8 @@ interface SettingsViewProps {
   onClose: () => void;
   /** Called when the user clicks "Enable notifications". Resolves with setup result, rejects with Error. */
   onSetupNotifications?: () => Promise<PushSetupResult>;
+  /** Build info, shown at the foot of the dialog. */
+  version?: { version: string; buildTime: string; gitHash?: string };
 }
 
 export const SettingsView = ({
@@ -38,6 +40,7 @@ export const SettingsView = ({
   onConfigChange,
   onClose,
   onSetupNotifications,
+  version,
 }: SettingsViewProps) => {
   const [newDashboardName, setNewDashboardName] = useState('');
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -487,6 +490,13 @@ export const SettingsView = ({
                 </button>
               </div>
             </section>
+          )}
+
+          {version && (
+            <p className="text-k-meta text-[var(--k-mut)]">
+              Version {version.version}
+              {version.gitHash ? ` (${version.gitHash})` : ''}
+            </p>
           )}
         </div>
       </div>

@@ -1,4 +1,11 @@
-import { aiStore, navigationStore } from '@kaihuman/core';
+import {
+  aiStore,
+  authStore,
+  githubFileStore,
+  githubProfileStore,
+  layoutStore,
+  navigationStore,
+} from '@kaihuman/core';
 import {
   ChevronUp,
   GitBranch,
@@ -13,8 +20,9 @@ import {
 import { useEffect, useRef } from 'preact/hooks';
 import { cn } from '../../utils';
 import { Logo } from '../Atoms/Logo';
+import { Row } from '../Atoms/Row';
 import { MonoLabel, MonoText } from '../Atoms/Typography';
-import { activeTabForPath, DEFAULT_NAVBAR, NAVBAR_ITEMS } from '../navbar-items';
+import { activeTabForPath, defaultNavbar, NAVBAR_ITEMS } from '../navbar-items';
 import { UnsyncedIndicator } from './UnsyncedIndicator';
 
 export interface Repository {
@@ -241,40 +249,43 @@ const WorkspaceSubView = ({
   </div>
 );
 
+const SIDEBAR_ITEM =
+  'h-9 px-3 flex items-center gap-3 rounded-xl text-k-ui cursor-pointer transition-all text-left';
+const SIDEBAR_ITEM_ACTIVE =
+  'bg-[var(--k-card)] text-[var(--k-fg)] shadow-[var(--k-shadow-card)] font-semibold';
+const SIDEBAR_ITEM_IDLE = 'text-[var(--k-fg2)] hover:bg-[var(--k-paper2)]';
+
 /** Desktop sidebar section listing every dashboard; the active one is a raised tile. */
 export const DashboardsNav = ({
   workspaces,
   currentWorkspace,
   onSelectWorkspace,
+  onDashboardRoute = true,
 }: {
   workspaces: Repository[];
   currentWorkspace?: Repository;
   onSelectWorkspace?: (ws: Repository) => void;
+  /** False off the dashboard route: no entry is current there, so one item stays active. */
+  onDashboardRoute?: boolean;
 }) => {
   if (workspaces.length === 0) return null;
   return (
     <>
-      <div className="px-3 pt-4 pb-1 text-xs text-[var(--los-muted)]">Dashboards</div>
+      <div className="px-3 pt-4 pb-1 text-k-meta text-[var(--k-mut)]">Dashboards</div>
       {workspaces.map((ws) => {
-        const active = currentWorkspace?.id === ws.id;
+        const active = onDashboardRoute && currentWorkspace?.id === ws.id;
         return (
           <button
             key={ws.id}
             type="button"
             data-active={active || undefined}
-            aria-current={active ? 'true' : undefined}
+            aria-current={active ? 'page' : undefined}
             onClick={(e) => {
               e.stopPropagation();
               onSelectWorkspace?.(ws);
             }}
-            className={cn(
-              'h-9 px-3 flex items-center gap-3 rounded-xl text-sm cursor-pointer transition-all text-left',
-              active
-                ? 'bg-[var(--los-card)] text-[var(--los-fg)] shadow-[var(--k-lift-1)] font-medium'
-                : 'text-[var(--los-fg-dim)] hover:bg-[var(--los-hover)]',
-            )}
+            className={cn(SIDEBAR_ITEM, active ? SIDEBAR_ITEM_ACTIVE : SIDEBAR_ITEM_IDLE)}
           >
-            <LayoutGrid size={15} className="shrink-0" />
             <span className="flex-1 truncate">{ws.name}</span>
           </button>
         );
@@ -557,9 +568,29 @@ const MobileMoreSheet = ({
 // Main component
 // ---------------------------------------------------------------------------
 
+const BUSINESS_PROFILE = '.kh/business/business.yaml';
+
+const ROUTES: Partial<Record<string, string>> = {
+  dashboard: '/',
+  files: '/files',
+  board: '/board',
+  tasks: '/tasks',
+  shortcuts: '/shortcuts',
+  wiki: '/wiki',
+  knowledge: '/knowledge',
+  actionLog: '/actionLog',
+  ideas: '/ideas',
+  business: '/business',
+};
+
+const go = (to: string) => {
+  window.history.pushState({}, '', to);
+  window.dispatchEvent(new PopStateEvent('popstate'));
+};
+
 export const StatusBar = ({
   mode: _mode = 'NORMAL',
-  breadcrumbs = ['~'],
+  breadcrumbs = [],
   stats = [],
   currentRepository,
   repositories = [],
@@ -580,28 +611,43 @@ export const StatusBar = ({
   menuItems,
   shortcutItems,
   recentFiles,
-  version,
+  version: _version,
 }: StatusBarProps) => {
-  // Pages that do not wire a navbar still get the default destinations in the sidebar.
+  // One nav source: pages that wire no navbar get the same destinations from the shared stores.
+  const remoteConfig = layoutStore.remoteConfig.value;
+  const businessEnabled = githubFileStore.tree.value.some((t) => t.path === BUSINESS_PROFILE);
   const navbar: NavbarLink[] =
     navbarProp.length > 0
       ? navbarProp
-      : DEFAULT_NAVBAR.flatMap((id) => {
+      : (remoteConfig?.navbar ?? defaultNavbar(businessEnabled)).flatMap((id) => {
           const def = NAVBAR_ITEMS.find((n) => n.id === id);
-          if (!def) return [];
-          const to = id === 'dashboard' ? '/' : `/${id}`;
-          return [
-            {
-              id,
-              label: def.label,
-              icon: def.icon,
-              onClick: () => {
-                window.history.pushState({}, '', to);
-                window.dispatchEvent(new PopStateEvent('popstate'));
-              },
-            },
-          ];
+          const to = ROUTES[id];
+          if (!def || !to) return [];
+          return [{ id, label: def.label, icon: def.icon, onClick: () => go(to) }];
         });
+  const dashboardList: Repository[] =
+    workspaces.length > 0
+      ? workspaces
+      : (remoteConfig?.dashboards.map((d) => ({ id: d.id, name: d.name })) ?? []);
+  const activeDashboard: Repository | undefined =
+    currentWorkspace ??
+    dashboardList.find((d) => d.id === layoutStore.activeDashboardId.value) ??
+    dashboardList[0];
+  const selectDashboard =
+    onSelectWorkspace ??
+    ((ws: Repository) => {
+      layoutStore.activeDashboardId.value = ws.id;
+      go('/');
+    });
+  const path = typeof window !== 'undefined' ? window.location.pathname : '/';
+  const isActive = (id: string) =>
+    id === 'dashboard' ? path === '/' : path === `/${id}` || path.startsWith(`/${id}/`);
+  // Dashboard entries own the "current" state on the dashboard route so only one item is active.
+  const dashboardsOwnHome = dashboardList.length > 0;
+  const account = authStore.user.value;
+  const repo = currentRepository ?? githubProfileStore.currentRepo.value;
+  const repoName = repo ? ('full_name' in repo ? repo.full_name : repo.name) : undefined;
+  const accountName = account?.name || account?.login || repoName || 'Not signed in';
 
   // Read navigation store signals (Preact auto-subscribes on .value read in render)
   const expanded = navigationStore.desktopDrawerOpen.value;
@@ -672,154 +718,51 @@ export const StatusBar = ({
           'md:top-0 md:right-auto md:bottom-0 md:h-auto md:w-[248px] md:border-0 md:shadow-none md:bg-transparent md:overflow-visible',
         )}
       >
-        {/* ── Desktop drawer content (hidden on mobile) ───────────────── */}
+        {/* ── Desktop menu float (hidden on mobile) ───────────────────── */}
         <div
           className={cn(
-            'hidden md:block fixed left-[256px] top-3 bottom-3 w-[min(760px,calc(100vw-280px))] z-[1001] rounded-[22px] bg-[var(--los-card)] shadow-[var(--k-lift-2)] p-6 pt-8 transition-opacity duration-200 overflow-y-auto',
+            'hidden md:block fixed left-[256px] top-3 bottom-3 w-[min(360px,calc(100vw-280px))] z-[1001] rounded-[14px] bg-[var(--k-dock)] border border-[var(--k-edge)] shadow-[var(--k-lift-2)] p-2 transition-opacity duration-200 overflow-y-auto',
             expanded ? 'opacity-100 delay-100' : 'opacity-0 pointer-events-none',
           )}
         >
           {expandedMode === 'MENU' && (
-            <div className="flex flex-col gap-6">
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                {menuItems
-                  ? menuItems.map((item) => {
-                      if (item.type === 'REPOS' && repositories.length > 0) {
-                        return (
-                          // biome-ignore lint/a11y/noStaticElementInteractions: menu item
-                          // biome-ignore lint/a11y/useKeyWithClickEvents: menu item
-                          <div
-                            key={item.label}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              navigationStore.desktopDrawerMode.value = 'REPOS';
-                            }}
-                            className="border border-[var(--los-border)] p-4 hover:border-[var(--los-accent)] hover:bg-[var(--los-accent-dim)] cursor-pointer group flex flex-col justify-center items-center gap-2 overflow-hidden"
-                          >
-                            <MonoLabel className="group-hover:text-[var(--los-accent)] text-center truncate w-full">
-                              {item.label || 'Repositories'}
-                            </MonoLabel>
-                          </div>
-                        );
+            <div className="flex flex-col gap-1">
+              {(menuItems ?? []).map((item) => {
+                const toSub =
+                  (item.type === 'REPOS' && repositories.length > 0 && 'REPOS') ||
+                  (item.type === 'WORKSPACES' && workspaces.length > 0 && 'WORKSPACES') ||
+                  null;
+                return (
+                  <Row
+                    key={item.label}
+                    title={item.label || (item.type === 'REPOS' ? 'Repositories' : 'Workspaces')}
+                    right={toSub ? <ChevronUp className="rotate-90" size={14} /> : undefined}
+                    onClick={() => {
+                      if (toSub) {
+                        navigationStore.desktopDrawerMode.value = toSub;
+                        return;
                       }
-                      if (item.type === 'WORKSPACES' && workspaces.length > 0) {
-                        return (
-                          // biome-ignore lint/a11y/noStaticElementInteractions: menu item
-                          // biome-ignore lint/a11y/useKeyWithClickEvents: menu item
-                          <div
-                            key={item.label}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              navigationStore.desktopDrawerMode.value = 'WORKSPACES';
-                            }}
-                            className="border border-[var(--los-border)] p-4 hover:border-[var(--los-accent)] hover:bg-[var(--los-accent-dim)] cursor-pointer group flex flex-col justify-center items-center gap-2 overflow-hidden"
-                          >
-                            <MonoLabel className="group-hover:text-[var(--los-accent)] text-center truncate w-full">
-                              {item.label || 'Workspaces'}
-                            </MonoLabel>
-                          </div>
-                        );
-                      }
-                      return (
-                        // biome-ignore lint/a11y/noStaticElementInteractions: menu item
-                        // biome-ignore lint/a11y/useKeyWithClickEvents: menu item
-                        <div
-                          key={item.label}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            item.onClick?.();
-                            navigationStore.desktopDrawerOpen.value = false;
-                          }}
-                          className="border border-[var(--los-border)] p-4 hover:border-[var(--los-accent)] hover:bg-[var(--los-accent-dim)] cursor-pointer group flex flex-col justify-center items-center gap-2 overflow-hidden"
-                        >
-                          <MonoLabel
-                            className="group-hover:text-[var(--los-accent)] text-center truncate w-full"
-                            title={item.label}
-                          >
-                            {item.label}
-                          </MonoLabel>
-                        </div>
-                      );
-                    })
-                  : ['New File', 'Search', 'Settings', 'Git', 'Terminal', 'Zen Mode'].map(
-                      (action) => (
-                        <div
-                          key={action}
-                          className="border border-[var(--los-border)] p-4 hover:border-[var(--los-accent)] hover:bg-[var(--los-accent-dim)] cursor-pointer group flex flex-col justify-center items-center gap-2 overflow-hidden"
-                        >
-                          <MonoLabel
-                            className="group-hover:text-[var(--los-accent)] truncate w-full text-center"
-                            title={action}
-                          >
-                            {action}
-                          </MonoLabel>
-                        </div>
-                      ),
-                    )}
-              </div>
+                      item.onClick?.();
+                      navigationStore.desktopDrawerOpen.value = false;
+                    }}
+                  />
+                );
+              })}
 
               {recentFiles && recentFiles.length > 0 && (
-                <div className="flex flex-col gap-4 animate-in fade-in slide-in-from-bottom-2 duration-300 delay-100">
-                  <div className="flex items-center gap-4">
-                    <div className="h-px bg-[var(--los-border)] flex-1" />
-                    <MonoLabel className="text-[var(--los-muted)]">RECENT FILES</MonoLabel>
-                    <div className="h-px bg-[var(--los-border)] flex-1" />
-                  </div>
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                    {recentFiles.map((item) => (
-                      // biome-ignore lint/a11y/noStaticElementInteractions: recent file
-                      // biome-ignore lint/a11y/useKeyWithClickEvents: recent file
-                      <div
-                        key={item.label}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          item.onClick?.();
-                          navigationStore.desktopDrawerOpen.value = false;
-                        }}
-                        className="border border-[var(--los-border)] p-3 hover:border-[var(--los-accent)] hover:bg-[var(--los-accent-dim)] cursor-pointer group flex flex-col justify-center items-center gap-2 overflow-hidden"
-                      >
-                        <MonoLabel
-                          className="group-hover:text-[var(--los-accent)] text-xs truncate w-full text-center"
-                          title={item.label}
-                        >
-                          {item.label.split('/').pop()}
-                        </MonoLabel>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {version && (
-                <div className="flex flex-col gap-4 animate-in fade-in slide-in-from-bottom-2 duration-300 delay-100">
-                  <div className="flex items-center gap-4">
-                    <div className="h-px bg-[var(--los-border)] flex-1" />
-                    <MonoLabel className="text-[var(--los-muted)]">VERSION</MonoLabel>
-                    <div className="h-px bg-[var(--los-border)] flex-1" />
-                  </div>
-                  <div className="border border-[var(--los-border)] p-4 flex flex-col gap-2">
-                    <div className="flex items-center justify-between">
-                      <MonoLabel className="text-xs">Version:</MonoLabel>
-                      <MonoText className="text-sm text-[var(--los-fg)]">
-                        {version.version}
-                      </MonoText>
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <MonoLabel className="text-xs">Build:</MonoLabel>
-                      <MonoText className="text-k-chip text-[var(--los-muted)]">
-                        {new Date(version.buildTime).toLocaleString()}
-                      </MonoText>
-                    </div>
-                    {version.gitHash && (
-                      <div className="flex items-center justify-between">
-                        <MonoLabel className="text-xs">Commit:</MonoLabel>
-                        <MonoText className="text-k-chip font-mono text-[var(--los-muted)]">
-                          {version.gitHash}
-                        </MonoText>
-                      </div>
-                    )}
-                  </div>
-                </div>
+                <>
+                  <div className="px-4 pt-3 pb-1 text-k-meta text-[var(--k-mut)]">Recent files</div>
+                  {recentFiles.map((item) => (
+                    <Row
+                      key={item.label}
+                      title={item.label.split('/').pop()}
+                      onClick={() => {
+                        item.onClick?.();
+                        navigationStore.desktopDrawerOpen.value = false;
+                      }}
+                    />
+                  ))}
+                </>
               )}
             </div>
           )}
@@ -888,38 +831,31 @@ export const StatusBar = ({
           <nav className="flex flex-col gap-0.5 overflow-y-auto min-h-0">
             {navbar.map((link) => {
               const Icon = link.icon;
-              const path = typeof window !== 'undefined' ? window.location.pathname : '/';
-              const active =
-                link.id === 'dashboard'
-                  ? path === '/'
-                  : path === `/${link.id}` || path.startsWith(`/${link.id}/`);
+              const active = isActive(link.id) && !(dashboardsOwnHome && link.id === 'dashboard');
               return (
                 <button
                   key={link.id}
                   type="button"
                   data-active={active || undefined}
+                  aria-current={active ? 'page' : undefined}
                   onClick={(e) => {
                     e.stopPropagation();
                     link.onClick();
                   }}
-                  className={cn(
-                    'h-9 px-3 flex items-center gap-3 rounded-xl text-sm cursor-pointer transition-all text-left',
-                    active
-                      ? 'bg-[var(--los-card)] text-[var(--los-fg)] shadow-[var(--k-lift-1)] font-medium'
-                      : 'text-[var(--los-fg-dim)] hover:bg-[var(--los-hover)]',
-                  )}
+                  className={cn(SIDEBAR_ITEM, active ? SIDEBAR_ITEM_ACTIVE : SIDEBAR_ITEM_IDLE)}
                 >
-                  {Icon && <Icon size={15} className="shrink-0" />}
+                  {Icon && <Icon size={16} strokeWidth={1.7} className="shrink-0" />}
                   <span className="flex-1 truncate">{link.label}</span>
                 </button>
               );
             })}
             <DashboardsNav
-              workspaces={workspaces}
-              currentWorkspace={currentWorkspace}
-              onSelectWorkspace={onSelectWorkspace}
+              workspaces={dashboardList}
+              currentWorkspace={activeDashboard}
+              onSelectWorkspace={selectDashboard}
+              onDashboardRoute={path === '/'}
             />
-            <div className="px-3 pt-4 pb-1 text-xs text-[var(--los-muted)]">More</div>
+            <div className="px-3 pt-4 pb-1 text-k-meta text-[var(--k-mut)]">More</div>
             <button
               type="button"
               onClick={(e) => {
@@ -927,18 +863,16 @@ export const StatusBar = ({
                 handleToggleExpand('MENU');
               }}
               className={cn(
-                'h-9 px-3 flex items-center gap-3 rounded-xl text-sm cursor-pointer transition-all text-left',
-                expanded && expandedMode === 'MENU'
-                  ? 'bg-[var(--los-card)] text-[var(--los-fg)] shadow-[var(--k-lift-1)]'
-                  : 'text-[var(--los-fg-dim)] hover:bg-[var(--los-hover)]',
+                SIDEBAR_ITEM,
+                expanded && expandedMode === 'MENU' ? SIDEBAR_ITEM_ACTIVE : SIDEBAR_ITEM_IDLE,
               )}
             >
-              <Logo size={15} className="shrink-0" />
+              <Logo size={16} className="shrink-0" />
               <span className="flex-1 truncate">kaihuman menu</span>
               <MoreHorizontal size={14} />
             </button>
             {breadcrumbs.length > 0 && (
-              <div className="px-3 pt-3 text-xs text-[var(--los-muted)] truncate">
+              <div className="px-3 pt-3 text-k-meta text-[var(--k-mut)] truncate">
                 {breadcrumbs.join(' / ')}
               </div>
             )}
@@ -946,18 +880,18 @@ export const StatusBar = ({
 
           <div className="flex-1" />
 
-          {/* User block */}
+          {/* AI pill docked above the account row */}
           <div className="flex flex-col gap-1 shrink-0">
             {stats.map((stat) => (
               <div
                 key={stat.label}
-                className="px-3 flex items-center justify-between text-xs text-[var(--los-muted)]"
+                className="px-3 flex items-center justify-between text-k-meta text-[var(--k-mut)]"
               >
                 <span>{stat.label}</span>
                 <span>{stat.value}</span>
               </div>
             ))}
-            <div className="flex items-center gap-2 px-1">
+            <div className="flex items-center gap-2 px-1 pb-1">
               <UnsyncedIndicator />
               <button
                 type="button"
@@ -970,41 +904,41 @@ export const StatusBar = ({
                     ? 'Local AI Connected (Click to close)'
                     : 'Local AI Disconnected (Click to connect)'
                 }
-                className="ml-auto h-7 px-3 flex items-center gap-2 rounded-full bg-[var(--los-card)] shadow-[var(--k-lift-1)] text-xs cursor-pointer"
+                className="ml-auto h-7 px-3 flex items-center gap-2 rounded-full bg-[var(--k-card)] shadow-[var(--k-shadow-card)] text-k-meta cursor-pointer"
               >
                 <span
                   className={cn(
                     'w-1.5 h-1.5 rounded-full',
-                    aiStore.isConnected.value ? 'bg-[var(--los-cta)]' : 'bg-[var(--los-muted)]',
+                    aiStore.isConnected.value ? 'bg-[var(--k-fg)]' : 'bg-[var(--k-mut)]',
                   )}
                 />
                 AI
               </button>
             </div>
-            {(currentRepository || repositories.length > 0) && (
-              <button
-                type="button"
-                title="Change Repository"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  handleToggleExpand('REPOS');
-                }}
-                className="h-12 px-2 flex items-center gap-3 rounded-xl hover:bg-[var(--los-hover)] cursor-pointer text-left"
-              >
-                <span className="w-8 h-8 shrink-0 rounded-full bg-[var(--los-accent-dim)] text-[var(--los-accent)] flex items-center justify-center text-xs font-semibold">
-                  {(currentRepository?.name ?? 'R').slice(0, 2).toUpperCase()}
+            <button
+              type="button"
+              title="Change repository"
+              onClick={(e) => {
+                e.stopPropagation();
+                handleToggleExpand('REPOS');
+              }}
+              className="h-12 px-2 flex items-center gap-3 rounded-xl hover:bg-[var(--k-paper2)] cursor-pointer text-left"
+            >
+              {account?.avatar_url ? (
+                <img src={account.avatar_url} alt="" className="size-7 shrink-0 rounded-full" />
+              ) : (
+                <span className="size-7 shrink-0 rounded-full bg-[var(--k-pane)] text-[var(--k-fg2)] flex items-center justify-center text-k-meta font-semibold">
+                  {accountName.slice(0, 1).toLocaleUpperCase()}
                 </span>
-                <span className="flex-1 min-w-0 flex flex-col">
-                  <span className="text-sm truncate">
-                    {currentRepository ? currentRepository.name : 'Select repository'}
-                  </span>
-                  {version && (
-                    <span className="text-k-meta text-[var(--los-muted)]">v{version.version}</span>
-                  )}
+              )}
+              <span className="flex-1 min-w-0 flex flex-col">
+                <span className="text-k-ui truncate text-[var(--k-fg)]">{accountName}</span>
+                <span className="text-k-meta truncate text-[var(--k-mut)]">
+                  {repoName ?? 'github.com'}
                 </span>
-                <ChevronUp size={12} className="text-[var(--los-muted)]" />
-              </button>
-            )}
+              </span>
+              <ChevronUp size={12} className="text-[var(--k-mut)]" />
+            </button>
           </div>
         </div>
 

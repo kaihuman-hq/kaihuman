@@ -1209,7 +1209,7 @@ abbreviations: undefined
       });
       return path;
     }
-    return ['~'];
+    return [];
   }, [activeTileId, isMillerMode, fileSystem]);
 
   const activeTile = finalActiveTile;
@@ -1484,6 +1484,7 @@ abbreviations: undefined
           config={layoutStore.remoteConfig.value}
           onConfigChange={onConfigChange}
           onClose={() => setShowSettings(false)}
+          version={props.version}
           onSetupNotifications={(() => {
             const repo = githubProfileStore.currentRepo.value;
             if (!repo) return undefined;

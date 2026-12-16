@@ -30,7 +30,7 @@ describe('DashboardsNav', () => {
     const items = host.querySelectorAll('button');
     expect(items).toHaveLength(2);
     expect(items[0]?.hasAttribute('data-active')).toBe(false);
-    expect(items[1]?.getAttribute('aria-current')).toBe('true');
+    expect(items[1]?.getAttribute('aria-current')).toBe('page');
   });
 
   it('calls onSelectWorkspace with the clicked dashboard', () => {

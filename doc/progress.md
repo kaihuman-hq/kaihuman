@@ -1,5 +1,11 @@
 # Progress
 
+## 2026-12-16 — One sidebar on every page, menu as float
+
+- `StatusBar` builds its destinations from `navbar-items.ts` and the shared stores (layout config, file tree, auth), so every page shows Business, Dashboards and the account row. The placeholder menu items and the `~` breadcrumb are gone.
+- Items are 36 px, radius 12, 500 weight; the active one is 600 on a raised card with `aria-current="page"` (on the dashboard route the current dashboard entry owns it). Account row: avatar, name, repo, one line each. The AI pill sits above it. The version line moved to Settings.
+- The menu is a 360 px float (`--k-dock`, edge, lift) with `Row` items.
+
 ## 2026-12-16 — Dashboard grid, card header, page title
 
 - Dashboard tiles sit on a `repeat(auto-fill, minmax(320px, 1fr))` grid (gap 16, 152 px rows, dense, max 1280 wide). Size comes from the file kind (`tile-layout.ts`): small, medium, large; expand goes one size up.
