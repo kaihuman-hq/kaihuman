@@ -218,7 +218,7 @@ export function Doing(props: {
           <div
             key={timer.path}
             data-running={timer.running ? 'true' : undefined}
-            class="flex items-center justify-between gap-3 border-t border-[var(--k-line)] pt-3"
+            class="flex items-center justify-between gap-3 pt-3"
           >
             <div class="flex min-w-0 flex-col gap-0.5">
               <span class="truncate text-nt-meta text-[var(--k-mut)]">{timer.name} today</span>
@@ -568,7 +568,7 @@ export function Braindumps(props: {
           {themes.map((theme) => (
             <li
               key={theme.title}
-              class="flex flex-col gap-1 border border-nt-control px-[14px] py-3"
+              class="flex flex-col gap-1 rounded-[14px] border border-[var(--k-line2)] px-[14px] py-3"
             >
               <span class="text-[14px]">{theme.title}</span>
               <span class="text-[12px] text-nt-muted">

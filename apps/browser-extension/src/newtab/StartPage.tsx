@@ -1117,7 +1117,7 @@ export function StartPage() {
                   {captureLog[capture].map((entry) => (
                     <li
                       key={`${entry.time}:${entry.text}`}
-                      class="flex gap-[10px] py-1.5 border-b border-nt-rule text-nt-meta"
+                      class="flex gap-[10px] py-1.5 text-nt-meta"
                     >
                       <span class="shrink-0 text-nt-faint tabular-nums">{entry.time}</span>
                       <span class="min-w-0 break-words text-pretty">{entry.text}</span>
