@@ -13,6 +13,7 @@ import { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reani
 import { focusFilter } from '../adapters/focus-filter.js';
 import { presentTile, type TileView } from '../components/widgets/tile-controllers.js';
 import { useEnsureFeeds, useFeedSnapshot } from '../files/use-feeds.js';
+import { MENU_BUTTON_SPACE } from '../navigation/menu-button.js';
 import {
   type DashboardPage,
   lastDashboardId,
@@ -22,6 +23,7 @@ import {
 import { SyncIndicator } from '../sync/sync-indicator.js';
 import { SyncStatusBanner } from '../sync/sync-status-banner.js';
 import { useTheme } from '../theme/theme.js';
+import { useDockInset } from '../ui/dock-inset.js';
 import {
   Button,
   EmptyState,
@@ -101,6 +103,7 @@ const Page = memo(function Page({
   clone,
 }: PageProps) {
   const { spacing, metrics } = useTheme();
+  const dockInset = useDockInset();
   const [scrollEnabled, setScrollEnabled] = useState(true);
   const insets = useInsets();
   // RSS tiles count unread items from fetched feeds, so fetch them here and redraw on arrival.
@@ -158,7 +161,7 @@ const Page = memo(function Page({
         contentContainerStyle={{
           paddingHorizontal: metrics.screenMargin,
           paddingTop: spacing.sm,
-          paddingBottom: insets.bottom + spacing.xl,
+          paddingBottom: (dockInset || insets.bottom) + spacing.xl,
           gap: spacing.md,
         }}
       >
@@ -405,6 +408,7 @@ export function DashboardPager({
   const now = useLiveNow(loadedAt);
   const { colors, spacing, metrics } = useTheme();
   const insets = useInsets();
+  const dockInset = useDockInset();
   const { width } = useWindowDimensions();
   const items = pages.length > 0 ? pages : [PLACEHOLDER];
   // Endless swipe: [last, ...pages, first] (see pager-loop.ts).
@@ -471,7 +475,13 @@ export function DashboardPager({
   };
 
   return (
-    <View style={{ flex: 1, backgroundColor: colors.background, paddingTop: insets.top }}>
+    <View
+      style={{
+        flex: 1,
+        backgroundColor: colors.background,
+        paddingTop: insets.top + (dockInset > 0 ? MENU_BUTTON_SPACE : 0),
+      }}
+    >
       <View style={{ paddingHorizontal: metrics.screenMargin, paddingTop: spacing.sm }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
           <Text variant="subheadline" tone="secondary" style={{ flex: 1 }}>
@@ -514,16 +524,28 @@ export function DashboardPager({
               minHeight: metrics.hitTarget,
             }}
           >
-            <Text variant="title1" numberOfLines={1} style={{ flexShrink: 1 }}>
+            <Text variant="largeTitle" numberOfLines={1} style={{ flexShrink: 1 }}>
               {current.name}
             </Text>
             <Icon name="chevronDown" size={20} color={colors.secondaryLabel} />
           </Pressable>
         ) : (
-          <Text variant="title1" accessibilityRole="header" numberOfLines={1}>
+          <Text variant="largeTitle" accessibilityRole="header" numberOfLines={1}>
             {current.name}
           </Text>
         )}
+        <View
+          style={{
+            width: 40,
+            height: 2,
+            borderRadius: 1,
+            backgroundColor: colors.label,
+            marginVertical: spacing.sm,
+          }}
+        />
+        <Text variant="body" tone="secondary">
+          {current.files.length === 1 ? '1 tile' : `${current.files.length} tiles`}
+        </Text>
         <Dots count={items.length} index={index} />
         <SyncStatusBanner />
       </View>

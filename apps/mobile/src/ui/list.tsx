@@ -64,13 +64,15 @@ function rowKey(child: ReactNode, index: number): string | number {
 
 export interface SectionProps {
   header?: string;
+  /** Count chip at the right of the title (iOS cards draw the title inside the card). */
+  count?: number;
   footer?: string;
   /** Rows fade in when added, fade out when removed and let the others glide; rows need stable keys. */
   animated?: boolean;
   children?: ReactNode;
 }
 
-export function Section({ header, footer, animated = false, children }: SectionProps) {
+export function Section({ header, count, footer, animated = false, children }: SectionProps) {
   const theme = useTheme();
   const { colors, spacing, shape, metrics } = theme;
   const ios = theme.platform === 'ios';
@@ -89,14 +91,14 @@ export function Section({ header, footer, animated = false, children }: SectionP
 
   return (
     <View style={{ marginHorizontal: horizontal, marginBottom: spacing.sm }}>
-      {header ? (
+      {header && !ios ? (
         <Text
           variant="subheadline"
           weight="500"
           tone="secondary"
           accessibilityRole="header"
           style={{
-            paddingHorizontal: ios ? spacing.lg : metrics.screenMargin,
+            paddingHorizontal: metrics.screenMargin,
             paddingBottom: spacing.xs + 2,
             paddingTop: spacing.sm,
           }}
@@ -116,6 +118,39 @@ export function Section({ header, footer, animated = false, children }: SectionP
             : undefined
         }
       >
+        {header && ios ? (
+          <View
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: spacing.sm,
+              paddingHorizontal: spacing.lg,
+              paddingTop: spacing.lg,
+              paddingBottom: spacing.sm,
+            }}
+          >
+            <Text variant="headline" accessibilityRole="header" style={{ flex: 1 }}>
+              {header}
+            </Text>
+            {count !== undefined ? (
+              <View
+                style={{
+                  minWidth: 28,
+                  height: 24,
+                  paddingHorizontal: 8,
+                  borderRadius: 12,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  backgroundColor: colors.fill,
+                }}
+              >
+                <Text variant="caption1" weight="500" tone="secondary">
+                  {count}
+                </Text>
+              </View>
+            ) : null}
+          </View>
+        ) : null}
         {inList(
           rows.map((child, index) => {
             const position = (

@@ -86,60 +86,63 @@ export const App = () => {
   return (
     <div
       data-theme="dark"
-      class="life-os-root h-screen w-screen overflow-hidden bg-[var(--los-bg)] text-[var(--los-fg)] font-mono selection:bg-[var(--los-accent-dim)] selection:text-[var(--los-accent)]"
+      class="life-os-root h-screen w-screen overflow-hidden bg-[var(--los-bg)] text-[var(--los-fg)] font-mono selection:bg-[var(--los-accent-dim)] selection:text-[var(--los-accent)] md:p-3 md:pl-[244px]"
     >
       <ExtensionAuthBridge />
       <DemoBanner />
       <DueNotifierWatcher />
-      <Router onChange={(e) => noticeAfterRoute(e.url)}>
-        <Route path="/login" component={Login} />
-        <Route path="/demo" component={DemoEntry} />
-        <Route path="/auth/cli" component={AuthCli} />
-        <ProtectedRoute path="/extension-onboarded" component={ExtensionSuccess} />
-        <ProtectedRoute path="/" component={Dashboard} />
-        <ProtectedRoute path="/board" component={KanbanBoardPage} />
-        <ProtectedRoute path="/stream" component={StreamsBoardPage} />
-        <ProtectedRoute path="/streams" component={StreamsBoardPage} />
-        <ProtectedRoute path="/tasks" component={TasksBoardPage} />
-        <ProtectedRoute path="/analytics" component={TodoAnalyticsPage} />
-        <ProtectedRoute path="/action-log" component={ActionLogViewPage} />
-        <ProtectedRoute path="/quick-todo" component={QuickTodoPage} />
-        <ProtectedRoute path="/quick-note" component={QuickNotePage} />
-        <ProtectedRoute path="/quick-knowledge" component={QuickKnowledgePage} />
-        <ProtectedRoute path="/quick-log" component={QuickLogPage} />
-        <ProtectedRoute path="/quick-idea" component={QuickIdeaPage} />
-        <ProtectedRoute path="/ideas" component={IdeasPage} />
-        <ProtectedRoute path="/shortcuts" component={ShortcutsPage} />
-        <ProtectedRoute path="/cheatsheet" component={CheatsheetPage} />
-        <ProtectedRoute path="/knowledge" component={KnowledgeBasePage} />
-        <ProtectedRoute path="/wiki" component={WikiPage} />
-        <ProtectedRoute path="/business" component={BusinessPage} />
-        <ProtectedRoute path="/clients" component={ClientsPage} />
-        <ProtectedRoute path="/clients/new" component={ClientFormPage} />
-        <ProtectedRoute path="/clients/:slug" component={ClientPage} />
-        <ProtectedRoute path="/clients/:slug/projects/new" component={ProjectFormPage} />
-        <ProtectedRoute path="/clients/:slug/contracts/new" component={ContractFormPage} />
-        <ProtectedRoute path="/clients/:slug/contracts/:id" component={ContractFormPage} />
-        <ProtectedRoute path="/business/pipeline" component={PipelinePage} />
-        <ProtectedRoute path="/business/invoices" component={InvoicesPage} />
-        <ProtectedRoute path="/business/documents" component={DocumentsPage} />
-        <ProtectedRoute path="/business/documents/:slug" component={DocumentPage} />
-        <ProtectedRoute path="/business/shared" component={SharedPage} />
-        <ProtectedRoute path="/business/enable" component={BusinessEnablePage} />
-        <ProtectedRoute path="/business/time/new" component={LogTimePage} />
-        <ProtectedRoute path="/business/payments/new" component={PaymentFormPage} />
-        <ProtectedRoute path="/business/expenses" component={ExpensesPage} />
-        <ProtectedRoute path="/business/expenses/new" component={ExpenseFormPage} />
-        <ProtectedRoute path="/business/expenses/:id" component={ExpenseFormPage} />
-        <ProtectedRoute path="/business/drafts/new" component={DraftPage} />
-        <ProtectedRoute path="/business/drafts/:id" component={DraftPage} />
-        <ProtectedRoute path="/business/drafts/:id/issue" component={IssuePage} />
-        <ProtectedRoute path="/files" component={Dashboard} />
-        <ProtectedRoute path="/files/:rest*" component={Dashboard} />
-        <ProtectedRoute path="/new" component={Dashboard} />
-        <Route default component={NotFound} />
-        {/* Editor and Settings are now tiles within Dashboard/MainApp if needed, or we can keep them accessbile via URL if desired, but User said "MainApp should use whole view port" */}
-      </Router>
+      {/* One big rounded card beside the sidebar; pages render inside it. */}
+      <div class="kh-shell relative h-full w-full overflow-hidden md:rounded-[22px] md:bg-[var(--los-card)] md:shadow-[var(--k-lift-1)]">
+        <Router onChange={(e) => noticeAfterRoute(e.url)}>
+          <Route path="/login" component={Login} />
+          <Route path="/demo" component={DemoEntry} />
+          <Route path="/auth/cli" component={AuthCli} />
+          <ProtectedRoute path="/extension-onboarded" component={ExtensionSuccess} />
+          <ProtectedRoute path="/" component={Dashboard} />
+          <ProtectedRoute path="/board" component={KanbanBoardPage} />
+          <ProtectedRoute path="/stream" component={StreamsBoardPage} />
+          <ProtectedRoute path="/streams" component={StreamsBoardPage} />
+          <ProtectedRoute path="/tasks" component={TasksBoardPage} />
+          <ProtectedRoute path="/analytics" component={TodoAnalyticsPage} />
+          <ProtectedRoute path="/action-log" component={ActionLogViewPage} />
+          <ProtectedRoute path="/quick-todo" component={QuickTodoPage} />
+          <ProtectedRoute path="/quick-note" component={QuickNotePage} />
+          <ProtectedRoute path="/quick-knowledge" component={QuickKnowledgePage} />
+          <ProtectedRoute path="/quick-log" component={QuickLogPage} />
+          <ProtectedRoute path="/quick-idea" component={QuickIdeaPage} />
+          <ProtectedRoute path="/ideas" component={IdeasPage} />
+          <ProtectedRoute path="/shortcuts" component={ShortcutsPage} />
+          <ProtectedRoute path="/cheatsheet" component={CheatsheetPage} />
+          <ProtectedRoute path="/knowledge" component={KnowledgeBasePage} />
+          <ProtectedRoute path="/wiki" component={WikiPage} />
+          <ProtectedRoute path="/business" component={BusinessPage} />
+          <ProtectedRoute path="/clients" component={ClientsPage} />
+          <ProtectedRoute path="/clients/new" component={ClientFormPage} />
+          <ProtectedRoute path="/clients/:slug" component={ClientPage} />
+          <ProtectedRoute path="/clients/:slug/projects/new" component={ProjectFormPage} />
+          <ProtectedRoute path="/clients/:slug/contracts/new" component={ContractFormPage} />
+          <ProtectedRoute path="/clients/:slug/contracts/:id" component={ContractFormPage} />
+          <ProtectedRoute path="/business/pipeline" component={PipelinePage} />
+          <ProtectedRoute path="/business/invoices" component={InvoicesPage} />
+          <ProtectedRoute path="/business/documents" component={DocumentsPage} />
+          <ProtectedRoute path="/business/documents/:slug" component={DocumentPage} />
+          <ProtectedRoute path="/business/shared" component={SharedPage} />
+          <ProtectedRoute path="/business/enable" component={BusinessEnablePage} />
+          <ProtectedRoute path="/business/time/new" component={LogTimePage} />
+          <ProtectedRoute path="/business/payments/new" component={PaymentFormPage} />
+          <ProtectedRoute path="/business/expenses" component={ExpensesPage} />
+          <ProtectedRoute path="/business/expenses/new" component={ExpenseFormPage} />
+          <ProtectedRoute path="/business/expenses/:id" component={ExpenseFormPage} />
+          <ProtectedRoute path="/business/drafts/new" component={DraftPage} />
+          <ProtectedRoute path="/business/drafts/:id" component={DraftPage} />
+          <ProtectedRoute path="/business/drafts/:id/issue" component={IssuePage} />
+          <ProtectedRoute path="/files" component={Dashboard} />
+          <ProtectedRoute path="/files/:rest*" component={Dashboard} />
+          <ProtectedRoute path="/new" component={Dashboard} />
+          <Route default component={NotFound} />
+          {/* Editor and Settings are now tiles within Dashboard/MainApp if needed, or we can keep them accessbile via URL if desired, but User said "MainApp should use whole view port" */}
+        </Router>
+      </div>
     </div>
   );
 };

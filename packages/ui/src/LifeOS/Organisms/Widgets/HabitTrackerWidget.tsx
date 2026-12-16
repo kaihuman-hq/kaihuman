@@ -228,7 +228,7 @@ export const HabitTrackerWidget = ({ content, mode, onChange }: HabitTrackerWidg
             className={cn(
               'flex items-center justify-center gap-2 px-6 py-3 border rounded-full transition-all active:scale-95 group w-full max-w-[200px]',
               isCheckedToday
-                ? 'border-[var(--los-accent)] bg-[var(--los-accent)] text-black cursor-default opacity-50'
+                ? 'border-transparent bg-[var(--los-hover)] text-[var(--los-muted)] cursor-default'
                 : 'border-[var(--los-accent)] text-[var(--los-accent)] hover:bg-[var(--los-accent)] hover:text-black font-bold',
             )}
           >
@@ -360,7 +360,7 @@ export const HabitTrackerWidget = ({ content, mode, onChange }: HabitTrackerWidg
             className={cn(
               'px-3 py-1 text-[10px] font-mono border rounded-sm transition-all flex-1 text-center whitespace-nowrap',
               isCheckedToday
-                ? 'bg-[var(--los-accent)] text-black border-[var(--los-accent)] cursor-not-allowed opacity-50'
+                ? 'bg-[var(--los-hover)] text-[var(--los-muted)] border-transparent cursor-not-allowed'
                 : 'border-[var(--los-accent)] text-[var(--los-accent)] hover:bg-[var(--los-accent)] hover:text-black',
             )}
           >

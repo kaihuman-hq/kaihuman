@@ -8,7 +8,7 @@ import Animated, {
   withSpring,
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
-import { PLUS_LIFT, PLUS_SIZE, plusFaceStyle } from '../navigation/app-tab-bar.js';
+import { PLUS_DROP, PLUS_RIGHT, PLUS_SIZE, plusFaceStyle } from '../navigation/app-tab-bar.js';
 import type { QuickMenuAction } from '../screens/quick-menu.js';
 import { useTheme } from '../theme/theme.js';
 import { haptics, Icon, Text } from '../ui/index.js';
@@ -209,7 +209,7 @@ function QuickMenuSheet({
                 borderTopRightRadius: shape.lg * 2,
                 paddingHorizontal: spacing.lg,
                 // Room for the ＋ that sits on the top edge.
-                paddingTop: PLUS_SIZE - PLUS_LIFT,
+                paddingTop: PLUS_SIZE + 12,
                 paddingBottom: spacing.md + SKIRT,
                 shadowColor: colors.shadow,
                 shadowOpacity: 0.18,
@@ -255,9 +255,8 @@ function QuickMenuSheet({
         style={[
           {
             position: 'absolute',
-            left: '50%',
-            marginLeft: -PLUS_SIZE / 2,
-            bottom: bottomOffset - (PLUS_SIZE - PLUS_LIFT),
+            right: PLUS_RIGHT,
+            bottom: bottomOffset - PLUS_DROP,
           },
           plusStyle,
         ]}
@@ -272,7 +271,7 @@ function QuickMenuSheet({
           }}
           style={plusFaceStyle(colors)}
         >
-          <Icon name="add" size={28} color={colors.onCta} />
+          <Icon name="add" size={26} color={colors.onCta} />
         </Pressable>
       </Animated.View>
     </View>

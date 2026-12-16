@@ -130,3 +130,31 @@
 .life-os-root [class*="from-black/"] {
   --tw-gradient-from: var(--los-bg);
 }
+
+/* Desktop shell: pages live inside one rounded card (.kh-shell, see console App). Single-side
+   borders were row/panel rules; the target uses gaps and tone instead. */
+@media (min-width: 768px) {
+  .kh-shell .glass-tile {
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    border-radius: 0;
+    margin: 0;
+  }
+  .kh-shell .w-screen {
+    width: 100%;
+  }
+  .kh-shell .h-screen,
+  .kh-shell [class*="h-[calc(100vh-"] {
+    height: 100%;
+  }
+  .kh-shell .border-b,
+  .kh-shell .border-t,
+  .kh-shell .border-r,
+  .kh-shell .border-l {
+    border-color: transparent;
+  }
+  .kh-shell .divide-y > :not(:first-child) {
+    border-color: transparent;
+  }
+}

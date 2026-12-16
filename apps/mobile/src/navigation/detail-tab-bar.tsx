@@ -10,7 +10,7 @@ import { AppTabBar, type AppTabBarProps, tabBarHeight } from './app-tab-bar.js';
 const TABS = [
   { name: 'dashboard', title: 'Today', href: '/dashboard' },
   { name: 'board', title: 'Board', href: '/board' },
-  { name: 'more', title: 'More', href: '/more' },
+  { name: 'ideas', title: 'Ideas', href: '/ideas' },
 ] as const;
 
 /** Sign-in and first-run flows (reminder prompt included), before the app has anywhere to navigate to: no tab bar. */
@@ -66,11 +66,13 @@ export function DetailTabBar({ searchActive = false }: { searchActive?: boolean 
         menuProgress={menuProgress}
         searchActive={searchActive}
         onOpenSearch={() => router.navigate('/search' as never)}
+        // Search has its own field at the bottom; no second pill there.
+        pill={!searchActive}
       />
       <QuickMenu
         {...quick.menu}
         progress={menuProgress}
-        bottomOffset={tabBarHeight(platform, insets.bottom)}
+        bottomOffset={tabBarHeight(platform, insets.bottom, !searchActive)}
       />
     </>
   );

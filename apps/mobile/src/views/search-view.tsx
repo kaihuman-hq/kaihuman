@@ -7,7 +7,6 @@ import {
   TextInput,
   View,
 } from 'react-native';
-import { PLUS_LIFT } from '../navigation/app-tab-bar.js';
 import type { SearchDoc, SearchKind } from '../search/documents.js';
 import type { SearchGroup, Segment } from '../search/search.js';
 import { useTheme } from '../theme/theme.js';
@@ -133,8 +132,7 @@ function SearchPill({
         gap: spacing.md,
         paddingHorizontal: metrics.screenMargin,
         paddingTop: spacing.sm,
-        // The tab bar's raised ＋ pokes PLUS_LIFT above the bar; keep the pill clear of it.
-        paddingBottom: bottomInset ?? spacing.sm + PLUS_LIFT,
+        paddingBottom: bottomInset ?? spacing.sm,
         backgroundColor: colors.background,
       }}
       testID="search-pill-dock"

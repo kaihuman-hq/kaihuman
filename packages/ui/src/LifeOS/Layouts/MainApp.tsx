@@ -1635,7 +1635,7 @@ abbreviations: undefined
                     onRequestMove={(path) => setFileToMove(path)}
                   />
                 ) : (
-                  <div className="absolute top-0 left-0 right-0 bottom-14 md:bottom-8 flex flex-row overflow-x-auto mx-auto w-full max-w-screen-2xl">
+                  <div className="absolute top-0 left-0 right-0 bottom-14 md:bottom-0 flex flex-row overflow-x-auto mx-auto w-full max-w-screen-2xl">
                     {fileSystem?.columns.map((col, index) => {
                       const isLast = index === fileSystem?.columns.length - 1;
                       return (
@@ -1671,7 +1671,7 @@ abbreviations: undefined
                 // LEGACY SINGLE GRID LAYOUT OR DASHBOARD
                 <div
                   className={cn(
-                    'absolute top-0 left-0 right-0 bottom-14 md:bottom-8 overflow-y-auto overflow-x-hidden',
+                    'absolute top-0 left-0 right-0 bottom-14 md:bottom-0 overflow-y-auto overflow-x-hidden',
                     !layoutStore.remoteConfig.value || showFiles
                       ? 'block'
                       : getResponsiveGridClass(displayTiles.length),
@@ -1696,7 +1696,7 @@ abbreviations: undefined
                                 (
                                   <div
                                     className={cn(
-                                      'grid gap-px bg-[var(--los-bg)] content-start w-full p-4 md:p-0',
+                                      'grid gap-3 md:gap-4 content-start w-full p-4 md:p-6',
                                       'max-w-screen-2xl mx-auto', // Center content
                                       getResponsiveGridClass(displayTiles.length),
                                     )}
@@ -1750,7 +1750,7 @@ abbreviations: undefined
                       <div
                         key={tile.id}
                         onClick={() => setActiveTileId(tile.id)}
-                        className="bg-[var(--los-bg)] ring-1 ring-inset ring-[var(--los-border)] hover:bg-white/5 transition-colors group relative cursor-pointer w-full pb-[100%]"
+                        className="bg-[var(--los-pane)] rounded-[22px] overflow-hidden shadow-[var(--k-lift-1)] hover:shadow-[var(--k-lift-2)] transition-shadow group relative cursor-pointer w-full pb-[100%]"
                       >
                         <TileContentStructure
                           tile={tile}
@@ -2440,7 +2440,7 @@ export const FocusedTileInternal = ({
   return (
     <div
       className={cn(
-        'absolute top-0 bottom-14 md:bottom-8 z-10 p-8 flex flex-col',
+        'absolute top-0 bottom-14 md:bottom-0 z-10 p-8 flex flex-col',
         zenMode ? 'bg-stone-950' : 'bg-[var(--los-bg)]', // Darker background in Zen Mode
         'left-0 right-0 mx-auto w-full max-w-screen-2xl', // Center & Constrain
       )}
@@ -3596,7 +3596,7 @@ const SortableTileItem = ({
         if (!dragEnabled) setActiveTileId(tile.id);
       }}
       className={cn(
-        'bg-[var(--los-bg)] ring-1 ring-inset ring-[var(--los-border)] hover:bg-white/5 transition-colors group relative cursor-pointer w-full',
+        'bg-[var(--los-pane)] rounded-[22px] overflow-hidden shadow-[var(--k-lift-1)] hover:shadow-[var(--k-lift-2)] transition-shadow group relative cursor-pointer w-full',
         !isExpanded && (isMobile ? 'h-44 pb-0' : 'pb-[100%]'), // Mobile: Compact Fixed Height (h-44), Desktop: Square
         isExpanded && 'min-h-[60dvh] md:min-h-auto md:h-auto md:row-span-2 md:col-span-2 pb-0', // Mobile: Compact Expanded (60dvh > width), Desktop: 2x2 grid
         dragEnabled && 'touch-none cursor-move ring-[var(--los-accent)] ring-2 opacity-90 scale-95',

@@ -2,18 +2,19 @@ import { aiStore, navigationStore } from '@kaihuman/core';
 import {
   ChevronUp,
   GitBranch,
-  GitCommit,
   Home,
   Keyboard,
   LayoutGrid,
   MoreHorizontal,
+  Pencil,
   Rows3,
+  Search,
 } from 'lucide-preact';
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useRef } from 'preact/hooks';
 import { cn } from '../../utils';
 import { Logo } from '../Atoms/Logo';
 import { MonoLabel, MonoText } from '../Atoms/Typography';
-import { activeTabForPath } from '../navbar-items';
+import { activeTabForPath, DEFAULT_NAVBAR, NAVBAR_ITEMS } from '../navbar-items';
 import { UnsyncedIndicator } from './UnsyncedIndicator';
 
 export interface Repository {
@@ -515,7 +516,7 @@ const MobileMoreSheet = ({
 // ---------------------------------------------------------------------------
 
 export const StatusBar = ({
-  mode = 'NORMAL',
+  mode: _mode = 'NORMAL',
   breadcrumbs = ['~'],
   stats = [],
   currentRepository,
@@ -532,15 +533,33 @@ export const StatusBar = ({
   onBoardClick,
   onSearchClick: _onSearchClick,
 
-  navbar = [],
+  navbar: navbarProp = [],
 
   menuItems,
   shortcutItems,
   recentFiles,
   version,
 }: StatusBarProps) => {
-  // Ephemeral desktop hover state — no cross-component sharing needed
-  const [isHovered, setIsHovered] = useState(false);
+  // Pages that do not wire a navbar still get the default destinations in the sidebar.
+  const navbar: NavbarLink[] =
+    navbarProp.length > 0
+      ? navbarProp
+      : DEFAULT_NAVBAR.flatMap((id) => {
+          const def = NAVBAR_ITEMS.find((n) => n.id === id);
+          if (!def) return [];
+          const to = id === 'dashboard' ? '/' : `/${id}`;
+          return [
+            {
+              id,
+              label: def.label,
+              icon: def.icon,
+              onClick: () => {
+                window.history.pushState({}, '', to);
+                window.dispatchEvent(new PopStateEvent('popstate'));
+              },
+            },
+          ];
+        });
 
   // Read navigation store signals (Preact auto-subscribes on .value read in render)
   const expanded = navigationStore.desktopDrawerOpen.value;
@@ -604,21 +623,17 @@ export const StatusBar = ({
       />
 
       {/* ── Status Bar Container ────────────────────────────────────────── */}
-      {/* biome-ignore lint/a11y/noStaticElementInteractions: mouse enter/leave for desktop hover animation only */}
       <div
         className={cn(
-          'fixed bottom-0 left-0 right-0 z-[1000] bg-[var(--los-bg)] border-t border-[var(--los-border)] transition-all duration-300 ease-spring shadow-2xl overflow-hidden',
-          // Mobile: always h-14 (tab bar height). Desktop: expands on hover/open.
-          'h-14',
-          expanded ? 'md:h-[40vh]' : isHovered ? 'md:h-16' : 'md:h-8',
+          'fixed bottom-0 left-0 right-0 z-[1000] bg-[var(--los-bg)] border-t border-[var(--los-border)] h-14 shadow-2xl overflow-hidden',
+          // Desktop: a sidebar on the window background, no panel edge.
+          'md:top-0 md:right-auto md:bottom-0 md:h-auto md:w-[244px] md:border-0 md:shadow-none md:bg-transparent md:overflow-visible',
         )}
-        onMouseEnter={() => setIsHovered(true)}
-        onMouseLeave={() => setIsHovered(false)}
       >
         {/* ── Desktop drawer content (hidden on mobile) ───────────────── */}
         <div
           className={cn(
-            'hidden md:block absolute inset-0 top-16 p-6 transition-opacity duration-200 overflow-y-auto',
+            'hidden md:block fixed left-[256px] top-3 bottom-3 w-[min(760px,calc(100vw-280px))] z-[1001] rounded-[22px] bg-[var(--los-card)] shadow-[var(--k-lift-2)] p-6 pt-8 transition-opacity duration-200 overflow-y-auto',
             expanded ? 'opacity-100 delay-100' : 'opacity-0 pointer-events-none',
           )}
         >
@@ -796,66 +811,68 @@ export const StatusBar = ({
           )}
         </div>
 
-        {/* ── Desktop bar (hidden on mobile) ──────────────────────────── */}
-        <div className="hidden md:flex absolute top-0 left-0 right-0 h-full max-h-16 items-stretch justify-between w-full">
-          {/* LEFT COLUMN */}
-          <div className="flex-1 flex items-center gap-4 min-w-0 pl-4">
-            <div
-              className={cn(
-                'bg-[var(--los-accent)] text-black font-bold text-[10px] px-2 py-0.5 rounded-sm shrink-0 uppercase transition-all',
-                isHovered ? 'scale-110' : 'scale-100',
-              )}
+        {/* ── Desktop sidebar (hidden on mobile) ──────────────────────── */}
+        <div className="hidden md:flex absolute inset-0 flex-col gap-1 px-3 pt-4 pb-3 min-h-0">
+          {/* Search pill + round compose button */}
+          <div className="flex items-center gap-2 mb-3 shrink-0">
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                _onSearchClick?.();
+              }}
+              className="flex-1 min-w-0 h-10 px-3 flex items-center gap-2 rounded-full bg-[var(--los-card)] shadow-[var(--k-lift-1)] text-[var(--los-muted)] text-sm cursor-pointer"
             >
-              {mode}
-            </div>
-
-            {/* Nav Links — configurable in Settings, always visible on desktop */}
-            <div className="hidden md:flex h-full items-stretch gap-px">
-              {navbar.map((link) => {
-                const Icon = link.icon;
-                return (
-                  <button
-                    key={link.id}
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      link.onClick();
-                    }}
-                    className="h-full px-3 flex items-center gap-2 hover:text-[var(--los-accent)] hover:bg-[var(--los-accent)]/5 transition-colors group cursor-pointer"
-                  >
-                    {Icon && <Icon size={12} className="group-hover:animate-pulse" />}
-                    <MonoText className="text-xs font-bold uppercase">{link.label}</MonoText>
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Breadcrumbs */}
-            <div className="hidden lg:flex items-center gap-2 transition-all duration-500 transform origin-left whitespace-nowrap overflow-hidden ml-2 opacity-100 translate-x-0 max-w-[500px]">
-              <span className="text-[var(--los-muted)]">/</span>
-              {breadcrumbs.map((crumb, i) => (
-                // biome-ignore lint/suspicious/noArrayIndexKey: breadcrumbs have no stable id
-                <span key={i} className="flex items-center gap-1">
-                  <MonoText
-                    className={cn(
-                      'text-xs',
-                      i === breadcrumbs.length - 1
-                        ? 'text-[var(--los-fg)]'
-                        : 'text-[var(--los-muted)]',
-                    )}
-                  >
-                    {crumb}
-                  </MonoText>
-                  {i < breadcrumbs.length - 1 && (
-                    <span className="text-[var(--los-muted)] text-[10px]">/</span>
-                  )}
-                </span>
-              ))}
-            </div>
+              <Search size={14} />
+              <span className="flex-1 text-left">Search</span>
+              <kbd className="text-[10px] px-1.5 rounded bg-[var(--los-hover)]">/</kbd>
+            </button>
+            <button
+              type="button"
+              title="New note"
+              aria-label="New note"
+              onClick={(e) => {
+                e.stopPropagation();
+                window.history.pushState({}, '', '/new');
+                window.dispatchEvent(new PopStateEvent('popstate'));
+              }}
+              className="shrink-0 w-10 h-10 flex items-center justify-center rounded-full bg-[var(--los-cta)] text-[var(--los-on-cta)] shadow-[var(--k-lift-2)] cursor-pointer"
+            >
+              <Pencil size={16} />
+            </button>
           </div>
 
-          {/* CENTER COLUMN — magic button (overflow menu for secondary destinations) */}
-          <div className="flex-[2] flex items-center justify-center relative h-full pointer-events-none">
+          {/* Nav items: icon, label, active = raised tile */}
+          <nav className="flex flex-col gap-0.5 overflow-y-auto min-h-0">
+            {navbar.map((link) => {
+              const Icon = link.icon;
+              const path = typeof window !== 'undefined' ? window.location.pathname : '/';
+              const active =
+                link.id === 'dashboard'
+                  ? path === '/'
+                  : path === `/${link.id}` || path.startsWith(`/${link.id}/`);
+              return (
+                <button
+                  key={link.id}
+                  type="button"
+                  data-active={active || undefined}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    link.onClick();
+                  }}
+                  className={cn(
+                    'h-9 px-3 flex items-center gap-3 rounded-xl text-sm cursor-pointer transition-all text-left',
+                    active
+                      ? 'bg-[var(--los-card)] text-[var(--los-fg)] shadow-[var(--k-lift-1)] font-medium'
+                      : 'text-[var(--los-fg-dim)] hover:bg-[var(--los-hover)]',
+                  )}
+                >
+                  {Icon && <Icon size={15} className="shrink-0" />}
+                  <span className="flex-1 truncate">{link.label}</span>
+                </button>
+              );
+            })}
+            <div className="px-3 pt-4 pb-1 text-xs text-[var(--los-muted)]">More</div>
             <button
               type="button"
               onClick={(e) => {
@@ -863,141 +880,84 @@ export const StatusBar = ({
                 handleToggleExpand('MENU');
               }}
               className={cn(
-                'absolute pointer-events-auto transition-all duration-300 ease-[cubic-bezier(0.175,0.885,0.32,1.275)] flex items-center gap-2 rounded-full border border-[var(--los-accent)] text-[var(--los-accent)] hover:bg-[var(--los-accent)] hover:text-black shadow-[0_0_15px_rgba(0,255,0,0.3)]',
-                isHovered || expanded
-                  ? 'px-6 py-2 scale-100 translate-y-0'
-                  : 'px-2 py-0.5 scale-90 translate-y-0 opacity-80 hover:opacity-100',
+                'h-9 px-3 flex items-center gap-3 rounded-xl text-sm cursor-pointer transition-all text-left',
+                expanded && expandedMode === 'MENU'
+                  ? 'bg-[var(--los-card)] text-[var(--los-fg)] shadow-[var(--k-lift-1)]'
+                  : 'text-[var(--los-fg-dim)] hover:bg-[var(--los-hover)]',
               )}
             >
-              <Logo size={isHovered || expanded ? 18 : 14} className="transition-all" />
-              <span
-                className={cn(
-                  'font-bold uppercase tracking-widest hidden md:inline transition-all',
-                  isHovered || expanded ? 'text-sm' : 'text-[10px]',
-                )}
-              >
-                kaihuman
-              </span>
+              <Logo size={15} className="shrink-0" />
+              <span className="flex-1 truncate">kaihuman menu</span>
+              <MoreHorizontal size={14} />
             </button>
-          </div>
+            {breadcrumbs.length > 0 && (
+              <div className="px-3 pt-3 text-xs text-[var(--los-muted)] truncate">
+                {breadcrumbs.join(' / ')}
+              </div>
+            )}
+          </nav>
 
-          {/* RIGHT COLUMN */}
-          <div className="flex-1 flex items-center justify-end gap-6 min-w-0 pr-4">
-            {(currentRepository || repositories.length > 0) && (
-              /* biome-ignore lint/a11y/noStaticElementInteractions: context selector */
-              /* biome-ignore lint/a11y/useKeyWithClickEvents: context selector */
+          <div className="flex-1" />
+
+          {/* User block */}
+          <div className="flex flex-col gap-1 shrink-0">
+            {stats.map((stat) => (
               <div
-                className={cn(
-                  'hidden md:flex items-center gap-2 cursor-pointer group transition-all duration-300',
-                  expanded && expandedMode === 'REPOS'
-                    ? 'text-[var(--los-accent)]'
-                    : 'text-[var(--los-fg)] hover:text-[var(--los-accent)]',
-                )}
+                key={stat.label}
+                className="px-3 flex items-center justify-between text-xs text-[var(--los-muted)]"
+              >
+                <span>{stat.label}</span>
+                <span>{stat.value}</span>
+              </div>
+            ))}
+            <div className="flex items-center gap-2 px-1">
+              <UnsyncedIndicator />
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  aiStore.togglePanel();
+                }}
+                title={
+                  aiStore.isConnected.value
+                    ? 'Local AI Connected (Click to close)'
+                    : 'Local AI Disconnected (Click to connect)'
+                }
+                className="ml-auto h-7 px-3 flex items-center gap-2 rounded-full bg-[var(--los-card)] shadow-[var(--k-lift-1)] text-xs cursor-pointer"
+              >
+                <span
+                  className={cn(
+                    'w-1.5 h-1.5 rounded-full',
+                    aiStore.isConnected.value ? 'bg-[var(--los-cta)]' : 'bg-[var(--los-muted)]',
+                  )}
+                />
+                AI
+              </button>
+            </div>
+            {(currentRepository || repositories.length > 0) && (
+              <button
+                type="button"
+                title="Change Repository"
                 onClick={(e) => {
                   e.stopPropagation();
                   handleToggleExpand('REPOS');
                 }}
-                title="Change Repository"
+                className="h-12 px-2 flex items-center gap-3 rounded-xl hover:bg-[var(--los-hover)] cursor-pointer text-left"
               >
-                <GitCommit size={12} className="group-hover:animate-pulse shrink-0" />
-                <div className="flex items-center whitespace-nowrap">
-                  <MonoText className="text-xs font-bold ml-2">
-                    {currentRepository ? currentRepository.name : 'SELECT REPO'}
-                  </MonoText>
-                  <ChevronUp
-                    size={10}
-                    className="ml-1 text-[var(--los-muted)] group-hover:text-[var(--los-accent)]"
-                  />
-                </div>
-              </div>
+                <span className="w-8 h-8 shrink-0 rounded-full bg-[var(--los-accent-dim)] text-[var(--los-accent)] flex items-center justify-center text-xs font-semibold">
+                  {(currentRepository?.name ?? 'R').slice(0, 2).toUpperCase()}
+                </span>
+                <span className="flex-1 min-w-0 flex flex-col">
+                  <span className="text-sm truncate">
+                    {currentRepository ? currentRepository.name : 'Select repository'}
+                  </span>
+                  {version && (
+                    <span className="text-[11px] text-[var(--los-muted)]">v{version.version}</span>
+                  )}
+                </span>
+                <ChevronUp size={12} className="text-[var(--los-muted)]" />
+              </button>
             )}
-
-            {version && (
-              <div
-                className="hidden md:flex items-center gap-2 whitespace-nowrap opacity-100"
-                title={`Build: ${version.buildTime}${version.gitHash ? `\nCommit: ${version.gitHash}` : ''}`}
-              >
-                <MonoLabel className="text-[9px]">VERSION</MonoLabel>
-                <MonoText className="text-[10px] text-[var(--los-muted)]">
-                  {version.version}
-                </MonoText>
-              </div>
-            )}
-
-            <UnsyncedIndicator />
-
-            {stats.map((stat) => (
-              <div
-                key={stat.label}
-                className="hidden md:flex items-center gap-2 whitespace-nowrap relative group/stat"
-              >
-                <MonoLabel className="text-[9px]">{stat.label}</MonoLabel>
-                {stat.options ? (
-                  <div className="relative">
-                    <MonoText className="text-[10px] cursor-pointer hover:text-[var(--los-accent)] transition-colors">
-                      {stat.value}
-                    </MonoText>
-                    <div className="absolute bottom-full right-0 mb-2 w-32 bg-[var(--los-bg)] border border-[var(--los-border)] shadow-xl rounded-sm opacity-0 invisible group-hover/stat:opacity-100 group-hover/stat:visible transition-all duration-200 flex flex-col z-[150]">
-                      {stat.options.map((opt) => (
-                        // biome-ignore lint/a11y/noStaticElementInteractions: stat option
-                        // biome-ignore lint/a11y/useKeyWithClickEvents: stat option
-                        <div
-                          key={opt}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            stat.onOptionSelect?.(opt);
-                          }}
-                          className={cn(
-                            'px-3 py-2 text-[10px] cursor-pointer hover:bg-[var(--los-accent)] hover:text-black transition-colors font-mono uppercase',
-                            stat.value === opt
-                              ? 'text-[var(--los-accent)]'
-                              : 'text-[var(--los-muted)]',
-                          )}
-                        >
-                          {opt}
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                ) : (
-                  <MonoText className="text-[10px]">{stat.value}</MonoText>
-                )}
-              </div>
-            ))}
-
-            {/* biome-ignore lint/a11y/noStaticElementInteractions: AI toggle */}
-            {/* biome-ignore lint/a11y/useKeyWithClickEvents: AI toggle */}
-            <div
-              className="flex items-center gap-2 cursor-pointer group hover:bg-[var(--los-accent)]/10 px-2 py-1 rounded transition-colors"
-              onClick={(e) => {
-                e.stopPropagation();
-                aiStore.togglePanel();
-              }}
-              title={
-                aiStore.isConnected.value
-                  ? 'Local AI Connected (Click to close)'
-                  : 'Local AI Disconnected (Click to connect)'
-              }
-            >
-              <div
-                className={cn(
-                  'w-1.5 h-1.5 rounded-full',
-                  aiStore.isConnected.value
-                    ? 'bg-[var(--los-accent)] animate-pulse'
-                    : 'bg-[var(--los-muted)]',
-                )}
-              />
-              <MonoText
-                className={cn(
-                  'text-[10px] hidden sm:block font-bold',
-                  aiStore.isConnected.value
-                    ? 'text-[var(--los-accent)]'
-                    : 'text-[var(--los-muted)]',
-                )}
-              >
-                AI
-              </MonoText>
-            </div>
           </div>
         </div>
 
