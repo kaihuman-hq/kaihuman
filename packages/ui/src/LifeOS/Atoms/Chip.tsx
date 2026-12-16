@@ -29,9 +29,16 @@ export const Chip = ({
         data-dot
         aria-hidden="true"
         class="size-2 shrink-0 rounded-full"
-        style={{ background: `hsl(${hue} 55% 52%)` }}
+        style={{ background: `hsl(${hue} var(--k-dot-s) var(--k-dot-l))` }}
       />
     )}
     <span class="truncate">{children}</span>
   </span>
 );
+
+/** Stable 0-359 hue for a label such as a tag, so one tag keeps one dot colour. */
+export const hueOf = (label: string): number => {
+  let h = 0;
+  for (const ch of label) h = (h * 31 + ch.charCodeAt(0)) % 360;
+  return h;
+};

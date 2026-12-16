@@ -3,7 +3,8 @@ import { parseTodos, type TodoStatus } from '@kaihuman/formats';
 import { CheckCircle2, Circle, Clock, ExternalLink, PlayCircle, XCircle } from 'lucide-preact';
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { cn } from '../../../utils';
-import { MonoHeader, MonoLabel, MonoText } from '../../Atoms/Typography';
+import { Button } from '../../Atoms/Button';
+import { MonoLabel, MonoText } from '../../Atoms/Typography';
 import { ScopeToggle } from '../../Molecules/ScopeToggle';
 import { withBusinessFiles } from '../../scope-files';
 import { type BoardOverviewConfig, parseConfig, serializeConfig } from './board-overview-config';
@@ -18,31 +19,31 @@ const COLUMN_META: Record<
 > = {
   backlog: {
     icon: Circle,
-    iconClass: 'text-[var(--los-muted)]',
+    iconClass: 'text-[var(--k-mut)]',
     label: 'Inbox',
     status: 'backlog',
   },
   inProgress: {
     icon: PlayCircle,
-    iconClass: 'text-yellow-400',
-    label: 'In Progress',
+    iconClass: 'text-[var(--k-fg)]',
+    label: 'In progress',
     status: 'in-progress',
   },
   done: {
     icon: CheckCircle2,
-    iconClass: 'text-[var(--los-accent)]',
+    iconClass: 'text-[var(--k-fg2)]',
     label: 'Done',
     status: 'done',
   },
   rejected: {
     icon: XCircle,
-    iconClass: 'text-red-500',
+    iconClass: 'text-[var(--k-mut)]',
     label: 'Rejected',
     status: 'rejected',
   },
   overdue: {
     icon: Clock,
-    iconClass: 'text-orange-400',
+    iconClass: 'text-[var(--k-fg2)]',
     label: 'Overdue',
   },
 };
@@ -166,11 +167,10 @@ export const BoardOverviewWidget = ({
       type="button"
       onClick={onNavigate}
       className={cn(
-        'w-full h-full flex flex-col gap-3 p-4 text-left transition-colors hover:bg-[var(--los-accent)]/5 focus:outline-none',
+        'w-full h-full flex flex-col gap-3 rounded-[14px] text-left transition-colors hover:bg-[var(--k-pane)] focus-visible:outline-2 focus-visible:outline-[var(--k-acc)]',
         className,
       )}
     >
-      <MonoHeader className="text-[var(--los-muted)] text-xs">BOARD OVERVIEW</MonoHeader>
       <div className={cn('flex gap-4', isCompact ? 'flex-row flex-wrap' : 'flex-col')}>
         {activeColumns.map(({ key, icon: Icon, iconClass, label, count, highlight }) => (
           <StatRow
@@ -214,21 +214,22 @@ const FocusView = ({
   return (
     <div className="w-full h-full flex flex-col overflow-hidden">
       {/* Stats bar */}
-      <div className="shrink-0 flex items-stretch border-b border-[var(--los-border)]">
+      <div className="shrink-0 flex items-stretch border-b border-[var(--k-line)]">
         {activeColumns.map(({ key, icon: Icon, iconClass, label, count, highlight }) => (
           <div
             key={key}
-            className="flex-1 flex flex-col items-center justify-center gap-1 py-5 border-r border-[var(--los-border)] last:border-r-0"
+            className="flex-1 flex flex-col items-center justify-center gap-1 py-5 border-r border-[var(--k-line)] last:border-r-0"
           >
-            <Icon size={16} className={iconClass} />
-            <MonoHeader className={cn('text-2xl tabular-nums', highlight ? 'text-orange-400' : '')}>
+            <Icon size={16} strokeWidth={1.7} className={iconClass} />
+            <span className="flex items-center gap-1.5 text-k-title tabular-nums text-[var(--k-fg)]">
+              {highlight && <WarnDot />}
               {count}
-            </MonoHeader>
-            <MonoText className="text-k-chip text-[var(--los-muted)]">{label}</MonoText>
+            </span>
+            <MonoText className="text-k-meta text-[var(--k-mut)]">{label}</MonoText>
           </div>
         ))}
         {activeColumns.length === 0 && (
-          <div className="flex-1 flex items-center justify-center text-[var(--los-muted)] text-xs font-mono py-5">
+          <div className="flex-1 flex items-center justify-center text-[var(--k-mut)] text-k-body py-5">
             No columns selected
           </div>
         )}
@@ -238,12 +239,12 @@ const FocusView = ({
       <div className="flex-1 overflow-y-auto p-5 space-y-6">
         {/* Columns */}
         <section className="space-y-3">
-          <MonoLabel className="text-[var(--los-muted)] text-k-chip">Visible Columns</MonoLabel>
+          <MonoLabel className="text-[var(--k-mut)] text-k-meta">Visible columns</MonoLabel>
           <div className="grid grid-cols-2 gap-2">
             {(
               [
                 ['showBacklog', 'Inbox'],
-                ['showInProgress', 'In Progress'],
+                ['showInProgress', 'In progress'],
                 ['showDone', 'Done'],
                 ['showRejected', 'Rejected'],
                 ['showOverdue', 'Overdue'],
@@ -261,14 +262,14 @@ const FocusView = ({
 
         {/* Scope */}
         <section className="space-y-3">
-          <MonoLabel className="text-[var(--los-muted)] text-k-chip">Scope</MonoLabel>
+          <MonoLabel className="text-[var(--k-mut)] text-k-meta">Scope</MonoLabel>
           <ScopeToggle value={localCfg.scope ?? 'all'} onChange={(v) => update({ scope: v })} />
         </section>
 
         {/* Overdue threshold */}
         {localCfg.showOverdue && (
           <section className="space-y-3">
-            <MonoLabel className="text-[var(--los-muted)] text-k-chip">Overdue Threshold</MonoLabel>
+            <MonoLabel className="text-[var(--k-mut)] text-k-meta">Overdue threshold</MonoLabel>
             <NumberInput
               label="Days in progress before overdue"
               value={localCfg.overdueDays}
@@ -280,7 +281,7 @@ const FocusView = ({
 
         {/* Age filter */}
         <section className="space-y-3">
-          <MonoLabel className="text-[var(--los-muted)] text-k-chip">Age Filter</MonoLabel>
+          <MonoLabel className="text-[var(--k-mut)] text-k-meta">Age filter</MonoLabel>
           <NumberInput
             label="Only count items older than N days (0 = show all)"
             value={localCfg.minAgeDays}
@@ -291,15 +292,11 @@ const FocusView = ({
       </div>
 
       {/* Footer */}
-      <div className="shrink-0 border-t border-[var(--los-border)] px-5 py-3 flex justify-end">
-        <button
-          type="button"
-          onClick={onNavigate}
-          className="flex items-center gap-2 text-xs font-mono text-[var(--los-accent)] hover:opacity-80 transition-opacity"
-        >
-          <ExternalLink size={12} />
-          Open Board
-        </button>
+      <div className="shrink-0 border-t border-[var(--k-line)] px-5 py-3 flex justify-end">
+        <Button kind="ghost" size="sm" onClick={onNavigate}>
+          <ExternalLink size={16} strokeWidth={1.7} />
+          Open board
+        </Button>
       </div>
     </div>
   );
@@ -324,20 +321,20 @@ const Toggle = ({
       onClick={() => onChange(!checked)}
       className={cn(
         'relative w-8 h-4 rounded-full transition-colors shrink-0 focus:outline-none',
-        checked ? 'bg-[var(--los-accent)]' : 'bg-[var(--los-border)]',
+        checked ? 'bg-[var(--k-fg2)]' : 'bg-[var(--k-line)]',
       )}
     >
       <span
         className={cn(
-          'absolute top-0.5 left-0.5 w-3 h-3 rounded-full bg-black transition-transform',
+          'absolute top-0.5 left-0.5 w-3 h-3 rounded-full bg-[var(--k-card)] transition-transform',
           checked ? 'translate-x-4' : 'translate-x-0',
         )}
       />
     </button>
     <MonoText
       className={cn(
-        'text-xs transition-colors',
-        checked ? 'text-[var(--los-fg)]' : 'text-[var(--los-muted)]',
+        'text-k-body transition-colors',
+        checked ? 'text-[var(--k-fg)]' : 'text-[var(--k-mut)]',
       )}
     >
       {label}
@@ -367,10 +364,14 @@ const NumberInput = ({
         const v = Number.parseInt(e.currentTarget.value, 10);
         if (!Number.isNaN(v) && v >= min) onChange(v);
       }}
-      className="w-16 bg-transparent border border-[var(--los-border)] focus:border-[var(--los-accent)] px-2 py-1 text-sm font-mono text-[var(--los-fg)] focus:outline-none text-center"
+      className="w-16 bg-transparent border border-[var(--k-line)] focus:border-[var(--k-fg2)] px-2 py-1 text-k-body text-[var(--k-fg)] focus:outline-none text-center rounded-[14px]"
     />
-    <MonoText className="text-xs text-[var(--los-muted)]">{label}</MonoText>
+    <MonoText className="text-k-body text-[var(--k-mut)]">{label}</MonoText>
   </div>
+);
+
+const WarnDot = () => (
+  <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-[var(--k-warn)]" />
 );
 
 // ─── StatRow (small mode) ─────────────────────────────────────────────────────
@@ -391,13 +392,10 @@ const StatRow = ({
   highlight?: boolean;
 }) => (
   <div className={cn('flex items-center gap-2', compact ? 'flex-1 min-w-[80px]' : '')}>
-    <Icon size={compact ? 12 : 14} className={iconClass} />
-    <MonoText
-      className={cn('text-xs tabular-nums', highlight ? 'text-orange-400' : 'text-[var(--los-fg)]')}
-    >
-      {count}
-    </MonoText>
-    {!compact && <MonoText className="text-xs text-[var(--los-muted)]">{label}</MonoText>}
+    <Icon size={16} strokeWidth={1.7} className={iconClass} />
+    {highlight && <WarnDot />}
+    <MonoText className="text-k-row tabular-nums text-[var(--k-fg)]">{count}</MonoText>
+    {!compact && <MonoText className="text-k-meta text-[var(--k-mut)]">{label}</MonoText>}
   </div>
 );
 

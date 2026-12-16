@@ -2,13 +2,17 @@ import { type EventsData, getUpcomingEvents, parseEvents } from '@kaihuman/forma
 import { Calendar, Gift } from 'lucide-preact';
 import { useMemo } from 'preact/hooks';
 import { cn } from '../../../utils';
-import { MonoHeader, MonoText } from '../../Atoms/Typography';
+import { Row } from '../../Atoms/Row';
+import { MonoText } from '../../Atoms/Typography';
 
 export interface EventsWidgetProps {
   content: string;
   mode: 'SMALL' | 'FOCUS' | 'MOBILE_EXPANDED';
   className?: string; // For layout flexibility
 }
+
+// The formats package labels events in capitals ("IN 4 DAYS"); display is sentence case.
+const sentence = (label: string) => label.charAt(0) + label.slice(1).toLowerCase();
 
 export const EventsWidget = ({ content, mode, className }: EventsWidgetProps) => {
   const data: EventsData = useMemo(() => parseEvents(content), [content]);
@@ -22,7 +26,7 @@ export const EventsWidget = ({ content, mode, className }: EventsWidgetProps) =>
     return (
       <div
         className={cn(
-          'flex flex-col h-full w-full justify-center items-center text-[var(--los-muted)]',
+          'flex flex-col h-full w-full justify-center items-center text-[var(--k-mut)]',
           className,
         )}
       >
@@ -31,100 +35,64 @@ export const EventsWidget = ({ content, mode, className }: EventsWidgetProps) =>
     );
   }
 
-  return (
-    <div
-      className={cn(
-        'flex flex-col w-full',
-        mode === 'SMALL' || mode === 'MOBILE_EXPANDED' ? 'h-full' : 'min-h-full',
-        className,
-      )}
-    >
-      {/* HEADER */}
-      {/* Custom reduced header for Mobile Expanded */}
-      {mode === 'MOBILE_EXPANDED' ? (
-        <div className="flex justify-between items-center mb-2 shrink-0 px-1 pt-2">
-          <MonoHeader className="text-xs text-[var(--los-muted)]">UPCOMING EVENTS</MonoHeader>
-          <MonoText className="text-k-chip text-[var(--los-accent)]">{upcoming.length}</MonoText>
-        </div>
-      ) : (
-        <div className="flex justify-between items-center mb-4 shrink-0">
-          <MonoHeader className="text-lg">UPCOMING</MonoHeader>
-          <MonoText className="text-k-chip text-[var(--los-muted)]">
-            {upcoming.length} EVENT{upcoming.length !== 1 ? 'S' : ''}
-          </MonoText>
-        </div>
-      )}
+  const total = getUpcomingEvents(data, 100).length;
+  const scrolls = mode === 'SMALL' || mode === 'MOBILE_EXPANDED';
 
-      {/* LIST */}
+  return (
+    <div className={cn('flex flex-col w-full', scrolls ? 'h-full' : 'min-h-full', className)}>
+      <div className="flex justify-end items-center mb-2 shrink-0">
+        <span className="text-k-meta text-[var(--k-mut)]">
+          {upcoming.length} event{upcoming.length !== 1 ? 's' : ''}
+        </span>
+      </div>
+
       <div
         className={cn(
-          'flex-1 min-h-0 border-t border-[var(--los-border)]',
-          mode === 'SMALL' || mode === 'MOBILE_EXPANDED' ? 'overflow-y-auto' : 'overflow-visible',
+          'flex-1 min-h-0',
+          scrolls
+            ? 'overflow-y-auto [mask-image:linear-gradient(to_bottom,black_calc(100%-24px),transparent)]'
+            : 'overflow-visible',
         )}
       >
         {upcoming.map((item) => (
-          <div
+          <Row
             key={`${item.entry.name}-${item.date.toISOString()}`}
-            className="group flex items-start gap-3 py-3 border-b border-[var(--los-border)] last:border-0 hover:bg-white/5 transition-colors px-1"
-          >
-            {/* Icon / Leading */}
-            <div
-              className={cn(
-                'mt-0.5 shrink-0',
-                item.entry.type === 'birthday' ? 'text-pink-500' : 'text-[var(--los-accent)]',
-              )}
-            >
-              {item.entry.type === 'birthday' ? <Gift size={14} /> : <Calendar size={14} />}
-            </div>
-
-            {/* Main Info */}
-            <div className="flex-1 min-w-0">
-              <div className="flex justify-between items-start">
-                <MonoText
-                  className={cn(
-                    'text-xs truncate mr-2',
-                    item.entry.type === 'birthday' ? 'text-pink-400' : 'text-[var(--los-fg)]',
+            title={
+              <span className="flex items-center gap-2">
+                <span className="shrink-0 text-[var(--k-fg2)]">
+                  {item.entry.type === 'birthday' ? (
+                    <Gift size={16} strokeWidth={1.7} />
+                  ) : (
+                    <Calendar size={16} strokeWidth={1.7} />
                   )}
-                >
-                  {item.entry.name}
-                </MonoText>
-
-                {/* Duration Label (Right aligned) */}
-                <MonoText
-                  className={cn(
-                    'text-k-chip shrink-0',
-                    item.daysUntil <= 1
-                      ? 'text-[var(--los-accent)] font-bold'
-                      : 'text-[var(--los-muted)]',
-                  )}
-                >
-                  {item.durationLabel}
-                </MonoText>
-              </div>
-
-              {/* Date Subtitle */}
-              <MonoText className="text-k-chip text-[var(--los-muted)] mt-0.5">
+                </span>
+                <span className="truncate">{item.entry.name}</span>
+              </span>
+            }
+            meta={
+              <span className="text-k-time tabular-nums">
                 {item.date.toLocaleDateString(undefined, {
                   weekday: 'short',
                   day: 'numeric',
                   month: 'short',
                   year: 'numeric',
                 })}
-              </MonoText>
-            </div>
-          </div>
+              </span>
+            }
+            right={
+              <span className={item.daysUntil <= 1 ? 'font-medium text-[var(--k-fg)]' : undefined}>
+                {sentence(item.durationLabel)}
+              </span>
+            }
+          />
         ))}
       </div>
 
-      {/* Footer hint if truncated */}
-      {(mode === 'SMALL' || mode === 'MOBILE_EXPANDED') &&
-        getUpcomingEvents(data, 100).length > upcoming.length && ( // Check if more exist
-          <div className="text-center pt-2 border-t border-[var(--los-border)]">
-            <MonoText className="text-k-chip text-[var(--los-muted)]">
-              + {getUpcomingEvents(data, 100).length - upcoming.length} more in Focus Mode
-            </MonoText>
-          </div>
-        )}
+      {scrolls && total > upcoming.length && (
+        <div className="shrink-0 pt-2 text-k-meta text-[var(--k-mut)]">
+          + {total - upcoming.length} more in Focus Mode
+        </div>
+      )}
     </div>
   );
 };

@@ -133,14 +133,20 @@
   --k-data-2: var(--k-ring-mid);
   --k-data-3: var(--k-ring-hi);
   --k-data-4: var(--k-fg);
+  --k-dot-s: 55%;
+  --k-dot-l: 52%;
 }
 :root[data-theme="dark"],
 :root[data-theme="nexus"],
 :root[data-theme="amethyst"] {
   --k-shadow-card: none;
+  --k-dot-s: 50%;
+  --k-dot-l: 62%;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) {
     --k-shadow-card: none;
+    --k-dot-s: 50%;
+    --k-dot-l: 62%;
   }
 }

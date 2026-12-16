@@ -23,7 +23,16 @@ type PatternName = keyof typeof PATTERNS;
 // Later tasks add 'upper' and 'lime' to the paths they clean up.
 const CLEAN: { path: string; patterns: PatternName[] }[] = [
   { path: '.', patterns: ['tiny', 'caps', 'tracking'] },
-  ...['HabitTrackerWidget.tsx', 'TimeTrackingWidget.tsx', 'TimeTrackingCharts.tsx'].map((f) => ({
+  ...[
+    'HabitTrackerWidget.tsx',
+    'TimeTrackingWidget.tsx',
+    'TimeTrackingCharts.tsx',
+    'EventsWidget.tsx',
+    'TodoWidget.tsx',
+    'ActionLogWidget.tsx',
+    'TimezoneWidget.tsx',
+    'BoardOverviewWidget.tsx',
+  ].map((f) => ({
     path: `Organisms/Widgets/${f}`,
     patterns: ['tiny', 'caps', 'tracking', 'upper', 'lime', 'hue', 'hex'] as PatternName[],
   })),
