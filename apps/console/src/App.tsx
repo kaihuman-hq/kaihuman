@@ -92,7 +92,7 @@ export const App = () => {
       <DemoBanner />
       <DueNotifierWatcher />
       {/* One big rounded card beside the sidebar; pages render inside it. */}
-      <div class="kh-shell relative h-full w-full overflow-hidden md:rounded-[20px] md:bg-[var(--k-bg)]">
+      <div class="kh-shell relative h-full w-full overflow-hidden bg-[var(--k-bg)] md:rounded-[20px]">
         <Router onChange={(e) => noticeAfterRoute(e.url)}>
           <Route path="/login" component={Login} />
           <Route path="/demo" component={DemoEntry} />

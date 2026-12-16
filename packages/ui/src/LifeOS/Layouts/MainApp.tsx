@@ -1403,7 +1403,7 @@ abbreviations: undefined
 
   return (
     <div
-      className="h-screen w-full max-w-[100vw] bg-[var(--los-bg)] overflow-hidden relative"
+      className="h-screen w-full max-w-[100vw] overflow-hidden relative"
       onTouchStart={onTouchStart}
       onTouchMove={onTouchMove}
       onTouchEnd={onTouchEnd}
@@ -1723,7 +1723,7 @@ abbreviations: undefined
                       <div
                         key={tile.id}
                         onClick={() => setActiveTileId(tile.id)}
-                        className="bg-[var(--los-pane)] rounded-[22px] overflow-hidden shadow-[var(--k-lift-1)] hover:shadow-[var(--k-lift-2)] transition-shadow group relative cursor-pointer w-full pb-[100%]"
+                        className="bg-[var(--los-card)] border border-[var(--k-edge)] rounded-[22px] overflow-hidden shadow-[var(--k-shadow-card)] hover:shadow-[var(--k-lift-2)] transition-shadow group relative cursor-pointer w-full pb-[100%]"
                       >
                         <TileContentStructure
                           tile={tile}
@@ -3570,7 +3570,7 @@ const SortableTileItem = ({
         if (!dragEnabled) setActiveTileId(tile.id);
       }}
       className={cn(
-        'bg-[var(--los-pane)] rounded-[22px] overflow-hidden shadow-[var(--k-lift-1)] hover:shadow-[var(--k-lift-2)] transition-shadow group relative cursor-pointer w-full',
+        'bg-[var(--los-card)] border border-[var(--k-edge)] rounded-[22px] overflow-hidden shadow-[var(--k-shadow-card)] hover:shadow-[var(--k-lift-2)] transition-shadow group relative cursor-pointer w-full',
         !isExpanded && (isMobile ? 'h-44 pb-0' : 'pb-[100%]'), // Mobile: Compact Fixed Height (h-44), Desktop: Square
         isExpanded && 'min-h-[60dvh] md:min-h-auto md:h-auto md:row-span-2 md:col-span-2 pb-0', // Mobile: Compact Expanded (60dvh > width), Desktop: 2x2 grid
         dragEnabled && 'touch-none cursor-move ring-[var(--los-accent)] ring-2 opacity-90 scale-95',

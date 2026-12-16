@@ -24,10 +24,12 @@ describe('derived tokens', () => {
   });
 
   it('removes the card shadow in both dark selectors', () => {
-    const dark = derived.match(/:root\[data-theme="dark"\][^{]*\{[^}]*\}/);
-    expect(dark?.[0]).toContain('--k-shadow-card: none');
-    const media = derived.match(/prefers-color-scheme: dark\)\s*\{[\s\S]*?\}\s*\}/);
-    expect(media?.[0]).toContain('--k-shadow-card: none');
+    const dark = derived.match(/:root\[data-theme="[a-z]+"\][^{]*\{[^}]*\}/g);
+    expect(dark?.length).toBeGreaterThan(0);
+    for (const block of dark ?? []) expect(block).toContain('--k-shadow-card: none');
+    const media = derived.match(/prefers-color-scheme: dark\)\s*\{[\s\S]*?\}\s*\}/g);
+    expect(media?.length).toBeGreaterThan(0);
+    for (const block of media ?? []) expect(block).toContain('--k-shadow-card: none');
   });
 });
 
