@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
-import { useTheme } from '../theme/theme.js';
+import { lift, useTheme } from '../theme/theme.js';
 import { Icon, type IconName } from './icon.js';
 import { Text, type TextTone } from './text.js';
 
@@ -23,17 +23,12 @@ export function Card({ children, title, icon, accessory, onPress, padding }: Car
     ({
       backgroundColor: pressed && ios ? colors.surfaceElevated : colors.surface,
       borderRadius: shape.lg,
-      padding: padding ?? spacing.lg,
+      padding: padding ?? spacing.xl - 6,
       gap: spacing.sm,
-      overflow: ios ? 'visible' : 'hidden',
-      // Dark surfaces separate by tone alone; shadows only help on light backgrounds.
-      ...(ios && theme.scheme === 'light'
-        ? {
-            shadowColor: colors.shadow,
-            shadowOpacity: 0.06,
-            shadowRadius: 8,
-            shadowOffset: { width: 0, height: 1 },
-          }
+      overflow: 'visible',
+      // Dark cards separate by tone alone; light cards get the hairline edge and a soft lift.
+      ...(theme.scheme === 'light'
+        ? { borderWidth: 1, borderColor: colors.edge, ...lift('light', 1) }
         : null),
     }) as const;
 

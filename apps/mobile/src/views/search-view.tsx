@@ -7,7 +7,6 @@ import {
   TextInput,
   View,
 } from 'react-native';
-import { PLUS_LIFT } from '../navigation/app-tab-bar.js';
 import type { SearchDoc, SearchKind } from '../search/documents.js';
 import type { SearchGroup, Segment } from '../search/search.js';
 import { useTheme } from '../theme/theme.js';
@@ -133,8 +132,7 @@ function SearchPill({
         gap: spacing.md,
         paddingHorizontal: metrics.screenMargin,
         paddingTop: spacing.sm,
-        // The tab bar's raised ＋ pokes PLUS_LIFT above the bar; keep the pill clear of it.
-        paddingBottom: bottomInset ?? spacing.sm + PLUS_LIFT,
+        paddingBottom: bottomInset ?? spacing.sm,
         backgroundColor: colors.background,
       }}
       testID="search-pill-dock"
@@ -143,6 +141,9 @@ function SearchPill({
         testID="search-bar"
         style={{
           flex: 1,
+          // A web text input has an intrinsic width; without this the pill outgrew its row and the
+          // clear glyph drew over Cancel.
+          minWidth: 0,
           flexDirection: 'row',
           alignItems: 'center',
           gap: spacing.sm,
@@ -173,6 +174,7 @@ function SearchPill({
             type.body,
             {
               flex: 1,
+              minWidth: 0,
               color: colors.label,
               fontFamily: fontFamily.system,
               paddingVertical: 0,
@@ -197,6 +199,7 @@ function SearchPill({
           accessibilityRole="button"
           accessibilityLabel="Cancel"
           hitSlop={8}
+          style={{ flexShrink: 0 }}
           onPress={() => {
             onQueryChange('');
             inputRef.current?.blur();

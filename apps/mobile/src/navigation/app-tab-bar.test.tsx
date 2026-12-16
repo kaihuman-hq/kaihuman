@@ -44,36 +44,40 @@ const longPress = (el: HTMLElement) => {
 };
 
 describe('AppTabBar', () => {
-  it('shows Today · Board · ＋ · Search · More and hides the capture and ideas routes', () => {
+  it('shows round icon-only Today · Board · Ideas tabs and hides capture, tasks and more', () => {
     renderBar();
-    const slots = screen
-      .getByRole('tablist')
-      .querySelectorAll('[role="tab"], [data-testid="tab-plus"]');
-    expect([...slots].map((s) => s.getAttribute('data-testid'))).toEqual([
+    const tabs = screen.getByRole('tablist').querySelectorAll('[role="tab"]');
+    expect([...tabs].map((s) => s.getAttribute('data-testid'))).toEqual([
       'tab-dashboard',
       'tab-board',
-      'tab-plus',
-      'tab-search',
-      'tab-more',
+      'tab-ideas',
     ]);
+    // Icon-only: the labels are accessibility names, not text.
+    expect(screen.queryByText('Today')).toBeNull();
+    expect(screen.getByRole('tab', { name: 'Today' })).toBeTruthy();
     expect(screen.queryByText('Capture')).toBeNull();
-    expect(screen.queryByText('Ideas')).toBeNull();
+    expect(screen.queryByText('Tasks')).toBeNull();
   });
 
   it('navigates to a tab and closes an open menu first', () => {
     const p = renderBar({ menuOpen: true });
-    fireEvent.click(screen.getByTestId('tab-more'));
+    fireEvent.click(screen.getByTestId('tab-ideas'));
     expect(p.onCloseMenu).toHaveBeenCalledOnce();
-    expect(p.navigateToTab).toHaveBeenCalledWith('more-k');
+    expect(p.navigateToTab).toHaveBeenCalledWith('ideas-k');
   });
 
-  it('opens search without a tab route', () => {
-    const p = renderBar({ searchActive: true });
-    const tab = screen.getByRole('tab', { name: 'Search' });
-    fireEvent.click(tab);
+  it('opens search from the permanent pill without a tab route', () => {
+    const p = renderBar();
+    expect(screen.getByText('Search')).toBeTruthy();
+    fireEvent.click(screen.getByTestId('search-pill'));
     expect(p.onOpenSearch).toHaveBeenCalledOnce();
     expect(p.navigateToTab).not.toHaveBeenCalled();
-    expect(screen.queryByText('Tasks')).toBeNull();
+  });
+
+  it('leaves the pill and its ＋ out where the screen has its own search field', () => {
+    renderBar({ pill: false });
+    expect(screen.queryByTestId('search-pill')).toBeNull();
+    expect(screen.queryByTestId('tab-plus')).toBeNull();
   });
 
   it('opens the quick menu on tap and reads as a close control while open', () => {

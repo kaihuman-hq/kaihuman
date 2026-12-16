@@ -14,7 +14,10 @@ export function ActionLogForm({ onAdd, status, errorMessage }: ActionLogFormProp
     e.preventDefault();
     if (!description.trim()) return;
 
-    const tags = tagsInput.split(',').map(t => t.trim()).filter(t => !!t);
+    const tags = tagsInput
+      .split(',')
+      .map((t) => t.trim())
+      .filter((t) => !!t);
     onAdd(description, tags);
 
     // Reset form on success will be handled by parent or here if we want immediate feedback
@@ -26,12 +29,16 @@ export function ActionLogForm({ onAdd, status, errorMessage }: ActionLogFormProp
   };
 
   return (
-    <form onSubmit={handleSubmit} class="w-full flex pr-4 flex-col gap-3">
+    <form onSubmit={handleSubmit} class="w-full flex flex-col gap-3">
       <div>
-        <label class="block text-[10px] text-[var(--los-fg-dim)] mb-1 uppercase tracking-wider font-bold">
+        <label
+          for="actionlog-description"
+          class="block text-[10px] text-[var(--los-fg-dim)] mb-1 uppercase tracking-wider font-bold"
+        >
           Description
         </label>
         <textarea
+          id="actionlog-description"
           value={description}
           onInput={(e) => setDescription((e.target as HTMLTextAreaElement).value)}
           class="w-full min-h-[80px] bg-[var(--los-bg-hover)] border border-[var(--los-border)] rounded p-2 text-xs text-[var(--los-fg)] focus:border-[var(--los-accent)] focus:ring-1 focus:ring-[var(--los-accent)] focus:outline-none transition-colors resize-none"
@@ -47,10 +54,14 @@ export function ActionLogForm({ onAdd, status, errorMessage }: ActionLogFormProp
       </div>
 
       <div>
-        <label class="block text-[10px] text-[var(--los-fg-dim)] mb-1 uppercase tracking-wider font-bold">
+        <label
+          for="actionlog-tags"
+          class="block text-[10px] text-[var(--los-fg-dim)] mb-1 uppercase tracking-wider font-bold"
+        >
           Tags (comma separated)
         </label>
         <input
+          id="actionlog-tags"
           type="text"
           value={tagsInput}
           onInput={(e) => setTagsInput((e.target as HTMLInputElement).value)}
@@ -69,7 +80,7 @@ export function ActionLogForm({ onAdd, status, errorMessage }: ActionLogFormProp
       <button
         type="submit"
         disabled={status === 'saving' || !description.trim()}
-        class="w-full py-2 px-3 bg-[var(--los-accent)] text-black hover:opacity-90 font-bold text-xs rounded transition-opacity disabled:opacity-50 disabled:cursor-not-allowed mt-1"
+        class="w-full py-2 px-3 bg-[var(--k-lime)] text-[var(--k-ink)] hover:opacity-90 font-bold text-xs rounded transition-opacity disabled:opacity-50 disabled:cursor-not-allowed mt-1"
       >
         {status === 'saving' ? 'Saving...' : status === 'success' ? 'Added!' : 'Add Entry'}
       </button>

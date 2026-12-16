@@ -7,10 +7,7 @@ interface MonoProps extends h.JSX.HTMLAttributes<any> {
 }
 
 export const MonoHeader = ({ children, className, ...props }: MonoProps) => (
-  <h2
-    className={cn('text-lg font-bold uppercase tracking-wider text-[var(--los-fg)]', className)}
-    {...props}
-  >
+  <h2 className={cn('text-lg font-semibold text-[var(--los-fg)]', className)} {...props}>
     {children}
   </h2>
 );
@@ -22,13 +19,7 @@ export const MonoText = ({ children, className, ...props }: MonoProps) => (
 );
 
 export const MonoLabel = ({ children, className, ...props }: MonoProps) => (
-  <span
-    className={cn(
-      'text-xs uppercase tracking-widest text-[var(--los-accent)] opacity-80',
-      className,
-    )}
-    {...props}
-  >
+  <span className={cn('text-xs text-[var(--los-muted)]', className)} {...props}>
     {children}
   </span>
 );

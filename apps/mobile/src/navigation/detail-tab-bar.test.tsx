@@ -41,11 +41,11 @@ describe('detailBarProps', () => {
     const navigate = vi.fn();
     const props = detailBarProps(navigate, { top: 0, right: 0, bottom: 0, left: 0 });
     expect(props.state.index).toBe(-1);
-    expect(props.state.routes.map((r) => r.name)).toEqual(['dashboard', 'board', 'more']);
+    expect(props.state.routes.map((r) => r.name)).toEqual(['dashboard', 'board', 'ideas']);
     const key = (n: string) => props.state.routes.find((r) => r.name === n)?.key ?? '';
     (props.navigateToTab as (k: string) => void)(key('dashboard'));
-    (props.navigateToTab as (k: string) => void)(key('more'));
-    expect(navigate.mock.calls).toEqual([['/dashboard'], ['/more']]);
+    (props.navigateToTab as (k: string) => void)(key('ideas'));
+    expect(navigate.mock.calls).toEqual([['/dashboard'], ['/ideas']]);
     expect(props.descriptors[key('dashboard')]?.options.title).toBe('Today');
   });
 });

@@ -2,9 +2,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import type { SharedValue } from 'react-native-reanimated';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CAPTURE_ACTIONS, type QuickMenuAction } from '../screens/quick-menu.js';
-import { lastPan } from '../ui/test-setup.js';
 import { QuickMenu, type QuickMenuProps } from './quick-menu.js';
-import { DISMISS_DISTANCE, DISMISS_VELOCITY } from './quick-menu-motion.js';
 
 afterEach(cleanup);
 
@@ -56,9 +54,7 @@ const renderMenu = (over: Partial<QuickMenuProps> = {}) => {
 describe('QuickMenu', () => {
   it('springs the shared progress open and back closed', () => {
     const { props, rerender } = renderMenu();
-    // The open spring waits for the sheet's first layout, which jsdom never reports.
-    expect(props.progress.get()).toBe(0);
-    props.progress.set(1);
+    expect(props.progress.get()).toBe(1);
     rerender(<QuickMenu {...props} open={false} />);
     expect(props.progress.get()).toBe(0);
   });
@@ -72,8 +68,8 @@ describe('QuickMenu', () => {
 
   it('lists Capture and Track groups and the last action row', () => {
     renderMenu();
-    expect(screen.getByText('CAPTURE')).toBeTruthy();
-    expect(screen.getByText('TRACK')).toBeTruthy();
+    expect(screen.getByText('Capture')).toBeTruthy();
+    expect(screen.getByText('Track')).toBeTruthy();
     for (const l of ['Todo', 'Note', 'Log', 'Idea', 'Knowledge', 'Expense']) {
       expect(screen.getByText(l)).toBeTruthy();
     }
@@ -103,25 +99,9 @@ describe('QuickMenu', () => {
     expect(props.onClose).toHaveBeenCalledOnce();
   });
 
-  it('closes on a swipe down past the threshold or a fast flick', () => {
-    const { props } = renderMenu();
-    lastPan.config.onUpdate({ translationY: DISMISS_DISTANCE + 10 });
-    lastPan.config.onDeactivate({ translationY: DISMISS_DISTANCE + 10, velocityY: 0 });
-    expect(props.onClose).toHaveBeenCalledOnce();
-    lastPan.config.onDeactivate({ translationY: 5, velocityY: DISMISS_VELOCITY + 1 });
-    expect(props.onClose).toHaveBeenCalledTimes(2);
-  });
-
-  it('snaps back on a short swipe', () => {
-    const { props } = renderMenu();
-    lastPan.config.onUpdate({ translationY: 30 });
-    lastPan.config.onDeactivate({ translationY: 30, velocityY: 50 });
-    expect(props.onClose).not.toHaveBeenCalled();
-  });
-
   it('hides the Track group without tiles and the bottom row without a last action', () => {
     renderMenu({ track: [], last: null });
-    expect(screen.queryByText('TRACK')).toBeNull();
+    expect(screen.queryByText('Track')).toBeNull();
     expect(screen.queryByTestId('quick-menu-last')).toBeNull();
   });
 

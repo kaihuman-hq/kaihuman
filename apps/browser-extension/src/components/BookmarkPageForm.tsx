@@ -230,7 +230,7 @@ export function BookmarkPageForm({ page, repo, onClose }: BookmarkPageFormProps)
           <button
             type="submit"
             disabled={status === 'saving' || !url.trim()}
-            class="flex-1 py-2 px-3 bg-[var(--los-accent)] text-black hover:opacity-90 font-bold text-xs rounded transition-opacity disabled:opacity-50 disabled:cursor-not-allowed"
+            class="flex-1 py-2 px-3 bg-[var(--k-lime)] text-[var(--k-ink)] hover:opacity-90 font-bold text-xs rounded transition-opacity disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {status === 'saving' ? 'Saving...' : status === 'success' ? 'Bookmarked!' : 'Save'}
           </button>

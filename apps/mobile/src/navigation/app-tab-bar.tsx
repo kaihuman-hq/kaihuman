@@ -1,23 +1,28 @@
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
-import { Pressable, StyleSheet, View, type ViewStyle } from 'react-native';
+import { Pressable, View, type ViewStyle } from 'react-native';
 import Animated, { type SharedValue, useAnimatedStyle } from 'react-native-reanimated';
-import { type DesignPlatform, type Palette, useTheme } from '../theme/theme.js';
+import { type DesignPlatform, lift, type Palette, useTheme } from '../theme/theme.js';
 import { haptics, Icon, type IconName, Text } from '../ui/index.js';
 
-/** Tabs left and right of the raised ＋ (docs/redesign decision 6). `capture` and `ideas` stay hidden routes so their links resolve. */
-const LEFT = ['dashboard', 'board'] as const;
-const RIGHT = ['search', 'more'] as const;
+/** Round icon-only tabs; `capture` and `tasks` stay hidden routes so their links resolve. */
+const TABS = ['dashboard', 'board', 'ideas'] as const;
 
-const ICONS: Record<(typeof LEFT)[number] | (typeof RIGHT)[number], IconName> = {
+const ICONS: Record<(typeof TABS)[number], IconName> = {
   dashboard: 'home',
   board: 'board',
-  search: 'search',
-  more: 'more',
+  ideas: 'ideas',
 };
 
-export const PLUS_SIZE = 56;
-/** How far the ＋ stands above the bar's top edge. */
-export const PLUS_LIFT = PLUS_SIZE / 3;
+export const PLUS_SIZE = 44;
+/** Floating chrome, bottom up: gap to the screen edge, the tab dock, a gap, the search pill. */
+const DOCK_HEIGHT = 60;
+const DOCK_GAP = 6;
+const PILL_HEIGHT = 56;
+const PILL_GAP = 10;
+/** Distance from the pill's top edge down to the ＋'s bottom edge (the menu's ＋ starts there). */
+export const PLUS_DROP = PILL_HEIGHT - (PILL_HEIGHT - PLUS_SIZE) / 2;
+/** Right edge of the pill's ＋ from the screen edge. */
+export const PLUS_RIGHT = 16 + (PILL_HEIGHT - PLUS_SIZE) / 2;
 
 /** The ＋ disc, shared with the quick menu's travelling copy so the hand-over is seamless. */
 export const plusFaceStyle = (colors: Palette): ViewStyle => ({
@@ -26,17 +31,13 @@ export const plusFaceStyle = (colors: Palette): ViewStyle => ({
   borderRadius: PLUS_SIZE / 2,
   alignItems: 'center',
   justifyContent: 'center',
-  backgroundColor: colors.accentFill,
-  shadowColor: colors.shadow,
-  shadowOpacity: 0.25,
-  shadowRadius: 10,
-  shadowOffset: { width: 0, height: 4 },
-  elevation: 6,
+  // Lime on ink: the one call to action of the screen.
+  backgroundColor: colors.cta,
 });
 
-/** Height of the bar above the home indicator; the ＋ menu ends above it. */
-export const tabBarHeight = (platform: DesignPlatform, bottomInset: number): number =>
-  (platform === 'ios' ? 49 : 80) + bottomInset;
+/** Height of the floating chrome above the home indicator; the ＋ menu ends above it. */
+export const tabBarHeight = (_platform: DesignPlatform, bottomInset: number, pill = true): number =>
+  DOCK_HEIGHT + DOCK_GAP + bottomInset + (pill ? PILL_HEIGHT + PILL_GAP : 0);
 
 export interface AppTabBarProps extends BottomTabBarProps {
   menuOpen: boolean;
@@ -46,14 +47,18 @@ export interface AppTabBarProps extends BottomTabBarProps {
   onRepeatLast: () => void;
   /** Quick menu progress (0 closed … 1 open); the ＋ hides while the menu's own ＋ is travelling. */
   menuProgress: SharedValue<number>;
-  /** Search is a root-stack screen, not a tab route: the bar opens it and marks it when it is on top. */
+  /** Search is a root-stack screen, not a tab route: the pill opens it. */
   searchActive: boolean;
   onOpenSearch: () => void;
+  /** Draw the search pill and ＋ above the dock (off where the screen has its own search field). */
+  pill?: boolean;
+  /** Transparent, so content scrolls under the chrome; off where the bar sits in the layout flow. */
+  floating?: boolean;
 }
 
 /**
- * The app's tab bar on every platform: Today · Board · ＋ · Search · More, drawn as a UITabBar on iOS
- * and an M3 NavigationBar on Android. `NativeTabs` cannot raise a centre button or report a long-press.
+ * The app's floating chrome on every platform: a permanent search pill with a lime ＋ above a dock of
+ * round icon-only tabs (Today · Board · Ideas). `NativeTabs` cannot draw this or report a long-press.
  */
 export function AppTabBar({
   state,
@@ -67,18 +72,23 @@ export function AppTabBar({
   menuProgress,
   searchActive,
   onOpenSearch,
+  pill = true,
+  floating = false,
 }: AppTabBarProps) {
-  const { colors, platform } = useTheme();
-  const ios = platform === 'ios';
+  const { colors, scheme } = useTheme();
+  const glass = {
+    backgroundColor: colors.dock,
+    borderWidth: 1,
+    borderColor: scheme === 'light' ? colors.edge : colors.separator,
+    ...lift(scheme, 2),
+  } as const;
 
-  const tab = (name: keyof typeof ICONS) => {
-    const isSearch = name === 'search';
+  const tab = (name: (typeof TABS)[number]) => {
     const index = state.routes.findIndex((r) => r.name === name);
     const route = state.routes[index];
-    if (!route && !isSearch) return null;
-    const focused = (isSearch ? searchActive : state.index === index) && !menuOpen;
-    const label = isSearch ? 'Search' : (descriptors[route?.key ?? '']?.options.title ?? name);
-    const icon = ICONS[name];
+    if (!route) return null;
+    const focused = state.index === index && !menuOpen;
+    const label = descriptors[route.key]?.options.title ?? name;
     return (
       <Pressable
         key={name}
@@ -88,77 +98,101 @@ export function AppTabBar({
         accessibilityLabel={label}
         onPress={() => {
           if (menuOpen) onCloseMenu();
-          if (isSearch) onOpenSearch();
-          else if (route) navigateToTab(route.key);
+          navigateToTab(route.key);
         }}
-        style={{
-          flex: 1,
-          alignItems: 'center',
-          justifyContent: ios ? 'center' : 'flex-start',
-          paddingTop: ios ? 0 : 12,
-          gap: ios ? 2 : 4,
-        }}
+        style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}
       >
-        {ios ? (
-          <Icon name={icon} size={25} color={focused ? colors.accent : colors.secondaryLabel} />
-        ) : (
-          <View
-            style={{
-              width: 64,
-              height: 32,
-              borderRadius: 16,
-              alignItems: 'center',
-              justifyContent: 'center',
-              backgroundColor: focused ? colors.accentSoft : 'transparent',
-            }}
-          >
-            <Icon
-              name={icon}
-              size={24}
-              color={focused ? colors.onAccentSoft : colors.secondaryLabel}
-            />
-          </View>
-        )}
-        <Text
+        {/* Active tab: a rounded tile in `tabOn`; inactive glyphs are muted. No labels. */}
+        <View
           style={{
-            fontSize: ios ? 10 : 12,
-            lineHeight: ios ? 12 : 16,
-            fontWeight: '500',
-            color: ios
-              ? focused
-                ? colors.accent
-                : colors.secondaryLabel
-              : focused
-                ? colors.label
-                : colors.secondaryLabel,
+            width: 64,
+            height: 48,
+            borderRadius: 24,
+            alignItems: 'center',
+            justifyContent: 'center',
+            backgroundColor: focused ? colors.tabOn : 'transparent',
           }}
         >
-          {label}
-        </Text>
+          <Icon
+            name={ICONS[name]}
+            size={24}
+            color={focused ? colors.label : colors.tertiaryLabel}
+          />
+        </View>
       </Pressable>
     );
   };
 
   return (
     <View
-      accessibilityRole="tablist"
+      pointerEvents="box-none"
       style={{
-        flexDirection: 'row',
-        backgroundColor: colors.surface,
-        height: tabBarHeight(platform, insets.bottom),
-        paddingBottom: insets.bottom,
-        borderTopWidth: ios ? StyleSheet.hairlineWidth : 0,
-        borderTopColor: colors.separator,
+        paddingBottom: insets.bottom + DOCK_GAP,
+        paddingHorizontal: 16,
+        gap: PILL_GAP,
+        backgroundColor: floating ? 'transparent' : colors.background,
       }}
     >
-      {LEFT.map(tab)}
-      <PlusButton
-        open={menuOpen}
-        progress={menuProgress}
-        onPress={onToggleMenu}
-        onLongPress={onRepeatLast}
-      />
-      {RIGHT.map(tab)}
+      {pill ? (
+        <View
+          style={{
+            height: PILL_HEIGHT,
+            flexDirection: 'row',
+            alignItems: 'center',
+            borderRadius: 999,
+            paddingHorizontal: (PILL_HEIGHT - PLUS_SIZE) / 2,
+            gap: 12,
+            ...glass,
+          }}
+        >
+          <Pressable
+            testID="search-pill"
+            accessibilityRole="search"
+            accessibilityLabel="Search"
+            accessibilityState={{ selected: searchActive }}
+            onPress={() => {
+              if (menuOpen) onCloseMenu();
+              onOpenSearch();
+            }}
+            style={{ flex: 1, height: '100%', flexDirection: 'row', alignItems: 'center', gap: 12 }}
+          >
+            <View
+              style={{
+                width: PLUS_SIZE,
+                height: PLUS_SIZE,
+                borderRadius: PLUS_SIZE / 2,
+                alignItems: 'center',
+                justifyContent: 'center',
+                backgroundColor: colors.tabOn,
+              }}
+            >
+              <Icon name="search" size={20} color={colors.secondaryLabel} />
+            </View>
+            <Text variant="body" tone="secondary" numberOfLines={1}>
+              Search
+            </Text>
+          </Pressable>
+          <PlusButton
+            open={menuOpen}
+            progress={menuProgress}
+            onPress={onToggleMenu}
+            onLongPress={onRepeatLast}
+          />
+        </View>
+      ) : null}
+      <View
+        accessibilityRole="tablist"
+        style={{
+          height: DOCK_HEIGHT,
+          flexDirection: 'row',
+          alignItems: 'center',
+          borderRadius: 999,
+          paddingHorizontal: 6,
+          ...glass,
+        }}
+      >
+        {TABS.map(tab)}
+      </View>
     </View>
   );
 }
@@ -178,27 +212,25 @@ function PlusButton({
   // The menu draws an identical ＋ on top and moves it; this one only stands in while closed.
   const handOver = useAnimatedStyle(() => ({ opacity: progress.get() > 0 ? 0 : 1 }));
   return (
-    <View style={{ flex: 1, alignItems: 'center' }}>
-      <Animated.View style={[{ marginTop: -PLUS_LIFT }, handOver]}>
-        <Pressable
-          testID="tab-plus"
-          accessibilityRole="button"
-          accessibilityLabel={open ? 'Close quick menu' : 'Quick add'}
-          accessibilityHint="Long-press repeats the last quick action"
-          accessibilityState={{ expanded: open }}
-          onPress={() => {
-            haptics.light();
-            onPress();
-          }}
-          onLongPress={() => {
-            haptics.medium();
-            onLongPress();
-          }}
-          style={plusFaceStyle(colors)}
-        >
-          <Icon name="add" size={28} color={colors.onAccentFill} />
-        </Pressable>
-      </Animated.View>
-    </View>
+    <Animated.View style={handOver}>
+      <Pressable
+        testID="tab-plus"
+        accessibilityRole="button"
+        accessibilityLabel={open ? 'Close quick menu' : 'Quick add'}
+        accessibilityHint="Long-press repeats the last quick action"
+        accessibilityState={{ expanded: open }}
+        onPress={() => {
+          haptics.light();
+          onPress();
+        }}
+        onLongPress={() => {
+          haptics.medium();
+          onLongPress();
+        }}
+        style={plusFaceStyle(colors)}
+      >
+        <Icon name="add" size={26} color={colors.onCta} />
+      </Pressable>
+    </Animated.View>
   );
 }

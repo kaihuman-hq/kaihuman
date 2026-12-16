@@ -140,7 +140,7 @@ export function RelatedPicker({ stream, file, rows, onClose }: Props) {
       <div class="flex gap-1.5">
         <button
           type="button"
-          class="bg-nt-accent px-3 py-1 text-[12px] font-bold text-black disabled:opacity-40"
+          class="bg-nt-primary px-3 py-1 text-[12px] font-bold text-black disabled:opacity-40"
           disabled={picked.length === 0}
           onClick={() => void add()}
         >

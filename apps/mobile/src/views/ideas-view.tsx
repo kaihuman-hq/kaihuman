@@ -347,7 +347,7 @@ export function IdeasView({ controller }: { controller: IdeasScreenController })
 
   return (
     <View style={{ flex: 1 }}>
-      <Screen title="Ideas" keyboard>
+      <Screen title="Ideas" summary="Seeds, status and activity." keyboard>
         <TextField
           label="Search ideas"
           value={query}

@@ -196,9 +196,9 @@ export const SettingsView = ({
                   <div
                     className={cn(
                       'w-12 h-12 rounded-full border shadow-sm',
-                      theme === 'nexus' && 'bg-[#000000] border-[#333333]',
-                      theme === 'light' && 'bg-[#ffffff] border-[#e2e8f0]',
-                      theme === 'amethyst' && 'bg-[#0f0518] border-[#3b0764]',
+                      theme === 'nexus' && 'bg-[#191919] border-[#373737]',
+                      theme === 'light' && 'bg-[#f7f7f6] border-[#dcdcda]',
+                      theme === 'amethyst' && 'bg-[#232323] border-[#2e2e2e]',
                     )}
                   ></div>
                   <MonoText className="text-[10px] uppercase">{theme}</MonoText>

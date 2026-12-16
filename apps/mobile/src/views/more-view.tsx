@@ -117,7 +117,7 @@ export function MoreView({ onNavigate, onSignOut, version, account, repo }: More
   const { spacing, colors } = theme;
 
   return (
-    <Screen title="More">
+    <Screen title="More" summary="Workspace, account and settings.">
       {account ? (
         <View
           testID="more-account"

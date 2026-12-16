@@ -18,3 +18,10 @@ export function CloseButton() {
     </Pressable>
   );
 }
+
+/**
+ * For `headerRight`: React Navigation calls that option as a plain function inside the header's
+ * render, so passing `CloseButton` itself ran its hooks there. A screen that then replaced it with
+ * a hook-free `headerRight` changed the header's hook count (React error #300).
+ */
+export const closeButtonHeaderRight = () => <CloseButton />;

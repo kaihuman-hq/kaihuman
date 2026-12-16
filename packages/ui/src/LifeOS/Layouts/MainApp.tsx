@@ -296,7 +296,11 @@ export const MainApp = ({
     // Actually, config prop IS the source of truth if available.
     // Dashboard.tsx loads config. If config has theme, we use it.
 
-    let themeToUse: 'nexus' | 'light' | 'amethyst' = 'nexus';
+    // First run follows the system setting; nexus and amethyst are legacy names for the dark brand palette.
+    let themeToUse: 'nexus' | 'light' | 'amethyst' =
+      typeof window !== 'undefined' && window.matchMedia?.('(prefers-color-scheme: light)').matches
+        ? 'light'
+        : 'nexus';
 
     if (config?.theme) {
       themeToUse = config.theme;
@@ -1358,12 +1362,13 @@ abbreviations: undefined
   ]);
 
   // Fix 1.5 & 1.6: Dynamic Theme Color for Mobile Safari and Zen Mode
+  // biome-ignore lint/correctness/useExhaustiveDependencies: re-read --k-bg when the theme changes
   useEffect(() => {
     // Get all theme-color meta tags (including those with media queries)
     const metaThemeColors = document.querySelectorAll('meta[name="theme-color"]');
-    // Using --los-bg variable value would require getComputedStyle, but we know it maps to #0a0a0f usually.
-    // However, to be precise, let's hardcode the dark theme color which seems to be intended.
-    const darkThemeColor = '#0a0a0f';
+    // Brand page colour (--k-bg) of the active theme.
+    const darkThemeColor =
+      getComputedStyle(document.documentElement).getPropertyValue('--k-bg').trim() || '#191919';
 
     if (metaThemeColors.length > 0) {
       // Update all existing theme-color meta tags to dark theme
@@ -1377,7 +1382,7 @@ abbreviations: undefined
       meta.content = darkThemeColor;
       document.head.appendChild(meta);
     }
-  }, []);
+  }, [config?.theme]);
 
   const showWiki = layoutStore.view.value === 'WIKI';
 
@@ -1630,7 +1635,7 @@ abbreviations: undefined
                     onRequestMove={(path) => setFileToMove(path)}
                   />
                 ) : (
-                  <div className="absolute top-0 left-0 right-0 bottom-14 md:bottom-8 flex flex-row overflow-x-auto mx-auto w-full max-w-screen-2xl">
+                  <div className="absolute top-0 left-0 right-0 bottom-14 md:bottom-0 flex flex-row overflow-x-auto mx-auto w-full max-w-screen-2xl">
                     {fileSystem?.columns.map((col, index) => {
                       const isLast = index === fileSystem?.columns.length - 1;
                       return (
@@ -1666,7 +1671,7 @@ abbreviations: undefined
                 // LEGACY SINGLE GRID LAYOUT OR DASHBOARD
                 <div
                   className={cn(
-                    'absolute top-0 left-0 right-0 bottom-14 md:bottom-8 overflow-y-auto overflow-x-hidden',
+                    'absolute top-0 left-0 right-0 bottom-14 md:bottom-0 overflow-y-auto overflow-x-hidden',
                     !layoutStore.remoteConfig.value || showFiles
                       ? 'block'
                       : getResponsiveGridClass(displayTiles.length),
@@ -1691,7 +1696,7 @@ abbreviations: undefined
                                 (
                                   <div
                                     className={cn(
-                                      'grid gap-px bg-[var(--los-bg)] content-start w-full p-4 md:p-0',
+                                      'grid gap-3 md:gap-4 content-start w-full p-4 md:p-6',
                                       'max-w-screen-2xl mx-auto', // Center content
                                       getResponsiveGridClass(displayTiles.length),
                                     )}
@@ -1745,7 +1750,7 @@ abbreviations: undefined
                       <div
                         key={tile.id}
                         onClick={() => setActiveTileId(tile.id)}
-                        className="bg-[var(--los-bg)] ring-1 ring-inset ring-[var(--los-border)] hover:bg-white/5 transition-colors group relative cursor-pointer w-full pb-[100%]"
+                        className="bg-[var(--los-pane)] rounded-[22px] overflow-hidden shadow-[var(--k-lift-1)] hover:shadow-[var(--k-lift-2)] transition-shadow group relative cursor-pointer w-full pb-[100%]"
                       >
                         <TileContentStructure
                           tile={tile}
@@ -2085,6 +2090,7 @@ abbreviations: undefined
           onSelectWorkspace={(ws) => {
             if (!dragEnabled && layoutStore.remoteConfig.value) {
               setActiveDashboardId(ws.id);
+              setActiveTileId(null);
               setShowFiles(false); // Switch back to dashboard view
               if (showDumpMode) setShowDumpMode(false);
             }
@@ -2435,7 +2441,7 @@ export const FocusedTileInternal = ({
   return (
     <div
       className={cn(
-        'absolute top-0 bottom-14 md:bottom-8 z-10 p-8 flex flex-col',
+        'absolute top-0 bottom-14 md:bottom-0 z-10 p-8 flex flex-col',
         zenMode ? 'bg-stone-950' : 'bg-[var(--los-bg)]', // Darker background in Zen Mode
         'left-0 right-0 mx-auto w-full max-w-screen-2xl', // Center & Constrain
       )}
@@ -3591,7 +3597,7 @@ const SortableTileItem = ({
         if (!dragEnabled) setActiveTileId(tile.id);
       }}
       className={cn(
-        'bg-[var(--los-bg)] ring-1 ring-inset ring-[var(--los-border)] hover:bg-white/5 transition-colors group relative cursor-pointer w-full',
+        'bg-[var(--los-pane)] rounded-[22px] overflow-hidden shadow-[var(--k-lift-1)] hover:shadow-[var(--k-lift-2)] transition-shadow group relative cursor-pointer w-full',
         !isExpanded && (isMobile ? 'h-44 pb-0' : 'pb-[100%]'), // Mobile: Compact Fixed Height (h-44), Desktop: Square
         isExpanded && 'min-h-[60dvh] md:min-h-auto md:h-auto md:row-span-2 md:col-span-2 pb-0', // Mobile: Compact Expanded (60dvh > width), Desktop: 2x2 grid
         dragEnabled && 'touch-none cursor-move ring-[var(--los-accent)] ring-2 opacity-90 scale-95',

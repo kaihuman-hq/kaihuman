@@ -160,7 +160,7 @@ export function PinnedTabsPanel({ repo }: PinnedTabsPanelProps) {
             title={editMode ? 'Leave edit mode' : 'Rename, reorder or delete groups'}
             class={`shrink-0 text-[10px] px-2 py-0.5 rounded border transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${
               editMode
-                ? 'bg-[var(--los-accent)] text-black border-[var(--los-accent)] font-bold'
+                ? 'bg-[var(--los-accent)] text-[var(--k-on-acc)] border-[var(--los-accent)] font-bold'
                 : 'text-[var(--los-fg-dim)] hover:text-[var(--los-accent)] border-[var(--los-border)]'
             }`}
           >
@@ -203,7 +203,7 @@ export function PinnedTabsPanel({ repo }: PinnedTabsPanelProps) {
                     type="button"
                     onClick={() => rename(group)}
                     disabled={!!busy || !draftName.trim()}
-                    class="py-1 px-2 bg-[var(--los-accent)] text-black font-bold text-[10px] rounded hover:opacity-90 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed"
+                    class="py-1 px-2 bg-[var(--k-lime)] text-[var(--k-ink)] font-bold text-[10px] rounded hover:opacity-90 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     {busy === `rename:${group.id}` ? '...' : 'Save'}
                   </button>
@@ -325,7 +325,7 @@ export function PinnedTabsPanel({ repo }: PinnedTabsPanelProps) {
                       onClick={() => update(group)}
                       disabled={!!busy}
                       title={`Save this window's pinned tabs into ${group.name}`}
-                      class="shrink-0 w-24 px-4 bg-[var(--los-accent)] text-black font-bold text-xs rounded hover:opacity-90 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed"
+                      class="shrink-0 w-24 px-4 bg-[var(--k-lime)] text-[var(--k-ink)] font-bold text-xs rounded hover:opacity-90 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                       {busy === `save:${group.id}` ? 'Saving...' : 'Update'}
                     </button>

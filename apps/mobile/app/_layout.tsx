@@ -6,7 +6,7 @@ import { Stack, useRouter, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { Platform, View } from 'react-native';
-import { CloseButton } from '../src/navigation/close-button.js';
+import { closeButtonHeaderRight } from '../src/navigation/close-button.js';
 import { DetailTabBar, showsDetailTabBar } from '../src/navigation/detail-tab-bar.js';
 import { useStackScreenOptions } from '../src/navigation/stack-options.js';
 import { guardRedirect } from '../src/navigation/start-route.js';
@@ -84,7 +84,8 @@ export default function RootLayout() {
               name={name}
               options={{
                 // A pushed card, not a sheet: a sheet would cover the tab bar.
-                headerRight: platform === 'ios' && Platform.OS !== 'web' ? undefined : CloseButton,
+                headerRight:
+                  platform === 'ios' && Platform.OS !== 'web' ? undefined : closeButtonHeaderRight,
               }}
             />
           ))}

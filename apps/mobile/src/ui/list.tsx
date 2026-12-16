@@ -1,11 +1,10 @@
-import { Children, createContext, isValidElement, type ReactNode, useContext, useRef } from 'react';
+import { Children, createContext, isValidElement, type ReactNode, useRef } from 'react';
 import {
   ActionSheetIOS,
   Alert,
   type LayoutChangeEvent,
   Platform,
   Pressable,
-  StyleSheet,
   View,
 } from 'react-native';
 import SwipeableModule, {
@@ -65,13 +64,15 @@ function rowKey(child: ReactNode, index: number): string | number {
 
 export interface SectionProps {
   header?: string;
+  /** Count chip at the right of the title (iOS cards draw the title inside the card). */
+  count?: number;
   footer?: string;
   /** Rows fade in when added, fade out when removed and let the others glide; rows need stable keys. */
   animated?: boolean;
   children?: ReactNode;
 }
 
-export function Section({ header, footer, animated = false, children }: SectionProps) {
+export function Section({ header, count, footer, animated = false, children }: SectionProps) {
   const theme = useTheme();
   const { colors, spacing, shape, metrics } = theme;
   const ios = theme.platform === 'ios';
@@ -90,15 +91,14 @@ export function Section({ header, footer, animated = false, children }: SectionP
 
   return (
     <View style={{ marginHorizontal: horizontal, marginBottom: spacing.sm }}>
-      {header ? (
+      {header && !ios ? (
         <Text
-          variant={ios ? 'footnote' : 'subheadline'}
-          weight={ios ? '400' : '500'}
-          tone={ios ? 'secondary' : 'accent'}
+          variant="subheadline"
+          weight="500"
+          tone="secondary"
           accessibilityRole="header"
           style={{
-            textTransform: ios ? 'uppercase' : 'none',
-            paddingHorizontal: ios ? spacing.lg : metrics.screenMargin,
+            paddingHorizontal: metrics.screenMargin,
             paddingBottom: spacing.xs + 2,
             paddingTop: spacing.sm,
           }}
@@ -109,10 +109,48 @@ export function Section({ header, footer, animated = false, children }: SectionP
       <View
         style={
           ios
-            ? { backgroundColor: colors.surface, borderRadius: shape.md, overflow: 'hidden' }
+            ? {
+                backgroundColor: colors.surface,
+                borderRadius: shape.lg,
+                overflow: 'hidden',
+                ...(theme.scheme === 'light' ? { borderWidth: 1, borderColor: colors.edge } : null),
+              }
             : undefined
         }
       >
+        {header && ios ? (
+          <View
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: spacing.sm,
+              paddingHorizontal: spacing.lg,
+              paddingTop: spacing.lg,
+              paddingBottom: spacing.sm,
+            }}
+          >
+            <Text variant="headline" accessibilityRole="header" style={{ flex: 1 }}>
+              {header}
+            </Text>
+            {count !== undefined ? (
+              <View
+                style={{
+                  minWidth: 28,
+                  height: 24,
+                  paddingHorizontal: 8,
+                  borderRadius: 12,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  backgroundColor: colors.fill,
+                }}
+              >
+                <Text variant="caption1" weight="500" tone="secondary">
+                  {count}
+                </Text>
+              </View>
+            ) : null}
+          </View>
+        ) : null}
         {inList(
           rows.map((child, index) => {
             const position = (
@@ -236,9 +274,10 @@ function SwipeButtons({
 export type IconTone = 'accent' | 'neutral' | 'info' | 'success' | 'warning' | 'danger';
 
 function toneColors(c: Palette, tone: IconTone): { fill: string; glyph: string } {
-  if (tone === 'accent') return { fill: c.accentFill, glyph: c.onAccentFill };
-  const fill = tone === 'neutral' ? c.secondaryLabel : c[tone];
-  return { fill, glyph: tone === 'danger' ? c.onDanger : c.onStatus };
+  // Quiet tinted tiles: the hue marks the category, the fill stays out of the way.
+  if (tone === 'accent') return { fill: c.accentSoft, glyph: c.onAccentSoft };
+  if (tone === 'neutral') return { fill: c.fill, glyph: c.secondaryLabel };
+  return { fill: `${c[tone]}26`, glyph: c[tone] };
 }
 
 /** Buzzes once when a drag crosses into (or back out of) full-swipe range. Renders nothing. */
@@ -453,7 +492,6 @@ export function ListRow({
   const theme = useTheme();
   const { colors, spacing, metrics } = theme;
   const ios = theme.platform === 'ios';
-  const { last } = useContext(RowPosition);
   const tone = iconTone ? toneColors(colors, iconTone) : undefined;
   const iconBackground = tone ? tone.fill : tileFill;
   const iconColor = tone
@@ -492,8 +530,8 @@ export function ListRow({
         style={{
           width: ICON_TILE,
           height: ICON_TILE,
-          borderRadius: 7,
-          backgroundColor: iconBackground ?? colors.accentFill,
+          borderRadius: 9,
+          backgroundColor: iconBackground ?? colors.accentSoft,
           alignItems: 'center',
           justifyContent: 'center',
         }}
@@ -501,7 +539,7 @@ export function ListRow({
         <Icon
           name={icon}
           size={17}
-          color={iconColor ?? (iconBackground ? colors.onStatus : colors.onAccentFill)}
+          color={iconColor ?? (iconBackground ? colors.onStatus : colors.onAccentSoft)}
         />
       </View>
     ) : (
@@ -521,11 +559,6 @@ export function ListRow({
     ) : (
       accessory
     );
-
-  const leadingWidth = icon ? (ios ? ICON_TILE : 24) + ICON_GAP : 0;
-  const separatorLeft = ios
-    ? metrics.separatorInset + (icon ? ICON_TILE + ICON_GAP : 0)
-    : metrics.screenMargin + leadingWidth;
 
   const body = (pressed: boolean) => (
     <View
@@ -578,18 +611,6 @@ export function ListRow({
         ) : null}
         {accessoryNode}
       </View>
-      {ios && !last ? (
-        <View
-          style={{
-            position: 'absolute',
-            bottom: 0,
-            left: separatorLeft,
-            right: 0,
-            height: StyleSheet.hairlineWidth,
-            backgroundColor: colors.separator,
-          }}
-        />
-      ) : null}
     </View>
   );
 

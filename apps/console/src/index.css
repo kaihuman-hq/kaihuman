@@ -21,6 +21,8 @@
 @import "tailwindcss";
 @source "../../../packages/ui/src";
 /* biome-ignore lint/correctness/noInvalidPositionAtImportRule: intentional post-source import */
+@import "../../../packages/ui/src/brand-tokens.css";
+/* biome-ignore lint/correctness/noInvalidPositionAtImportRule: intentional post-source import */
 @import "../../../packages/ui/src/styles.css";
 /* biome-ignore lint/correctness/noInvalidPositionAtImportRule: intentional post-source import */
 @import "../../../packages/ui/src/LifeOS/styles.css";
@@ -41,7 +43,7 @@
     /* Fix for iOS Safari: As of iOS 26, Safari no longer uses theme-color meta tag.
        Instead, it derives the status bar color from the background-color of html/body.
        This ensures the top bar matches our dark theme. */
-    background-color: #0a0a0f;
+    background-color: var(--k-bg);
   }
 
   #app {
@@ -57,18 +59,15 @@
   }
 
   ::-webkit-scrollbar-track {
-    /* biome-ignore lint/correctness/noUnknownFunction: tailwind theme() function */
-    background: theme("colors.nexus.bg");
+    background: var(--k-pane);
   }
 
   ::-webkit-scrollbar-thumb {
-    /* biome-ignore lint/correctness/noUnknownFunction: tailwind theme() function */
-    background: theme("colors.nexus.border");
+    background: var(--k-line2);
     border-radius: 9999px;
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    /* biome-ignore lint/correctness/noUnknownFunction: tailwind theme() function */
-    background: theme("colors.nexus.muted");
+    background: var(--k-mut);
   }
 }

@@ -1,4 +1,5 @@
 import { Platform, type TextStyle, useColorScheme } from 'react-native';
+import * as tokens from './tokens.js';
 
 /**
  * kaihuman native design tokens. Brand colours come from the logo (Volt on Ink, see
@@ -10,128 +11,107 @@ export type ColorScheme = 'light' | 'dark';
 export type DesignPlatform = 'ios' | 'android';
 
 export const brand = {
-  /** Logo yellow-green. Fill colour in dark mode, text colour on Ink in light mode. */
-  volt: '#E6FF4A',
-  /** Logo background. */
-  ink: '#0C0D0C',
-  /** Volt darkened for ≥7:1 text contrast on light surfaces. */
-  olive: '#4F5E00',
+  /** Lime: unread marks and the one call to action per region (＋, send). */
+  lime: tokens.brand.lime,
+  /** Text and glyphs on lime. */
+  ink: tokens.brand.ink,
 } as const;
 
 export interface Palette {
-  /** Screen background (grouped background on iOS). */
+  /** Screen background. */
   background: string;
   /** Cards, list sections, sheets. */
   surface: string;
-  /** Raised surfaces on top of `surface` (menus, pressed rows, chips). */
+  /** Raised surfaces on top of `surface` (pressed rows, menus, track fills). */
   surfaceElevated: string;
   /** Control fills: text fields, segmented control track, neutral chips. */
   fill: string;
+  /** Hairline for controls and outlines. Rows themselves carry no rules. */
   separator: string;
   label: string;
   secondaryLabel: string;
   tertiaryLabel: string;
-  /** Tint for text, icons, links and the selected tab. */
+  /** Blue: selection, links, the selected tab. Never lime. */
   accent: string;
-  /** Background of filled (primary) buttons and the FAB. */
+  /** Solid blue fill (selected checks, switch tracks, avatar discs). */
   accentFill: string;
   onAccentFill: string;
   /** Background of tinted buttons, selected chips, badges. */
   accentSoft: string;
   onAccentSoft: string;
+  /** The one call to action per region: lime, with ink text. */
+  cta: string;
+  onCta: string;
   success: string;
   warning: string;
   danger: string;
   info: string;
   /** Android ripple / iOS pressed overlay. */
   pressed: string;
-  /** Glyphs on a status-coloured icon tile (dark on the bright dark-mode hues). */
+  /** Glyphs on a status-coloured icon tile. */
   onStatus: string;
   /** Text and icons on a `danger` fill. */
   onDanger: string;
-  /** Shadow colour for raised items on light surfaces. */
+  /** Shadow colour for raised items. */
   shadow: string;
+  /** Unread dot: lime with a hairline edge that only light mode needs. */
+  mark: string;
+  markEdge: string;
+  /** Floating dock / glass fill, and its hairline. */
+  dock: string;
+  edge: string;
+  /** Active tab pill, and the grouped-background pane. */
+  tabOn: string;
+  pane: string;
+  scrim: string;
 }
 
-const iosDark: Palette = {
-  background: '#0B0C0A',
-  surface: '#1B1C19',
-  surfaceElevated: '#262723',
-  fill: 'rgba(120,120,128,0.24)',
-  separator: 'rgba(84,84,88,0.65)',
-  label: '#F4F5EF',
-  secondaryLabel: 'rgba(235,235,245,0.62)',
-  tertiaryLabel: 'rgba(235,235,245,0.32)',
-  accent: brand.volt,
-  accentFill: brand.volt,
-  onAccentFill: brand.ink,
-  accentSoft: 'rgba(230,255,74,0.16)',
-  onAccentSoft: brand.volt,
-  success: '#32D74B',
-  warning: '#FFD60A',
-  danger: '#FF453A',
-  info: '#64D2FF',
-  pressed: 'rgba(255,255,255,0.08)',
-  onStatus: '#0B0C0A',
-  onDanger: '#FFFFFF',
-  shadow: '#000000',
-};
+const fromBrand = (
+  t: typeof tokens.light | typeof tokens.dark,
+  extra: Pick<Palette, 'onStatus' | 'onDanger' | 'pressed' | 'shadow'>,
+): Palette => ({
+  background: t.bg,
+  surface: t.card,
+  surfaceElevated: t.paper2,
+  fill: t.paper2,
+  separator: t.line2,
+  label: t.fg,
+  secondaryLabel: t.fg2,
+  tertiaryLabel: t.mut,
+  accent: t.acc,
+  accentFill: t.acc,
+  onAccentFill: t.onAcc,
+  accentSoft: t.accSub,
+  onAccentSoft: t.accText,
+  cta: brand.lime,
+  onCta: brand.ink,
+  success: t.ok,
+  warning: t.warn,
+  danger: t.bad,
+  info: t.acc,
+  mark: t.mark,
+  markEdge: t.markEdge,
+  dock: t.dock,
+  edge: t.edge,
+  tabOn: t.tabOn,
+  pane: t.pane,
+  scrim: t.scrim,
+  ...extra,
+});
 
-const iosLight: Palette = {
-  background: '#F3F3EF',
-  surface: '#FFFFFF',
-  surfaceElevated: '#FFFFFF',
-  fill: 'rgba(118,118,128,0.12)',
-  separator: 'rgba(60,60,67,0.29)',
-  label: brand.ink,
-  secondaryLabel: 'rgba(60,60,67,0.76)',
-  tertiaryLabel: 'rgba(60,60,67,0.3)',
-  accent: brand.olive,
-  accentFill: brand.ink,
-  onAccentFill: brand.volt,
-  accentSoft: 'rgba(79,94,0,0.12)',
-  onAccentSoft: brand.olive,
-  success: '#248A3D',
-  warning: '#B25000',
-  danger: '#D70015',
-  info: '#0071A4',
-  pressed: 'rgba(0,0,0,0.06)',
+const light = fromBrand(tokens.light, {
   onStatus: '#FFFFFF',
   onDanger: '#FFFFFF',
+  pressed: 'rgba(12,13,12,0.06)',
   shadow: '#000000',
-};
+});
 
-// Material 3 tonal surfaces generated around the Volt seed.
-const androidDark: Palette = {
-  ...iosDark,
-  background: '#12130F',
-  surface: '#1E1F1A',
-  surfaceElevated: '#292A24',
-  fill: '#33352E',
-  separator: '#45483C',
-  label: '#E4E3DB',
-  secondaryLabel: '#C6C8B8',
-  tertiaryLabel: '#8F9284',
-  onAccentFill: '#2C3400',
-  accentSoft: '#414C00',
-  onAccentSoft: brand.volt,
-  pressed: 'rgba(230,255,74,0.12)',
-};
-
-const androidLight: Palette = {
-  ...iosLight,
-  background: '#FBFBF2',
-  surface: '#F0F1E6',
-  surfaceElevated: '#FFFFFF',
-  fill: '#E4E4DA',
-  separator: '#C6C8B8',
-  label: '#1B1C17',
-  secondaryLabel: '#46483C',
-  tertiaryLabel: '#6A6C60',
-  accentSoft: '#DCEB8C',
-  onAccentSoft: '#181E00',
-  pressed: 'rgba(79,94,0,0.12)',
-};
+const dark = fromBrand(tokens.dark, {
+  onStatus: brand.ink,
+  onDanger: brand.ink,
+  pressed: 'rgba(255,255,255,0.08)',
+  shadow: '#000000',
+});
 
 export type TextVariant =
   | 'largeTitle'
@@ -149,40 +129,29 @@ export type TextVariant =
 type TypeStyle = Required<Pick<TextStyle, 'fontSize' | 'lineHeight' | 'fontWeight'>> &
   Pick<TextStyle, 'letterSpacing'>;
 
-// iOS: Apple's default Dynamic Type sizes (Large).
-const iosType: Record<TextVariant, TypeStyle> = {
-  largeTitle: { fontSize: 34, lineHeight: 41, fontWeight: '700', letterSpacing: 0.4 },
-  title1: { fontSize: 28, lineHeight: 34, fontWeight: '700', letterSpacing: 0.38 },
-  title2: { fontSize: 22, lineHeight: 28, fontWeight: '700', letterSpacing: -0.26 },
-  title3: { fontSize: 20, lineHeight: 25, fontWeight: '600', letterSpacing: -0.45 },
-  headline: { fontSize: 17, lineHeight: 22, fontWeight: '600', letterSpacing: -0.43 },
-  body: { fontSize: 17, lineHeight: 22, fontWeight: '400', letterSpacing: -0.43 },
-  callout: { fontSize: 16, lineHeight: 21, fontWeight: '400', letterSpacing: -0.31 },
-  subheadline: { fontSize: 15, lineHeight: 20, fontWeight: '400', letterSpacing: -0.23 },
-  footnote: { fontSize: 13, lineHeight: 18, fontWeight: '400', letterSpacing: -0.08 },
+// One scale for both platforms: the brand type scale (Inter 400 / 500 / 600, tight display tracking).
+// Variant names stay iOS-style so call sites do not change.
+const brandType: Record<TextVariant, TypeStyle> = {
+  largeTitle: { fontSize: 34, lineHeight: 40, fontWeight: '600', letterSpacing: -0.6 },
+  title1: { fontSize: 28, lineHeight: 34, fontWeight: '600', letterSpacing: -0.4 },
+  title2: { fontSize: 24, lineHeight: 30, fontWeight: '600', letterSpacing: -0.3 },
+  title3: { fontSize: 20, lineHeight: 26, fontWeight: '600', letterSpacing: -0.2 },
+  headline: { fontSize: 17, lineHeight: 23, fontWeight: '600', letterSpacing: 0 },
+  body: { fontSize: 16, lineHeight: 25, fontWeight: '400', letterSpacing: 0 },
+  callout: { fontSize: 15, lineHeight: 20, fontWeight: '400', letterSpacing: 0 },
+  subheadline: { fontSize: 14, lineHeight: 19, fontWeight: '400', letterSpacing: 0 },
+  footnote: { fontSize: 13, lineHeight: 18, fontWeight: '400', letterSpacing: 0 },
   caption1: { fontSize: 12, lineHeight: 16, fontWeight: '400', letterSpacing: 0 },
-  caption2: { fontSize: 11, lineHeight: 13, fontWeight: '400', letterSpacing: 0.06 },
+  caption2: { fontSize: 11, lineHeight: 15, fontWeight: '500', letterSpacing: 0 },
 };
 
-// Android: Material 3 type scale mapped onto the same semantic names.
-const androidType: Record<TextVariant, TypeStyle> = {
-  largeTitle: { fontSize: 32, lineHeight: 40, fontWeight: '400', letterSpacing: 0 },
-  title1: { fontSize: 28, lineHeight: 36, fontWeight: '400', letterSpacing: 0 },
-  title2: { fontSize: 24, lineHeight: 32, fontWeight: '400', letterSpacing: 0 },
-  title3: { fontSize: 22, lineHeight: 28, fontWeight: '400', letterSpacing: 0 },
-  headline: { fontSize: 16, lineHeight: 24, fontWeight: '500', letterSpacing: 0.15 },
-  body: { fontSize: 16, lineHeight: 24, fontWeight: '400', letterSpacing: 0.5 },
-  callout: { fontSize: 15, lineHeight: 22, fontWeight: '400', letterSpacing: 0.25 },
-  subheadline: { fontSize: 14, lineHeight: 20, fontWeight: '400', letterSpacing: 0.25 },
-  footnote: { fontSize: 12, lineHeight: 16, fontWeight: '400', letterSpacing: 0.4 },
-  caption1: { fontSize: 12, lineHeight: 16, fontWeight: '500', letterSpacing: 0.5 },
-  caption2: { fontSize: 11, lineHeight: 16, fontWeight: '500', letterSpacing: 0.5 },
-};
-
-/** System font: SF Pro on iOS, Roboto on Android; a close stack for the web preview. */
+/**
+ * Brand font is Inter (400/500/600). expo-font and @expo-google-fonts/inter are not dependencies yet,
+ * so native falls back to the system font (SF Pro / Roboto); the web preview picks Inter when installed.
+ */
 export const fontFamily = {
   system: Platform.select<string | undefined>({
-    web: '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Inter, system-ui, sans-serif',
+    web: 'Inter, -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Inter, system-ui, sans-serif',
     default: undefined,
   }),
   /** Brand carry-over from the console terminal look: numbers, paths, code. */
@@ -232,18 +201,44 @@ export interface Theme {
 }
 
 const shapes: Record<DesignPlatform, Shape> = {
-  ios: { sm: 8, md: 10, lg: 14, button: 12, pill: 999 },
-  android: { sm: 8, md: 12, lg: 16, button: 999, pill: 999 },
+  // Brand radii: chip 6, stack 16, card 22, pill buttons. Same on both platforms.
+  ios: {
+    sm: tokens.radius.chip,
+    md: tokens.radius.stack,
+    lg: tokens.radius.card,
+    button: 999,
+    pill: 999,
+  },
+  android: {
+    sm: tokens.radius.chip,
+    md: tokens.radius.stack,
+    lg: tokens.radius.card,
+    button: 999,
+    pill: 999,
+  },
 };
 
 const metrics: Record<DesignPlatform, Metrics> = {
-  ios: { hitTarget: 44, rowHeight: 44, buttonHeight: 50, screenMargin: 16, separatorInset: 16 },
-  android: { hitTarget: 48, rowHeight: 56, buttonHeight: 48, screenMargin: 16, separatorInset: 0 },
+  // `screenMargin` is the brand gutter (22); buttons are 48 high.
+  ios: {
+    hitTarget: 44,
+    rowHeight: 52,
+    buttonHeight: tokens.size.button,
+    screenMargin: tokens.gutter,
+    separatorInset: 0,
+  },
+  android: {
+    hitTarget: 48,
+    rowHeight: 56,
+    buttonHeight: tokens.size.button,
+    screenMargin: tokens.gutter,
+    separatorInset: 0,
+  },
 };
 
 const palettes: Record<DesignPlatform, Record<ColorScheme, Palette>> = {
-  ios: { light: iosLight, dark: iosDark },
-  android: { light: androidLight, dark: androidDark },
+  ios: { light, dark },
+  android: { light, dark },
 };
 
 export function makeTheme(scheme: ColorScheme, platform: DesignPlatform): Theme {
@@ -251,7 +246,7 @@ export function makeTheme(scheme: ColorScheme, platform: DesignPlatform): Theme 
     platform,
     scheme,
     colors: palettes[platform][scheme],
-    type: platform === 'ios' ? iosType : androidType,
+    type: brandType,
     fontFamily,
     spacing,
     shape: shapes[platform],
@@ -278,4 +273,9 @@ export function designPlatform(): DesignPlatform {
 export function useTheme(): Theme {
   const scheme = useColorScheme() === 'light' ? 'light' : 'dark';
   return themes[designPlatform()][scheme];
+}
+
+/** Paper depth (RN boxShadow): 1 = card, 2 = floating dock and glass. Dark cards use tone, not shadow, at level 1. */
+export function lift(scheme: ColorScheme, level: 1 | 2 = 1): { boxShadow: string } {
+  return tokens.lift(scheme, level);
 }

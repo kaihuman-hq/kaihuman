@@ -15,7 +15,7 @@ export const RAIL_TONE: Record<Tone, string> = {
   bad: 'bg-nt-prod',
   warn: 'bg-nt-int',
   good: 'bg-nt-done',
-  new: 'bg-nt-accent',
+  new: 'bg-nt-mark',
   plain: 'bg-nt-divider',
 };
 
@@ -39,7 +39,10 @@ const CI = {
 
 type Chip = readonly [label: string, tone: Tone];
 
-const chipsOf = (status: WorkItemStatus | PinnedStatus | undefined, unread: boolean): Chip[] => {
+export const chipsOf = (
+  status: WorkItemStatus | PinnedStatus | undefined,
+  unread: boolean,
+): Chip[] => {
   const chips: Chip[] = [];
   if (status && 'error' in status) {
     chips.push([status.error === 'forbidden' ? 'no access' : 'not found', 'bad']);

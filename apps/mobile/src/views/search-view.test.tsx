@@ -1,7 +1,6 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { AccessibilityInfo, Keyboard, Platform } from 'react-native';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { PLUS_LIFT } from '../navigation/app-tab-bar.js';
 import type { SearchDoc } from '../search/documents.js';
 import type { SearchGroup } from '../search/search.js';
 import { PILL_HEIGHT, PILL_RADIUS, SearchView, type SearchViewProps } from './search-view.js';
@@ -88,10 +87,10 @@ describe('SearchView', () => {
     expect(PILL_RADIUS).toBe(PILL_HEIGHT / 2);
   });
 
-  it('docks the pill above the raised ＋ so the button never covers it', () => {
+  it('keeps the pill clear of the screen edge', () => {
     render(<SearchView {...props()} />);
     const dock = getComputedStyle(screen.getByTestId('search-pill-dock'));
-    expect(Number.parseFloat(dock.paddingBottom)).toBeGreaterThanOrEqual(PLUS_LIFT);
+    expect(Number.parseFloat(dock.paddingBottom)).toBeGreaterThan(0);
   });
 
   it('rests the pill on the keyboard and drops the ＋ clearance while it is up', async () => {
@@ -112,9 +111,9 @@ describe('SearchView', () => {
       Number.parseFloat(getComputedStyle(screen.getByTestId('search-pill-dock')).paddingBottom);
     // Container bottom 760 − keyboard top 508 = 252 overlap, plus a small gap and no ＋ clearance.
     await waitFor(() => expect(dock()).toBeGreaterThan(252));
-    expect(dock()).toBeLessThan(252 + PLUS_LIFT);
+    expect(dock()).toBeLessThan(252 + 16);
     act(() => handlers.keyboardDidHide?.({ duration: 0 }));
-    expect(dock()).toBeGreaterThanOrEqual(PLUS_LIFT);
+    expect(dock()).toBeGreaterThan(0);
     expect(dock()).toBeLessThan(252);
     spy.mockRestore();
     measure.mockRestore();
@@ -184,6 +183,15 @@ describe('SearchView', () => {
     expect(dismiss).toHaveBeenCalled();
     expect(document.activeElement).not.toBe(input);
     dismiss.mockRestore();
+  });
+
+  // Regression: a web text input has an intrinsic width, so without `minWidth: 0` the pill outgrew
+  // the row and its clear glyph drew over Cancel.
+  it('lets the pill shrink so the clear glyph stays clear of Cancel', () => {
+    render(<SearchView {...props({ query: 'fix' })} />);
+    act(() => screen.getByLabelText('Search').focus());
+    expect(getComputedStyle(screen.getByLabelText('Search')).minWidth).toBe('0px');
+    expect(getComputedStyle(screen.getByLabelText('Cancel')).flexShrink).toBe('0');
   });
 
   it('removes one recent search with its own button', () => {

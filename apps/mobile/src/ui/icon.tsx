@@ -13,6 +13,7 @@ const icons = {
   board: { ios: 'square.grid.2x2.fill', material: 'view_kanban' },
   capture: { ios: 'plus.circle.fill', material: 'add_circle' },
   ideas: { ios: 'lightbulb.fill', material: 'lightbulb' },
+  menu: { ios: 'line.3.horizontal', material: 'menu' },
   more: { ios: 'ellipsis.circle', material: 'more_horiz' },
   analytics: { ios: 'chart.bar.fill', material: 'bar_chart' },
   wiki: { ios: 'book.fill', material: 'menu_book' },

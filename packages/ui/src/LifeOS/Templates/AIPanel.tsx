@@ -29,7 +29,7 @@ export const AIPanel = () => {
   if (!aiStore.isPanelOpen.value) return null;
 
   return (
-    <div className="fixed top-0 right-0 bottom-12 w-full md:w-[400px] bg-[var(--los-bg)] border-l border-[var(--los-border)] shadow-2xl z-[900] flex flex-col transform transition-transform duration-300 ease-spring pointer-events-auto">
+    <div className="fixed top-0 right-0 bottom-12 w-full md:top-3 md:right-3 md:bottom-3 md:w-[400px] md:rounded-[22px] bg-[var(--los-card)] md:shadow-[var(--k-lift-2)] shadow-2xl z-[900] flex flex-col transform transition-transform duration-300 ease-spring pointer-events-auto">
       {/* Header */}
       <div className="flex items-center justify-between p-4 border-b border-[var(--los-border)] bg-[var(--los-bg-hover)]">
         <div className="flex items-center gap-2">

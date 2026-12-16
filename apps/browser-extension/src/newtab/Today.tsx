@@ -237,9 +237,23 @@ export function Doing(props: {
   );
 }
 
+type Upcoming =
+  | { kind: 'event'; daysUntil: number; event: TodaySummary['events'][number] }
+  | { kind: 'milestone'; daysUntil: number; milestone: NonNullable<TodaySummary['milestone']> };
+
+/** Events and the milestone in one list, soonest first; ties keep events ahead of the milestone. */
+export const upcomingOf = ({ events, milestone }: TodaySummary): Upcoming[] =>
+  [
+    ...events.map((event): Upcoming => ({ kind: 'event', daysUntil: event.daysUntil, event })),
+    ...(milestone
+      ? [{ kind: 'milestone', daysUntil: milestone.daysUntil, milestone } as Upcoming]
+      : []),
+  ].sort((a, b) => a.daysUntil - b.daysUntil);
+
 export function ComingUp(props: { today: TodaySummary; onOpenFile: (path: string) => void }) {
   const { events, milestone } = props.today;
   const { onOpenFile } = props;
+  const upcoming = upcomingOf(props.today);
   const when = 'shrink-0 w-[72px] text-[12px] text-nt-muted pt-0.5';
   return (
     <section class="flex flex-col gap-[10px]">
@@ -248,32 +262,38 @@ export function ComingUp(props: { today: TodaySummary; onOpenFile: (path: string
         <p class="text-[13px] text-nt-faint">Nothing in the next {EVENTS_HORIZON_DAYS} days.</p>
       ) : (
         <ul class="flex flex-col gap-[10px] text-[14px]">
-          {events.map((event) => (
-            <li key={`${event.path}:${event.name}:${event.date}`} class="flex gap-[14px] min-w-0">
-              <span class={when}>{whenLabel(event.daysUntil)}</span>
-              <button
-                type="button"
-                class={linkButton}
-                onClick={() => onOpenFile(event.path)}
-                title={`${event.name} — ${event.date}`}
+          {upcoming.map((item) =>
+            item.kind === 'event' ? (
+              <li
+                key={`${item.event.path}:${item.event.name}:${item.event.date}`}
+                class="flex gap-[14px] min-w-0"
               >
-                {event.type === 'birthday' ? `${event.name}'s birthday` : event.name}
-              </button>
-            </li>
-          ))}
-          {milestone && (
-            <li class="flex gap-[14px] min-w-0">
-              <span class={when}>{whenLabel(milestone.daysUntil)}</span>
-              <button
-                type="button"
-                class={linkButton}
-                onClick={() => onOpenFile(milestone.path)}
-                title={`Milestone due ${milestone.dueDate}`}
-              >
-                ◆ {milestone.name}
-                <span class="text-[12px] text-nt-muted"> · {milestone.open} open</span>
-              </button>
-            </li>
+                <span class={when}>{whenLabel(item.daysUntil)}</span>
+                <button
+                  type="button"
+                  class={linkButton}
+                  onClick={() => onOpenFile(item.event.path)}
+                  title={`${item.event.name} — ${item.event.date}`}
+                >
+                  {item.event.type === 'birthday'
+                    ? `${item.event.name}'s birthday`
+                    : item.event.name}
+                </button>
+              </li>
+            ) : (
+              <li key={`milestone:${item.milestone.path}`} class="flex gap-[14px] min-w-0">
+                <span class={when}>{whenLabel(item.daysUntil)}</span>
+                <button
+                  type="button"
+                  class={linkButton}
+                  onClick={() => onOpenFile(item.milestone.path)}
+                  title={`Milestone due ${item.milestone.dueDate}`}
+                >
+                  ◆ {item.milestone.name}
+                  <span class="text-[12px] text-nt-muted"> · {item.milestone.open} open</span>
+                </button>
+              </li>
+            ),
           )}
         </ul>
       )}

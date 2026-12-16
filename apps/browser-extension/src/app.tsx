@@ -253,7 +253,7 @@ export function App() {
         <p class="text-center text-[var(--los-fg-dim)] text-sm">Please login to the console to use the extension.</p>
         <button
           onClick={handleLogin}
-          class="px-4 py-2 bg-[var(--los-accent)] text-black font-bold rounded hover:opacity-90 transition-opacity"
+          class="px-4 py-2 bg-[var(--k-lime)] text-[var(--k-ink)] font-bold rounded hover:opacity-90 transition-opacity"
         >
           Open Console
         </button>
@@ -413,7 +413,7 @@ export function App() {
               <button
                 onClick={handleDumpNote}
                 disabled={status === 'saving' || !dumpNote.trim()}
-                class="w-full py-2 px-3 bg-[var(--los-accent)] text-black hover:opacity-90 font-bold text-xs rounded transition-opacity disabled:opacity-50 disabled:cursor-not-allowed mt-2"
+                class="w-full py-2 px-3 bg-[var(--k-lime)] text-[var(--k-ink)] hover:opacity-90 font-bold text-xs rounded transition-opacity disabled:opacity-50 disabled:cursor-not-allowed mt-2"
               >
                 Add Note
               </button>

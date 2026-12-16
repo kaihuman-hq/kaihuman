@@ -39,7 +39,7 @@ export const Tile = ({
         <div
           className={cn(
             'h-[24px] shrink-0 flex items-center px-2 bg-[var(--los-bg)] select-none transition-all duration-300',
-            'border-b border-[var(--los-border)]',
+            '',
             isCollapsed && 'justify-center px-0 bg-[var(--los-bg)]',
           )}
         >
