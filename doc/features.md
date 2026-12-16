@@ -78,6 +78,9 @@
 | Tasks board: one TickTick-style view over all todo lists — Today / Next 7 Days / Inbox smart lists, Lists, Tags and Completed with counts, sort by due or list, quick add, one-click complete, collapsible sidebar on mobile | `/tasks`, magic menu, navbar item `tasks` | 2026-11-12 |
 | Tasks board: inline task text editing (click text or Enter/F2), due menu with quick picks on quick add | `/tasks` | 2026-11-27 |
 | Extension Todos list: all open and in-progress todos sorted by priority, age and status, with colour, stream name and quick actions | side panel | 2026-11-04 |
+| Theme picker: Light, Dark or System (System follows the OS setting while open). Stored `nexus` / `amethyst` still load and mean Dark | Settings → Theme (`packages/ui/src/LifeOS/Organisms/SettingsView.tsx`) | 2026-12-16 |
+| Dashboard tile sizes S / M / L / XL on a 3-column grid at 1440 px: size comes from the file kind, expand goes one size up | `/` dashboard, `packages/ui/src/LifeOS/Layouts/tile-layout.ts` | 2026-12-16 |
+| Console sidebar "Dashboards" list: one item per dashboard, active one raised, click switches and returns to the dashboard view | `packages/ui/src/LifeOS/Organisms/StatusBar.tsx` | 2026-12-16 |
 
 ## Browser extension (`apps/browser-extension`)
 
@@ -270,4 +273,3 @@ The Tauri app (`apps/desktop-palette`) was replaced by magic-palette plus the ka
 | Focus filters: a system Focus shows only todos with chosen tags, from one list or one board, in the app's Today tiles, widgets and Siri/Shortcuts | iOS Settings > Focus, `KaihumanFocusFilter.swift`, `packages/core/src/widget-filter.ts` | 2026-11-10 |
 | Extra-large Today dashboard widget (iOS 27) | home screen, `TodayDashboardWidget.swift` | 2026-11-10 |
 | "Save digest" Shortcuts action: chain "Use Model" into `logs/digest-<date>.md` | Shortcuts, `SaveDigestIntent.swift` | 2026-11-10 |
-| Console sidebar "Dashboards" list: one item per dashboard, active one raised, click switches and returns to the dashboard view | `packages/ui/src/LifeOS/Organisms/StatusBar.tsx` | 2026-12-16 |

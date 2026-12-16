@@ -1,44 +1,19 @@
 # Progress
 
-## 2026-12-16 — Blanket brand overrides removed
+## 2026-12-16 — Console layout polish
 
-- Deleted the `.life-os-root` overrides for `.uppercase`, `tracking-*`, the global button pill rule, the lime recolour of accent buttons, the `bg-white/N` remap, the `.glass-*` and `.cyber-grid-bg` classes and their tokens, and the transparent single-side borders in `.kh-shell`. `TileFrame` lost its scanline and glow.
-- Markup that relied on them now says what it means: accent buttons with black text use `--los-cta` / `--los-on-cta`, `hover:bg-white/N` is `--k-paper2`. Rows and panels now show the hairline borders their markup already asked for.
-
-## 2026-12-16 — Business pages on brand atoms
-
-- Business pages share `PageShell`: `PageHeader` title, content capped at 1280 px, flat page. `components/business/Card.tsx` wraps the `Card` atom with `SectionHead` (same props). `Stat` is a card, `StatusPill` is a `Chip` (overdue warn).
-- Shared button classes mirror the `Button` atom (pills). One lime per page: `Log time` primary; the timer Start / Stop and row actions are secondary. The section nav keeps real links (tests and routing) styled like `Segmented`; the clients stage filter is a `Segmented`.
-- "Needs attention" is a card with a `SectionHead` and a count; no amber heading. The business pages and `components/business` are in the style guard with all seven patterns.
-
-## 2026-12-16 — Files view on brand atoms
-
-- Files grid is a `PageHeader` (folder name) plus `Card` tiles on the dashboard grid (320 px columns, 152 px rows, max 1280, same left edge as the title). No blue folder fill. "New file" is a secondary button in the page head, not a dashed tile; the old column list uses neutral rows.
-- `Tile` is now `Card` + `CardHeader` when it has a title, and a plain stage without one. File menu uses card surface, `--k-bad` for Delete. The `FileBrowser` stub uses `Row`. The three files are in the UI style guard with all seven patterns.
-
-## 2026-12-16 — Boards, streams, tasks, analytics and action log on brand atoms
-
-- Kanban, Streams, Tasks, Analytics and Action log use `PageHeader` (sentence-case title, "Tasks" or "Logs" eyebrow), content capped at 1280 px and aligned to the header edge. The header BACK button is gone; Analytics and Action log keep a ghost `Back` for their sub view.
-- Toolbars: `Segmented` for view, scope, sort, time frame and stream state; one wrapping row of 36 px pills and selects, no caps strings. Column headers carry the count, an add icon and "Last 2 weeks" / "All time".
-- Kanban cards are `Card` radius 20. Tags are label `Chip`s with a hue dot, priority is a neutral chip with a warn dot, overdue and today are warn chips (`dueBadge` returns `kind` instead of a colour class). The file name and the hover actions share one cell, so the name is no longer truncated to "pr...".
-- Analytics charts use `--k-fg`, `--k-ring-mid`, `--k-ring-lo` (rejected `--k-line2`); the cyan, yellow and dark hex values are gone. Tasks page test hooks: `data-row-title`, inline `position: fixed` on the due menu.
-
-## 2026-12-16 — Sentence case menu labels, sidebar chevrons
-
-- Menu and navbar labels use sentence case: New file, Quick note, Action log, Knowledge base, Save order, Cancel reorder, Edit layout. The mobile sheet exclusion list matches the new "Quick note" label.
-- Sidebar back and disclosure arrows are `ChevronLeft` and `ChevronRight` instead of a rotated `ChevronUp`.
-
-## 2026-12-16 — One sidebar on every page, menu as float
-
-- `StatusBar` builds its destinations from `navbar-items.ts` and the shared stores (layout config, file tree, auth), so every page shows Business, Dashboards and the account row. The placeholder menu items and the `~` breadcrumb are gone.
-- Items are 36 px, radius 12, 500 weight; the active one is 600 on a raised card with `aria-current="page"` (on the dashboard route the current dashboard entry owns it). Account row: avatar, name, repo, one line each. The AI pill sits above it. The version line moved to Settings.
-- The menu is a 360 px float (`--k-dock`, edge, lift) with `Row` items.
-
-## 2026-12-16 — Dashboard grid, card header, page title
-
-- Dashboard tiles sit on a `repeat(auto-fill, minmax(320px, 1fr))` grid (gap 16, 152 px rows, dense, max 1280 wide). Size comes from the file kind (`tile-layout.ts`): small, medium, large; expand goes one size up.
-- Tile header = `Card` + `CardHeader` (name, "Kind · folder", full path as tooltip and in the tile menu) with 28 px icon buttons; the dot and folder diamond are gone. The dashboard name is the page title.
-- Demo banner sets `--kh-banner-h`, so the last row stays clear of it.
+- Inter only, bundled, weights 400 / 500 / 600. `font-mono` resolves to Inter; `font-code` keeps JetBrains Mono. Text floor 12 px (kbd 11.5 px). Sentence case in source strings; no `uppercase`, no `tracking-*`, no `.toUpperCase()` for display.
+- Theme picker: Light / Dark / System. Stored `nexus` and `amethyst` still load and mean Dark; the stored value changes only when the user picks. System follows the OS setting while the app is open.
+- Surface ladder (`brand-tokens.css`): L0 `--k-pane` sidebar, L1 `--k-bg` page (pages paint no ground of their own), L2 `--k-card` with a 1 px `--k-edge` and light `--k-lift-1`, L2 inset `--k-paper2`, fields on `--k-line2`, L3 float `--k-dock` with `--k-lift-2`. `--k-shadow-card` is derived.
+- Type scale keys in `tailwind-preset.js`: `text-k-display`, `-title`, `-headline`, `-row`, `-body`, `-ui`, `-meta`, `-time`, `-chip`, `-kbd`. Size, line height, tracking and weight live in one key.
+- Data ramp `--k-data-0` to `--k-data-4` (paper2, ring-lo, ring-mid, ring-hi, fg) for charts and heatmaps. Analytics lost its cyan, yellow and hex colours.
+- Atoms in `packages/ui/src/LifeOS/Atoms`: Button (primary lime, secondary, ghost, danger; 40 / 32 px pills), IconButton, Chip, Segmented, Field / Select / Textarea (40 px, radius 12), Kbd, Card / CardHeader, PageHeader / SectionHead, Row, Stat, EmptyState.
+- Lime only on the sidebar compose, one primary CTA per page, dialog or form, and the unread dot. No lime inside widget cards: timer Start / Stop is secondary.
+- Dashboard: 3 columns at 1440 px (`repeat(auto-fill, minmax(320px, 1fr))`, 152 px rows, dense, max 1280 px). Tile sizes S (1 × 1), M (1 × 2), L (2 × 2), XL (2 × 3), set by file kind in `Layouts/tile-layout.ts`; expand goes one size up. Tile header is `Card` + `CardHeader`.
+- One sidebar on every page, built from `navbar-items.ts` (`StatusBar`). The menu is a 360 px float (`--k-dock`) with `Row` items and sentence-case labels.
+- Boards, files, settings, ideas, shortcuts and business pages are on atoms, with `PageHeader` and content capped at 1280 px.
+- Style guards (`style-guard.test.ts`) keep tiny text, caps, tracking, `.toUpperCase()`, lime in widgets, hue classes and hex colours out of the cleaned paths.
+- Blanket overrides removed from `.life-os-root`: uppercase, tracking, the global pill button, the lime recolour of accent buttons, the `bg-white/N` remap, `.glass-*` and `.cyber-grid-bg`, and the scanline and glow on `TileFrame`. Markup that needed them now uses `--los-cta`, `--k-paper2` or the atoms.
 
 ## 2026-12-16 — Desktop palette (Tauri app) removed
 
