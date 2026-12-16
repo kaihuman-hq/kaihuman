@@ -44,7 +44,7 @@ function Toggle({
     <label class="flex cursor-pointer items-start gap-2">
       <input
         type="checkbox"
-        class="mt-0.5 accent-nt-primary"
+        class="mt-0.5 accent-[var(--k-fg)]"
         checked={checked}
         onChange={(event) => onChange(event.currentTarget.checked)}
       />

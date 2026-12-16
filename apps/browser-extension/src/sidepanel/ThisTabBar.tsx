@@ -11,7 +11,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import type { WorkUi } from '../background/work/types.js';
 import { errorClass } from '../components/atoms.js';
 import { send } from '../palette/port.js';
-import { Choice, errorText, field, primary, splitLabels } from './controls.js';
+import { Choice, errorText, field, primary, quiet, splitLabels } from './controls.js';
 import { useSuggestion } from './useSuggestion.js';
 import { updateWorkUi } from './useWorkState.js';
 
@@ -147,7 +147,7 @@ function TabCard({ tab, file, ui, readOnly }: CardProps & { tab: TabInfo }) {
           </p>
           <button
             type="button"
-            class={primary}
+            class={quiet}
             disabled={readOnly}
             onClick={() =>
               void run(

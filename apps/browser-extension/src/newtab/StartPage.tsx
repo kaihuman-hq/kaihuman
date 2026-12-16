@@ -26,6 +26,7 @@ import { type ServiceStatus, STATUS_CACHE_TTL_MS } from '../background/service-s
 import { DEFAULT_ACTION_LOG_PATH, type TodaySummary } from '../background/today';
 import {
   Button,
+  buttonClass,
   Card,
   Chip,
   EmptyLine,
@@ -726,11 +727,8 @@ export function StartPage() {
     return (
       <div class={`${root} flex flex-col items-center justify-center gap-4 p-6`}>
         {title}
-        <p class="text-[13px] text-nt-muted">Log in to the console to use this page.</p>
-        <a
-          href={CONSOLE_URL}
-          class="px-4 py-2 bg-nt-primary text-[var(--k-ink)] text-[13px] font-bold hover:bg-nt-accent"
-        >
+        <p class="text-nt-body text-nt-muted">Log in to the console to use this page.</p>
+        <a href={CONSOLE_URL} class={buttonClass('primary')}>
           Open Console
         </a>
       </div>
