@@ -83,6 +83,7 @@
 
 | Feature | Location | Added |
 |---------|----------|-------|
+| Slack terminal actions: your own commands in Slack's message menu, run in a new terminal with the message as `KH_SLACK_*` variables (native host `kh`) | side panel → settings, app.slack.com message menu | 2026-12-16 |
 | Work side panel: pinned streams with labels, Waiting on you / New activity inbox from GitHub, My open PRs, live CI and review status, merged or closed items done by themselves | side panel (popup → **Open work panel**, or the start page card) | 2026-10-14 |
 | One capture box that files notes, todos, log entries and events (on-device model) | start page | 2026-10-15 |
 | Bookmark and save suggestions: tidy titles, tags, environment, duplicate warning, read-later and knowledge base summaries, types and image alt text | popup, palette | 2026-10-15 |

@@ -13,6 +13,7 @@ The official browser extension for kaihuman, designed to enhance your web experi
 - **Same repository as the desktop palette**: with `kh native-host install <this extension's id>` (see `doc/palette-guide.md`) run once, switching the repository here or in the desktop palette switches the other too — the newer choice wins (`nativeMessaging` permission).
 - **Command Palette**: `Ctrl+Shift+K` on any page to search those bookmarks, repeat what you did last, run any of the extension's actions — and, on request, search your repo.
 - **Work side panel**: pinned streams of the tabs you work on (GitHub, Slack threads, Claude sessions), a Waiting-on-you inbox from GitHub, your open PRs with CI and review status, and a toolbar badge. Open it with `Alt+Shift+W`, **Open work panel** in the command palette, the popup (**Open work panel**) or the start page card. Chrome's on-device model also powers the start page (capture box, likely-next bookmarks, focus line, braindump digest), save suggestions, side panel triage, palette actions (translate, summarize/ask, Ask kaihuman, `>n`) and tidying tabs — all switchable under On-device AI. Pin with `Alt+Shift+P` or right-click **Pin to stream** — Chrome's on-device model suggests the stream and labels (or a new stream) and can file pins there; stored in `.kh/browser.streams.json`.
+- **Slack terminal actions**: your own commands in Slack's message menu (app.slack.com), each opened in a new terminal with the message's text, link and author as `KH_SLACK_*` variables. See [Slack terminal actions](#slack-terminal-actions).
 - **Start Page**: a New Tab page of your own — what is coming up and in progress, habit and time trackers, the read-later queue, world clocks, the bookmarks you reach for, a box for a note, todo or log entry, and the palette (which Chrome's own New Tab page cannot host).
 
 ## Popup
@@ -540,6 +541,38 @@ The **kaihuman** title opens the app, like the popup's.
 Everything on the page needs a token, so before you have logged in through the console it is a
 single **Open Console** button.
 
+## Slack terminal actions
+
+Open the side panel's settings (gear) and add an action under **Slack terminal actions**: the
+menu entry's text and a command, such as `claude "Look at this Slack message: $KH_SLACK_TEXT"`.
+**Save** asks for access to `app.slack.com`; reload Slack and the entries appear in each message's
+menu (⋮ or right-click), after **Copy link**. **Try** runs a saved action without a message.
+
+Picking an entry opens a new terminal window that runs the command with `sh -c` (Terminal.app's
+own shell on macOS) and stays open afterwards. The message is in these variables, empty when
+Slack's page did not show it:
+
+| Variable | Value |
+|----------|-------|
+| `KH_SLACK_TEXT` | The message's text |
+| `KH_SLACK_AUTHOR` | Its sender's display name |
+| `KH_SLACK_LINK` | `https://app.slack.com/client/<team>/<channel>/thread/<channel>-<ts>`, the message's thread |
+| `KH_SLACK_TEAM`, `KH_SLACK_CHANNEL` | The workspace and channel ids |
+| `KH_SLACK_TS`, `KH_SLACK_THREAD_TS` | The message's timestamp, and its thread's when it is a reply |
+| `KH_SLACK_PAGE_URL` | The Slack page it was picked on |
+
+Quote them (`"$KH_SLACK_TEXT"`): they hold whatever was written in Slack. Only the commands saved
+here can run; Slack's page can pick one but never change it.
+
+Terminals need the native host: run `kh native-host install <extension id>` once (see
+`doc/palette-guide.md`), with a `kh` from 2026-12-16 or later. On Linux it opens `$TERMINAL` (as
+Chrome sees it), else the first of x-terminal-emulator, gnome-terminal, konsole, xfce4-terminal,
+kitty, alacritty, wezterm, ghostty, foot or xterm. On macOS it opens Terminal.app. Only Slack in
+the browser is covered, not the desktop app.
+
+Slack's page structure is not an API: if an update to Slack moves things, the entries may stop
+appearing until the script is adjusted.
+
 ## Permissions
 
 The extension has no standing access to the websites you visit:
@@ -554,6 +587,8 @@ The extension has no standing access to the websites you visit:
   remote links.
 - **`tabs`** reads the open tabs' addresses for pinned tab groups; **`bookmarks`** is optional and
   only asked for by the import. **`sidePanel`** shows the work side panel.
+- **Slack terminal actions** ask for `app.slack.com` when you save the first one; without it the
+  Slack script is not registered.
 
 ## Development
 
