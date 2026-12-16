@@ -253,7 +253,7 @@ export function EmptyLine(p: { icon?: ComponentChildren; children: ComponentChil
 
 /** One look for text inputs, textareas and selects, so forms in the popup do not each restyle them. */
 export const fieldClass =
-  'w-full min-w-0 rounded-[10px] border border-[var(--k-line2)] bg-[var(--k-pane)] px-3 py-2 text-nt-body text-[var(--k-fg)] placeholder:text-[var(--k-mut)] focus:border-[var(--k-acc)] focus:outline-none disabled:opacity-40';
+  'w-full min-w-0 rounded-[12px] border border-[var(--k-line2)] bg-[var(--k-pane)] px-3 py-2 text-nt-body text-[var(--k-fg)] placeholder:text-[var(--k-mut)] focus:border-[var(--k-acc)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--k-acc)] disabled:opacity-40';
 
 /** Form label: sentence case, never caps. */
 export const labelClass = 'block text-nt-meta text-[var(--k-fg2)] mb-1';

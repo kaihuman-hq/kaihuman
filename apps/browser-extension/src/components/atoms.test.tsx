@@ -1,6 +1,6 @@
 import { type ComponentChild, render } from 'preact';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { Button, Chip, IconButton, Row, SectionHead, Segmented } from './atoms';
+import { Button, Chip, fieldClass, IconButton, Row, SectionHead, Segmented } from './atoms';
 
 let host: HTMLDivElement | undefined;
 function mount(vnode: ComponentChild): HTMLElement {
@@ -81,5 +81,14 @@ describe('atoms', () => {
   it('SectionHead renders h2', () => {
     const h = mount(<SectionHead title="Pinned" meta="3" />).querySelector('h2');
     expect(h?.textContent).toBe('Pinned');
+  });
+});
+
+describe('fieldClass', () => {
+  it('is 12px rounded and shows a 2px accent focus ring offset 2', () => {
+    expect(fieldClass).toContain('rounded-[12px]');
+    expect(fieldClass).toContain('focus-visible:outline-2');
+    expect(fieldClass).toContain('focus-visible:outline-[var(--k-acc)]');
+    expect(fieldClass).toContain('focus-visible:outline-offset-2');
   });
 });

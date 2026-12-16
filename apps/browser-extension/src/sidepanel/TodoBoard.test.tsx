@@ -73,6 +73,9 @@ describe('TodoBoard', () => {
     expect(rows[0]?.querySelector('[data-stream-dot]')?.getAttribute('style')).toContain('color');
     expect(rows[0]?.textContent).toContain('Open');
     expect(rows[1]?.textContent).toContain('In progress');
+    // State is a neutral chip with a status dot; blue selected is for filters only.
+    expect(rows[1]?.querySelector('[data-kind="chip-neutral"] [data-tone]')).not.toBeNull();
+    expect(rows[1]?.querySelector('[data-kind="chip-selected"]')).toBeNull();
   });
 
   it('sends the action for the clicked todo', async () => {

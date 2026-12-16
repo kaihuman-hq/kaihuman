@@ -13,10 +13,17 @@ export const TONE_DOT: Record<Tone, string> = {
   plain: 'var(--k-line2)',
 };
 
-/** State reads as a neutral chip with a dot; only a failing or blocked state earns the warn chip. */
+/** State reads as a neutral chip with a dot; only failing checks and overdue earn the warn chip. */
+const WARN_LABELS: ReadonlySet<string> = new Set([
+  'CI ✗',
+  'CI failing',
+  'checks failed',
+  'overdue',
+]);
+
 export function ToneChip({ label, tone }: { label: string; tone: Tone }) {
   return (
-    <Chip kind={tone === 'bad' ? 'warn' : 'neutral'}>
+    <Chip kind={tone === 'bad' && WARN_LABELS.has(label) ? 'warn' : 'neutral'}>
       {tone !== 'plain' && tone !== 'new' && <StatusDot tone={tone} />}
       {label}
     </Chip>

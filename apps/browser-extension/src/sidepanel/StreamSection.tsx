@@ -101,7 +101,7 @@ function ItemActions({
           </button>
           <button
             type="button"
-            class={`${quiet} text-[var(--k-bad)]`}
+            class={dangerButton}
             disabled={readOnly}
             onClick={() => sendOps([{ op: 'remove', itemId: item.id }])}
           >
@@ -406,12 +406,7 @@ export function StreamSection(props: Props) {
           >
             ↓ Down
           </button>
-          <button
-            type="button"
-            class={`${quiet} text-[var(--k-bad)]`}
-            disabled={readOnly}
-            onClick={remove}
-          >
+          <button type="button" class={dangerButton} disabled={readOnly} onClick={remove}>
             Delete
           </button>
         </div>

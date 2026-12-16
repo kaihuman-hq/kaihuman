@@ -23,8 +23,9 @@ const clock = (ms: number) =>
   new Date(ms).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
 const link = 'underline underline-offset-2 hover:text-nt-accent';
-const banner =
-  'm-0 rounded-[14px] bg-[var(--k-warn-bg)] px-4 py-3 text-nt-meta text-[var(--k-warn)] [overflow-wrap:anywhere]';
+const bannerBase = 'm-0 rounded-[14px] px-4 py-3 text-nt-meta [overflow-wrap:anywhere]';
+const banner = `${bannerBase} bg-[var(--k-warn-bg)] text-[var(--k-warn)]`;
+const errorBanner = `${bannerBase} bg-[var(--k-paper2)] text-[var(--k-bad)]`;
 
 function ProblemBanner({
   problem,
@@ -310,7 +311,7 @@ export function SidePanel() {
                   </p>
                 )}
                 {saveError && (
-                  <p class={`${banner} text-[var(--k-bad)]`}>
+                  <p class={errorBanner}>
                     {queueLength > 0
                       ? `Not saved yet: ${saveError}`
                       : `Could not apply a change: ${saveError}`}

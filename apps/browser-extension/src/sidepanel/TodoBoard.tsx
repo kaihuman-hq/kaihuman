@@ -4,6 +4,7 @@ import type { BoardTodo, TodoAction } from '../background/todo-board.js';
 import { Chip } from '../components/atoms.js';
 import { send } from '../palette/port.js';
 import { errorText, Heading, iconButton, listClass, rowShell } from './controls.js';
+import { StatusDot } from './StatusChips.js';
 
 const FALLBACK_COLOR = '#5f6b7d';
 
@@ -77,7 +78,8 @@ export function TodoBoard({ readOnly = false }: { readOnly?: boolean }) {
                 <span class="min-w-0 flex-1 text-nt-row [overflow-wrap:anywhere]">{todo.text}</span>
               </div>
               <div class="flex items-center gap-1.5 text-nt-meta">
-                <Chip kind={active ? 'selected' : 'neutral'}>
+                <Chip>
+                  <StatusDot tone={active ? 'good' : 'plain'} />
                   {active ? 'In progress' : 'Open'}
                 </Chip>
                 <span class="min-w-0 flex-1 truncate text-nt-muted" title={todo.path}>
