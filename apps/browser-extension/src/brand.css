@@ -38,15 +38,3 @@ body {
 .border:is(kbd, span, a) {
   border-radius: var(--k-radius-chip);
 }
-
-/* Lime is the one call to action: ink on lime, never blue-on-hover. */
-.bg-nt-primary:not(:disabled):hover {
-  background: var(--k-lime);
-  filter: brightness(0.94);
-}
-button.bg-nt-primary,
-a.bg-nt-primary {
-  font-weight: 600;
-  border-radius: var(--k-radius-pill);
-  box-shadow: 0 0 0 1px var(--k-mark-edge);
-}

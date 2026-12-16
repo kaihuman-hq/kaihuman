@@ -729,7 +729,7 @@ export function StartPage() {
         {title}
         <p class="text-nt-body text-nt-muted">Log in to the console to use this page.</p>
         <a href={CONSOLE_URL} class={buttonClass('primary')}>
-          Open Console
+          Open console
         </a>
       </div>
     );

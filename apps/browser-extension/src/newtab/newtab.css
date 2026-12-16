@@ -10,6 +10,5 @@
   --color-nt-faint: var(--k-mut);
   --color-nt-accent: var(--k-acc);
   --color-nt-done: var(--k-ok);
-  --color-nt-primary: var(--k-lime);
   --color-nt-prod: var(--k-bad);
 }
