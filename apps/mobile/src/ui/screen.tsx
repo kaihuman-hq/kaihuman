@@ -15,13 +15,11 @@ export const ScreenInsetContext = createContext<ScreenInset>('none');
 
 export function ScreenTitle({ children }: { children: ReactNode }) {
   const theme = useTheme();
-  const ios = theme.platform === 'ios';
   return (
     <Text
       accessibilityRole="header"
-      variant={ios ? 'largeTitle' : 'title3'}
-      weight={ios ? '700' : '400'}
-      style={{ paddingTop: theme.spacing.sm, paddingBottom: theme.spacing.xs }}
+      variant="largeTitle"
+      style={{ paddingTop: 10, paddingBottom: theme.spacing.lg }}
     >
       {children}
     </Text>

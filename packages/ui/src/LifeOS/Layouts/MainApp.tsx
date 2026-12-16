@@ -296,7 +296,11 @@ export const MainApp = ({
     // Actually, config prop IS the source of truth if available.
     // Dashboard.tsx loads config. If config has theme, we use it.
 
-    let themeToUse: 'nexus' | 'light' | 'amethyst' = 'nexus';
+    // First run follows the system setting; nexus and amethyst are legacy names for the dark brand palette.
+    let themeToUse: 'nexus' | 'light' | 'amethyst' =
+      typeof window !== 'undefined' && window.matchMedia?.('(prefers-color-scheme: light)').matches
+        ? 'light'
+        : 'nexus';
 
     if (config?.theme) {
       themeToUse = config.theme;
@@ -1358,12 +1362,13 @@ abbreviations: undefined
   ]);
 
   // Fix 1.5 & 1.6: Dynamic Theme Color for Mobile Safari and Zen Mode
+  // biome-ignore lint/correctness/useExhaustiveDependencies: re-read --k-bg when the theme changes
   useEffect(() => {
     // Get all theme-color meta tags (including those with media queries)
     const metaThemeColors = document.querySelectorAll('meta[name="theme-color"]');
-    // Using --los-bg variable value would require getComputedStyle, but we know it maps to #0a0a0f usually.
-    // However, to be precise, let's hardcode the dark theme color which seems to be intended.
-    const darkThemeColor = '#0a0a0f';
+    // Brand page colour (--k-bg) of the active theme.
+    const darkThemeColor =
+      getComputedStyle(document.documentElement).getPropertyValue('--k-bg').trim() || '#191919';
 
     if (metaThemeColors.length > 0) {
       // Update all existing theme-color meta tags to dark theme
@@ -1377,7 +1382,7 @@ abbreviations: undefined
       meta.content = darkThemeColor;
       document.head.appendChild(meta);
     }
-  }, []);
+  }, [config?.theme]);
 
   const showWiki = layoutStore.view.value === 'WIKI';
 

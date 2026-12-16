@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { View } from 'react-native';
 import type { LoginScreenController, OpenAuthSession } from '../screens/login-screen.js';
 import { sessionNotice } from '../sync/auth-recovery.js';
-import { useTheme } from '../theme/theme.js';
+import { brand, useTheme } from '../theme/theme.js';
 import { Button, GithubMark, haptics, Screen, Text, TextField } from '../ui/index.js';
 import { useSignalValue } from './use-signal.js';
 
@@ -10,7 +10,7 @@ const MARK = 88;
 
 /** The K logo, drawn from theme colours so it inverts with the scheme (Volt on Ink in dark). */
 function BrandMark() {
-  const { colors, platform } = useTheme();
+  const { platform } = useTheme();
   const bar = (left: number, top: number, width: number, height: number, rotate: string) => ({
     position: 'absolute' as const,
     left,
@@ -18,7 +18,7 @@ function BrandMark() {
     width,
     height,
     borderRadius: 2,
-    backgroundColor: colors.onAccentFill,
+    backgroundColor: brand.lime,
     transform: [{ rotate }],
   });
   return (
@@ -30,7 +30,7 @@ function BrandMark() {
         width: MARK,
         height: MARK,
         borderRadius: platform === 'ios' ? MARK * 0.225 : 28,
-        backgroundColor: colors.accentFill,
+        backgroundColor: brand.ink,
       }}
     >
       {/* Drawn from bars rather than a glyph so it never scales with Dynamic Type. */}

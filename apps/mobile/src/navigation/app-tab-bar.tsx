@@ -1,7 +1,7 @@
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
-import { Pressable, StyleSheet, View, type ViewStyle } from 'react-native';
+import { Pressable, View, type ViewStyle } from 'react-native';
 import Animated, { type SharedValue, useAnimatedStyle } from 'react-native-reanimated';
-import { type DesignPlatform, type Palette, useTheme } from '../theme/theme.js';
+import { type DesignPlatform, lift, type Palette, useTheme } from '../theme/theme.js';
 import { haptics, Icon, type IconName, Text } from '../ui/index.js';
 
 /** Tabs left and right of the raised ＋ (docs/redesign decision 6). `capture` and `ideas` stay hidden routes so their links resolve. */
@@ -26,17 +26,22 @@ export const plusFaceStyle = (colors: Palette): ViewStyle => ({
   borderRadius: PLUS_SIZE / 2,
   alignItems: 'center',
   justifyContent: 'center',
-  backgroundColor: colors.accentFill,
+  // Lime on ink: the one call to action of the dock.
+  backgroundColor: colors.cta,
   shadowColor: colors.shadow,
-  shadowOpacity: 0.25,
+  shadowOpacity: 0.18,
   shadowRadius: 10,
   shadowOffset: { width: 0, height: 4 },
   elevation: 6,
 });
 
 /** Height of the bar above the home indicator; the ＋ menu ends above it. */
-export const tabBarHeight = (platform: DesignPlatform, bottomInset: number): number =>
-  (platform === 'ios' ? 49 : 80) + bottomInset;
+export const tabBarHeight = (_platform: DesignPlatform, bottomInset: number): number =>
+  DOCK_HEIGHT + DOCK_GAP + bottomInset;
+
+/** The dock is a floating pill, `size.dock` high, with a small gap to the screen edge. */
+const DOCK_HEIGHT = 58;
+const DOCK_GAP = 6;
 
 export interface AppTabBarProps extends BottomTabBarProps {
   menuOpen: boolean;
@@ -68,8 +73,7 @@ export function AppTabBar({
   searchActive,
   onOpenSearch,
 }: AppTabBarProps) {
-  const { colors, platform } = useTheme();
-  const ios = platform === 'ios';
+  const { colors, platform, scheme } = useTheme();
 
   const tab = (name: keyof typeof ICONS) => {
     const isSearch = name === 'search';
@@ -91,74 +95,70 @@ export function AppTabBar({
           if (isSearch) onOpenSearch();
           else if (route) navigateToTab(route.key);
         }}
-        style={{
-          flex: 1,
-          alignItems: 'center',
-          justifyContent: ios ? 'center' : 'flex-start',
-          paddingTop: ios ? 0 : 12,
-          gap: ios ? 2 : 4,
-        }}
+        style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}
       >
-        {ios ? (
-          <Icon name={icon} size={25} color={focused ? colors.accent : colors.secondaryLabel} />
-        ) : (
-          <View
-            style={{
-              width: 64,
-              height: 32,
-              borderRadius: 16,
-              alignItems: 'center',
-              justifyContent: 'center',
-              backgroundColor: focused ? colors.accentSoft : 'transparent',
-            }}
-          >
-            <Icon
-              name={icon}
-              size={24}
-              color={focused ? colors.onAccentSoft : colors.secondaryLabel}
-            />
-          </View>
-        )}
-        <Text
+        {/* Active tab: a rounded tile in `tabOn`, glyph in ink; inactive glyphs are muted. */}
+        <View
           style={{
-            fontSize: ios ? 10 : 12,
-            lineHeight: ios ? 12 : 16,
-            fontWeight: '500',
-            color: ios
-              ? focused
-                ? colors.accent
-                : colors.secondaryLabel
-              : focused
-                ? colors.label
-                : colors.secondaryLabel,
+            width: 76,
+            maxWidth: '100%',
+            height: 50,
+            borderRadius: 18,
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: 2,
+            backgroundColor: focused ? colors.tabOn : 'transparent',
           }}
         >
-          {label}
-        </Text>
+          <Icon name={icon} size={22} color={focused ? colors.label : colors.tertiaryLabel} />
+          <Text
+            style={{
+              fontSize: 10,
+              lineHeight: 12,
+              fontWeight: '500',
+              color: focused ? colors.label : colors.tertiaryLabel,
+            }}
+          >
+            {label}
+          </Text>
+        </View>
       </Pressable>
     );
   };
 
   return (
     <View
-      accessibilityRole="tablist"
       style={{
-        flexDirection: 'row',
-        backgroundColor: colors.surface,
         height: tabBarHeight(platform, insets.bottom),
-        paddingBottom: insets.bottom,
-        borderTopWidth: ios ? StyleSheet.hairlineWidth : 0,
-        borderTopColor: colors.separator,
+        paddingBottom: insets.bottom + DOCK_GAP,
+        paddingHorizontal: 16,
+        backgroundColor: colors.background,
       }}
     >
-      {LEFT.map(tab)}
-      <PlusButton
-        open={menuOpen}
-        progress={menuProgress}
-        onPress={onToggleMenu}
-        onLongPress={onRepeatLast}
-      />
-      {RIGHT.map(tab)}
+      {/* Floating pill: `dock` fill, hairline edge, level-2 lift. */}
+      <View
+        accessibilityRole="tablist"
+        style={{
+          flex: 1,
+          flexDirection: 'row',
+          alignItems: 'center',
+          borderRadius: 999,
+          paddingHorizontal: 6,
+          backgroundColor: colors.dock,
+          borderWidth: 1,
+          borderColor: scheme === 'light' ? colors.edge : colors.separator,
+          ...lift(scheme, 2),
+        }}
+      >
+        {LEFT.map(tab)}
+        <PlusButton
+          open={menuOpen}
+          progress={menuProgress}
+          onPress={onToggleMenu}
+          onLongPress={onRepeatLast}
+        />
+        {RIGHT.map(tab)}
+      </View>
     </View>
   );
 }
@@ -196,7 +196,7 @@ function PlusButton({
           }}
           style={plusFaceStyle(colors)}
         >
-          <Icon name="add" size={28} color={colors.onAccentFill} />
+          <Icon name="add" size={28} color={colors.onCta} />
         </Pressable>
       </Animated.View>
     </View>

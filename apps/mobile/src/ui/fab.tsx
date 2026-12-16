@@ -36,7 +36,7 @@ export function Fab({ icon, label, onPress, accessibilityLabel }: FabProps) {
           minWidth: 56,
           paddingHorizontal: label ? spacing.lg : 0,
           borderRadius: 16,
-          backgroundColor: colors.accentFill,
+          backgroundColor: colors.cta,
           flexDirection: 'row',
           alignItems: 'center',
           justifyContent: 'center',
@@ -48,9 +48,9 @@ export function Fab({ icon, label, onPress, accessibilityLabel }: FabProps) {
           shadowOffset: { width: 0, height: 3 },
         }}
       >
-        <Icon name={icon} size={24} color={colors.onAccentFill} />
+        <Icon name={icon} size={24} color={colors.onCta} />
         {label ? (
-          <Text variant="subheadline" weight="500" color={colors.onAccentFill}>
+          <Text variant="subheadline" weight="500" color={colors.onCta}>
             {label}
           </Text>
         ) : null}

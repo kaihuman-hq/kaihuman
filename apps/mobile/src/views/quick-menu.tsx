@@ -272,7 +272,7 @@ function QuickMenuSheet({
           }}
           style={plusFaceStyle(colors)}
         >
-          <Icon name="add" size={28} color={colors.onAccentFill} />
+          <Icon name="add" size={28} color={colors.onCta} />
         </Pressable>
       </Animated.View>
     </View>

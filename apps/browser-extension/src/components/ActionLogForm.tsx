@@ -69,7 +69,7 @@ export function ActionLogForm({ onAdd, status, errorMessage }: ActionLogFormProp
       <button
         type="submit"
         disabled={status === 'saving' || !description.trim()}
-        class="w-full py-2 px-3 bg-[var(--los-accent)] text-black hover:opacity-90 font-bold text-xs rounded transition-opacity disabled:opacity-50 disabled:cursor-not-allowed mt-1"
+        class="w-full py-2 px-3 bg-[var(--k-lime)] text-[var(--k-ink)] hover:opacity-90 font-bold text-xs rounded transition-opacity disabled:opacity-50 disabled:cursor-not-allowed mt-1"
       >
         {status === 'saving' ? 'Saving...' : status === 'success' ? 'Added!' : 'Add Entry'}
       </button>

@@ -707,7 +707,7 @@ export function StartPage() {
   const title = (
     <a
       href={CONSOLE_URL}
-      class="flex items-center gap-3 text-[24px] font-bold tracking-[-0.5px] text-nt-accent"
+      class="flex items-center gap-3 text-[24px] font-semibold tracking-[-0.6px] text-nt-fg"
       title={`Open ${CONSOLE_URL}`}
     >
       <img src="/icon.svg" alt="" class="w-8 h-8" />

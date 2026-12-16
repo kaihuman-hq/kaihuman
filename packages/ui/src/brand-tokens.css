@@ -1,0 +1,126 @@
+/* Brand tokens, copied from brand/foundations/tokens.css. Dark selectors are narrowed to :root
+   because .life-os-root carries data-theme=dark for Cascivo and must not flip the brand palette.
+   nexus and amethyst are legacy theme names that now resolve to the dark brand palette. */
+/* kaihuman tokens (mobile v6, graphite + lime). Mirrors tokens.json (the source); change both together. */
+:root {
+  color-scheme: light;
+  --k-lime: #e6ff4a;
+  --k-ink: #0c0d0c;
+  --k-font-sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --k-space-xs: 4px;
+  --k-space-s: 8px;
+  --k-space-m: 12px;
+  --k-space-l: 16px;
+  --k-space-xl: 24px;
+  --k-space-xxl: 32px;
+  --k-space-gutter: 22px;
+  --k-radius-chip: 6px;
+  --k-radius-row: 0px;
+  --k-radius-stack: 16px;
+  --k-radius-sheet-item: 18px;
+  --k-radius-tab: 18px;
+  --k-radius-sheet: 20px;
+  --k-radius-card: 22px;
+  --k-radius-drawer: 28px;
+  --k-radius-pill: 999px;
+  --k-bg: #f7f7f6;
+  --k-pane: #f0f0ef;
+  --k-card: #ffffff;
+  --k-fg: #191919;
+  --k-fg2: #3d3d3d;
+  --k-mut: #8a8a88;
+  --k-line: #ececea;
+  --k-line2: #dcdcda;
+  --k-acc: #2f6fd6;
+  --k-acc-sub: #e9f0fc;
+  --k-acc-text: #2459b3;
+  --k-on-acc: #ffffff;
+  --k-ok: #137d41;
+  --k-bad: #c62a2a;
+  --k-warn: #8d4400;
+  --k-warn-bg: #ffe8b6;
+  --k-ring-hi: #3d3d3d;
+  --k-ring-mid: #8a8a88;
+  --k-ring-lo: #d6d6d4;
+  --k-scrim: rgba(0, 0, 0, 0.22);
+  --k-edge: #e6e6e4;
+  --k-dock: #ffffff;
+  --k-paper2: #efefed;
+  --k-mark: #e6ff4a;
+  --k-mark-edge: rgba(12, 13, 12, 0.55);
+  --k-tab-on: #e8e8e6;
+  --k-chip: #efefed;
+  --k-merged: #7a3fc8;
+  --k-lift-1: 0 1px 2px rgba(0, 0, 0, 0.05), 0 6px 18px rgba(0, 0, 0, 0.07);
+  --k-lift-2: 0 2px 6px rgba(0, 0, 0, 0.06), 0 12px 32px rgba(0, 0, 0, 0.12);
+}
+:root[data-theme="dark"],
+:root[data-theme="nexus"],
+:root[data-theme="amethyst"] {
+  color-scheme: dark;
+  --k-bg: #191919;
+  --k-pane: #1f1f1f;
+  --k-card: #232323;
+  --k-fg: #f4f4f4;
+  --k-fg2: #cfcfcf;
+  --k-mut: #8f8f8f;
+  --k-line: #262626;
+  --k-line2: #373737;
+  --k-acc: #4f8ff0;
+  --k-acc-sub: #1d2a40;
+  --k-acc-text: #9cc0ff;
+  --k-on-acc: #0a111f;
+  --k-ok: #63ca84;
+  --k-bad: #fd736d;
+  --k-warn: #f2b966;
+  --k-warn-bg: #523709;
+  --k-ring-hi: #b0b0b0;
+  --k-ring-mid: #666666;
+  --k-ring-lo: #3a3a3a;
+  --k-scrim: rgba(0, 0, 0, 0.55);
+  --k-edge: #2e2e2e;
+  --k-dock: #2c2c2c;
+  --k-paper2: #2a2a2a;
+  --k-mark: #e6ff4a;
+  --k-mark-edge: transparent;
+  --k-tab-on: #323232;
+  --k-chip: #3a3a3a;
+  --k-merged: #c4a0ff;
+  --k-lift-1: 0 1px 2px rgba(0, 0, 0, 0.4), 0 6px 18px rgba(0, 0, 0, 0.35);
+  --k-lift-2: 0 2px 6px rgba(0, 0, 0, 0.4), 0 12px 32px rgba(0, 0, 0, 0.55);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --k-bg: #191919;
+    --k-pane: #1f1f1f;
+    --k-card: #232323;
+    --k-fg: #f4f4f4;
+    --k-fg2: #cfcfcf;
+    --k-mut: #8f8f8f;
+    --k-line: #262626;
+    --k-line2: #373737;
+    --k-acc: #4f8ff0;
+    --k-acc-sub: #1d2a40;
+    --k-acc-text: #9cc0ff;
+    --k-on-acc: #0a111f;
+    --k-ok: #63ca84;
+    --k-bad: #fd736d;
+    --k-warn: #f2b966;
+    --k-warn-bg: #523709;
+    --k-ring-hi: #b0b0b0;
+    --k-ring-mid: #666666;
+    --k-ring-lo: #3a3a3a;
+    --k-scrim: rgba(0, 0, 0, 0.55);
+    --k-edge: #2e2e2e;
+    --k-dock: #2c2c2c;
+    --k-paper2: #2a2a2a;
+    --k-mark: #e6ff4a;
+    --k-mark-edge: transparent;
+    --k-tab-on: #323232;
+    --k-chip: #3a3a3a;
+    --k-merged: #c4a0ff;
+    --k-lift-1: 0 1px 2px rgba(0, 0, 0, 0.4), 0 6px 18px rgba(0, 0, 0, 0.35);
+    --k-lift-2: 0 2px 6px rgba(0, 0, 0, 0.4), 0 12px 32px rgba(0, 0, 0, 0.55);
+  }
+}

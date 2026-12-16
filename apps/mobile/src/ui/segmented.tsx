@@ -32,7 +32,7 @@ export function SegmentedControl<T extends string>({
       testID={testID}
       style={
         ios
-          ? { flexDirection: 'row', backgroundColor: colors.fill, borderRadius: 9, padding: 2 }
+          ? { flexDirection: 'row', backgroundColor: colors.fill, borderRadius: 999, padding: 3 }
           : {
               flexDirection: 'row',
               borderRadius: shape.pill,
@@ -67,21 +67,9 @@ export function SegmentedControl<T extends string>({
               ios
                 ? {
                     height: 28,
-                    borderRadius: 7,
+                    borderRadius: 999,
                     // UIKit lifts the dark-mode thumb to a light grey; the elevated surface vanishes on the track.
-                    backgroundColor: selected
-                      ? theme.scheme === 'dark'
-                        ? colors.tertiaryLabel
-                        : colors.surfaceElevated
-                      : 'transparent',
-                    ...(selected
-                      ? {
-                          shadowColor: colors.shadow,
-                          shadowOpacity: theme.scheme === 'light' ? 0.12 : 0.4,
-                          shadowRadius: 3,
-                          shadowOffset: { width: 0, height: 1 },
-                        }
-                      : null),
+                    backgroundColor: selected ? colors.tabOn : 'transparent',
                   }
                 : {
                     height: 40,

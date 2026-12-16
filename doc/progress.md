@@ -1,5 +1,13 @@
 # Progress
 
+## 2026-12-16 — Console, extension and mobile take the kaihuman brand
+
+- `packages/ui/src/brand-tokens.css` brings in the `--k-*` tokens (graphite light/dark, lime on ink, blue accent). `--los-*` and the Cascivo brand layer (`cascivo.css`) now map onto them, so every component follows the theme: light, dark (`nexus`/`amethyst` are legacy names for dark), or the system setting on first run.
+- Inter only (`font-mono` now resolves to Inter; `font-code` keeps JetBrains Mono), sentence case, no tracking, soft card shadows, hairline borders, pill buttons. Lime on ink is Cascivo `primary` and bg-accent+black CTAs; blue carries focus, selection and links.
+- `tailwind-preset.js`: `nexus.*` colours are now brand variables; added `k.*`.
+- Browser extension: `src/tokens.css` + `src/brand.css` map `--los-*` and `nt-*` onto `--k-*`; bundled Inter replaces Noto Sans Mono; lime-on-ink CTAs, blue selection, light/dark from the system.
+- Mobile: `src/theme/tokens.ts` (brand tokens) drives `Palette` and one Inter type scale; lime `cta` for filled button, FAB and the floating tab-dock `+`; blue accent; 22 radius cards with lift; no row separators.
+
 ## 2026-12-15 — Cloudflare deploys build only their target
 
 - `template-deploy-to-cloudflare.yaml` dropped its `pnpm run build` step: it built every app, Rust ones included, and parallel rustup installs raced ("could not rename 'downloaded' file"), so the landing page had not deployed since 2026-11-18 (no `kh-install.sh` on kaihuman.com) and Life OS deploys failed too. The target's own turbo build (`landing-nextgen:build`, `console:build`) already builds its workspace dependencies through `^build`.

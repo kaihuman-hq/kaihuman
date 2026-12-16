@@ -1,0 +1,145 @@
+/* kaihuman brand layer: tokens, Inter, and the rules the markup's utility classes cannot express. */
+@import "./tokens.css";
+
+/* Inter, bundled: Manifest V3's CSP blocks Google Fonts. */
+@font-face {
+  font-family: Inter;
+  font-weight: 400;
+  font-display: swap;
+  src: url("./fonts/inter-latin-400-normal.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: Inter;
+  font-weight: 500;
+  font-display: swap;
+  src: url("./fonts/inter-latin-500-normal.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: Inter;
+  font-weight: 600;
+  font-display: swap;
+  src: url("./fonts/inter-latin-600-normal.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: Inter;
+  font-weight: 400;
+  font-display: swap;
+  src: url("./fonts/inter-latin-ext-400-normal.woff2") format("woff2");
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: Inter;
+  font-weight: 500;
+  font-display: swap;
+  src: url("./fonts/inter-latin-ext-500-normal.woff2") format("woff2");
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: Inter;
+  font-weight: 600;
+  font-display: swap;
+  src: url("./fonts/inter-latin-ext-600-normal.woff2") format("woff2");
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* The popup's shared UI tokens (--los-*) follow the brand palette. */
+:root,
+[data-theme] {
+  --los-bg: var(--k-bg);
+  --los-bg-hover: var(--k-paper2);
+  --los-fg: var(--k-fg);
+  --los-fg-dim: var(--k-mut);
+  --los-border: var(--k-line2);
+  --los-accent: var(--k-acc);
+  --los-accent-dim: var(--k-acc-sub);
+  --los-success: var(--k-ok);
+  --los-muted: var(--k-mut);
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--k-bg);
+  color: var(--k-fg);
+  font-family: var(--k-font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* One family. The markup still names the old mono faces. */
+.font-mono,
+.font-nt,
+.life-os-root {
+  font-family: var(--k-font-sans);
+}
+
+/* Weights 400 / 500 / 600; no all caps. */
+.font-bold {
+  font-weight: 600;
+}
+.uppercase {
+  text-transform: none;
+}
+.tracking-wider,
+[class*="tracking-[1.5px]"] {
+  letter-spacing: 0;
+}
+
+/* Air, not lines: rows are separated by space. */
+.border-b:is(.border-nt-row, .border-nt-divider, .border-\[var\(--los-border\)\]):not(header),
+.border-t:is(.border-nt-row, .border-nt-divider, .border-\[var\(--los-border\)\]) {
+  border-color: transparent;
+}
+:is(ul, li, div).border-t.border-nt-divider,
+:is(ul, li).border-b.border-nt-row {
+  padding-block: 2px;
+}
+
+/* Round everything that is a control; cards are rounder. */
+button,
+input:not([type="checkbox"], [type="radio"]),
+textarea,
+select {
+  border-radius: var(--k-radius-pill);
+}
+textarea {
+  border-radius: 12px;
+}
+button[class*="p-[14px]"],
+[class*="border-nt-pin"] {
+  border-radius: var(--k-radius-stack);
+}
+.border:is(kbd, span, a) {
+  border-radius: var(--k-radius-chip);
+}
+div.border {
+  border-radius: var(--k-radius-stack);
+}
+
+/* Lime is the one call to action: ink on lime, never blue-on-hover. */
+.text-black {
+  color: var(--k-ink);
+}
+.bg-nt-primary:not(:disabled):hover {
+  background: var(--k-lime);
+  filter: brightness(0.94);
+}
+button.bg-nt-primary,
+a.bg-nt-primary {
+  font-weight: 600;
+  border-radius: var(--k-radius-pill);
+  box-shadow: 0 0 0 1px var(--k-mark-edge);
+}
+
+/* Cursor row lifts into a card; floating things get lift 2. */
+.bg-nt-row-hover {
+  border-radius: var(--k-radius-stack);
+}

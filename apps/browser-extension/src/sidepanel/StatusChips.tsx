@@ -15,7 +15,7 @@ export const RAIL_TONE: Record<Tone, string> = {
   bad: 'bg-nt-prod',
   warn: 'bg-nt-int',
   good: 'bg-nt-done',
-  new: 'bg-nt-accent',
+  new: 'bg-nt-mark',
   plain: 'bg-nt-divider',
 };
 

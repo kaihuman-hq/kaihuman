@@ -48,10 +48,11 @@ export function Button({
   const slop = Math.max(0, (metrics.hitTarget - height) / 2);
 
   const enabledPalette = {
-    filled: { bg: colors.accentFill, fg: colors.onAccentFill, border: undefined },
+    // Lime is the one call to action per region; blue stays for selection and links.
+    filled: { bg: colors.cta, fg: colors.onCta, border: undefined },
     tinted: { bg: colors.accentSoft, fg: colors.onAccentSoft, border: undefined },
     plain: { bg: 'transparent', fg: colors.accent, border: undefined },
-    outlined: { bg: 'transparent', fg: colors.accent, border: colors.separator },
+    outlined: { bg: 'transparent', fg: colors.label, border: colors.separator },
     destructive: { bg: colors.danger, fg: colors.onDanger, border: undefined },
   }[variant];
   // Disabled buttons go neutral, as UIKit and Material do, instead of a faded brand fill.
@@ -94,7 +95,7 @@ export function Button({
           gap: spacing.sm,
           overflow: 'hidden',
           alignSelf: 'stretch',
-          opacity: pressed && ios ? 0.7 : 1,
+          opacity: pressed && ios ? 0.72 : 1,
         })}
       >
         {loading ? <ActivityIndicator size="small" color={palette.fg} /> : null}
@@ -110,8 +111,8 @@ export function Button({
           </View>
         ) : null}
         <Text
-          variant={ios ? (size === 'large' ? 'headline' : 'subheadline') : 'subheadline'}
-          weight={ios ? '600' : '500'}
+          variant="callout"
+          weight={variant === 'plain' ? '500' : '600'}
           color={palette.fg}
           align="center"
         >
