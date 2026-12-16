@@ -1,7 +1,6 @@
 import { getChartData, parseTimeTracking, type TimeTrackingData } from '@kaihuman/formats';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { cn } from '../../../utils';
-import { MonoHeader } from '../../Atoms/Typography';
+import { Segmented } from '../../Atoms/Segmented';
 
 interface TimeTrackingChartsProps {
   data: string | TimeTrackingData;
@@ -105,7 +104,7 @@ const NativeLineChart = ({ data, width, height, colors }: any) => {
               y={y + 3}
               textAnchor="end"
               fill={colors.muted}
-              className="font-mono text-k-chip"
+              className="text-k-meta tabular-nums"
             >
               {val.toFixed(0)}
             </text>
@@ -113,7 +112,12 @@ const NativeLineChart = ({ data, width, height, colors }: any) => {
         })}
 
         {/* X Axis First/Last Labels */}
-        <text x={padding.left} y={height - 5} fill={colors.muted} className="font-mono text-k-chip">
+        <text
+          x={padding.left}
+          y={height - 5}
+          fill={colors.muted}
+          className="text-k-meta tabular-nums"
+        >
           {data[0].date}
         </text>
         {data.length > 1 && (
@@ -122,7 +126,7 @@ const NativeLineChart = ({ data, width, height, colors }: any) => {
             y={height - 5}
             textAnchor="end"
             fill={colors.muted}
-            className="font-mono text-k-chip"
+            className="text-k-meta tabular-nums"
           >
             {data[data.length - 1].date}
           </text>
@@ -175,28 +179,17 @@ const NativeLineChart = ({ data, width, height, colors }: any) => {
       {/* Tooltip */}
       {hoveredIndex !== null && (
         <div
-          className="absolute pointer-events-none bg-[var(--los-bg)] border border-[var(--los-border)] p-2 rounded shadow-lg z-10"
+          className="absolute pointer-events-none bg-[var(--k-card)] border border-[var(--k-line2)] p-2 rounded-[12px] shadow-[var(--k-shadow-card)] z-10"
           style={{
             left: Math.min(getX(hoveredIndex) + 10, width - 150), // Prevent overflow right
             top: 10,
           }}
         >
-          <p
-            className="text-k-chip text-[var(--los-muted)] mb-1"
-            style={{ fontFamily: 'var(--los-font-mono)' }}
-          >
-            {data[hoveredIndex].date}
-          </p>
-          <p
-            className="text-k-chip"
-            style={{ fontFamily: 'var(--los-font-mono)', color: colors.accent }}
-          >
+          <p className="text-k-meta text-[var(--k-mut)] mb-1">{data[hoveredIndex].date}</p>
+          <p className="text-k-meta tabular-nums" style={{ color: colors.accent }}>
             Work: {data[hoveredIndex].workHours}h
           </p>
-          <p
-            className="text-k-chip"
-            style={{ fontFamily: 'var(--los-font-mono)', color: colors.muted }}
-          >
+          <p className="text-k-meta tabular-nums" style={{ color: colors.muted }}>
             Breaks: {data[hoveredIndex].breakHours}h
           </p>
         </div>
@@ -264,7 +257,7 @@ const NativeBarChart = ({ data, width, height, colors }: any) => {
               y={y + 3}
               textAnchor="end"
               fill={colors.muted}
-              className="font-mono text-k-chip"
+              className="text-k-meta tabular-nums"
             >
               {val.toFixed(0)}
             </text>
@@ -282,7 +275,7 @@ const NativeBarChart = ({ data, width, height, colors }: any) => {
               y={height - 5}
               textAnchor="middle"
               fill={colors.muted}
-              className="font-mono text-k-chip"
+              className="text-k-meta tabular-nums"
             >
               {d.week || d.month}
             </text>
@@ -292,12 +285,13 @@ const NativeBarChart = ({ data, width, height, colors }: any) => {
         {/* Bars */}
         {data.map((d: any, i: number) => (
           <rect
+            rx={3}
             key={d.week || d.month}
             x={getX(i)}
             y={getY(d.hours)}
             width={barWidth}
             height={getH(d.hours)}
-            fill={colors.accent}
+            fill="var(--k-fg2)"
             opacity={hoveredIndex === i ? 0.8 : 1}
           />
         ))}
@@ -306,22 +300,16 @@ const NativeBarChart = ({ data, width, height, colors }: any) => {
       {/* Tooltip */}
       {hoveredIndex !== null && data[hoveredIndex] && (
         <div
-          className="absolute pointer-events-none bg-[var(--los-bg)] border border-[var(--los-border)] p-2 rounded shadow-lg z-10"
+          className="absolute pointer-events-none bg-[var(--k-card)] border border-[var(--k-line2)] p-2 rounded-[12px] shadow-[var(--k-shadow-card)] z-10"
           style={{
             left: Math.min(getX(hoveredIndex) + barWidth + 10, width - 150),
             top: getY(data[hoveredIndex].hours),
           }}
         >
-          <p
-            className="text-k-chip text-[var(--los-muted)] mb-1"
-            style={{ fontFamily: 'var(--los-font-mono)' }}
-          >
+          <p className="text-k-meta text-[var(--k-mut)] mb-1">
             {data[hoveredIndex].week || data[hoveredIndex].month}
           </p>
-          <p
-            className="text-k-chip"
-            style={{ fontFamily: 'var(--los-font-mono)', color: colors.accent }}
-          >
+          <p className="text-k-meta tabular-nums" style={{ color: colors.accent }}>
             {data[hoveredIndex].hours}h
           </p>
         </div>
@@ -345,78 +333,40 @@ export const TimeTrackingCharts = ({ data }: TimeTrackingChartsProps) => {
   const { width, height } = useResizeObserver(containerRef);
 
   const COLORS = {
-    // We can use the CSS variables directly here if we are confident, or fallback
-    accent: '#00f0ff', // Hardcoded cyan for safety as per previous request
-    muted: '#858595',
-    border: '#2a2a35',
-    bg: '#0a0a0f',
+    accent: 'var(--k-fg)',
+    muted: 'var(--k-mut)',
+    border: 'var(--k-line2)',
+    bg: 'var(--k-card)',
   };
 
   return (
     <div className="flex flex-col h-full w-full">
-      {/* Toolbar */}
       <div className="flex items-center justify-between mb-4 shrink-0">
-        <MonoHeader className="text-lg">ANALYTICS</MonoHeader>
+        <h2 className="text-k-title text-[var(--k-fg)]">Analytics</h2>
         <div className="flex gap-2">
-          <div className="flex bg-[var(--los-border)] rounded-sm p-0.5">
-            <button
-              type="button"
-              onClick={() => setView('DAILY')}
-              className={cn(
-                'px-3 py-1 text-k-chip font-mono transition-colors rounded-sm',
-                view === 'DAILY'
-                  ? 'bg-[var(--los-bg)] text-[var(--los-fg)]'
-                  : 'text-[var(--los-muted)] hover:text-[var(--los-fg)]',
-              )}
-            >
-              DAILY
-            </button>
-            <button
-              type="button"
-              onClick={() => setView('AGGREGATED')}
-              className={cn(
-                'px-3 py-1 text-k-chip font-mono transition-colors rounded-sm',
-                view === 'AGGREGATED'
-                  ? 'bg-[var(--los-bg)] text-[var(--los-fg)]'
-                  : 'text-[var(--los-muted)] hover:text-[var(--los-fg)]',
-              )}
-            >
-              AGGREGATED
-            </button>
-          </div>
-
+          <Segmented
+            label="Chart view"
+            value={view}
+            onChange={setView}
+            options={[
+              { value: 'DAILY', label: 'Daily' },
+              { value: 'AGGREGATED', label: 'Aggregated' },
+            ]}
+          />
           {view === 'AGGREGATED' && (
-            <div className="flex bg-[var(--los-border)] rounded-sm p-0.5 animate-in fade-in slide-in-from-right-2">
-              <button
-                type="button"
-                onClick={() => setAggregation('WEEKLY')}
-                className={cn(
-                  'px-3 py-1 text-k-chip font-mono transition-colors rounded-sm',
-                  aggregation === 'WEEKLY'
-                    ? 'bg-[var(--los-bg)] text-[var(--los-fg)]'
-                    : 'text-[var(--los-muted)] hover:text-[var(--los-fg)]',
-                )}
-              >
-                WEEK
-              </button>
-              <button
-                type="button"
-                onClick={() => setAggregation('MONTHLY')}
-                className={cn(
-                  'px-3 py-1 text-k-chip font-mono transition-colors rounded-sm',
-                  aggregation === 'MONTHLY'
-                    ? 'bg-[var(--los-bg)] text-[var(--los-fg)]'
-                    : 'text-[var(--los-muted)] hover:text-[var(--los-fg)]',
-                )}
-              >
-                MONTH
-              </button>
-            </div>
+            <Segmented
+              label="Aggregation"
+              value={aggregation}
+              onChange={setAggregation}
+              options={[
+                { value: 'WEEKLY', label: 'Week' },
+                { value: 'MONTHLY', label: 'Month' },
+              ]}
+            />
           )}
         </div>
       </div>
 
-      {/* Chart Area */}
       <div className="flex-1 w-full min-h-[200px] relative" ref={containerRef}>
         <div className="absolute inset-0 pb-8">
           {view === 'DAILY' ? (
@@ -437,17 +387,15 @@ export const TimeTrackingCharts = ({ data }: TimeTrackingChartsProps) => {
         </div>
       </div>
 
-      {/* Legend / Stats Footer */}
-      <div className="h-8 border-t border-[var(--los-border)] flex items-center justify-end gap-4 shrink-0 text-k-chip text-[var(--los-muted)]">
+      <div className="h-8 border-t border-[var(--k-line2)] flex items-center justify-end gap-4 shrink-0 text-k-meta text-[var(--k-mut)]">
         <div className="flex items-center gap-2">
-          {/* Legend colors should match chart hardcoded colors */}
-          <div className="w-2 h-0.5 bg-[#00f0ff]" />
-          <span>WORK HOURS</span>
+          <div className="w-3 h-0.5 bg-[var(--k-fg)]" />
+          <span>Work hours</span>
         </div>
         {view === 'DAILY' && (
           <div className="flex items-center gap-2">
-            <div className="w-2 h-0.5 bg-[#858595] border-t border-dashed" />
-            <span>BREAKS</span>
+            <div className="w-3 border-t-2 border-dashed border-[var(--k-mut)]" />
+            <span>Breaks</span>
           </div>
         )}
       </div>

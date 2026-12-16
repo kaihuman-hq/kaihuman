@@ -13,6 +13,8 @@ const PATTERNS = {
   tracking: /\btracking-/,
   upper: /\.toUpperCase\(\)/,
   lime: /\b(k-lime|bg-lime)/,
+  hue: /(text|bg|border|ring)-(red|orange|amber|yellow|green|emerald|cyan|sky|blue|indigo|violet|purple|pink|rose)-\d/,
+  hex: /#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b/,
 } as const;
 
 type PatternName = keyof typeof PATTERNS;
@@ -21,6 +23,10 @@ type PatternName = keyof typeof PATTERNS;
 // Later tasks add 'upper' and 'lime' to the paths they clean up.
 const CLEAN: { path: string; patterns: PatternName[] }[] = [
   { path: '.', patterns: ['tiny', 'caps', 'tracking'] },
+  ...['HabitTrackerWidget.tsx', 'TimeTrackingWidget.tsx', 'TimeTrackingCharts.tsx'].map((f) => ({
+    path: `Organisms/Widgets/${f}`,
+    patterns: ['tiny', 'caps', 'tracking', 'upper', 'lime', 'hue', 'hex'] as PatternName[],
+  })),
 ];
 
 const GUARD_OK = '// guard-ok:';
@@ -37,7 +43,7 @@ function sourceFiles(dir: string): string[] {
 }
 
 function scan(dir: string, patterns: PatternName[]): { files: number; hits: string[] } {
-  const files = sourceFiles(dir);
+  const files = statSync(dir).isFile() ? [dir] : sourceFiles(dir);
   const hits: string[] = [];
   for (const file of files) {
     const lines = readFileSync(file, 'utf8').split('\n');
