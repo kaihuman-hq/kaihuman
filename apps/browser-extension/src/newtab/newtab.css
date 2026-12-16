@@ -8,13 +8,8 @@
   --color-nt-fg: var(--k-fg);
   --color-nt-muted: var(--k-mut);
   --color-nt-faint: var(--k-mut);
-  --color-nt-icon: var(--k-mut);
-  --color-nt-missed: var(--k-paper2);
-  --color-nt-row-hover: var(--k-paper2);
   --color-nt-accent: var(--k-acc);
   --color-nt-done: var(--k-ok);
-  --color-nt-pin: var(--k-edge);
   --color-nt-primary: var(--k-lime);
-  --color-nt-mark: var(--k-mark);
   --color-nt-prod: var(--k-bad);
 }

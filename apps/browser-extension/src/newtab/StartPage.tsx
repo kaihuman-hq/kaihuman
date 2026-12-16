@@ -909,7 +909,6 @@ export function StartPage() {
                           type="button"
                           onClick={() => void loadTabGroup(group)}
                           disabled={loadingGroupId !== null}
-                          aria-current={active}
                           title={
                             active
                               ? `${group.name} is loaded — click to restore its pinned tabs`

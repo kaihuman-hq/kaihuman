@@ -2,13 +2,13 @@
 
 ## 2026-12-16 — Extension layout polish
 
-- Inter is fixed in the new tab and side panel (no fallback font for body text).
-- Type roles: one scale for display, title, body, label and caption; no text under 12 px.
-- Local atoms in `apps/browser-extension/src`: buttons, chips, cards and rows built on the brand tokens instead of per-screen classes.
-- New tab uses a 7 / 5 grid (main column and side column).
-- Chips are neutral; one lime per view, on the true primary action.
-- Popup and side panel render on the same atoms.
-- Blanket CSS overrides removed; styles come from the brand tokens only.
+- Inter now loads in the new tab and side panel (font CSS is imported from the JS entries).
+- Type roles `text-nt-display` to `text-nt-kbd`; 12 px floor, Kbd 11.5 px.
+- Local atoms in `apps/browser-extension/src/components`: Card, SectionHead, Row (with a `hint` tooltip), Chip, Button, IconButton, Segmented, Kbd, EmptyLine.
+- New tab uses a 12-column grid, 7 / 5 (main column and side column).
+- Chips are neutral; one lime per view (compose, the true primary action, the unread dot).
+- Popup and side panel render on the atoms.
+- Blanket control overrides in `brand.css` removed, so atoms and field classes set their own radius.
 
 ## 2026-12-16 — Desktop palette (Tauri app) removed
 

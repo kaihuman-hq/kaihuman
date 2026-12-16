@@ -84,6 +84,15 @@ describe('atoms', () => {
   });
 });
 
+describe('Row hint', () => {
+  it('shows the hint as the row tooltip', () => {
+    const row = mount(<Row title="Read" hint="https://example.com/a" />).querySelector(
+      '[data-kind=row]',
+    );
+    expect(row?.getAttribute('title')).toBe('https://example.com/a');
+  });
+});
+
 describe('fieldClass', () => {
   it('is 12px rounded and shows a 2px accent focus ring offset 2', () => {
     expect(fieldClass).toContain('rounded-[12px]');

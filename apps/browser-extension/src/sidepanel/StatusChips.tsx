@@ -9,7 +9,7 @@ export const TONE_DOT: Record<Tone, string> = {
   bad: 'var(--k-bad)',
   warn: 'var(--k-warn)',
   good: 'var(--k-ok)',
-  new: 'var(--k-acc)',
+  new: 'var(--k-lime)',
   plain: 'var(--k-line2)',
 };
 
@@ -36,7 +36,11 @@ export function StatusDot({ tone }: { tone: Tone }) {
       aria-hidden="true"
       data-tone={tone}
       class="mr-1.5 inline-block size-1.5 shrink-0 rounded-full align-middle"
-      style={{ background: TONE_DOT[tone] }}
+      style={{
+        background: TONE_DOT[tone],
+        // Lime on a white card needs an edge to read; the token is transparent in dark.
+        boxShadow: tone === 'new' ? '0 0 0 1px var(--k-mark-edge)' : undefined,
+      }}
     />
   );
 }

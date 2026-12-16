@@ -396,7 +396,7 @@ describe('StartPage', () => {
     const headings = [...host.querySelectorAll('h2')].map((h) => h.textContent);
     expect(headings.indexOf('Pinned')).toBeLessThan(headings.indexOf('Tab groups'));
     expect(headings.indexOf('Tab groups')).toBeLessThan(headings.indexOf('Likely next'));
-    const current = groups?.querySelectorAll('button[aria-current="true"]');
+    const current = groups?.querySelectorAll('button[aria-pressed="true"]');
     expect([...(current ?? [])].map((b) => b.textContent)).toEqual(['Home1 tab']);
   });
 
@@ -454,7 +454,7 @@ describe('StartPage', () => {
     click('Work');
     await waitFor(
       () =>
-        host.querySelector('button[aria-current="true"]')?.textContent?.includes('Work') ?? false,
+        host.querySelector('button[aria-pressed="true"]')?.textContent?.includes('Work') ?? false,
     );
 
     expect(sent.find((message) => message.type === 'LOAD_PINNED_TAB_GROUP')).toEqual({

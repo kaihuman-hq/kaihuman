@@ -42,6 +42,8 @@ export function Row(p: {
   right?: ComponentChildren;
   onClick?: () => void;
   href?: string;
+  /** Tooltip for detail the row does not show (a URL, a date, a path). */
+  hint?: string;
   /** Set when the row toggles a region below it. */
   expanded?: boolean;
 }) {
@@ -66,7 +68,7 @@ export function Row(p: {
   );
   if (p.href) {
     return (
-      <a data-kind="row" class={cls} href={p.href}>
+      <a data-kind="row" class={cls} href={p.href} title={p.hint}>
         {inner}
       </a>
     );
@@ -77,6 +79,7 @@ export function Row(p: {
         data-kind="row"
         type="button"
         class={cls}
+        title={p.hint}
         onClick={p.onClick}
         aria-expanded={p.expanded}
       >
@@ -85,7 +88,7 @@ export function Row(p: {
     );
   }
   return (
-    <div data-kind="row" class={cls}>
+    <div data-kind="row" class={cls} title={p.hint}>
       {inner}
     </div>
   );

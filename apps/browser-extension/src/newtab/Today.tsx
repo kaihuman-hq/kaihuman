@@ -184,6 +184,7 @@ export function Doing(props: {
                     {todo.text}
                   </>
                 }
+                hint={`${todo.milestone} is overdue — ${todo.path}`}
                 right={<Chip kind="warn">overdue</Chip>}
                 onClick={() => onOpenFile(todo.path)}
               />
@@ -198,6 +199,7 @@ export function Doing(props: {
                     {todo.text}
                   </>
                 }
+                hint={todo.path}
                 onClick={() => onOpenFile(todo.path)}
               />
             </li>
@@ -285,6 +287,7 @@ export function ComingUp(props: { today: TodaySummary; onOpenFile: (path: string
                       ? `${item.event.name}'s birthday`
                       : item.event.name
                   }
+                  hint={`${item.event.name} — ${item.event.date}`}
                   right={whenLabel(item.daysUntil)}
                   onClick={() => onOpenFile(item.event.path)}
                 />
@@ -294,6 +297,7 @@ export function ComingUp(props: { today: TodaySummary; onOpenFile: (path: string
                 <Row
                   title={`◆ ${item.milestone.name}`}
                   meta={`${item.milestone.open} open`}
+                  hint={`Milestone due ${item.milestone.dueDate}`}
                   right={whenLabel(item.daysUntil)}
                   onClick={() => onOpenFile(item.milestone.path)}
                 />
@@ -427,6 +431,7 @@ export function ReadLater(props: {
                     title={item.name}
                     body={[reason, item.summary].filter(Boolean).join(' · ') || undefined}
                     meta={saved || undefined}
+                    hint={item.url}
                     onClick={() => onOpenUrl(item.url)}
                   />
                 </div>

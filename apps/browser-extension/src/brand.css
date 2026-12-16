@@ -35,20 +35,6 @@ body {
 .font-bold {
   font-weight: 600;
 }
-/* Round everything that is a control; cards are rounder. */
-button,
-input:not([type="checkbox"], [type="radio"]),
-textarea,
-select {
-  border-radius: var(--k-radius-pill);
-}
-textarea {
-  border-radius: 12px;
-}
-button[class*="p-[14px]"],
-[class*="border-nt-pin"] {
-  border-radius: var(--k-radius-stack);
-}
 .border:is(kbd, span, a) {
   border-radius: var(--k-radius-chip);
 }
@@ -63,9 +49,4 @@ a.bg-nt-primary {
   font-weight: 600;
   border-radius: var(--k-radius-pill);
   box-shadow: 0 0 0 1px var(--k-mark-edge);
-}
-
-/* Cursor row lifts into a card; floating things get lift 2. */
-.bg-nt-row-hover {
-  border-radius: var(--k-radius-stack);
 }
