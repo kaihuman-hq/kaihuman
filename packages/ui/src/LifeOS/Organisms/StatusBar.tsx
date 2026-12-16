@@ -241,6 +241,48 @@ const WorkspaceSubView = ({
   </div>
 );
 
+/** Desktop sidebar section listing every dashboard; the active one is a raised tile. */
+export const DashboardsNav = ({
+  workspaces,
+  currentWorkspace,
+  onSelectWorkspace,
+}: {
+  workspaces: Repository[];
+  currentWorkspace?: Repository;
+  onSelectWorkspace?: (ws: Repository) => void;
+}) => {
+  if (workspaces.length === 0) return null;
+  return (
+    <>
+      <div className="px-3 pt-4 pb-1 text-xs text-[var(--los-muted)]">Dashboards</div>
+      {workspaces.map((ws) => {
+        const active = currentWorkspace?.id === ws.id;
+        return (
+          <button
+            key={ws.id}
+            type="button"
+            data-active={active || undefined}
+            aria-current={active ? 'true' : undefined}
+            onClick={(e) => {
+              e.stopPropagation();
+              onSelectWorkspace?.(ws);
+            }}
+            className={cn(
+              'h-9 px-3 flex items-center gap-3 rounded-xl text-sm cursor-pointer transition-all text-left',
+              active
+                ? 'bg-[var(--los-card)] text-[var(--los-fg)] shadow-[var(--k-lift-1)] font-medium'
+                : 'text-[var(--los-fg-dim)] hover:bg-[var(--los-hover)]',
+            )}
+          >
+            <LayoutGrid size={15} className="shrink-0" />
+            <span className="flex-1 truncate">{ws.name}</span>
+          </button>
+        );
+      })}
+    </>
+  );
+};
+
 // Items excluded from the mobile More sheet — handled by tabs
 const SHEET_EXCLUDED = new Set(['Dashboard', 'Stream', 'Quick Note', 'Shortcuts']);
 
@@ -872,6 +914,11 @@ export const StatusBar = ({
                 </button>
               );
             })}
+            <DashboardsNav
+              workspaces={workspaces}
+              currentWorkspace={currentWorkspace}
+              onSelectWorkspace={onSelectWorkspace}
+            />
             <div className="px-3 pt-4 pb-1 text-xs text-[var(--los-muted)]">More</div>
             <button
               type="button"

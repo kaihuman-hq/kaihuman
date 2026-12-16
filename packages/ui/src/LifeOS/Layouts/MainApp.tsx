@@ -2090,6 +2090,7 @@ abbreviations: undefined
           onSelectWorkspace={(ws) => {
             if (!dragEnabled && layoutStore.remoteConfig.value) {
               setActiveDashboardId(ws.id);
+              setActiveTileId(null);
               setShowFiles(false); // Switch back to dashboard view
               if (showDumpMode) setShowDumpMode(false);
             }

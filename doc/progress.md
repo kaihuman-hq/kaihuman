@@ -7,6 +7,7 @@
 - `tailwind-preset.js`: `nexus.*` colours are now brand variables; added `k.*`.
 - Browser extension: `src/tokens.css` + `src/brand.css` map `--los-*` and `nt-*` onto `--k-*`; bundled Inter replaces Noto Sans Mono; lime-on-ink CTAs, blue selection, light/dark from the system.
 - Layout pass: console gets a borderless sidebar (search pill, lime compose, nav tiles) and one rounded content card with gaps; dashboard widgets are rounded cards. Mobile gets icon-only floating dock, a permanent search pill with lime `+` above it, a round menu button and a big-title header.
+- Console sidebar lists the dashboards ("Dashboards" section); picking one returns to the dashboard view.
 - Mobile quick menu is a floating card anchored above the search pill; its lime + turns into the close button (drag-to-dismiss dropped, with its tests).
 - Mobile: `src/theme/tokens.ts` (brand tokens) drives `Palette` and one Inter type scale; lime `cta` for filled button, FAB and the floating tab-dock `+`; blue accent; 22 radius cards with lift; no row separators.
 

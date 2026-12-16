@@ -270,3 +270,4 @@ in the repository, built and released as today, until the parity run signs off.
 | Focus filters: a system Focus shows only todos with chosen tags, from one list or one board, in the app's Today tiles, widgets and Siri/Shortcuts | iOS Settings > Focus, `KaihumanFocusFilter.swift`, `packages/core/src/widget-filter.ts` | 2026-11-10 |
 | Extra-large Today dashboard widget (iOS 27) | home screen, `TodayDashboardWidget.swift` | 2026-11-10 |
 | "Save digest" Shortcuts action: chain "Use Model" into `logs/digest-<date>.md` | Shortcuts, `SaveDigestIntent.swift` | 2026-11-10 |
+| Console sidebar "Dashboards" list: one item per dashboard, active one raised, click switches and returns to the dashboard view | `packages/ui/src/LifeOS/Organisms/StatusBar.tsx` | 2026-12-16 |
