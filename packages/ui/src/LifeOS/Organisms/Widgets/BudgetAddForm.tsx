@@ -203,7 +203,7 @@ export const BudgetAddForm = ({ transactions, onAdd }: BudgetAddFormProps) => {
 
       <button
         type="submit"
-        className="mt-4 bg-[var(--los-accent)] text-black font-bold py-2 px-4 rounded-sm hover:opacity-90 text-xs"
+        className="mt-4 bg-[var(--los-cta)] text-[var(--los-on-cta)] font-bold py-2 px-4 rounded-sm hover:opacity-90 text-xs"
       >
         Add Transaction
       </button>

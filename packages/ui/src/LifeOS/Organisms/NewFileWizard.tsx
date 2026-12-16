@@ -480,7 +480,7 @@ export const NewFileWizard = ({
                       <button
                         type="button"
                         onClick={() => setSelectedFolder('')}
-                        className="text-k-chip text-[var(--los-muted)] hover:text-[var(--los-accent)] border border-[var(--los-border)] px-1.5 py-0.5 rounded hover:bg-white/5 transition-colors"
+                        className="text-k-chip text-[var(--los-muted)] hover:text-[var(--los-accent)] border border-[var(--los-border)] px-1.5 py-0.5 rounded hover:bg-[var(--k-paper2)] transition-colors"
                       >
                         Select Root
                       </button>
@@ -576,7 +576,7 @@ export const NewFileWizard = ({
               type="button"
               onClick={handleCreate}
               disabled={!filename || !!error || (encryptFile && !password)}
-              className="bg-[var(--los-accent)] text-black font-bold py-3 px-6 flex items-center justify-center gap-2 hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition-opacity w-full sm:w-auto"
+              className="bg-[var(--los-cta)] text-[var(--los-on-cta)] font-bold py-3 px-6 flex items-center justify-center gap-2 hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition-opacity w-full sm:w-auto"
             >
               <span>CREATE FILE</span>
               <ArrowRight size={16} />

@@ -44,7 +44,7 @@ export interface LoginProps {
 }
 
 export const Login = ({ onLogin, onTryDemo }: LoginProps) => (
-  <div className="life-os-root min-h-screen w-full cyber-grid-bg flex flex-col lg:flex-row">
+  <div className="life-os-root min-h-screen w-full flex flex-col lg:flex-row">
     {/* ── Left: Hero (desktop only) ──────────────────────────────────────── */}
     <div className="hidden lg:flex flex-1 flex-col justify-between p-16 border-r border-[var(--los-border)]">
       {/* Wordmark */}
@@ -110,7 +110,7 @@ export const Login = ({ onLogin, onTryDemo }: LoginProps) => (
       <button
         type="button"
         onClick={onLogin}
-        className="w-full max-w-sm flex items-center justify-center gap-3 bg-[var(--los-accent)] text-black font-mono font-bold text-sm px-6 py-4 hover:opacity-90 active:opacity-75 transition-opacity"
+        className="w-full max-w-sm flex items-center justify-center gap-3 bg-[var(--los-cta)] text-[var(--los-on-cta)] font-mono font-bold text-sm px-6 py-4 hover:opacity-90 active:opacity-75 transition-opacity"
       >
         <Github size={18} />
         Sign in with GitHub

@@ -60,7 +60,7 @@ export const TimezoneAddForm = ({ onAdd, onCancel }: TimezoneAddFormProps) => {
                 };
                 onAdd(newEntry);
               }}
-              className="w-full text-left p-3 border-b border-[var(--los-border)] last:border-0 hover:bg-white/5 transition-colors flex justify-between items-center group"
+              className="w-full text-left p-3 border-b border-[var(--los-border)] last:border-0 hover:bg-[var(--k-paper2)] transition-colors flex justify-between items-center group"
             >
               <div>
                 <MonoText className="text-xs">{tz.name}</MonoText>
@@ -86,7 +86,7 @@ export const TimezoneAddForm = ({ onAdd, onCancel }: TimezoneAddFormProps) => {
         <button
           type="button"
           onClick={onCancel}
-          className="px-4 py-2 border border-[var(--los-border)] hover:bg-white/5 transition-colors text-xs font-mono"
+          className="px-4 py-2 border border-[var(--los-border)] hover:bg-[var(--k-paper2)] transition-colors text-xs font-mono"
         >
           CANCEL
         </button>

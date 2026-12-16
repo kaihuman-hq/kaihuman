@@ -149,7 +149,7 @@ export const TravelEditForm = ({ content, tripId, onChange, onDone }: TravelEdit
             type="button"
             aria-label="Add step"
             onClick={() => patch({ steps: [...draft.steps, emptyStep(newType)] })}
-            className="text-k-chip font-mono px-2 py-1 bg-[var(--los-accent)] text-black hover:opacity-90"
+            className="text-k-chip font-mono px-2 py-1 bg-[var(--los-cta)] text-[var(--los-on-cta)] hover:opacity-90"
           >
             ADD STEP
           </button>
@@ -160,7 +160,7 @@ export const TravelEditForm = ({ content, tripId, onChange, onDone }: TravelEdit
         <button
           type="button"
           onClick={save}
-          className="bg-[var(--los-accent)] text-black font-bold px-4 py-2 text-xs font-mono hover:opacity-90"
+          className="bg-[var(--los-cta)] text-[var(--los-on-cta)] font-bold px-4 py-2 text-xs font-mono hover:opacity-90"
         >
           SAVE
         </button>

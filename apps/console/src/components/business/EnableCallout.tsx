@@ -8,7 +8,7 @@ export function EnableCallout() {
       <p>Enabling it adds one setup commit; after that these pages only read your data.</p>
       <a
         href="/business/enable"
-        class="inline-block px-3 py-1.5 bg-[var(--los-accent)] text-black font-bold hover:opacity-90"
+        class="inline-block px-3 py-1.5 bg-[var(--los-cta)] text-[var(--los-on-cta)] font-bold hover:opacity-90"
       >
         Enable business
       </a>

@@ -145,7 +145,7 @@ const RepoSubView = ({
             'border p-4 cursor-pointer transition-colors flex items-center justify-between group',
             currentRepository?.id === repo.id
               ? 'border-[var(--los-accent)] bg-[var(--los-accent-dim)]'
-              : 'border-[var(--los-border)] hover:border-[var(--los-fg)] hover:bg-white/5',
+              : 'border-[var(--los-border)] hover:border-[var(--los-fg)] hover:bg-[var(--k-paper2)]',
           )}
         >
           <div className="flex items-center gap-3">
@@ -222,7 +222,7 @@ const WorkspaceSubView = ({
             'border p-4 cursor-pointer transition-colors flex items-center justify-between group',
             currentWorkspace?.id === ws.id
               ? 'border-[var(--los-accent)] bg-[var(--los-accent-dim)]'
-              : 'border-[var(--los-border)] hover:border-[var(--los-fg)] hover:bg-white/5',
+              : 'border-[var(--los-border)] hover:border-[var(--los-fg)] hover:bg-[var(--k-paper2)]',
           )}
         >
           <div className="flex items-center gap-3">

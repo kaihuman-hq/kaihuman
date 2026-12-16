@@ -93,7 +93,7 @@ export const BookmarkAddForm = ({ onAdd, onCancel, existingTags = [] }: Bookmark
           <button
             type="submit"
             disabled={!url.trim()}
-            className="bg-[var(--los-accent)] text-black font-bold px-4 py-2 text-xs font-mono hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition-opacity"
+            className="bg-[var(--los-cta)] text-[var(--los-on-cta)] font-bold px-4 py-2 text-xs font-mono hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition-opacity"
           >
             ADD BOOKMARK
           </button>

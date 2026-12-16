@@ -210,7 +210,7 @@ export const EncryptedTileWrapper = ({
           <button
             type="submit"
             disabled={!password.value || isPending}
-            className="mt-2 w-full max-w-[200px] bg-[var(--los-accent)] text-black font-bold py-2 px-4 flex items-center justify-center gap-2 hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed text-xs transition-colors"
+            className="mt-2 w-full max-w-[200px] bg-[var(--los-cta)] text-[var(--los-on-cta)] font-bold py-2 px-4 flex items-center justify-center gap-2 hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed text-xs transition-colors"
           >
             {stateStatus === 'DECRYPTING' ? 'Decrypting...' : 'Unlock'}
             <Unlock size={14} />

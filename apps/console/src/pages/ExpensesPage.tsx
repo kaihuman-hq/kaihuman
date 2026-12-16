@@ -246,7 +246,7 @@ function ExpensesBody(props: { target: KBRepo; data: Parameters<typeof vatSummar
         </div>
         <a
           href="/business/expenses/new"
-          class="px-3 py-1.5 text-xs rounded bg-[var(--los-accent)] text-black font-bold hover:opacity-90"
+          class="px-3 py-1.5 text-xs rounded bg-[var(--los-cta)] text-[var(--los-on-cta)] font-bold hover:opacity-90"
         >
           New expense
         </a>

@@ -57,7 +57,7 @@ export const AddToDashboardModal = ({
                   className={cn(
                     'w-full flex items-center justify-between p-3 text-left border rounded transition-all group',
                     isAdded
-                      ? 'bg-[var(--los-accent)] text-[var(--los-bg)] border-[var(--los-accent)] hover:opacity-80'
+                      ? 'bg-[var(--los-cta)] text-[var(--los-on-cta)] border-[var(--los-accent)] hover:opacity-80'
                       : 'border-[var(--los-border)] hover:bg-[var(--los-accent)] hover:text-[var(--los-bg)] hover:border-[var(--los-accent)]',
                   )}
                 >

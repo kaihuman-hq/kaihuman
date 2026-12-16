@@ -1422,7 +1422,7 @@ abbreviations: undefined
             <button
               type="button"
               onClick={() => setShowCommits(false)}
-              className="p-2 hover:bg-white/10 rounded-sm"
+              className="p-2 hover:bg-[var(--k-paper2)] rounded-sm"
             >
               <X size={20} />
             </button>
@@ -1908,7 +1908,7 @@ abbreviations: undefined
                 type="button"
                 onClick={() => handleDumpSave(dumpContent)}
                 disabled={!dumpContent.trim()}
-                className="px-3 py-1.5 bg-[var(--los-accent)] text-black text-xs font-mono font-bold hover:brightness-110 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+                className="px-3 py-1.5 bg-[var(--los-cta)] text-[var(--los-on-cta)] text-xs font-mono font-bold hover:brightness-110 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 SAVE
               </button>
@@ -1918,7 +1918,7 @@ abbreviations: undefined
                   setShowDumpMode(false);
                   window.history.pushState({}, '', '/');
                 }}
-                className="p-2 hover:bg-white/10 rounded-sm"
+                className="p-2 hover:bg-[var(--k-paper2)] rounded-sm"
               >
                 <X size={20} />
               </button>
@@ -2449,7 +2449,7 @@ export const FocusedTileInternal = ({
                   setShowHistory(!showHistory);
                 }}
                 className={cn(
-                  'flex items-center gap-2 group px-2 py-1 hover:bg-white/10 rounded-sm transition-colors',
+                  'flex items-center gap-2 group px-2 py-1 hover:bg-[var(--k-paper2)] rounded-sm transition-colors',
                   showHistory
                     ? 'text-[var(--los-accent)]'
                     : zenMode
@@ -2472,7 +2472,7 @@ export const FocusedTileInternal = ({
                     onAddToDashboard(String(tile.id));
                   }}
                   className={cn(
-                    'flex items-center gap-2 group px-2 py-1 hover:bg-white/10 rounded-sm transition-colors',
+                    'flex items-center gap-2 group px-2 py-1 hover:bg-[var(--k-paper2)] rounded-sm transition-colors',
                     zenMode ? 'text-[var(--los-accent)]' : 'text-[var(--los-muted)]',
                   )}
                   title="Add to Dashboard"
@@ -2496,7 +2496,7 @@ export const FocusedTileInternal = ({
                   onToggleZenMode?.();
                 }}
                 className={cn(
-                  'flex items-center gap-2 group px-2 py-1 hover:bg-white/10 rounded-sm transition-colors',
+                  'flex items-center gap-2 group px-2 py-1 hover:bg-[var(--k-paper2)] rounded-sm transition-colors',
                   zenMode ? 'text-[var(--los-accent)]' : 'text-[var(--los-muted)]',
                 )}
                 title="Toggle Zen Mode (Ctrl+Shift+Z)"
@@ -2539,7 +2539,7 @@ export const FocusedTileInternal = ({
                   setShowHistory(!showHistory);
                 }}
                 className={cn(
-                  'flex items-center gap-2 group px-2 py-1 hover:bg-white/10 rounded-sm transition-colors',
+                  'flex items-center gap-2 group px-2 py-1 hover:bg-[var(--k-paper2)] rounded-sm transition-colors',
                   showHistory
                     ? 'text-[var(--los-accent)]'
                     : zenMode
@@ -2565,7 +2565,7 @@ export const FocusedTileInternal = ({
                     onAddToDashboard(String(tile.id));
                   }}
                   className={cn(
-                    'flex items-center gap-2 group px-2 py-1 hover:bg-white/10 rounded-sm transition-colors',
+                    'flex items-center gap-2 group px-2 py-1 hover:bg-[var(--k-paper2)] rounded-sm transition-colors',
                     zenMode ? 'text-[var(--los-accent)]' : 'text-[var(--los-muted)]',
                   )}
                   title="Add to Dashboard"
@@ -2590,7 +2590,7 @@ export const FocusedTileInternal = ({
                   onToggleZenMode?.();
                 }}
                 className={cn(
-                  'flex items-center gap-2 group px-2 py-1 hover:bg-white/10 rounded-sm transition-colors',
+                  'flex items-center gap-2 group px-2 py-1 hover:bg-[var(--k-paper2)] rounded-sm transition-colors',
                   zenMode ? 'text-[var(--los-accent)]' : 'text-[var(--los-muted)]',
                 )}
                 title="Toggle Zen Mode (Ctrl+Shift+Z)"

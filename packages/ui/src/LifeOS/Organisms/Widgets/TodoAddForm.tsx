@@ -169,7 +169,7 @@ export const TodoAddForm = ({
               type="button"
               onClick={addNewTag}
               disabled={!newTag.trim()}
-              className="px-3 border border-[var(--los-border)] text-xs font-mono hover:bg-white/5 disabled:opacity-40 transition-colors"
+              className="px-3 border border-[var(--los-border)] text-xs font-mono hover:bg-[var(--k-paper2)] disabled:opacity-40 transition-colors"
             >
               ADD
             </button>
@@ -282,14 +282,14 @@ export const TodoAddForm = ({
           <button
             type="button"
             onClick={onCancel}
-            className="flex-1 py-2 border border-[var(--los-border)] text-xs font-mono text-[var(--los-muted)] hover:bg-white/5 transition-colors"
+            className="flex-1 py-2 border border-[var(--los-border)] text-xs font-mono text-[var(--los-muted)] hover:bg-[var(--k-paper2)] transition-colors"
           >
             CANCEL
           </button>
           <button
             type="submit"
             disabled={!text.trim()}
-            className="flex-1 py-2 bg-[var(--los-accent)] text-black text-xs font-mono font-bold hover:brightness-110 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex-1 py-2 bg-[var(--los-cta)] text-[var(--los-on-cta)] text-xs font-mono font-bold hover:brightness-110 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
           >
             ADD TASK
           </button>

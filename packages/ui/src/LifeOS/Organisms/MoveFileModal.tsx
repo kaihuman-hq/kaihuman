@@ -133,7 +133,7 @@ export const MoveFileModal = ({
                 <button
                   type="button"
                   onClick={() => setSelectedFolder('')}
-                  className="text-k-chip text-[var(--los-muted)] hover:text-[var(--los-accent)] border border-[var(--los-border)] px-1.5 py-0.5 rounded hover:bg-white/5 transition-colors"
+                  className="text-k-chip text-[var(--los-muted)] hover:text-[var(--los-accent)] border border-[var(--los-border)] px-1.5 py-0.5 rounded hover:bg-[var(--k-paper2)] transition-colors"
                 >
                   Select Root
                 </button>
@@ -163,7 +163,7 @@ export const MoveFileModal = ({
             <button
               type="button"
               onClick={onClose}
-              className="text-xs px-4 py-2 hover:bg-white/5 border border-transparent hover:border-[var(--los-border)] transition-all"
+              className="text-xs px-4 py-2 hover:bg-[var(--k-paper2)] border border-transparent hover:border-[var(--los-border)] transition-all"
             >
               CANCEL
             </button>
@@ -171,7 +171,7 @@ export const MoveFileModal = ({
               type="button"
               onClick={handleMove}
               disabled={isSubmitting || !filename}
-              className="bg-[var(--los-accent)] text-black font-bold px-6 py-2 flex items-center gap-2 hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition-opacity"
+              className="bg-[var(--los-cta)] text-[var(--los-on-cta)] font-bold px-6 py-2 flex items-center gap-2 hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition-opacity"
             >
               <span>MOVE</span>
               <ArrowRight size={16} />

@@ -1,5 +1,10 @@
 # Progress
 
+## 2026-12-16 — Blanket brand overrides removed
+
+- Deleted the `.life-os-root` overrides for `.uppercase`, `tracking-*`, the global button pill rule, the lime recolour of accent buttons, the `bg-white/N` remap, the `.glass-*` and `.cyber-grid-bg` classes and their tokens, and the transparent single-side borders in `.kh-shell`. `TileFrame` lost its scanline and glow.
+- Markup that relied on them now says what it means: accent buttons with black text use `--los-cta` / `--los-on-cta`, `hover:bg-white/N` is `--k-paper2`. Rows and panels now show the hairline borders their markup already asked for.
+
 ## 2026-12-16 — Business pages on brand atoms
 
 - Business pages share `PageShell`: `PageHeader` title, content capped at 1280 px, flat page. `components/business/Card.tsx` wraps the `Card` atom with `SectionHead` (same props). `Stat` is a card, `StatusPill` is a `Chip` (overdue warn).

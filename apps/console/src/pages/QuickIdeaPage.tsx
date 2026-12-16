@@ -209,7 +209,7 @@ export const QuickIdeaPage = () => {
               <button
                 type="submit"
                 disabled={!canSave}
-                class="py-2 bg-[var(--los-accent)] text-black text-xs font-mono font-bold hover:brightness-110 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                class="py-2 bg-[var(--los-cta)] text-[var(--los-on-cta)] text-xs font-mono font-bold hover:brightness-110 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {saving ? 'SAVING...' : isHandoff ? 'APPLY HAND-OFF' : 'SAVE IDEA'}
               </button>

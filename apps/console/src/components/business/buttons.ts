@@ -1,12 +1,11 @@
 /**
  * Button classes shared by the business pages. Links that act as buttons (navigation) use the
  * same classes as real buttons so a primary action looks the same either way. They mirror the
- * `Button` atom; the primary keeps the accent hook that the Life OS stylesheet turns into the
- * one lime call to action.
+ * `Button` atom; the primary uses the CTA tokens (lime on ink).
  */
 const BASE =
   'inline-flex shrink-0 items-center justify-center rounded-full text-k-ui whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--k-acc)] disabled:opacity-40 disabled:pointer-events-none';
-const PRIMARY_LOOK = 'bg-[var(--los-accent)] text-black font-semibold hover:opacity-90';
+const PRIMARY_LOOK = 'bg-[var(--los-cta)] text-[var(--los-on-cta)] font-semibold hover:opacity-90';
 const SECONDARY_LOOK =
   'bg-[var(--k-card)] text-[var(--k-fg)] border border-[var(--k-line2)] hover:bg-[var(--k-paper2)]';
 

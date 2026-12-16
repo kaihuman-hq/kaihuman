@@ -115,14 +115,14 @@ export const EventAddForm = ({ onAdd, onCancel }: EventAddFormProps) => {
           <button
             type="button"
             onClick={onCancel}
-            className="flex-1 py-2 border border-[var(--los-border)] text-xs font-mono text-[var(--los-muted)] hover:bg-white/5 transition-colors"
+            className="flex-1 py-2 border border-[var(--los-border)] text-xs font-mono text-[var(--los-muted)] hover:bg-[var(--k-paper2)] transition-colors"
           >
             CANCEL
           </button>
           <button
             type="submit"
             disabled={!name}
-            className="flex-1 py-2 bg-[var(--los-accent)] text-black text-xs font-mono font-bold hover:brightness-110 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex-1 py-2 bg-[var(--los-cta)] text-[var(--los-on-cta)] text-xs font-mono font-bold hover:brightness-110 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
           >
             SAVE EVENT
           </button>

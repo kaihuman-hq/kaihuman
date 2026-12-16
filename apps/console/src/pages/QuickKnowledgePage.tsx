@@ -91,7 +91,7 @@ export const QuickKnowledgePage = () => {
                 <button
                   type="submit"
                   disabled={!text.trim() || saving}
-                  class="flex-1 py-2 bg-[var(--los-accent)] text-black text-xs font-mono font-bold hover:brightness-110 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                  class="flex-1 py-2 bg-[var(--los-cta)] text-[var(--los-on-cta)] text-xs font-mono font-bold hover:brightness-110 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {saving ? 'SAVING...' : 'SAVE TO KNOWLEDGE'}
                 </button>

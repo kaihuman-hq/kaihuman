@@ -176,7 +176,7 @@ export function KnowledgeBasePage() {
             type="button"
             onClick={handleSetup}
             disabled={scaffolding}
-            class="px-4 py-2 bg-[var(--los-accent)] text-black font-bold text-sm rounded hover:opacity-90 disabled:opacity-50"
+            class="px-4 py-2 bg-[var(--los-cta)] text-[var(--los-on-cta)] font-bold text-sm rounded hover:opacity-90 disabled:opacity-50"
           >
             {scaffolding ? 'Setting up...' : 'Set Up Knowledge Base'}
           </button>
@@ -263,7 +263,7 @@ export function KnowledgeBasePage() {
                       type="button"
                       onClick={handleAddNote}
                       disabled={submittingNote || !noteText.trim()}
-                      class="px-3 py-1 bg-[var(--los-accent)] text-black font-bold text-xs rounded hover:opacity-90 disabled:opacity-50"
+                      class="px-3 py-1 bg-[var(--los-cta)] text-[var(--los-on-cta)] font-bold text-xs rounded hover:opacity-90 disabled:opacity-50"
                     >
                       {submittingNote ? 'Saving...' : 'Save to inbox'}
                     </button>
@@ -314,7 +314,7 @@ export function KnowledgeBasePage() {
               <button
                 type="button"
                 onClick={() => route('/wiki')}
-                class="self-start px-3 py-1.5 bg-[var(--los-accent)] text-black font-bold text-xs rounded hover:opacity-90"
+                class="self-start px-3 py-1.5 bg-[var(--los-cta)] text-[var(--los-on-cta)] font-bold text-xs rounded hover:opacity-90"
               >
                 Open wiki →
               </button>

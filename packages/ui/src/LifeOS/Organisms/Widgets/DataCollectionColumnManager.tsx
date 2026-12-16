@@ -115,7 +115,7 @@ export const DataCollectionColumnManager = ({
           {data.columns.map((col: ColumnDefinition) => (
             <div
               key={col.name}
-              className="flex items-center justify-between p-3 bg-[var(--los-bg)] border border-[var(--los-border)] rounded hover:bg-white/5 transition-colors"
+              className="flex items-center justify-between p-3 bg-[var(--los-bg)] border border-[var(--los-border)] rounded hover:bg-[var(--k-paper2)] transition-colors"
             >
               <div className="flex flex-col">
                 <div className="flex items-center gap-2">
@@ -215,7 +215,7 @@ export const DataCollectionColumnManager = ({
             <button
               type="button"
               onClick={resetForm}
-              className="px-4 py-2 text-xs border border-[var(--los-border)] rounded hover:bg-white/5 transition-colors"
+              className="px-4 py-2 text-xs border border-[var(--los-border)] rounded hover:bg-[var(--k-paper2)] transition-colors"
             >
               CANCEL
             </button>
