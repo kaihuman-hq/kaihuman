@@ -133,7 +133,7 @@ export const MoveFileModal = ({
                 <button
                   type="button"
                   onClick={() => setSelectedFolder('')}
-                  className="text-[10px] text-[var(--los-muted)] hover:text-[var(--los-accent)] uppercase border border-[var(--los-border)] px-1.5 py-0.5 rounded hover:bg-white/5 transition-colors"
+                  className="text-k-chip text-[var(--los-muted)] hover:text-[var(--los-accent)] border border-[var(--los-border)] px-1.5 py-0.5 rounded hover:bg-white/5 transition-colors"
                 >
                   Select Root
                 </button>

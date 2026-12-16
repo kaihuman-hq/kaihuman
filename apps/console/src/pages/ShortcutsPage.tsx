@@ -87,7 +87,7 @@ const PLATFORM_LABELS: Record<Platform, string> = {
 
 const Step = ({ n, children }: { n: number; children: preact.ComponentChildren }) => (
   <div class="flex gap-3 items-start">
-    <span class="shrink-0 w-5 h-5 rounded-full border border-[var(--los-accent)]/40 text-[var(--los-accent)] text-[10px] font-mono font-bold flex items-center justify-center">
+    <span class="shrink-0 w-5 h-5 rounded-full border border-[var(--los-accent)]/40 text-[var(--los-accent)] text-k-chip font-mono font-bold flex items-center justify-center">
       {n}
     </span>
     <span class="text-xs font-mono text-[var(--los-fg)] leading-relaxed">{children}</span>
@@ -95,7 +95,7 @@ const Step = ({ n, children }: { n: number; children: preact.ComponentChildren }
 );
 
 const Code = ({ children }: { children: string }) => (
-  <span class="inline font-mono bg-[var(--los-accent)]/10 text-[var(--los-accent)] px-1 py-0.5 text-[11px]">
+  <span class="inline font-mono bg-[var(--los-accent)]/10 text-[var(--los-accent)] px-1 py-0.5 text-k-meta">
     {children}
   </span>
 );
@@ -127,7 +127,7 @@ const IosInstructions = ({ r }: { r: QuickRoute }) => {
         Set the name to <Code>{r.suggestedName}</Code> — this is what appears below the icon
       </Step>
       <Step n={5}>Tap Add. Done.</Step>
-      <p class="text-[10px] text-[var(--los-muted)] leading-relaxed pl-8">
+      <p class="text-k-chip text-[var(--los-muted)] leading-relaxed pl-8">
         All shortcuts share the same app icon (iOS limitation). The name is what differentiates them
         — make sure to set it in step 4.
       </p>
@@ -139,7 +139,7 @@ const AndroidInstructions = ({ r }: { r: QuickRoute }) => {
   const fullUrl = `${window.location.origin}${r.path}`;
   return (
     <div class="flex flex-col gap-2.5 pt-3 border-t border-[var(--los-border)]">
-      <div class="text-[10px] font-mono text-[var(--los-accent)] uppercase tracking-widest mb-1">
+      <div class="text-k-chip font-mono text-[var(--los-accent)] mb-1">
         Option A — long-press the installed app icon
       </div>
       <Step n={1}>
@@ -148,11 +148,11 @@ const AndroidInstructions = ({ r }: { r: QuickRoute }) => {
       <Step n={2}>
         A context menu appears — tap <Code>{r.name}</Code>
       </Step>
-      <p class="text-[10px] text-[var(--los-muted)] leading-relaxed pl-8">
+      <p class="text-k-chip text-[var(--los-muted)] leading-relaxed pl-8">
         This only works if you have already installed the app. The shortcuts are built into the
         installed app — no extra icon needed.
       </p>
-      <div class="text-[10px] font-mono text-[var(--los-muted)] uppercase tracking-widest mt-2 mb-1">
+      <div class="text-k-chip font-mono text-[var(--los-muted)] mt-2 mb-1">
         Option B — separate home screen icon
       </div>
       <Step n={1}>
@@ -215,18 +215,18 @@ const RouteCard = ({ r, platform }: { r: QuickRoute; platform: Platform }) => {
                 e.preventDefault();
                 route(r.path);
               }}
-              class="text-[9px] font-mono text-[var(--los-muted)] hover:text-[var(--los-accent)] flex items-center gap-0.5 transition-colors"
+              class="text-k-chip font-mono text-[var(--los-muted)] hover:text-[var(--los-accent)] flex items-center gap-0.5 transition-colors"
             >
               {r.path}
               <ExternalLink size={8} />
             </a>
           </div>
-          <p class="text-[11px] font-mono text-[var(--los-muted)] mt-0.5">{r.description}</p>
+          <p class="text-k-meta font-mono text-[var(--los-muted)] mt-0.5">{r.description}</p>
         </div>
         <button
           type="button"
           onClick={() => setExpanded((v) => !v)}
-          class="shrink-0 text-[10px] font-mono border border-[var(--los-border)] px-2 py-1 text-[var(--los-muted)] hover:border-[var(--los-accent)] hover:text-[var(--los-accent)] transition-colors whitespace-nowrap"
+          class="shrink-0 text-k-chip font-mono border border-[var(--los-border)] px-2 py-1 text-[var(--los-muted)] hover:border-[var(--los-accent)] hover:text-[var(--los-accent)] transition-colors whitespace-nowrap"
         >
           {expanded ? 'HIDE' : 'HOW TO ADD'}
         </button>
@@ -264,9 +264,7 @@ export const ShortcutsPage = () => {
           </button>
           <div class="h-4 w-px bg-[var(--los-border)]" />
           <Smartphone size={13} class="text-[var(--los-accent)]" />
-          <span class="text-sm font-mono font-bold tracking-widest text-[var(--los-accent)]">
-            SHORTCUTS
-          </span>
+          <span class="text-sm font-mono font-bold text-[var(--los-accent)]">SHORTCUTS</span>
         </div>
 
         {/* Body */}
@@ -282,7 +280,7 @@ export const ShortcutsPage = () => {
 
             {/* Platform picker */}
             <div class="flex flex-col gap-2">
-              <span class="text-[10px] font-mono text-[var(--los-muted)] uppercase tracking-widest">
+              <span class="text-k-chip font-mono text-[var(--los-muted)]">
                 Platform
                 {detected !== platform && (
                   <button
@@ -300,20 +298,20 @@ export const ShortcutsPage = () => {
                     key={p}
                     type="button"
                     onClick={() => setPlatform(p)}
-                    class={`text-[10px] font-mono px-3 py-1 border transition-colors ${
+                    class={`text-k-chip font-mono px-3 py-1 border transition-colors ${
                       platform === p
                         ? 'border-[var(--los-accent)] text-[var(--los-accent)] bg-[var(--los-accent)]/5'
                         : 'border-[var(--los-border)] text-[var(--los-muted)] hover:border-[var(--los-fg)] hover:text-[var(--los-fg)]'
                     }`}
                   >
                     {PLATFORM_LABELS[p]}
-                    {p === detected && <span class="ml-1 opacity-50 text-[8px]">← detected</span>}
+                    {p === detected && <span class="ml-1 opacity-50 text-k-chip">← detected</span>}
                   </button>
                 ))}
               </div>
 
               {platform === 'android' && (
-                <p class="text-[10px] font-mono text-[var(--los-muted)] leading-relaxed">
+                <p class="text-k-chip font-mono text-[var(--los-muted)] leading-relaxed">
                   On Android, long-press the installed <span class="text-[var(--los-fg)]">kh</span>{' '}
                   icon to access all shortcuts directly — no separate icons needed.
                 </p>
@@ -322,9 +320,7 @@ export const ShortcutsPage = () => {
 
             {/* Route cards */}
             <div class="flex flex-col gap-3">
-              <span class="text-[10px] font-mono text-[var(--los-muted)] uppercase tracking-widest">
-                Available shortcuts
-              </span>
+              <span class="text-k-chip font-mono text-[var(--los-muted)]">Available shortcuts</span>
               {QUICK_ROUTES.map((r) => (
                 <RouteCard key={r.path} r={r} platform={platform} />
               ))}
@@ -333,10 +329,10 @@ export const ShortcutsPage = () => {
             {/* iOS note about icons */}
             {platform === 'ios' && (
               <div class="border border-[var(--los-border)] px-4 py-3 flex flex-col gap-1.5">
-                <span class="text-[10px] font-mono text-[var(--los-muted)] uppercase tracking-widest">
+                <span class="text-k-chip font-mono text-[var(--los-muted)]">
                   About icons on iOS
                 </span>
-                <p class="text-[11px] font-mono text-[var(--los-muted)] leading-relaxed">
+                <p class="text-k-meta font-mono text-[var(--los-muted)] leading-relaxed">
                   iOS uses the same app icon for all bookmarks from the same site — this is an iOS
                   limitation. The <span class="text-[var(--los-fg)]">name</span> below the icon is
                   what differentiates your shortcuts, so make sure to set the suggested name when

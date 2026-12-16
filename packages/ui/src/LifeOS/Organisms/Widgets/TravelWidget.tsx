@@ -83,7 +83,7 @@ export const TravelWidget = ({
     <div className={cn('flex flex-col h-full w-full', className)}>
       <div className="border-b border-[var(--los-border)] p-2 flex justify-between items-center bg-[var(--los-bg)]">
         <MonoHeader className="text-xs text-[var(--los-muted)]">TRAVEL</MonoHeader>
-        <MonoText className="text-[10px] text-[var(--los-accent)]">
+        <MonoText className="text-k-chip text-[var(--los-accent)]">
           {doc.trips.length} {doc.trips.length === 1 ? 'trip' : 'trips'} ·{' '}
           {money(totalCost(doc), doc.currency)}
         </MonoText>
@@ -119,7 +119,7 @@ const Overview = ({ doc, className }: { doc: TravelDoc; className?: string }) =>
           <MonoHeader className="text-lg font-bold text-[var(--los-fg)] truncate">
             {next.title}
           </MonoHeader>
-          <MonoText className="text-[10px] text-[var(--los-muted)] block">
+          <MonoText className="text-k-chip text-[var(--los-muted)] block">
             {dateRange(next)}
           </MonoText>
           <MonoText className="text-sm text-[var(--los-accent)] block mt-1">
@@ -135,7 +135,7 @@ const Overview = ({ doc, className }: { doc: TravelDoc; className?: string }) =>
       ) : (
         <MonoText className="text-[var(--los-muted)]">No upcoming trips</MonoText>
       )}
-      <MonoText className="text-[10px] text-[var(--los-muted)] uppercase tracking-widest">
+      <MonoText className="text-k-chip text-[var(--los-muted)]">
         {doc.trips.length} {doc.trips.length === 1 ? 'trip' : 'trips'} ·{' '}
         {money(totalCost(doc), doc.currency)}
       </MonoText>
@@ -144,8 +144,8 @@ const Overview = ({ doc, className }: { doc: TravelDoc; className?: string }) =>
 };
 
 export const linkClass =
-  'inline-flex items-center gap-1 text-[10px] font-mono text-[var(--los-accent)] hover:underline';
-const fieldLabelClass = 'text-[10px] text-[var(--los-muted)] uppercase';
+  'inline-flex items-center gap-1 text-k-chip font-mono text-[var(--los-accent)] hover:underline';
+const fieldLabelClass = 'text-k-chip text-[var(--los-muted)]';
 
 // User-typed URLs become links; anything but http(s) (e.g. javascript:) is not linked.
 export { safeHref };
@@ -182,7 +182,7 @@ const TripView = ({
         <MonoText className="font-bold text-[var(--los-fg)] block truncate">
           {trip.title || 'Untitled trip'}
         </MonoText>
-        <MonoText className="text-[10px] text-[var(--los-muted)] block">
+        <MonoText className="text-k-chip text-[var(--los-muted)] block">
           {dateRange(trip)} · {money(tripCost(trip), currency)}
         </MonoText>
       </div>
@@ -191,7 +191,7 @@ const TripView = ({
           type="button"
           aria-label="Edit trip"
           onClick={() => onEdit(trip.id)}
-          className="text-[10px] font-mono px-2 py-0.5 border border-[var(--los-border)] text-[var(--los-muted)] hover:text-[var(--los-fg)] inline-flex items-center gap-1"
+          className="text-k-chip font-mono px-2 py-0.5 border border-[var(--los-border)] text-[var(--los-muted)] hover:text-[var(--los-fg)] inline-flex items-center gap-1"
         >
           <Pencil className="w-3 h-3" /> EDIT
         </button>
@@ -219,7 +219,7 @@ const StepView = ({ step, currency }: { step: TravelStep; currency: string }) =>
         <Icon className="w-4 h-4 text-[var(--los-accent)]" />
         <MonoText className="text-xs font-bold flex-1">{STEP_LABEL[step.type]}</MonoText>
         {'cost' in step && (
-          <MonoText className="text-[10px] text-[var(--los-muted)]">
+          <MonoText className="text-k-chip text-[var(--los-muted)]">
             {money(step.cost, currency)}
           </MonoText>
         )}

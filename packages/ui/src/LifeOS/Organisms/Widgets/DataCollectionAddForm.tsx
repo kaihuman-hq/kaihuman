@@ -87,7 +87,7 @@ export const DataCollectionAddForm = ({ data, onAdd }: DataCollectionAddFormProp
             <div className="flex justify-between">
               <MonoLabel>{col.name.toUpperCase()}</MonoLabel>
               {col.unit && (
-                <span className="text-[10px] text-[var(--los-muted)] font-mono">[{col.unit}]</span>
+                <span className="text-k-chip text-[var(--los-muted)] font-mono">[{col.unit}]</span>
               )}
             </div>
 
@@ -103,7 +103,7 @@ export const DataCollectionAddForm = ({ data, onAdd }: DataCollectionAddFormProp
             />
 
             {errors[col.name] && (
-              <span className="text-[10px] text-red-500 font-mono">{errors[col.name]}</span>
+              <span className="text-k-chip text-red-500 font-mono">{errors[col.name]}</span>
             )}
           </div>
         ))}

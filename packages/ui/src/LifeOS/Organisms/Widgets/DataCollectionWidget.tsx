@@ -121,7 +121,7 @@ export const DataCollectionWidget = ({
       {(mode === 'SMALL' || mode === 'MOBILE_EXPANDED') && (
         <div className="flex justify-between items-center mb-2 px-1 pt-1 shrink-0">
           <MonoHeader className="text-sm">DATA</MonoHeader>
-          <MonoText className="text-[10px] text-[var(--los-muted)]">
+          <MonoText className="text-k-chip text-[var(--los-muted)]">
             {data.rows.length} ROWS
           </MonoText>
         </div>
@@ -166,7 +166,7 @@ const FilterButton = ({
     type="button"
     onClick={onClick}
     className={cn(
-      'px-2 py-1 text-[10px] font-mono rounded-sm transition-colors border',
+      'px-2 py-1 text-k-chip font-mono rounded-sm transition-colors border',
       active
         ? 'bg-[var(--los-fg)] text-[var(--los-bg)] border-[var(--los-fg)]'
         : 'bg-transparent text-[var(--los-muted)] border-transparent hover:text-[var(--los-fg)] hover:border-[var(--los-border)]',

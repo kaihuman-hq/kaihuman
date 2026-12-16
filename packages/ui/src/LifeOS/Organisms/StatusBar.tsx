@@ -118,7 +118,7 @@ const RepoSubView = ({
         <ChevronUp className="rotate-[-90deg]" size={16} />
         <MonoLabel>BACK</MonoLabel>
       </div>
-      <MonoLabel className="text-[var(--los-accent)] uppercase ml-auto">REPOSITORIES</MonoLabel>
+      <MonoLabel className="text-[var(--los-accent)] ml-auto">REPOSITORIES</MonoLabel>
     </div>
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
       {repositories.map((repo) => (
@@ -158,7 +158,7 @@ const RepoSubView = ({
                 {repo.name}
               </MonoText>
               {repo.branch && (
-                <MonoText className="text-[10px] text-[var(--los-muted)]">{repo.branch}</MonoText>
+                <MonoText className="text-k-chip text-[var(--los-muted)]">{repo.branch}</MonoText>
               )}
             </div>
           </div>
@@ -195,7 +195,7 @@ const WorkspaceSubView = ({
         <ChevronUp className="rotate-[-90deg]" size={16} />
         <MonoLabel>BACK</MonoLabel>
       </div>
-      <MonoLabel className="text-[var(--los-accent)] uppercase ml-auto">WORKSPACES</MonoLabel>
+      <MonoLabel className="text-[var(--los-accent)] ml-auto">WORKSPACES</MonoLabel>
     </div>
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
       {workspaces.map((ws) => (
@@ -354,7 +354,7 @@ const ShortcutsSubView = ({ items, onClose }: ShortcutsSubViewProps) => (
           }}
           className="flex items-center px-6 h-12 cursor-pointer hover:bg-[var(--los-accent)]/5 hover:text-[var(--los-accent)] transition-colors"
         >
-          <MonoText className="text-sm uppercase">{item.label}</MonoText>
+          <MonoText className="text-sm">{item.label}</MonoText>
         </div>
       ))
     )}
@@ -510,7 +510,7 @@ const MobileMoreSheet = ({
                     }}
                     className="flex items-center justify-between px-6 h-12 cursor-pointer hover:bg-[var(--los-accent)]/5 hover:text-[var(--los-accent)] transition-colors"
                   >
-                    <MonoText className="text-sm uppercase">Recent Files</MonoText>
+                    <MonoText className="text-sm">Recent Files</MonoText>
                     <ChevronUp className="rotate-90" size={14} />
                   </div>
                   <div className="h-px bg-[var(--los-border)] my-1 mx-4" />
@@ -537,7 +537,7 @@ const MobileMoreSheet = ({
                       }}
                       className="flex items-center justify-between px-6 h-12 cursor-pointer hover:bg-[var(--los-accent)]/5 hover:text-[var(--los-accent)] transition-colors"
                     >
-                      <MonoText className="text-sm uppercase">{item.label}</MonoText>
+                      <MonoText className="text-sm">{item.label}</MonoText>
                       {(item.type === 'REPOS' || item.type === 'WORKSPACES') && (
                         <ChevronUp className="rotate-90" size={14} />
                       )}
@@ -696,7 +696,7 @@ export const StatusBar = ({
                             }}
                             className="border border-[var(--los-border)] p-4 hover:border-[var(--los-accent)] hover:bg-[var(--los-accent-dim)] cursor-pointer group flex flex-col justify-center items-center gap-2 overflow-hidden"
                           >
-                            <MonoLabel className="group-hover:text-[var(--los-accent)] uppercase text-center truncate w-full">
+                            <MonoLabel className="group-hover:text-[var(--los-accent)] text-center truncate w-full">
                               {item.label || 'Repositories'}
                             </MonoLabel>
                           </div>
@@ -714,7 +714,7 @@ export const StatusBar = ({
                             }}
                             className="border border-[var(--los-border)] p-4 hover:border-[var(--los-accent)] hover:bg-[var(--los-accent-dim)] cursor-pointer group flex flex-col justify-center items-center gap-2 overflow-hidden"
                           >
-                            <MonoLabel className="group-hover:text-[var(--los-accent)] uppercase text-center truncate w-full">
+                            <MonoLabel className="group-hover:text-[var(--los-accent)] text-center truncate w-full">
                               {item.label || 'Workspaces'}
                             </MonoLabel>
                           </div>
@@ -733,7 +733,7 @@ export const StatusBar = ({
                           className="border border-[var(--los-border)] p-4 hover:border-[var(--los-accent)] hover:bg-[var(--los-accent-dim)] cursor-pointer group flex flex-col justify-center items-center gap-2 overflow-hidden"
                         >
                           <MonoLabel
-                            className="group-hover:text-[var(--los-accent)] uppercase text-center truncate w-full"
+                            className="group-hover:text-[var(--los-accent)] text-center truncate w-full"
                             title={item.label}
                           >
                             {item.label}
@@ -806,14 +806,14 @@ export const StatusBar = ({
                     </div>
                     <div className="flex items-center justify-between">
                       <MonoLabel className="text-xs">Build:</MonoLabel>
-                      <MonoText className="text-[10px] text-[var(--los-muted)]">
+                      <MonoText className="text-k-chip text-[var(--los-muted)]">
                         {new Date(version.buildTime).toLocaleString()}
                       </MonoText>
                     </div>
                     {version.gitHash && (
                       <div className="flex items-center justify-between">
                         <MonoLabel className="text-xs">Commit:</MonoLabel>
-                        <MonoText className="text-[10px] font-mono text-[var(--los-muted)]">
+                        <MonoText className="text-k-chip font-mono text-[var(--los-muted)]">
                           {version.gitHash}
                         </MonoText>
                       </div>
@@ -867,7 +867,7 @@ export const StatusBar = ({
             >
               <Search size={14} />
               <span className="flex-1 text-left">Search</span>
-              <kbd className="text-[10px] px-1.5 rounded bg-[var(--los-hover)]">/</kbd>
+              <kbd className="text-k-chip px-1.5 rounded bg-[var(--los-hover)]">/</kbd>
             </button>
             <button
               type="button"
@@ -999,7 +999,7 @@ export const StatusBar = ({
                     {currentRepository ? currentRepository.name : 'Select repository'}
                   </span>
                   {version && (
-                    <span className="text-[11px] text-[var(--los-muted)]">v{version.version}</span>
+                    <span className="text-k-meta text-[var(--los-muted)]">v{version.version}</span>
                   )}
                 </span>
                 <ChevronUp size={12} className="text-[var(--los-muted)]" />
@@ -1021,7 +1021,7 @@ export const StatusBar = ({
             }}
           >
             <Home size={18} />
-            <MonoText className="text-[9px] uppercase">Home</MonoText>
+            <MonoText className="text-k-chip">Home</MonoText>
           </button>
 
           {/* Stream */}
@@ -1038,7 +1038,7 @@ export const StatusBar = ({
             disabled={!onBoardClick}
           >
             <Rows3 size={18} />
-            <MonoText className="text-[9px] uppercase">Stream</MonoText>
+            <MonoText className="text-k-chip">Stream</MonoText>
           </button>
 
           {/* Shortcuts */}
@@ -1062,7 +1062,7 @@ export const StatusBar = ({
             }}
           >
             <Keyboard size={18} />
-            <MonoText className="text-[9px] uppercase">Shortcuts</MonoText>
+            <MonoText className="text-k-chip">Shortcuts</MonoText>
           </button>
 
           {/* More */}
@@ -1086,7 +1086,7 @@ export const StatusBar = ({
             }}
           >
             <MoreHorizontal size={18} />
-            <MonoText className="text-[9px] uppercase">More</MonoText>
+            <MonoText className="text-k-chip">More</MonoText>
           </button>
         </div>
       </div>

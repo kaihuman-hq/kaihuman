@@ -194,18 +194,18 @@ export function KnowledgeBasePage() {
           <h1 class="text-base font-bold text-[var(--los-fg)]">Knowledge Base</h1>
           <div class="flex items-center gap-3">
             {skillsUpdated && (
-              <span class="text-[10px] text-[var(--los-success)]">
+              <span class="text-k-chip text-[var(--los-success)]">
                 skills updated to v{KB_SKILL_VERSION}
               </span>
             )}
             <button
               type="button"
               onClick={handleCopyInstall}
-              class="text-[10px] text-[var(--los-fg-dim)] border border-[var(--los-border)] rounded px-2 py-0.5 hover:border-[var(--los-accent)] hover:text-[var(--los-fg)] transition-colors"
+              class="text-k-chip text-[var(--los-fg-dim)] border border-[var(--los-border)] rounded px-2 py-0.5 hover:border-[var(--los-accent)] hover:text-[var(--los-fg)] transition-colors"
             >
               {copied ? 'Copied!' : 'Install /kb-session'}
             </button>
-            <span class="text-[10px] text-[var(--los-fg-dim)]">{repo.full_name}</span>
+            <span class="text-k-chip text-[var(--los-fg-dim)]">{repo.full_name}</span>
           </div>
         </header>
 

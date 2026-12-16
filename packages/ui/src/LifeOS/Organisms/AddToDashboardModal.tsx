@@ -75,7 +75,7 @@ export const AddToDashboardModal = ({
                       <span className="font-mono text-sm font-bold">{ws.name}</span>
                       <span
                         className={cn(
-                          'font-mono text-[10px]',
+                          'font-mono text-k-chip',
                           isAdded ? 'opacity-90' : 'opacity-60',
                         )}
                       >

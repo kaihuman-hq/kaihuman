@@ -7,7 +7,7 @@ import { cn } from '../../../utils';
 const PICKS = Object.keys(DUE_QUICK_PICK_LABELS) as DueQuickPick[];
 
 const CHIP =
-  'text-[10px] font-mono px-2 py-0.5 border transition-colors border-[var(--los-border)] text-[var(--los-muted)] hover:border-[var(--los-accent)] hover:text-[var(--los-accent)]';
+  'text-k-chip font-mono px-2 py-0.5 border transition-colors border-[var(--los-border)] text-[var(--los-muted)] hover:border-[var(--los-accent)] hover:text-[var(--los-accent)]';
 const CHIP_ON = 'border-[var(--los-accent)] text-[var(--los-accent)] bg-[var(--los-accent)]/5';
 
 /** Today / Tomorrow / Next week chips, a date input and a clear button; `''` means no date. */
@@ -44,7 +44,7 @@ export const DueQuickPicks = ({
       value={value}
       onClick={(e) => e.stopPropagation()}
       onInput={(e) => onChange(e.currentTarget.value)}
-      className="bg-[var(--los-bg)] border border-[var(--los-border)] px-2 py-0.5 text-[10px] font-mono focus:border-[var(--los-accent)] outline-none transition-colors"
+      className="bg-[var(--los-bg)] border border-[var(--los-border)] px-2 py-0.5 text-k-chip font-mono focus:border-[var(--los-accent)] outline-none transition-colors"
     />
     {value && (
       <button
@@ -88,7 +88,7 @@ export const DuePicker = ({
         className="inline-flex items-center gap-1 hover:opacity-80"
       >
         {children ?? (
-          <span className="inline-flex items-center gap-0.5 text-[9px] font-mono border border-dashed border-[var(--los-border)] px-1 text-[var(--los-muted)] hover:text-[var(--los-accent)] hover:border-[var(--los-accent)]">
+          <span className="inline-flex items-center gap-0.5 text-k-chip font-mono border border-dashed border-[var(--los-border)] px-1 text-[var(--los-muted)] hover:text-[var(--los-accent)] hover:border-[var(--los-accent)]">
             <CalendarDays size={9} />
             DUE
           </span>

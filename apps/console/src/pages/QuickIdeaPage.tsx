@@ -123,10 +123,8 @@ export const QuickIdeaPage = () => {
             <span class="text-xs font-mono">BACK</span>
           </button>
           <div class="h-4 w-px bg-[var(--los-border)]" />
-          <span class="text-sm font-mono font-bold tracking-widest text-[var(--los-accent)]">
-            IDEA
-          </span>
-          <span class="text-[10px] font-mono text-[var(--los-muted)] opacity-60">.kh/ideas/</span>
+          <span class="text-sm font-mono font-bold text-[var(--los-accent)]">IDEA</span>
+          <span class="text-k-chip font-mono text-[var(--los-muted)] opacity-60">.kh/ideas/</span>
         </div>
 
         {/* Body */}
@@ -136,10 +134,7 @@ export const QuickIdeaPage = () => {
           ) : (
             <form onSubmit={handleSubmit} class="w-full max-w-lg flex flex-col gap-4">
               <div class="flex flex-col gap-1.5">
-                <label
-                  for="quick-idea-text"
-                  class="text-[10px] text-[var(--los-muted)] uppercase tracking-widest"
-                >
+                <label for="quick-idea-text" class="text-k-chip text-[var(--los-muted)]">
                   Idea
                 </label>
                 <textarea
@@ -160,7 +155,7 @@ export const QuickIdeaPage = () => {
                   rows={8}
                   class="bg-[var(--los-bg)] border border-[var(--los-border)] px-3 py-2 text-sm font-mono focus:border-[var(--los-accent)] outline-none transition-colors resize-y"
                 />
-                <span class="text-[9px] text-[var(--los-muted)] opacity-50">
+                <span class="text-k-chip text-[var(--los-muted)] opacity-50">
                   ⌘↵ or Ctrl+↵ to save
                 </span>
               </div>
@@ -182,9 +177,7 @@ export const QuickIdeaPage = () => {
                     </ul>
                   )}
                   <label class="flex items-center gap-2">
-                    <span class="text-[10px] text-[var(--los-muted)] uppercase tracking-widest">
-                      Written by
-                    </span>
+                    <span class="text-k-chip text-[var(--los-muted)]">Written by</span>
                     <select
                       value={author}
                       onChange={(e) => setAuthor(e.currentTarget.value as HandoffAuthor)}
@@ -200,10 +193,7 @@ export const QuickIdeaPage = () => {
                 </div>
               ) : (
                 <div class="flex flex-col gap-1.5">
-                  <label
-                    for="quick-idea-slug"
-                    class="text-[10px] text-[var(--los-muted)] uppercase tracking-widest"
-                  >
+                  <label for="quick-idea-slug" class="text-k-chip text-[var(--los-muted)]">
                     Slug (optional)
                   </label>
                   <input

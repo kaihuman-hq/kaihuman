@@ -49,7 +49,7 @@ export const PriorityBadge = ({
         onCycle();
       }}
       className={cn(
-        'shrink-0 min-w-[1.25rem] text-[10px] font-mono font-bold leading-none hover:opacity-80 transition-opacity',
+        'shrink-0 min-w-[1.25rem] text-k-chip font-mono font-bold leading-none hover:opacity-80 transition-opacity',
         m.className,
         !priority && 'opacity-30 group-hover:opacity-70 group-focus-within:opacity-70',
       )}
@@ -111,7 +111,7 @@ export const FileColorPicker = ({
             aria-label="No color"
             onClick={() => pick(undefined)}
             className={cn(
-              'w-4 h-4 rounded-full border border-[var(--los-border)] text-[9px] leading-none text-[var(--los-muted)]',
+              'w-4 h-4 rounded-full border border-[var(--los-border)] text-k-chip leading-none text-[var(--los-muted)]',
               !color && 'ring-1 ring-[var(--los-fg)]',
             )}
           >

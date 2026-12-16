@@ -42,7 +42,7 @@ export const ActionLogAddForm = ({ onAdd, onCancel }: ActionLogAddFormProps) => 
         <div>
           <label
             for="action-log-description"
-            className="block text-[10px] text-[var(--los-muted)] mb-1 uppercase tracking-wider"
+            className="block text-k-chip text-[var(--los-muted)] mb-1"
           >
             Description
           </label>
@@ -62,10 +62,7 @@ export const ActionLogAddForm = ({ onAdd, onCancel }: ActionLogAddFormProps) => 
         </div>
 
         <div>
-          <label
-            for="action-log-tags"
-            className="block text-[10px] text-[var(--los-muted)] mb-1 uppercase tracking-wider"
-          >
+          <label for="action-log-tags" className="block text-k-chip text-[var(--los-muted)] mb-1">
             Tags (comma separated)
           </label>
           <input
@@ -81,7 +78,7 @@ export const ActionLogAddForm = ({ onAdd, onCancel }: ActionLogAddFormProps) => 
         <button
           type="submit"
           disabled={!description.trim()}
-          className="mt-4 bg-[var(--los-fg)] text-[var(--los-bg)] py-2 text-xs font-mono uppercase hover:opacity-90 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed"
+          className="mt-4 bg-[var(--los-fg)] text-[var(--los-bg)] py-2 text-xs font-mono hover:opacity-90 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed"
         >
           Add Entry
         </button>

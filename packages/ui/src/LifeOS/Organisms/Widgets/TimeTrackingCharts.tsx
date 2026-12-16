@@ -105,7 +105,7 @@ const NativeLineChart = ({ data, width, height, colors }: any) => {
               y={y + 3}
               textAnchor="end"
               fill={colors.muted}
-              className="font-mono text-[9px]"
+              className="font-mono text-k-chip"
             >
               {val.toFixed(0)}
             </text>
@@ -113,7 +113,7 @@ const NativeLineChart = ({ data, width, height, colors }: any) => {
         })}
 
         {/* X Axis First/Last Labels */}
-        <text x={padding.left} y={height - 5} fill={colors.muted} className="font-mono text-[9px]">
+        <text x={padding.left} y={height - 5} fill={colors.muted} className="font-mono text-k-chip">
           {data[0].date}
         </text>
         {data.length > 1 && (
@@ -122,7 +122,7 @@ const NativeLineChart = ({ data, width, height, colors }: any) => {
             y={height - 5}
             textAnchor="end"
             fill={colors.muted}
-            className="font-mono text-[9px]"
+            className="font-mono text-k-chip"
           >
             {data[data.length - 1].date}
           </text>
@@ -182,19 +182,19 @@ const NativeLineChart = ({ data, width, height, colors }: any) => {
           }}
         >
           <p
-            className="text-[10px] text-[var(--los-muted)] mb-1"
+            className="text-k-chip text-[var(--los-muted)] mb-1"
             style={{ fontFamily: 'var(--los-font-mono)' }}
           >
             {data[hoveredIndex].date}
           </p>
           <p
-            className="text-[10px]"
+            className="text-k-chip"
             style={{ fontFamily: 'var(--los-font-mono)', color: colors.accent }}
           >
             Work: {data[hoveredIndex].workHours}h
           </p>
           <p
-            className="text-[10px]"
+            className="text-k-chip"
             style={{ fontFamily: 'var(--los-font-mono)', color: colors.muted }}
           >
             Breaks: {data[hoveredIndex].breakHours}h
@@ -264,7 +264,7 @@ const NativeBarChart = ({ data, width, height, colors }: any) => {
               y={y + 3}
               textAnchor="end"
               fill={colors.muted}
-              className="font-mono text-[9px]"
+              className="font-mono text-k-chip"
             >
               {val.toFixed(0)}
             </text>
@@ -282,7 +282,7 @@ const NativeBarChart = ({ data, width, height, colors }: any) => {
               y={height - 5}
               textAnchor="middle"
               fill={colors.muted}
-              className="font-mono text-[9px]"
+              className="font-mono text-k-chip"
             >
               {d.week || d.month}
             </text>
@@ -313,13 +313,13 @@ const NativeBarChart = ({ data, width, height, colors }: any) => {
           }}
         >
           <p
-            className="text-[10px] text-[var(--los-muted)] mb-1"
+            className="text-k-chip text-[var(--los-muted)] mb-1"
             style={{ fontFamily: 'var(--los-font-mono)' }}
           >
             {data[hoveredIndex].week || data[hoveredIndex].month}
           </p>
           <p
-            className="text-[10px]"
+            className="text-k-chip"
             style={{ fontFamily: 'var(--los-font-mono)', color: colors.accent }}
           >
             {data[hoveredIndex].hours}h
@@ -363,7 +363,7 @@ export const TimeTrackingCharts = ({ data }: TimeTrackingChartsProps) => {
               type="button"
               onClick={() => setView('DAILY')}
               className={cn(
-                'px-3 py-1 text-[10px] font-mono transition-colors rounded-sm',
+                'px-3 py-1 text-k-chip font-mono transition-colors rounded-sm',
                 view === 'DAILY'
                   ? 'bg-[var(--los-bg)] text-[var(--los-fg)]'
                   : 'text-[var(--los-muted)] hover:text-[var(--los-fg)]',
@@ -375,7 +375,7 @@ export const TimeTrackingCharts = ({ data }: TimeTrackingChartsProps) => {
               type="button"
               onClick={() => setView('AGGREGATED')}
               className={cn(
-                'px-3 py-1 text-[10px] font-mono transition-colors rounded-sm',
+                'px-3 py-1 text-k-chip font-mono transition-colors rounded-sm',
                 view === 'AGGREGATED'
                   ? 'bg-[var(--los-bg)] text-[var(--los-fg)]'
                   : 'text-[var(--los-muted)] hover:text-[var(--los-fg)]',
@@ -391,7 +391,7 @@ export const TimeTrackingCharts = ({ data }: TimeTrackingChartsProps) => {
                 type="button"
                 onClick={() => setAggregation('WEEKLY')}
                 className={cn(
-                  'px-3 py-1 text-[10px] font-mono transition-colors rounded-sm',
+                  'px-3 py-1 text-k-chip font-mono transition-colors rounded-sm',
                   aggregation === 'WEEKLY'
                     ? 'bg-[var(--los-bg)] text-[var(--los-fg)]'
                     : 'text-[var(--los-muted)] hover:text-[var(--los-fg)]',
@@ -403,7 +403,7 @@ export const TimeTrackingCharts = ({ data }: TimeTrackingChartsProps) => {
                 type="button"
                 onClick={() => setAggregation('MONTHLY')}
                 className={cn(
-                  'px-3 py-1 text-[10px] font-mono transition-colors rounded-sm',
+                  'px-3 py-1 text-k-chip font-mono transition-colors rounded-sm',
                   aggregation === 'MONTHLY'
                     ? 'bg-[var(--los-bg)] text-[var(--los-fg)]'
                     : 'text-[var(--los-muted)] hover:text-[var(--los-fg)]',
@@ -438,7 +438,7 @@ export const TimeTrackingCharts = ({ data }: TimeTrackingChartsProps) => {
       </div>
 
       {/* Legend / Stats Footer */}
-      <div className="h-8 border-t border-[var(--los-border)] flex items-center justify-end gap-4 shrink-0 text-[10px] text-[var(--los-muted)]">
+      <div className="h-8 border-t border-[var(--los-border)] flex items-center justify-end gap-4 shrink-0 text-k-chip text-[var(--los-muted)]">
         <div className="flex items-center gap-2">
           {/* Legend colors should match chart hardcoded colors */}
           <div className="w-2 h-0.5 bg-[#00f0ff]" />

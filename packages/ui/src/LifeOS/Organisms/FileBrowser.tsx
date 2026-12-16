@@ -18,7 +18,7 @@ const Column = ({ title: _title, active }: { title: string; active?: boolean }) 
         >
           {active && i === 2 ? 'selected_folder' : `folder_0${i}`}
         </MonoText>
-        <span className="text-[10px] opacity-50">{'>'}</span>
+        <span className="text-k-chip opacity-50">{'>'}</span>
       </div>
     ))}
   </div>

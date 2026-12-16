@@ -49,7 +49,7 @@ function Field(props: {
       </label>
       {props.children}
       {props.hint && !props.error && (
-        <p class="text-[10px] text-[var(--los-fg-dim)] mt-1">{props.hint}</p>
+        <p class="text-k-chip text-[var(--los-fg-dim)] mt-1">{props.hint}</p>
       )}
       {props.error && (
         <p id={`${props.id}-error`} class="text-xs text-[var(--los-warning)] mt-1">
@@ -110,7 +110,7 @@ export function BusinessEnablePage() {
               >
                 Create it on GitHub
               </a>
-              <pre class="text-[10px] whitespace-pre-wrap border border-[var(--los-border)] rounded p-2 max-h-64 overflow-auto">
+              <pre class="text-k-chip whitespace-pre-wrap border border-[var(--los-border)] rounded p-2 max-h-64 overflow-auto">
                 {content}
               </pre>
             </div>

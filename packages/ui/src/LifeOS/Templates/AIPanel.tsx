@@ -40,7 +40,7 @@ export const AIPanel = () => {
         <div className="flex items-center gap-3">
           {/* Provider Select */}
           <select
-            className="bg-transparent border border-[var(--los-border)] rounded px-2 py-1 text-[10px] font-mono text-[var(--los-fg)] focus:outline-none focus:border-[var(--los-accent)]"
+            className="bg-transparent border border-[var(--los-border)] rounded px-2 py-1 text-k-chip font-mono text-[var(--los-fg)] focus:outline-none focus:border-[var(--los-accent)]"
             value={aiStore.activeProvider.value}
             onChange={(e) =>
               aiStore.setProvider((e.target as HTMLSelectElement).value as AIProvider)
@@ -120,7 +120,7 @@ export const AIPanel = () => {
         {aiStore.isTyping.value && (
           <div className="flex gap-3 max-w-[90%] mr-auto items-center text-[var(--los-muted)]">
             <Loader2 size={14} className="animate-spin" />
-            <MonoText className="text-[10px] animate-pulse">
+            <MonoText className="text-k-chip animate-pulse">
               Running {aiStore.activeProvider.value} CLI...
             </MonoText>
           </div>
@@ -136,7 +136,7 @@ export const AIPanel = () => {
             <MonoText className="text-xs text-red-400 text-center font-bold">
               AI Server Disconnected
             </MonoText>
-            <MonoText className="text-[10px] text-red-400/70 text-center">
+            <MonoText className="text-k-chip text-red-400/70 text-center">
               Please ensure the local CLI is running (`cargo run -- server`).
             </MonoText>
             <button
@@ -169,8 +169,8 @@ export const AIPanel = () => {
               </button>
             </div>
             <div className="flex justify-between items-center mt-2 px-1">
-              <MonoLabel className="text-[9px] opacity-50">Local CLI Proxy</MonoLabel>
-              <MonoLabel className="text-[9px] opacity-50">Shift+Enter for newline</MonoLabel>
+              <MonoLabel className="text-k-chip opacity-50">Local CLI Proxy</MonoLabel>
+              <MonoLabel className="text-k-chip opacity-50">Shift+Enter for newline</MonoLabel>
             </div>
           </>
         )}

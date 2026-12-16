@@ -21,8 +21,7 @@ import type { KBRepo } from '../lib/github-kb';
 
 type Kind = 'month' | 'quarter' | 'year';
 
-const th =
-  'text-left text-[10px] uppercase tracking-widest text-[var(--los-muted)] font-normal py-1 pr-3';
+const th = 'text-left text-k-chip text-[var(--los-muted)] font-normal py-1 pr-3';
 const td = 'py-1 pr-3 align-top';
 const BUTTON =
   'px-3 py-1.5 text-xs rounded border border-[var(--los-border)] hover:opacity-90 disabled:opacity-50';
@@ -146,7 +145,7 @@ function YearExport(props: { target: KBRepo; data: BusinessRepo; year: string })
       aria-label="Year export"
       class="border border-[var(--los-border)] p-3 min-w-0 space-y-2"
     >
-      <h2 class="text-[10px] uppercase tracking-widest text-[var(--los-muted)]">Year export</h2>
+      <h2 class="text-k-chip text-[var(--los-muted)]">Year export</h2>
       <p class="text-xs text-[var(--los-fg-dim)]">
         One zip for {year}: invoices, offers, expenses with receipts, payments, time, the clients
         involved and their contracts, CSV summaries and SHA-256 checksums. Uses the year selected
@@ -321,7 +320,7 @@ function ExpensesBody(props: { target: KBRepo; data: Parameters<typeof vatSummar
         aria-label="VAT summary"
         class="border border-[var(--los-border)] p-3 min-w-0 space-y-3"
       >
-        <h2 class="text-[10px] uppercase tracking-widest text-[var(--los-muted)]">VAT summary</h2>
+        <h2 class="text-k-chip text-[var(--los-muted)]">VAT summary</h2>
         <div class="flex flex-wrap items-end gap-3">
           <div>
             <label for="period-kind" class="block text-xs text-[var(--los-fg-dim)] mb-1">

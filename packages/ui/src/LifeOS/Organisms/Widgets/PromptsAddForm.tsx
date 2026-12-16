@@ -45,10 +45,7 @@ export const PromptsAddForm = ({ onAdd, onCancel, noun = 'prompt' }: PromptsAddF
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
         <div>
-          <label
-            for="prompts-title"
-            className="block text-[10px] text-[var(--los-muted)] mb-1 uppercase tracking-wider"
-          >
+          <label for="prompts-title" className="block text-k-chip text-[var(--los-muted)] mb-1">
             Title
           </label>
           <input
@@ -62,10 +59,7 @@ export const PromptsAddForm = ({ onAdd, onCancel, noun = 'prompt' }: PromptsAddF
         </div>
 
         <div>
-          <label
-            for="prompts-tags"
-            className="block text-[10px] text-[var(--los-muted)] mb-1 uppercase tracking-wider"
-          >
+          <label for="prompts-tags" className="block text-k-chip text-[var(--los-muted)] mb-1">
             Tags (comma separated)
           </label>
           <input
@@ -79,10 +73,7 @@ export const PromptsAddForm = ({ onAdd, onCancel, noun = 'prompt' }: PromptsAddF
         </div>
 
         <div>
-          <label
-            for="prompts-body"
-            className="block text-[10px] text-[var(--los-muted)] mb-1 uppercase tracking-wider"
-          >
+          <label for="prompts-body" className="block text-k-chip text-[var(--los-muted)] mb-1">
             {isCommand ? 'Command — {{name}} is asked for; every $ is the shell’s' : 'Prompt'}
           </label>
           <textarea
@@ -97,7 +88,7 @@ export const PromptsAddForm = ({ onAdd, onCancel, noun = 'prompt' }: PromptsAddF
         <button
           type="submit"
           disabled={!title.trim() || !body.trim()}
-          className="mt-4 bg-[var(--los-fg)] text-[var(--los-bg)] py-2 text-xs font-mono uppercase hover:opacity-90 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed"
+          className="mt-4 bg-[var(--los-fg)] text-[var(--los-bg)] py-2 text-xs font-mono hover:opacity-90 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed"
         >
           {isCommand ? 'Add Command' : 'Add Prompt'}
         </button>

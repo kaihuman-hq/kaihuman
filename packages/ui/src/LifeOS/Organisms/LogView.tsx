@@ -92,7 +92,7 @@ export const LogView = ({ entries }: LogViewProps) => {
             <tr>
               {columns.map((col) => (
                 <th key={col} className="p-2 border-b border-[var(--los-border)] whitespace-nowrap">
-                  <MonoLabel className="text-xs font-bold uppercase">{col}</MonoLabel>
+                  <MonoLabel className="text-xs font-bold">{col}</MonoLabel>
                 </th>
               ))}
             </tr>
@@ -155,7 +155,7 @@ export const LogView = ({ entries }: LogViewProps) => {
                               if (!isComplex(val)) return null;
                               return (
                                 <div key={key}>
-                                  <MonoLabel className="text-[10px] uppercase text-[var(--los-muted)] mb-1 block">
+                                  <MonoLabel className="text-k-chip text-[var(--los-muted)] mb-1 block">
                                     {key}
                                   </MonoLabel>
                                   <pre className="text-xs font-mono text-[var(--los-fg)] whitespace-pre-wrap break-all bg-[var(--los-border)]/10 p-2 rounded">
@@ -193,7 +193,7 @@ export const LogView = ({ entries }: LogViewProps) => {
           >
             <ChevronLeft size={14} />
           </button>
-          <MonoText className="text-[10px] text-[var(--los-muted)]">
+          <MonoText className="text-k-chip text-[var(--los-muted)]">
             {safePage + 1} / {totalPages} ({filtered.length} entries)
           </MonoText>
           <button

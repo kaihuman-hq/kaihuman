@@ -72,16 +72,16 @@ export const TimezoneWidget = ({ content, mode, className, onChange }: TimezoneW
 
           <div className="flex items-center gap-2 text-[var(--los-muted)] mb-2">
             <Calendar size={12} />
-            <MonoText className="text-[10px] uppercase">{localTime.date}</MonoText>
+            <MonoText className="text-k-chip">{localTime.date}</MonoText>
           </div>
 
           <div className="flex items-center gap-2 text-[var(--los-accent)]">
-            <MonoText className="text-[10px] font-bold">
+            <MonoText className="text-k-chip font-bold">
               WEEK {getISOWeekNumber(new Date())}
             </MonoText>
           </div>
 
-          <MonoText className="text-[10px] text-[var(--los-muted)] mt-2 opacity-70">
+          <MonoText className="text-k-chip text-[var(--los-muted)] mt-2 opacity-70">
             {localTzName.replace('_', ' ')}
           </MonoText>
         </div>
@@ -97,7 +97,7 @@ export const TimezoneWidget = ({ content, mode, className, onChange }: TimezoneW
                 className="flex-1 flex flex-col items-center bg-white/5 rounded-md p-1 min-w-0"
               >
                 <MonoHeader className="text-sm font-bold">{tzTime.time}</MonoHeader>
-                <MonoText className="text-[8px] text-[var(--los-muted)] truncate w-full text-center uppercase tracking-wider">
+                <MonoText className="text-k-chip text-[var(--los-muted)] truncate w-full text-center">
                   {city}
                 </MonoText>
               </div>
@@ -108,10 +108,10 @@ export const TimezoneWidget = ({ content, mode, className, onChange }: TimezoneW
         {/* Bottom: Year Progress */}
         <div className="mt-auto pt-4 border-t border-[var(--los-border)]">
           <div className="flex justify-between items-end mb-1">
-            <MonoText className="text-[10px] text-[var(--los-muted)]">
+            <MonoText className="text-k-chip text-[var(--los-muted)]">
               Day {yearProgress.dayOfYear}
             </MonoText>
-            <MonoText className="text-[10px] text-[var(--los-muted)]">
+            <MonoText className="text-k-chip text-[var(--los-muted)]">
               {yearProgress.daysRemaining} Left
             </MonoText>
           </div>
@@ -123,7 +123,7 @@ export const TimezoneWidget = ({ content, mode, className, onChange }: TimezoneW
             />
           </div>
           <div className="text-center mt-1">
-            <MonoText className="text-[10px] font-bold">
+            <MonoText className="text-k-chip font-bold">
               {yearProgress.percentage.toFixed(1)}%
             </MonoText>
           </div>
@@ -142,7 +142,7 @@ export const TimezoneWidget = ({ content, mode, className, onChange }: TimezoneW
             <MonoText className="text-sm text-[var(--los-accent)]">
               {localTzName.replace('_', ' ')}
             </MonoText>
-            <MonoText className="text-[10px] text-[var(--los-muted)]">{localTime.date}</MonoText>
+            <MonoText className="text-k-chip text-[var(--los-muted)]">{localTime.date}</MonoText>
           </div>
         </div>
       </div>
@@ -185,10 +185,10 @@ export const TimezoneWidget = ({ content, mode, className, onChange }: TimezoneW
               <div className="flex justify-between items-end">
                 <MonoHeader className="text-2xl">{time.time}</MonoHeader>
                 <div className="text-right">
-                  <MonoText className="text-[10px] text-[var(--los-muted)] block">
+                  <MonoText className="text-k-chip text-[var(--los-muted)] block">
                     {time.date}
                   </MonoText>
-                  <MonoText className="text-[10px] text-[var(--los-accent)] block mt-0.5">
+                  <MonoText className="text-k-chip text-[var(--los-accent)] block mt-0.5">
                     {tz.offset}
                   </MonoText>
                 </div>
@@ -210,7 +210,7 @@ export const TimezoneWidget = ({ content, mode, className, onChange }: TimezoneW
         <div className="flex justify-between mt-2">
           <div className="text-left">
             <MonoText className="text-xs font-bold">{yearProgress.dayOfYear} DAYS GONE</MonoText>
-            <MonoText className="text-[10px] text-[var(--los-muted)]">
+            <MonoText className="text-k-chip text-[var(--los-muted)]">
               {yearProgress.percentage.toFixed(2)}% COMPLETED
             </MonoText>
           </div>
@@ -218,7 +218,7 @@ export const TimezoneWidget = ({ content, mode, className, onChange }: TimezoneW
             <MonoText className="text-xs font-bold">
               {yearProgress.daysRemaining} DAYS LEFT
             </MonoText>
-            <MonoText className="text-[10px] text-[var(--los-muted)]">
+            <MonoText className="text-k-chip text-[var(--los-muted)]">
               UNTIL {new Date().getFullYear() + 1}
             </MonoText>
           </div>

@@ -109,11 +109,11 @@ const StreamTile = ({
           onClick={() => onOpenFile?.(file.path)}
           disabled={!onOpenFile}
           title={file.path}
-          className="flex-1 min-w-0 truncate text-left text-[11px] font-mono font-bold hover:text-[var(--los-accent)] transition-colors"
+          className="flex-1 min-w-0 truncate text-left text-k-meta font-mono font-bold hover:text-[var(--los-accent)] transition-colors"
         >
           {fileLabel(file.path)}
         </button>
-        <MonoText className="text-[10px] text-[var(--los-muted)] shrink-0">{rows.length}</MonoText>
+        <MonoText className="text-k-chip text-[var(--los-muted)] shrink-0">{rows.length}</MonoText>
       </header>
       {mode === 'active' && (
         <input
@@ -196,7 +196,7 @@ const StreamTile = ({
           );
         })}
         {rows.length === 0 && (
-          <li className="px-3 py-3 text-[10px] font-mono text-[var(--los-muted)]">Nothing here</li>
+          <li className="px-3 py-3 text-k-chip font-mono text-[var(--los-muted)]">Nothing here</li>
         )}
       </ul>
     </section>

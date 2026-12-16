@@ -58,8 +58,8 @@ export const BudgetWidget = ({ content, mode, onChange }: BudgetWidgetProps) => 
       {categoryStats.map((stat) => (
         <div key={stat.id} className="flex flex-col gap-1 w-full">
           <div className="flex justify-between items-end">
-            <MonoLabel className="text-[10px] truncate max-w-[70%]">{stat.label}</MonoLabel>
-            <MonoText className="text-[10px]">{stat.value.toFixed(2)}</MonoText>
+            <MonoLabel className="text-k-chip truncate max-w-[70%]">{stat.label}</MonoLabel>
+            <MonoText className="text-k-chip">{stat.value.toFixed(2)}</MonoText>
           </div>
           <div className="h-2 w-full bg-[var(--los-border)] rounded-full overflow-hidden">
             <div
@@ -90,8 +90,8 @@ export const BudgetWidget = ({ content, mode, onChange }: BudgetWidgetProps) => 
       {accountStats.map((stat) => (
         <div key={stat.id} className="flex flex-col gap-1 w-full">
           <div className="flex justify-between items-end">
-            <MonoLabel className="text-[10px] truncate max-w-[70%]">{stat.label}</MonoLabel>
-            <MonoText className="text-[10px]">{stat.value.toFixed(2)}</MonoText>
+            <MonoLabel className="text-k-chip truncate max-w-[70%]">{stat.label}</MonoLabel>
+            <MonoText className="text-k-chip">{stat.value.toFixed(2)}</MonoText>
           </div>
           {/* Account bars might be negative if we tracked expenses as negative, or just simple volume. 
               The logic currently sums them.
@@ -148,9 +148,7 @@ export const BudgetWidget = ({ content, mode, onChange }: BudgetWidgetProps) => 
         >
           {balance.toFixed(0)}
         </MonoHeader>
-        <MonoText className="text-[10px] text-[var(--los-muted)] uppercase tracking-wider">
-          BALANCE
-        </MonoText>
+        <MonoText className="text-k-chip text-[var(--los-muted)]">BALANCE</MonoText>
       </div>
     );
   }
@@ -164,9 +162,7 @@ export const BudgetWidget = ({ content, mode, onChange }: BudgetWidgetProps) => 
     return (
       <CompactWidgetLayout>
         <CompactHero className="flex-1 justify-center">
-          <MonoLabel className="text-xs text-[var(--los-muted)] uppercase mb-2">
-            Total Balance
-          </MonoLabel>
+          <MonoLabel className="text-xs text-[var(--los-muted)] mb-2">Total Balance</MonoLabel>
           <MonoHeader
             className={cn(
               'text-5xl font-bold mb-4',
@@ -180,13 +176,13 @@ export const BudgetWidget = ({ content, mode, onChange }: BudgetWidgetProps) => 
           <div className="w-full max-w-[200px] h-2 bg-[var(--los-border)] rounded-full overflow-hidden mt-2">
             <div className="h-full bg-green-500 w-[60%]" />
           </div>
-          <MonoText className="text-[10px] text-[var(--los-muted)] mt-2">
+          <MonoText className="text-k-chip text-[var(--los-muted)] mt-2">
             60% of budget remaining
           </MonoText>
         </CompactHero>
 
         <div className="border-t border-[var(--los-border)] pt-4 pb-2">
-          <div className="flex justify-between text-[10px] text-[var(--los-muted)] mb-2 uppercase">
+          <div className="flex justify-between text-k-chip text-[var(--los-muted)] mb-2">
             <span>Top Spending</span>
             <span>Amount</span>
           </div>

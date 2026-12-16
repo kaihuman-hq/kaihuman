@@ -33,7 +33,7 @@ export const EventAddForm = ({ onAdd, onCancel }: EventAddFormProps) => {
       <form onSubmit={handleSubmit} className="flex flex-col gap-4 max-w-md">
         {/* Type Selection */}
         <div className="flex flex-col gap-1">
-          <label for="event-type" className="text-[10px] text-[var(--los-muted)] uppercase">
+          <label for="event-type" className="text-k-chip text-[var(--los-muted)]">
             Type
           </label>
           <div className="flex bg-[var(--los-border)] rounded-sm p-0.5 w-fit">
@@ -66,7 +66,7 @@ export const EventAddForm = ({ onAdd, onCancel }: EventAddFormProps) => {
 
         {/* Name Input */}
         <div className="flex flex-col gap-1">
-          <label for="event-name" className="text-[10px] text-[var(--los-muted)] uppercase">
+          <label for="event-name" className="text-k-chip text-[var(--los-muted)]">
             Event Name
           </label>
           <input
@@ -82,7 +82,7 @@ export const EventAddForm = ({ onAdd, onCancel }: EventAddFormProps) => {
         {/* Dates */}
         <div className="grid grid-cols-2 gap-4">
           <div className="flex flex-col gap-1">
-            <label for="event-start-date" className="text-[10px] text-[var(--los-muted)] uppercase">
+            <label for="event-start-date" className="text-k-chip text-[var(--los-muted)]">
               Start Date
             </label>
             <input
@@ -96,7 +96,7 @@ export const EventAddForm = ({ onAdd, onCancel }: EventAddFormProps) => {
 
           {type !== 'birthday' && (
             <div className="flex flex-col gap-1">
-              <label for="event-end-date" className="text-[10px] text-[var(--los-muted)] uppercase">
+              <label for="event-end-date" className="text-k-chip text-[var(--los-muted)]">
                 End Date
               </label>
               <input

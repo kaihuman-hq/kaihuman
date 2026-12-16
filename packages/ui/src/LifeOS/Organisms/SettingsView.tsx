@@ -248,7 +248,7 @@ export const SettingsView = ({
                   ) : (
                     <div className="flex flex-col">
                       <MonoText className="text-[var(--los-fg)] font-bold">{ws.name}</MonoText>
-                      <MonoText className="text-[var(--los-muted)] text-[10px]">
+                      <MonoText className="text-[var(--los-muted)] text-k-chip">
                         ID: {ws.id}
                       </MonoText>
                     </div>
@@ -321,7 +321,7 @@ export const SettingsView = ({
             <div className="flex items-center justify-between border-b border-[var(--los-border)] pb-2">
               <MonoText className="text-[var(--los-muted)] text-xs">BOTTOM NAVBAR</MonoText>
             </div>
-            <MonoText className="text-[10px] text-[var(--los-muted)] leading-relaxed">
+            <MonoText className="text-k-chip text-[var(--los-muted)] leading-relaxed">
               Choose which items appear in the desktop bottom navbar and use the arrows to reorder
               them.
             </MonoText>
@@ -371,7 +371,7 @@ export const SettingsView = ({
                 );
               })}
               {enabledNavItems.length === 0 && (
-                <MonoText className="text-[10px] text-[var(--los-muted)]">
+                <MonoText className="text-k-chip text-[var(--los-muted)]">
                   No items selected — the navbar will be empty.
                 </MonoText>
               )}
@@ -380,7 +380,7 @@ export const SettingsView = ({
             {/* Available items to add */}
             {availableNavItems.length > 0 && (
               <div className="space-y-2 pt-4 border-t border-dashed border-[var(--los-border)]">
-                <MonoText className="text-[10px] text-[var(--los-muted)]">AVAILABLE</MonoText>
+                <MonoText className="text-k-chip text-[var(--los-muted)]">AVAILABLE</MonoText>
                 {availableNavItems.map((item) => {
                   const Icon = item.icon;
                   return (
@@ -426,31 +426,31 @@ export const SettingsView = ({
                       {pushEnabled ? 'Enabled on this device' : 'Not enabled on this device'}
                     </MonoText>
                   </div>
-                  <MonoText className="text-[10px] text-[var(--los-muted)] leading-relaxed">
+                  <MonoText className="text-k-chip text-[var(--los-muted)] leading-relaxed">
                     {pushEnabled
                       ? 'You will receive notifications for overdue todo milestones via a GitHub Action in your repo.'
                       : 'Get notified about overdue todo milestones. A GitHub Action workflow and secret will be created in your repo automatically.'}
                   </MonoText>
                   {notifError && (
-                    <MonoText className="text-red-400 text-[10px] mt-1">{notifError}</MonoText>
+                    <MonoText className="text-red-400 text-k-chip mt-1">{notifError}</MonoText>
                   )}
                   {notifStatus === 'done' && setupResult?.workflowCreated && (
-                    <MonoText className="text-green-400 text-[10px] mt-1">
+                    <MonoText className="text-green-400 text-k-chip mt-1">
                       ✓ Notifications enabled. The workflow runs at 07:00, 12:00 and 17:00 UTC.
                     </MonoText>
                   )}
                   {notifStatus === 'done' && setupResult && !setupResult.workflowCreated && (
                     <div className="mt-2 space-y-2">
-                      <MonoText className="text-yellow-400 text-[10px]">
+                      <MonoText className="text-yellow-400 text-k-chip">
                         ✓ Device registered. The GitHub token lacks the{' '}
                         <code className="bg-white/10 px-1">workflow</code> scope, so the Actions
                         workflow could not be created automatically. Add it manually:
                       </MonoText>
-                      <MonoText className="text-[var(--los-muted)] text-[10px]">
+                      <MonoText className="text-[var(--los-muted)] text-k-chip">
                         Path: <code className="bg-white/10 px-1">{setupResult.workflowPath}</code>
                       </MonoText>
                       <div className="relative">
-                        <pre className="text-[9px] font-mono bg-black/30 border border-[var(--los-border)] p-2 overflow-x-auto leading-relaxed text-[var(--los-fg)] max-h-40">
+                        <pre className="text-k-chip font-mono bg-black/30 border border-[var(--los-border)] p-2 overflow-x-auto leading-relaxed text-[var(--los-fg)] max-h-40">
                           {setupResult.workflowYaml}
                         </pre>
                         <button
@@ -460,7 +460,7 @@ export const SettingsView = ({
                             setYamlCopied(true);
                             setTimeout(() => setYamlCopied(false), 2000);
                           }}
-                          className="absolute top-1 right-1 flex items-center gap-1 text-[9px] font-mono px-1.5 py-0.5 bg-[var(--los-bg)] border border-[var(--los-border)] text-[var(--los-muted)] hover:text-[var(--los-fg)] transition-colors"
+                          className="absolute top-1 right-1 flex items-center gap-1 text-k-chip font-mono px-1.5 py-0.5 bg-[var(--los-bg)] border border-[var(--los-border)] text-[var(--los-muted)] hover:text-[var(--los-fg)] transition-colors"
                         >
                           {yamlCopied ? <Check size={9} /> : <Copy size={9} />}
                           {yamlCopied ? 'COPIED' : 'COPY'}

@@ -44,12 +44,12 @@ export const EventsWidget = ({ content, mode, className }: EventsWidgetProps) =>
       {mode === 'MOBILE_EXPANDED' ? (
         <div className="flex justify-between items-center mb-2 shrink-0 px-1 pt-2">
           <MonoHeader className="text-xs text-[var(--los-muted)]">UPCOMING EVENTS</MonoHeader>
-          <MonoText className="text-[10px] text-[var(--los-accent)]">{upcoming.length}</MonoText>
+          <MonoText className="text-k-chip text-[var(--los-accent)]">{upcoming.length}</MonoText>
         </div>
       ) : (
         <div className="flex justify-between items-center mb-4 shrink-0">
           <MonoHeader className="text-lg">UPCOMING</MonoHeader>
-          <MonoText className="text-[10px] text-[var(--los-muted)]">
+          <MonoText className="text-k-chip text-[var(--los-muted)]">
             {upcoming.length} EVENT{upcoming.length !== 1 ? 'S' : ''}
           </MonoText>
         </div>
@@ -92,7 +92,7 @@ export const EventsWidget = ({ content, mode, className }: EventsWidgetProps) =>
                 {/* Duration Label (Right aligned) */}
                 <MonoText
                   className={cn(
-                    'text-[10px] shrink-0',
+                    'text-k-chip shrink-0',
                     item.daysUntil <= 1
                       ? 'text-[var(--los-accent)] font-bold'
                       : 'text-[var(--los-muted)]',
@@ -103,7 +103,7 @@ export const EventsWidget = ({ content, mode, className }: EventsWidgetProps) =>
               </div>
 
               {/* Date Subtitle */}
-              <MonoText className="text-[10px] text-[var(--los-muted)] mt-0.5">
+              <MonoText className="text-k-chip text-[var(--los-muted)] mt-0.5">
                 {item.date.toLocaleDateString(undefined, {
                   weekday: 'short',
                   day: 'numeric',
@@ -120,7 +120,7 @@ export const EventsWidget = ({ content, mode, className }: EventsWidgetProps) =>
       {(mode === 'SMALL' || mode === 'MOBILE_EXPANDED') &&
         getUpcomingEvents(data, 100).length > upcoming.length && ( // Check if more exist
           <div className="text-center pt-2 border-t border-[var(--los-border)]">
-            <MonoText className="text-[10px] text-[var(--los-muted)]">
+            <MonoText className="text-k-chip text-[var(--los-muted)]">
               + {getUpcomingEvents(data, 100).length - upcoming.length} more in Focus Mode
             </MonoText>
           </div>

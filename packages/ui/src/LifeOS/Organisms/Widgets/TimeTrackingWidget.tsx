@@ -78,9 +78,7 @@ export const TimeTrackingWidget = ({ content, onChange, mode }: TimeTrackingWidg
     return (
       <div className="flex justify-between items-center h-full w-full p-4">
         <div className="flex flex-col justify-center">
-          <MonoText className="text-[10px] text-[var(--los-muted)] uppercase mb-1">
-            TRACKED TODAY
-          </MonoText>
+          <MonoText className="text-k-chip text-[var(--los-muted)] mb-1">TRACKED TODAY</MonoText>
           <MonoHeader
             className={cn(
               'text-3xl font-bold',
@@ -102,9 +100,7 @@ export const TimeTrackingWidget = ({ content, onChange, mode }: TimeTrackingWidg
     return (
       <CompactWidgetLayout>
         <CompactHero className="flex-1 justify-center">
-          <MonoText className="text-xs text-[var(--los-muted)] uppercase tracking-wide mb-2">
-            Today
-          </MonoText>
+          <MonoText className="text-xs text-[var(--los-muted)] mb-2">Today</MonoText>
           <MonoHeader
             className={cn(
               'text-6xl font-bold mb-4',
@@ -134,11 +130,11 @@ export const TimeTrackingWidget = ({ content, onChange, mode }: TimeTrackingWidg
 
         <div className="grid grid-cols-2 gap-4 border-t border-[var(--los-border)] pt-4">
           <div className="text-center">
-            <MonoText className="text-[10px] text-[var(--los-muted)] uppercase">THIS WEEK</MonoText>
+            <MonoText className="text-k-chip text-[var(--los-muted)]">THIS WEEK</MonoText>
             <MonoText className="text-xl">{formatDuration(weekMinutes)}</MonoText>
           </div>
           <div className="text-center">
-            <MonoText className="text-[10px] text-[var(--los-muted)] uppercase">STATUS</MonoText>
+            <MonoText className="text-k-chip text-[var(--los-muted)]">STATUS</MonoText>
             <MonoText
               className={cn(
                 'text-xl',
@@ -158,9 +154,7 @@ export const TimeTrackingWidget = ({ content, onChange, mode }: TimeTrackingWidg
       {/* HEADER STATS */}
       <div className="flex justify-between items-end mb-4 shrink-0">
         <div>
-          <MonoText className="text-[10px] text-[var(--los-muted)] uppercase tracking-wide">
-            Today
-          </MonoText>
+          <MonoText className="text-k-chip text-[var(--los-muted)]">Today</MonoText>
           <MonoHeader
             className={cn('text-2xl', active ? 'text-[var(--los-accent)]' : 'text-[var(--los-fg)]')}
           >
@@ -168,9 +162,7 @@ export const TimeTrackingWidget = ({ content, onChange, mode }: TimeTrackingWidg
           </MonoHeader>
         </div>
         <div className="text-right">
-          <MonoText className="text-[10px] text-[var(--los-muted)] uppercase tracking-wide">
-            This Week
-          </MonoText>
+          <MonoText className="text-k-chip text-[var(--los-muted)]">This Week</MonoText>
           <MonoText className="text-sm">{formatDuration(weekMinutes)}</MonoText>
         </div>
       </div>
@@ -210,7 +202,7 @@ export const TimeTrackingWidget = ({ content, onChange, mode }: TimeTrackingWidg
               title={`Add ${min}m Pause`}
             >
               <Pause size={12} />
-              <span className="text-[10px] font-mono mt-1">{min}m</span>
+              <span className="text-k-chip font-mono mt-1">{min}m</span>
             </button>
           ))}
         </div>
@@ -226,10 +218,10 @@ export const TimeTrackingWidget = ({ content, onChange, mode }: TimeTrackingWidg
         <table className="w-full text-left border-collapse">
           <thead>
             <tr>
-              <th className="py-2 text-[10px] text-[var(--los-muted)] uppercase font-normal border-b border-[var(--los-border)]">
+              <th className="py-2 text-k-chip text-[var(--los-muted)] font-normal border-b border-[var(--los-border)]">
                 Date
               </th>
-              <th className="py-2 text-[10px] text-[var(--los-muted)] uppercase font-normal border-b border-[var(--los-border)] text-right">
+              <th className="py-2 text-k-chip text-[var(--los-muted)] font-normal border-b border-[var(--los-border)] text-right">
                 Hours
               </th>
             </tr>
@@ -250,7 +242,7 @@ export const TimeTrackingWidget = ({ content, onChange, mode }: TimeTrackingWidg
 
         {mode === 'SMALL' && data.entries.length > 5 && (
           <div className="absolute bottom-0 left-0 right-0 h-12 bg-gradient-to-t from-[var(--los-bg)] to-transparent pointer-events-none flex items-end justify-center pb-1">
-            <MonoText className="text-[10px] text-[var(--los-muted)]">
+            <MonoText className="text-k-chip text-[var(--los-muted)]">
               ...and {data.entries.length - 5} more
             </MonoText>
           </div>

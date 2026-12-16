@@ -23,11 +23,11 @@ interface TravelEditFormProps {
 
 const inputClass =
   'w-full bg-transparent border border-[var(--los-border)] focus:border-[var(--los-accent)] px-2 py-1 text-xs font-mono text-[var(--los-fg)] focus:outline-none placeholder:text-[var(--los-muted)]/50';
-const fieldLabelClass = 'text-[10px] text-[var(--los-muted)] uppercase';
+const fieldLabelClass = 'text-k-chip text-[var(--los-muted)]';
 const iconButtonClass =
   'p-1 text-[var(--los-muted)] hover:text-[var(--los-fg)] transition-colors disabled:opacity-30';
 const smallButtonClass =
-  'self-start text-[10px] font-mono px-2 py-0.5 border border-[var(--los-border)] text-[var(--los-muted)] hover:text-[var(--los-fg)]';
+  'self-start text-k-chip font-mono px-2 py-0.5 border border-[var(--los-border)] text-[var(--los-muted)] hover:text-[var(--los-fg)]';
 
 // Empty or non-numeric text must not become NaN, which JSON stores as null.
 const toCost = (v: string): number => (v !== '' && Number.isFinite(Number(v)) ? Number(v) : 0);
@@ -149,7 +149,7 @@ export const TravelEditForm = ({ content, tripId, onChange, onDone }: TravelEdit
             type="button"
             aria-label="Add step"
             onClick={() => patch({ steps: [...draft.steps, emptyStep(newType)] })}
-            className="text-[10px] font-mono px-2 py-1 bg-[var(--los-accent)] text-black hover:opacity-90"
+            className="text-k-chip font-mono px-2 py-1 bg-[var(--los-accent)] text-black hover:opacity-90"
           >
             ADD STEP
           </button>

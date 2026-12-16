@@ -14,8 +14,7 @@ import { todayLocal } from '../lib/business/dates';
 import { businessDashboard, hoursSummary, type VatStat } from '../lib/business/overview';
 import { useBusinessRepo } from '../lib/business/use-business-repo';
 
-const th =
-  'text-left text-[10px] uppercase tracking-widest text-[var(--los-muted)] font-normal py-1 pr-3';
+const th = 'text-left text-k-chip text-[var(--los-muted)] font-normal py-1 pr-3';
 const td = 'py-1 pr-3 align-top';
 const LINK = 'text-[var(--los-accent)] hover:underline';
 const ROW_ACTION =
@@ -149,7 +148,7 @@ export function BusinessPage() {
             <TimerCard />
 
             <section aria-labelledby="glance" class="space-y-2">
-              <h2 id="glance" class="text-[10px] uppercase tracking-widest text-[var(--los-muted)]">
+              <h2 id="glance" class="text-k-chip text-[var(--los-muted)]">
                 At a glance
               </h2>
               <dl class="grid grid-cols-2 lg:grid-cols-3 gap-3">
@@ -213,7 +212,7 @@ export function BusinessPage() {
               <ul class="flex flex-wrap gap-x-6 gap-y-3 text-xs">
                 {stages.map((stage) => (
                   <li key={stage} class="min-w-0">
-                    <span class="block text-[10px] uppercase tracking-widest text-[var(--los-muted)]">
+                    <span class="block text-k-chip text-[var(--los-muted)]">
                       {STAGE_LABEL[stage]} ({d.pipeline[stage].length})
                     </span>
                     <span class="break-words">

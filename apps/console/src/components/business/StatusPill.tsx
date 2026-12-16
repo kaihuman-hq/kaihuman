@@ -9,7 +9,7 @@ const tone = (state: string): string =>
 export function StatusPill({ state }: { state: string }) {
   return (
     <span
-      class={`px-1.5 py-0.5 border border-current text-[10px] uppercase tracking-widest font-bold whitespace-nowrap ${tone(state)}`}
+      class={`px-1.5 py-0.5 border border-current text-k-chip font-bold whitespace-nowrap ${tone(state)}`}
     >
       {state}
     </span>

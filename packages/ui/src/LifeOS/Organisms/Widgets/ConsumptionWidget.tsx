@@ -207,9 +207,7 @@ const SmallWidget = ({
     return (
       <div className="p-3 space-y-2 overflow-auto h-full custom-scrollbar">
         <div className="flex items-center justify-between mb-1">
-          <span className="text-[9px] font-mono text-[var(--los-muted)] uppercase tracking-wider">
-            New Entry
-          </span>
+          <span className="text-k-chip font-mono text-[var(--los-muted)]">New Entry</span>
           <button
             type="button"
             onClick={() => {
@@ -222,7 +220,7 @@ const SmallWidget = ({
           </button>
         </div>
         <div>
-          <div className="text-[9px] font-mono text-[var(--los-muted)] mb-0.5">DATE</div>
+          <div className="text-k-chip font-mono text-[var(--los-muted)] mb-0.5">DATE</div>
           <input
             type="date"
             value={date}
@@ -234,7 +232,7 @@ const SmallWidget = ({
           const last = lastReadings[col.key];
           return (
             <div key={col.key}>
-              <div className="text-[9px] font-mono text-[var(--los-muted)] mb-0.5">
+              <div className="text-k-chip font-mono text-[var(--los-muted)] mb-0.5">
                 {col.title.toUpperCase()}
                 {col.unit ? ` (${col.unit})` : ''}
                 {last !== undefined ? (
@@ -253,11 +251,11 @@ const SmallWidget = ({
             </div>
           );
         })}
-        {error && <div className="text-red-400 text-[9px] font-mono">{error}</div>}
+        {error && <div className="text-red-400 text-k-chip font-mono">{error}</div>}
         <button
           type="button"
           onClick={handleSubmit}
-          className="px-3 py-1 bg-[var(--los-accent-dim)] text-[var(--los-accent)] text-[9px] font-mono hover:opacity-80 transition-opacity"
+          className="px-3 py-1 bg-[var(--los-accent-dim)] text-[var(--los-accent)] text-k-chip font-mono hover:opacity-80 transition-opacity"
         >
           ADD
         </button>
@@ -269,21 +267,19 @@ const SmallWidget = ({
     <div className="flex items-stretch h-full w-full">
       {/* Yearly totals */}
       <div className="flex-1 flex flex-col justify-center gap-2 p-3 min-w-0">
-        <div className="text-[9px] font-mono text-[var(--los-muted)] uppercase tracking-wider">
-          {currentYear}
-        </div>
+        <div className="text-k-chip font-mono text-[var(--los-muted)]">{currentYear}</div>
         {data.columns.map((col) => {
           const total = yearlyTotals[col.key];
           return (
             <div key={col.key} className="flex items-baseline gap-1.5 min-w-0">
-              <span className="text-[10px] font-mono text-[var(--los-muted)] truncate shrink-0">
+              <span className="text-k-chip font-mono text-[var(--los-muted)] truncate shrink-0">
                 {col.title}
               </span>
               <span className="text-sm font-mono font-bold text-[var(--los-fg)] tabular-nums">
                 {total !== undefined && !Number.isNaN(total) ? formatNum(total) : '–'}
               </span>
               {col.unit && (
-                <span className="text-[9px] font-mono text-[var(--los-muted)]">{col.unit}</span>
+                <span className="text-k-chip font-mono text-[var(--los-muted)]">{col.unit}</span>
               )}
             </div>
           );
@@ -352,7 +348,7 @@ const FocusView = ({
             type="button"
             onClick={() => setTab(id)}
             className={cn(
-              'px-3 py-1.5 text-[10px] font-mono transition-colors rounded-sm',
+              'px-3 py-1.5 text-k-chip font-mono transition-colors rounded-sm',
               tab === id
                 ? 'bg-[var(--los-accent-dim)] text-[var(--los-accent)]'
                 : 'text-[var(--los-muted)] hover:text-[var(--los-fg)]',
@@ -369,7 +365,7 @@ const FocusView = ({
               type="button"
               onClick={() => setSelectedMetricKey(col.key)}
               className={cn(
-                'px-2 py-0.5 text-[10px] font-mono rounded-full border transition-colors',
+                'px-2 py-0.5 text-k-chip font-mono rounded-full border transition-colors',
                 activeMetricKey === col.key
                   ? 'bg-[var(--los-accent-dim)] text-[var(--los-accent)] border-[var(--los-accent)]'
                   : 'text-[var(--los-muted)] border-[var(--los-border)] hover:text-[var(--los-fg)]',
@@ -383,7 +379,7 @@ const FocusView = ({
           <select
             value={activeYear}
             onChange={(e) => setSelectedYear(Number((e.target as HTMLSelectElement).value))}
-            className="text-[10px] font-mono bg-[var(--los-bg)] text-[var(--los-fg)] border border-[var(--los-border)] rounded-sm px-2 py-1"
+            className="text-k-chip font-mono bg-[var(--los-bg)] text-[var(--los-fg)] border border-[var(--los-border)] rounded-sm px-2 py-1"
           >
             {years.map((y) => (
               <option key={y} value={y}>
@@ -506,12 +502,10 @@ const ColumnsTab = ({
       )}
 
       <div className="space-y-3 border border-[var(--los-border)] p-4">
-        <div className="text-[10px] font-mono text-[var(--los-muted)] uppercase tracking-wider">
-          Add Column
-        </div>
+        <div className="text-k-chip font-mono text-[var(--los-muted)]">Add Column</div>
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <div className="text-[10px] font-mono text-[var(--los-muted)] mb-1">KEY *</div>
+            <div className="text-k-chip font-mono text-[var(--los-muted)] mb-1">KEY *</div>
             <input
               type="text"
               value={key}
@@ -521,7 +515,7 @@ const ColumnsTab = ({
             />
           </div>
           <div>
-            <div className="text-[10px] font-mono text-[var(--los-muted)] mb-1">DISPLAY TITLE</div>
+            <div className="text-k-chip font-mono text-[var(--los-muted)] mb-1">DISPLAY TITLE</div>
             <input
               type="text"
               value={title}
@@ -531,7 +525,7 @@ const ColumnsTab = ({
             />
           </div>
           <div>
-            <div className="text-[10px] font-mono text-[var(--los-muted)] mb-1">UNIT</div>
+            <div className="text-k-chip font-mono text-[var(--los-muted)] mb-1">UNIT</div>
             <input
               type="text"
               value={unit}
@@ -541,7 +535,7 @@ const ColumnsTab = ({
             />
           </div>
           <div>
-            <div className="text-[10px] font-mono text-[var(--los-muted)] mb-1">YEARLY TARGET</div>
+            <div className="text-k-chip font-mono text-[var(--los-muted)] mb-1">YEARLY TARGET</div>
             <input
               type="number"
               value={yearlyTarget}
@@ -558,16 +552,16 @@ const ColumnsTab = ({
             onChange={(e) => setHigherIsBetter(e.currentTarget.checked)}
             className="accent-[var(--los-accent)] cursor-pointer"
           />
-          <span className="text-[10px] font-mono text-[var(--los-muted)]">
+          <span className="text-k-chip font-mono text-[var(--los-muted)]">
             Higher is better (e.g. solar production)
           </span>
         </label>
-        {error && <div className="text-red-400 text-[10px] font-mono">{error}</div>}
+        {error && <div className="text-red-400 text-k-chip font-mono">{error}</div>}
         <button
           type="button"
           onClick={handleAdd}
           disabled={!key.trim()}
-          className="px-4 py-1.5 bg-[var(--los-accent-dim)] text-[var(--los-accent)] text-[10px] font-mono hover:opacity-80 disabled:opacity-40 disabled:cursor-not-allowed transition-opacity"
+          className="px-4 py-1.5 bg-[var(--los-accent-dim)] text-[var(--los-accent)] text-k-chip font-mono hover:opacity-80 disabled:opacity-40 disabled:cursor-not-allowed transition-opacity"
         >
           ADD COLUMN
         </button>
@@ -634,7 +628,7 @@ const AddEntryTab = ({
   return (
     <div className="p-4 space-y-4">
       <div className="space-y-1">
-        <div className="text-[10px] font-mono text-[var(--los-muted)]">DATE *</div>
+        <div className="text-k-chip font-mono text-[var(--los-muted)]">DATE *</div>
         <input
           type="date"
           value={date}
@@ -647,7 +641,7 @@ const AddEntryTab = ({
           const last = lastReadings[col.key];
           return (
             <div key={col.key}>
-              <div className="text-[10px] font-mono text-[var(--los-muted)] mb-1">
+              <div className="text-k-chip font-mono text-[var(--los-muted)] mb-1">
                 {col.title.toUpperCase()}
                 {col.unit ? ` (${col.unit})` : ''}
                 {last !== undefined ? (
@@ -667,11 +661,11 @@ const AddEntryTab = ({
           );
         })}
       </div>
-      {error && <div className="text-red-400 text-[10px] font-mono">{error}</div>}
+      {error && <div className="text-red-400 text-k-chip font-mono">{error}</div>}
       <button
         type="button"
         onClick={handleSubmit}
-        className="px-4 py-1.5 bg-[var(--los-accent-dim)] text-[var(--los-accent)] text-[10px] font-mono hover:opacity-80 transition-opacity"
+        className="px-4 py-1.5 bg-[var(--los-accent-dim)] text-[var(--los-accent)] text-k-chip font-mono hover:opacity-80 transition-opacity"
       >
         ADD ENTRY
       </button>
@@ -804,7 +798,7 @@ const YearlyView = ({
                   <td key={col.key} className="py-1.5 px-2 text-right tabular-nums">
                     {formatNum(total)}
                     {pct !== null && <span className="ml-1 text-[var(--los-muted)]">({pct}%)</span>}
-                    {trend && <span className={cn('ml-1 text-[10px]', trendColor)}>{trend}</span>}
+                    {trend && <span className={cn('ml-1 text-k-chip', trendColor)}>{trend}</span>}
                   </td>
                 );
               })}
@@ -905,7 +899,7 @@ const CompareView = ({
               type="button"
               onClick={() => setChartMode(m)}
               className={cn(
-                'px-2 py-1 text-[10px] font-mono rounded-sm transition-colors',
+                'px-2 py-1 text-k-chip font-mono rounded-sm transition-colors',
                 chartMode === m
                   ? 'bg-[var(--los-accent-dim)] text-[var(--los-accent)]'
                   : 'text-[var(--los-muted)] hover:text-[var(--los-fg)]',
@@ -927,7 +921,7 @@ const CompareView = ({
                 type="button"
                 onClick={() => toggleYear(year)}
                 className={cn(
-                  'flex items-center gap-1.5 px-2 py-0.5 rounded-sm text-[10px] font-mono transition-opacity',
+                  'flex items-center gap-1.5 px-2 py-0.5 rounded-sm text-k-chip font-mono transition-opacity',
                   active ? 'opacity-100' : 'opacity-30',
                 )}
               >
@@ -939,7 +933,7 @@ const CompareView = ({
         </div>
       </div>
 
-      <div className="text-[10px] font-mono text-[var(--los-muted)] mb-2">{modeLabel}</div>
+      <div className="text-k-chip font-mono text-[var(--los-muted)] mb-2">{modeLabel}</div>
 
       <div ref={chartRef} className="w-full h-[400px]">
         {width > 0 && height > 0 && (
@@ -964,7 +958,7 @@ const CompareView = ({
                     y={y + 4}
                     textAnchor="end"
                     fill="var(--los-muted)"
-                    className="font-mono text-[9px]"
+                    className="font-mono text-k-chip"
                   >
                     {val >= 1000 ? `${(val / 1000).toFixed(1)}k` : val.toFixed(1)}
                   </text>
@@ -980,7 +974,7 @@ const CompareView = ({
                 y={height - 8}
                 textAnchor="middle"
                 fill="var(--los-muted)"
-                className="font-mono text-[9px]"
+                className="font-mono text-k-chip"
               >
                 {name}
               </text>
@@ -1010,7 +1004,7 @@ const CompareView = ({
                         x={getX(lastIdx) + 6}
                         y={getY(labelVal) + 4}
                         fill={color}
-                        className="font-mono text-[9px]"
+                        className="font-mono text-k-chip"
                       >
                         {year}
                       </text>

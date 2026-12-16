@@ -158,15 +158,13 @@ const RssWidgetInternal = ({
           <MonoHeader className="text-5xl font-bold text-[var(--los-accent)] mb-1">
             {items.length}
           </MonoHeader>
-          <MonoText className="text-[10px] text-[var(--los-muted)] uppercase tracking-widest">
-            UNREAD ITEMS
-          </MonoText>
+          <MonoText className="text-k-chip text-[var(--los-muted)]">UNREAD ITEMS</MonoText>
         </div>
       ) : mode === 'MOBILE_EXPANDED' ? (
         <CompactWidgetLayout>
           <div className="flex justify-between items-center shrink-0 border-b border-[var(--los-border)] pb-2">
             <MonoHeader className="text-xs text-[var(--los-muted)]">FEEDS</MonoHeader>
-            <MonoText className="text-[10px] text-[var(--los-accent)]">
+            <MonoText className="text-k-chip text-[var(--los-accent)]">
               {items.length} UNREAD
             </MonoText>
           </div>
@@ -277,14 +275,14 @@ const RssItemRow = memo(
               {mode !== 'MOBILE_EXPANDED' && item.comments && (
                 <SafeLink
                   href={item.comments}
-                  className="flex items-center text-[10px] text-[var(--los-muted)] hover:text-[var(--los-fg)]"
+                  className="flex items-center text-k-chip text-[var(--los-muted)] hover:text-[var(--los-fg)]"
                 >
                   <MessageSquare className="w-3 h-3 mr-1" />
                   Comments
                 </SafeLink>
               )}
               {mode !== 'MOBILE_EXPANDED' && (
-                <span className="text-[10px] text-[var(--los-muted)]">
+                <span className="text-k-chip text-[var(--los-muted)]">
                   {item.pubDate ? new Date(item.pubDate).toLocaleDateString() : ''}
                 </span>
               )}
@@ -374,7 +372,7 @@ export const RssFeedManager = ({
         <button
           type="button"
           onClick={handleAdd}
-          className="bg-[var(--los-fg)] text-[var(--los-bg)] px-4 hover:opacity-80 font-bold text-xs uppercase"
+          className="bg-[var(--los-fg)] text-[var(--los-bg)] px-4 hover:opacity-80 font-bold text-xs"
         >
           Add
         </button>

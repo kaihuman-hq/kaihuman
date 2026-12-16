@@ -33,7 +33,7 @@ export const ConflictModal = () => {
           </div>
           <div>
             <MonoHeader className="text-orange-400 text-lg">FILE CONFLICT DETECTED</MonoHeader>
-            <MonoText className="text-[11px] text-[var(--los-muted)]">
+            <MonoText className="text-k-meta text-[var(--los-muted)]">
               Multiple edits detected on the same file.
             </MonoText>
           </div>
@@ -67,7 +67,7 @@ export const ConflictModal = () => {
                 />
                 <MonoLabel className="text-sm text-[var(--los-fg)]">KEEP LOCAL</MonoLabel>
               </div>
-              <MonoText className="text-[10px] text-[var(--los-muted)] leading-relaxed w-full">
+              <MonoText className="text-k-chip text-[var(--los-muted)] leading-relaxed w-full">
                 Keep the version currently open in your editor. It replaces the remote version shown
                 here on your next save; newer remote edits are merged first.
               </MonoText>
@@ -86,7 +86,7 @@ export const ConflictModal = () => {
                 />
                 <MonoLabel className="text-sm text-[var(--los-fg)]">USE INCOMING</MonoLabel>
               </div>
-              <MonoText className="text-[10px] text-[var(--los-muted)] leading-relaxed w-full">
+              <MonoText className="text-k-chip text-[var(--los-muted)] leading-relaxed w-full">
                 Discard your uncommitted local changes and load the latest version from GitHub
                 instead.
               </MonoText>

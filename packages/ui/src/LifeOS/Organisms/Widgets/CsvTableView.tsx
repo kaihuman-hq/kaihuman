@@ -82,9 +82,7 @@ export const CsvTableView = ({ content, data }: CsvTableViewProps) => {
                       className="flex items-center gap-2 hover:text-[var(--los-accent)] w-full text-left group"
                       onClick={() => handleSort(i)}
                     >
-                      <MonoLabel className="text-xs font-bold truncate uppercase">
-                        {header}
-                      </MonoLabel>
+                      <MonoLabel className="text-xs font-bold truncate">{header}</MonoLabel>
                       <span
                         className={cn(
                           'opacity-0 transition-opacity',
@@ -105,7 +103,7 @@ export const CsvTableView = ({ content, data }: CsvTableViewProps) => {
                       <input
                         type="text"
                         placeholder={`Filter ${header}...`}
-                        className="w-full bg-[var(--los-bg)] border border-[var(--los-border)] rounded px-1 py-0.5 text-[10px] text-[var(--los-fg)] focus:outline-none focus:border-[var(--los-accent)]"
+                        className="w-full bg-[var(--los-bg)] border border-[var(--los-border)] rounded px-1 py-0.5 text-k-chip text-[var(--los-fg)] focus:outline-none focus:border-[var(--los-accent)]"
                         value={filters[i] || ''}
                         onInput={(e) => handleFilterChange(i, e.currentTarget.value)}
                         onClick={(e) => e.stopPropagation()}
@@ -165,7 +163,7 @@ export const CsvTableView = ({ content, data }: CsvTableViewProps) => {
                               if (!isComplex(val)) return null;
                               return (
                                 <div key={header}>
-                                  <MonoLabel className="text-[10px] uppercase text-[var(--los-muted)] mb-1 block">
+                                  <MonoLabel className="text-k-chip text-[var(--los-muted)] mb-1 block">
                                     {header}
                                   </MonoLabel>
                                   <pre className="text-xs font-mono text-[var(--los-fg)] whitespace-pre-wrap break-all bg-[var(--los-border)]/10 p-2 rounded">
@@ -204,7 +202,7 @@ export const CsvTableView = ({ content, data }: CsvTableViewProps) => {
           >
             <ChevronLeft size={14} />
           </button>
-          <MonoText className="text-[10px] text-[var(--los-muted)]">
+          <MonoText className="text-k-chip text-[var(--los-muted)]">
             {safePage + 1} / {totalPages} ({sortedRows.length} rows)
           </MonoText>
           <button

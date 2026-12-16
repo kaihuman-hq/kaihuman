@@ -10,7 +10,7 @@ import {
 import { a11y, INPUT } from './FormField';
 import { money } from './money';
 
-const LABEL = 'block text-[10px] text-[var(--los-fg-dim)] mb-1';
+const LABEL = 'block text-k-chip text-[var(--los-fg-dim)] mb-1';
 
 const withCurrent = (options: readonly string[], current: string): string[] =>
   options.includes(current) ? [...options] : [...options, current];
@@ -129,7 +129,7 @@ export function LinesEditor(props: {
         );
       })}
       {unsupported.length > 0 && (
-        <p class="text-[10px] text-[var(--los-fg-dim)]">
+        <p class="text-k-chip text-[var(--los-fg-dim)]">
           {unsupported.join(', ')}: {EXEMPTION_HINT}
         </p>
       )}

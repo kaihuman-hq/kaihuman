@@ -480,7 +480,7 @@ export const NewFileWizard = ({
                       <button
                         type="button"
                         onClick={() => setSelectedFolder('')}
-                        className="text-[10px] text-[var(--los-muted)] hover:text-[var(--los-accent)] uppercase border border-[var(--los-border)] px-1.5 py-0.5 rounded hover:bg-white/5 transition-colors"
+                        className="text-k-chip text-[var(--los-muted)] hover:text-[var(--los-accent)] border border-[var(--los-border)] px-1.5 py-0.5 rounded hover:bg-white/5 transition-colors"
                       >
                         Select Root
                       </button>
@@ -498,7 +498,7 @@ export const NewFileWizard = ({
                     selectedPath={selectedFolder}
                     className="w-full"
                   />
-                  <p className="text-[10px] text-[var(--los-muted)]">
+                  <p className="text-k-chip text-[var(--los-muted)]">
                     Navigate through folders to select a destination. Initial view shows root
                     folders.
                   </p>
@@ -552,11 +552,11 @@ export const NewFileWizard = ({
                           onChange={(e) => setRememberPassword(e.currentTarget.checked)}
                           className="accent-[var(--los-accent)] cursor-pointer"
                         />
-                        <span className="text-xs text-[var(--los-muted)] group-hover:text-[var(--los-fg)] transition-colors font-mono uppercase">
+                        <span className="text-xs text-[var(--los-muted)] group-hover:text-[var(--los-fg)] transition-colors font-mono">
                           Remember in Browser (Local Storage)
                         </span>
                       </label>
-                      <p className="text-[10px] text-[var(--los-muted)] leading-relaxed max-w-lg">
+                      <p className="text-k-chip text-[var(--los-muted)] leading-relaxed max-w-lg">
                         Encryption is performed using standard AES-GCM via the Web Crypto API. If
                         you lose your password, the data cannot be recovered. Unless "Remember in
                         Browser" is checked, the password will only be preserved for this session.

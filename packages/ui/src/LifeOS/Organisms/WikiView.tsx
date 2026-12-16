@@ -409,7 +409,7 @@ export const WikiView = ({ rootPath = '', onEdit, onClientLink }: WikiViewProps)
               </ReactMarkdown>
               {backlinks.length > 0 && (
                 <div className="not-prose mt-12 pt-4 border-t border-[#30363d]">
-                  <div className="text-xs font-bold uppercase tracking-wide text-[#8b949e] mb-2">
+                  <div className="text-xs font-bold text-[#8b949e] mb-2">
                     Linked from ({backlinks.length})
                   </div>
                   <div className="flex flex-col gap-0.5">

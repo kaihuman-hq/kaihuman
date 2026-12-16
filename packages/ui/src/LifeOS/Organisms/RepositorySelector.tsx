@@ -24,14 +24,10 @@ export const RepositorySelector = ({
     <div className="h-screen w-full flex flex-col items-center justify-center bg-[#0d0d0d] text-[#e0e0e0] p-4 font-mono animate-in fade-in duration-500 overflow-y-auto">
       <div className="max-w-xl w-full flex flex-col items-center py-12">
         <div className="border border-[#333] rounded-full px-6 py-2 mb-8 bg-[#111]">
-          <span className="text-sm tracking-[0.2em] font-bold text-[var(--los-accent)]">
-            WELCOME TO LIFE OS
-          </span>
+          <span className="text-sm font-bold text-[var(--los-accent)]">WELCOME TO LIFE OS</span>
         </div>
 
-        <h1 className="text-4xl mb-2 font-bold uppercase tracking-tight text-center">
-          Select Repository
-        </h1>
+        <h1 className="text-4xl mb-2 font-bold text-center">Select Repository</h1>
         <p className="text-[#666] mb-12 text-center text-sm max-w-lg">
           Choose a GitHub repository to mount as your file system. This will act as the root of your
           kaihuman instance.
@@ -52,7 +48,7 @@ export const RepositorySelector = ({
                   <span className="text-lg font-bold group-hover:translate-x-1 transition-transform">
                     {r.name}
                   </span>
-                  <span className="text-[10px] text-[#444] font-mono border border-[#333] px-1 rounded uppercase group-hover:border-[#666] transition-colors">
+                  <span className="text-k-chip text-[#444] font-mono border border-[#333] px-1 rounded group-hover:border-[#666] transition-colors">
                     REPO
                   </span>
                 </div>
@@ -69,7 +65,7 @@ export const RepositorySelector = ({
               <button
                 type="button"
                 onClick={() => setVisibleCount((prev) => prev + 6)}
-                className="mt-4 py-3 border border-dashed border-[#444] text-[#666] hover:text-[var(--los-fg)] hover:border-[var(--los-fg)] transition-colors uppercase text-xs tracking-widest w-full"
+                className="mt-4 py-3 border border-dashed border-[#444] text-[#666] hover:text-[var(--los-fg)] hover:border-[var(--los-fg)] transition-colors text-xs w-full"
               >
                 LOAD MORE REPOSITORIES ({repositories.length - visibleCount} REMAINING)
               </button>

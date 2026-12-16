@@ -10,7 +10,7 @@ interface TravelAddFormProps {
 
 const inputClass =
   'bg-[var(--los-bg)] border border-[var(--los-border)] px-3 py-2 text-sm font-mono focus:border-[var(--los-accent)] outline-none transition-colors';
-const labelClass = 'text-[10px] text-[var(--los-muted)] uppercase';
+const labelClass = 'text-k-chip text-[var(--los-muted)]';
 
 export const TravelAddForm = ({ content, onChange, onDone }: TravelAddFormProps) => {
   const [title, setTitle] = useState('');

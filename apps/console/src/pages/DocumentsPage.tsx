@@ -28,8 +28,7 @@ import { writeBusiness, writeErrorMessage } from '../lib/business/write';
 import type { KBRepo } from '../lib/github-kb';
 
 const LINK = 'text-[var(--los-accent)] hover:underline';
-const th =
-  'text-left text-[10px] uppercase tracking-widest text-[var(--los-muted)] font-normal py-1 pr-3';
+const th = 'text-left text-k-chip text-[var(--los-muted)] font-normal py-1 pr-3';
 const td = 'py-1 pr-3 align-top';
 
 function NewDocument({ target }: { target: KBRepo }) {

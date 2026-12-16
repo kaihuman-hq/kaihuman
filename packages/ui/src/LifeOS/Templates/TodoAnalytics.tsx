@@ -96,14 +96,14 @@ const StatCard = ({
   sub?: string;
 }) => (
   <div className="border border-[var(--los-border)] p-4 flex flex-col gap-1 min-w-0">
-    <MonoLabel className="text-[10px] text-[var(--los-muted)]">{label}</MonoLabel>
+    <MonoLabel className="text-k-chip text-[var(--los-muted)]">{label}</MonoLabel>
     <span
       className="text-2xl font-mono font-bold leading-none"
       style={{ color: color ?? '#e0e0e8' }}
     >
       {value}
     </span>
-    {sub && <MonoText className="text-[10px] text-[var(--los-muted)]">{sub}</MonoText>}
+    {sub && <MonoText className="text-k-chip text-[var(--los-muted)]">{sub}</MonoText>}
   </div>
 );
 
@@ -120,7 +120,7 @@ const SectionPanel = ({
 }) => (
   <div className={cn('border border-[var(--los-border)] flex flex-col', className)}>
     <div className="h-8 border-b border-[var(--los-border)] flex items-center px-4 shrink-0">
-      <MonoLabel className="text-[10px]">{title}</MonoLabel>
+      <MonoLabel className="text-k-chip">{title}</MonoLabel>
     </div>
     <div className="flex-1 p-4 min-h-0">{children}</div>
   </div>
@@ -421,8 +421,8 @@ export const TodoAnalytics = ({ onNavigateBack }: TodoAnalyticsProps) => {
             className="absolute pointer-events-none bg-[#0a0a0f] border border-[#2a2a35] px-2 py-1.5 z-10 shadow-xl"
             style={{ left: getX(hovered) + bw + 6, top: padding.top }}
           >
-            <p className="text-[10px] font-mono text-[#858595]">{velocityData[hovered].label}</p>
-            <p className="text-[10px] font-mono text-[#00f0ff]">
+            <p className="text-k-chip font-mono text-[#858595]">{velocityData[hovered].label}</p>
+            <p className="text-k-chip font-mono text-[#00f0ff]">
               {velocityData[hovered].count} done
             </p>
           </div>
@@ -451,7 +451,7 @@ export const TodoAnalytics = ({ onNavigateBack }: TodoAnalyticsProps) => {
           <div className="h-4 w-px bg-[var(--los-border)]" />
           <BarChart2 size={14} className="text-[var(--los-accent)]" />
           <MonoHeader>TODO ANALYTICS</MonoHeader>
-          <MonoText className="text-[10px] text-[var(--los-muted)]">
+          <MonoText className="text-k-chip text-[var(--los-muted)]">
             {todoFilePaths.length} file{todoFilePaths.length !== 1 ? 's' : ''} · {allItems.length}{' '}
             tasks
           </MonoText>
@@ -466,7 +466,7 @@ export const TodoAnalytics = ({ onNavigateBack }: TodoAnalyticsProps) => {
               type="button"
               onClick={() => setTimeFrame(tf)}
               className={cn(
-                'px-3 py-1 text-[10px] font-mono transition-colors',
+                'px-3 py-1 text-k-chip font-mono transition-colors',
                 timeFrame === tf
                   ? 'bg-[var(--los-accent)] text-black font-bold'
                   : 'text-[var(--los-muted)] hover:text-[var(--los-fg)]',
@@ -571,7 +571,7 @@ export const TodoAnalytics = ({ onNavigateBack }: TodoAnalyticsProps) => {
                     const maxCount = tagCounts[0]?.count ?? 1;
                     return tagCounts.map(({ tag, count }) => (
                       <div key={tag} className="flex items-center gap-2">
-                        <MonoText className="text-[10px] text-[var(--los-muted)] w-24 truncate shrink-0">
+                        <MonoText className="text-k-chip text-[var(--los-muted)] w-24 truncate shrink-0">
                           #{tag}
                         </MonoText>
                         <div className="flex-1 h-3 bg-[var(--los-border)] relative overflow-hidden">
@@ -580,7 +580,7 @@ export const TodoAnalytics = ({ onNavigateBack }: TodoAnalyticsProps) => {
                             style={{ width: `${(count / maxCount) * 100}%` }}
                           />
                         </div>
-                        <MonoText className="text-[10px] text-[var(--los-muted)] w-6 text-right shrink-0">
+                        <MonoText className="text-k-chip text-[var(--los-muted)] w-6 text-right shrink-0">
                           {count}
                         </MonoText>
                       </div>
@@ -622,12 +622,12 @@ export const TodoAnalytics = ({ onNavigateBack }: TodoAnalyticsProps) => {
                     className="w-2.5 h-2.5 rounded-sm"
                     style={{ background: STATUS_COLORS[s] }}
                   />
-                  <MonoText className="text-[10px] text-[var(--los-muted)]">
+                  <MonoText className="text-k-chip text-[var(--los-muted)]">
                     {STATUS_LABELS[s]}
                   </MonoText>
                 </div>
               ))}
-              <MonoText className="text-[9px] text-[var(--los-muted)] ml-auto">
+              <MonoText className="text-k-chip text-[var(--los-muted)] ml-auto">
                 grouped by creation week · current status
               </MonoText>
             </div>
@@ -662,12 +662,12 @@ export const TodoAnalytics = ({ onNavigateBack }: TodoAnalyticsProps) => {
                         <div className="flex items-center gap-2 min-w-0">
                           <MonoText className="text-xs truncate">!{ms.id}</MonoText>
                           {ms.dueDate && (
-                            <MonoText className="text-[10px] text-[var(--los-muted)] shrink-0">
+                            <MonoText className="text-k-chip text-[var(--los-muted)] shrink-0">
                               {ms.dueDate}
                             </MonoText>
                           )}
                         </div>
-                        <MonoText className="text-[10px] text-[var(--los-muted)] shrink-0 pl-2">
+                        <MonoText className="text-k-chip text-[var(--los-muted)] shrink-0 pl-2">
                           {byStatus.done}/{total}
                         </MonoText>
                       </div>
@@ -691,7 +691,7 @@ export const TodoAnalytics = ({ onNavigateBack }: TodoAnalyticsProps) => {
                             },
                           )}
                       </div>
-                      <MonoText className="text-[9px] text-[var(--los-muted)]">
+                      <MonoText className="text-k-chip text-[var(--los-muted)]">
                         {donePct}% done ·{' '}
                         {byStatus['in-progress'] > 0
                           ? `${byStatus['in-progress']} in progress · `

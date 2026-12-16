@@ -319,7 +319,7 @@ export const MillerColumn = ({
                   {/* Info Overlay (Bottom) */}
                   {isHovered && (
                     <div className="absolute bottom-2 text-center w-full animate-in fade-in duration-200 pointer-events-none">
-                      <MonoText className="text-[10px] text-[var(--los-muted)] tracking-wider bg-black/50 px-2 py-0.5 rounded-full inline-block">
+                      <MonoText className="text-k-chip text-[var(--los-muted)] bg-black/50 px-2 py-0.5 rounded-full inline-block">
                         {ext}
                       </MonoText>
                     </div>

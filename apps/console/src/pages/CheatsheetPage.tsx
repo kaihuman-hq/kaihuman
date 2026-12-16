@@ -7,14 +7,14 @@ import { KB_SKILL_VERSION } from '../lib/kb-skills';
 // ─── Tiny presentational helpers (match the console's mono/token styling) ──────
 
 const Code = ({ children }: { children: string }) => (
-  <span class="inline font-mono bg-[var(--los-accent)]/10 text-[var(--los-accent)] px-1 py-0.5 text-[11px] rounded">
+  <span class="inline font-mono bg-[var(--los-accent)]/10 text-[var(--los-accent)] px-1 py-0.5 text-k-meta rounded">
     {children}
   </span>
 );
 
 const Section = ({ title, children }: { title: string; children: preact.ComponentChildren }) => (
   <div class="flex flex-col gap-2">
-    <h3 class="text-[10px] font-mono text-[var(--los-muted)] uppercase tracking-widest">{title}</h3>
+    <h3 class="text-k-chip font-mono text-[var(--los-muted)]">{title}</h3>
     <div class="flex flex-col gap-2 text-xs font-mono text-[var(--los-fg)] leading-relaxed">
       {children}
     </div>
@@ -23,7 +23,7 @@ const Section = ({ title, children }: { title: string; children: preact.Componen
 
 const Step = ({ n, children }: { n: number; children: preact.ComponentChildren }) => (
   <div class="flex gap-3 items-start">
-    <span class="shrink-0 w-5 h-5 rounded-full border border-[var(--los-accent)]/40 text-[var(--los-accent)] text-[10px] font-mono font-bold flex items-center justify-center">
+    <span class="shrink-0 w-5 h-5 rounded-full border border-[var(--los-accent)]/40 text-[var(--los-accent)] text-k-chip font-mono font-bold flex items-center justify-center">
       {n}
     </span>
     <span class="text-xs font-mono text-[var(--los-fg)] leading-relaxed">{children}</span>
@@ -32,15 +32,15 @@ const Step = ({ n, children }: { n: number; children: preact.ComponentChildren }
 
 const KeyRow = ({ keys, label }: { keys: string; label: string }) => (
   <div class="flex items-center gap-3 py-1 border-b border-[var(--los-border)]/50">
-    <span class="shrink-0 min-w-[7rem] font-mono text-[11px] text-[var(--los-accent)]">{keys}</span>
-    <span class="text-[11px] text-[var(--los-fg-dim)]">{label}</span>
+    <span class="shrink-0 min-w-[7rem] font-mono text-k-meta text-[var(--los-accent)]">{keys}</span>
+    <span class="text-k-meta text-[var(--los-fg-dim)]">{label}</span>
   </div>
 );
 
 const CmdRow = ({ cmd, label }: { cmd: string; label: string }) => (
   <div class="flex flex-col gap-0.5 py-1.5 border-b border-[var(--los-border)]/50">
-    <span class="font-mono text-[11px] text-[var(--los-accent)]">{cmd}</span>
-    <span class="text-[11px] text-[var(--los-fg-dim)] leading-relaxed">{label}</span>
+    <span class="font-mono text-k-meta text-[var(--los-accent)]">{cmd}</span>
+    <span class="text-k-meta text-[var(--los-fg-dim)] leading-relaxed">{label}</span>
   </div>
 );
 
@@ -134,7 +134,7 @@ const KnowledgeTab = () => (
         Browse Wiki →
       </button>
     </div>
-    <p class="text-[10px] text-[var(--los-muted)]">KB skills v{KB_SKILL_VERSION}</p>
+    <p class="text-k-chip text-[var(--los-muted)]">KB skills v{KB_SKILL_VERSION}</p>
   </div>
 );
 
@@ -268,9 +268,7 @@ export const CheatsheetPage = () => {
           </button>
           <div class="h-4 w-px bg-[var(--los-border)]" />
           <BookOpen size={13} class="text-[var(--los-accent)]" />
-          <span class="text-sm font-mono font-bold tracking-widest text-[var(--los-accent)]">
-            CHEATSHEET
-          </span>
+          <span class="text-sm font-mono font-bold text-[var(--los-accent)]">CHEATSHEET</span>
         </div>
 
         {/* Tabs */}

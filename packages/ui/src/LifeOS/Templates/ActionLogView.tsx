@@ -73,7 +73,7 @@ const MovePicker = ({
           e.stopPropagation();
           setOpen((v) => !v);
         }}
-        className="text-[9px] font-mono text-[var(--los-muted)] hover:text-[var(--los-accent)] border border-[var(--los-border)] px-1.5 py-0.5 transition-colors"
+        className="text-k-chip font-mono text-[var(--los-muted)] hover:text-[var(--los-accent)] border border-[var(--los-border)] px-1.5 py-0.5 transition-colors"
       >
         MOVE
       </button>
@@ -89,7 +89,7 @@ const MovePicker = ({
                   onMove(fp);
                   setOpen(false);
                 }}
-                className="w-full text-left px-3 py-2 text-[9px] font-mono hover:bg-white/5 transition-colors leading-snug"
+                className="w-full text-left px-3 py-2 text-k-chip font-mono hover:bg-white/5 transition-colors leading-snug"
               >
                 {dir && <span className="block text-[var(--los-muted)] opacity-70">{dir}</span>}
                 <span className="font-bold text-[var(--los-fg)]">{name}</span>
@@ -118,7 +118,7 @@ const EntryRow = ({
 
   return (
     <div className="flex items-start gap-3 px-4 py-2.5 border-b border-[var(--los-border)]/40 hover:bg-white/2 transition-colors group">
-      <span className="shrink-0 text-[10px] font-mono text-[var(--los-muted)] opacity-70 pt-0.5 tabular-nums w-10">
+      <span className="shrink-0 text-k-chip font-mono text-[var(--los-muted)] opacity-70 pt-0.5 tabular-nums w-10">
         {time}
       </span>
       <MonoText className="flex-1 text-xs leading-relaxed break-words min-w-0">
@@ -130,7 +130,7 @@ const EntryRow = ({
           onMove ? 'opacity-0 group-hover:opacity-100' : 'opacity-0 group-hover:opacity-100',
         )}
       >
-        <span className="text-[9px] font-mono text-[var(--los-muted)] opacity-60">{fileName}</span>
+        <span className="text-k-chip font-mono text-[var(--los-muted)] opacity-60">{fileName}</span>
         {onMove && otherFilePaths.length > 0 && (
           <MovePicker otherFilePaths={otherFilePaths} onMove={onMove} />
         )}
@@ -187,10 +187,7 @@ const AddEntryPanel = ({
       className="border-b border-[var(--los-border)] bg-[var(--los-bg)] px-4 py-4 flex flex-col gap-3"
     >
       <div className="flex items-center gap-3">
-        <label
-          htmlFor="al-file"
-          className="text-[10px] font-mono text-[var(--los-muted)] uppercase tracking-widest shrink-0"
-        >
+        <label htmlFor="al-file" className="text-k-chip font-mono text-[var(--los-muted)] shrink-0">
           File
         </label>
         <select
@@ -248,7 +245,7 @@ const AddEntryPanel = ({
           {saving ? 'SAVING...' : 'LOG IT'}
         </button>
       </div>
-      <span className="text-[9px] text-[var(--los-muted)] opacity-50">⌘↵ or Ctrl+↵ to save</span>
+      <span className="text-k-chip text-[var(--los-muted)] opacity-50">⌘↵ or Ctrl+↵ to save</span>
     </form>
   );
 };
@@ -440,15 +437,13 @@ export const ActionLogView = ({ onNavigateBack }: ActionLogViewProps) => {
             <div className="w-px h-4 bg-[var(--los-border)]" />
           </>
         )}
-        <MonoHeader className="text-sm tracking-widest text-[var(--los-accent)]">
-          ACTION LOG
-        </MonoHeader>
+        <MonoHeader className="text-sm text-[var(--los-accent)]">ACTION LOG</MonoHeader>
         <div className="flex-1" />
         <button
           type="button"
           onClick={() => setShowAdd((v) => !v)}
           className={cn(
-            'flex items-center gap-1.5 text-[10px] font-mono border px-2.5 py-1 transition-colors',
+            'flex items-center gap-1.5 text-k-chip font-mono border px-2.5 py-1 transition-colors',
             showAdd
               ? 'border-[var(--los-accent)] text-[var(--los-accent)] bg-[var(--los-accent)]/5'
               : 'border-[var(--los-border)] text-[var(--los-muted)] hover:border-[var(--los-accent)] hover:text-[var(--los-accent)]',
@@ -500,7 +495,7 @@ export const ActionLogView = ({ onNavigateBack }: ActionLogViewProps) => {
                 type="button"
                 onClick={() => setActiveTag(activeTag === tag ? null : tag)}
                 className={cn(
-                  'text-[9px] font-mono px-1.5 py-0.5 transition-colors border',
+                  'text-k-chip font-mono px-1.5 py-0.5 transition-colors border',
                   activeTag === tag
                     ? 'border-[var(--los-accent)] text-[var(--los-accent)] bg-[var(--los-accent)]/10'
                     : 'border-[var(--los-border)] text-[var(--los-muted)] hover:border-[var(--los-fg)] hover:text-[var(--los-fg)]',
@@ -514,7 +509,7 @@ export const ActionLogView = ({ onNavigateBack }: ActionLogViewProps) => {
               <button
                 type="button"
                 onClick={() => setActiveTag(null)}
-                className="text-[9px] font-mono text-[var(--los-muted)] hover:text-[var(--los-fg)] flex items-center gap-0.5"
+                className="text-k-chip font-mono text-[var(--los-muted)] hover:text-[var(--los-fg)] flex items-center gap-0.5"
               >
                 <X size={9} />
                 clear
@@ -536,7 +531,7 @@ export const ActionLogView = ({ onNavigateBack }: ActionLogViewProps) => {
             <MonoText className="text-xs text-[var(--los-muted)]">
               No .actionlog.md files found.
             </MonoText>
-            <MonoText className="text-[10px] text-[var(--los-muted)] opacity-60">
+            <MonoText className="text-k-chip text-[var(--los-muted)] opacity-60">
               Add .actionlog.md files to your dashboard config, or use the + ADD ENTRY button to
               create the inbox.
             </MonoText>
@@ -559,7 +554,7 @@ export const ActionLogView = ({ onNavigateBack }: ActionLogViewProps) => {
                 {showDateSep && (
                   <div className="flex items-center gap-3 px-4 py-2 sticky top-0 bg-[var(--los-bg)]/95 backdrop-blur-sm z-10">
                     <div className="h-px flex-1 bg-[var(--los-border)]" />
-                    <span className="text-[9px] font-mono text-[var(--los-muted)] shrink-0">
+                    <span className="text-k-chip font-mono text-[var(--los-muted)] shrink-0">
                       {formatDate(date)}
                     </span>
                     <div className="h-px flex-1 bg-[var(--los-border)]" />
@@ -582,12 +577,12 @@ export const ActionLogView = ({ onNavigateBack }: ActionLogViewProps) => {
       {/* Footer stats */}
       {!isLoading && aggregatedEntries.length > 0 && (
         <div className="border-t border-[var(--los-border)] px-4 py-2 flex items-center gap-4 shrink-0">
-          <MonoText className="text-[9px] text-[var(--los-muted)]">
+          <MonoText className="text-k-chip text-[var(--los-muted)]">
             {filteredEntries.length === aggregatedEntries.length
               ? `${aggregatedEntries.length} entries`
               : `${filteredEntries.length} of ${aggregatedEntries.length} entries`}
           </MonoText>
-          <MonoText className="text-[9px] text-[var(--los-muted)] opacity-60">
+          <MonoText className="text-k-chip text-[var(--los-muted)] opacity-60">
             {actionLogFilePaths.length} file{actionLogFilePaths.length !== 1 ? 's' : ''}
           </MonoText>
         </div>

@@ -148,16 +148,12 @@ export const HabitTrackerWidget = ({ content, mode, onChange }: HabitTrackerWidg
               <MonoHeader className="text-xl font-bold leading-none">
                 {stats.currentStreak}
               </MonoHeader>
-              <MonoText className="text-[8px] text-[var(--los-muted)] uppercase tracking-wider">
-                DAYS
-              </MonoText>
+              <MonoText className="text-k-chip text-[var(--los-muted)]">DAYS</MonoText>
             </div>
             <div className="w-[1px] h-6 bg-[var(--los-border)]" />
             <div className="flex flex-col items-center">
               <MonoHeader className="text-xl font-bold leading-none">{stats.weekStreak}</MonoHeader>
-              <MonoText className="text-[8px] text-[var(--los-muted)] uppercase tracking-wider">
-                WEEKS
-              </MonoText>
+              <MonoText className="text-k-chip text-[var(--los-muted)]">WEEKS</MonoText>
             </div>
           </div>
         </div>
@@ -172,7 +168,7 @@ export const HabitTrackerWidget = ({ content, mode, onChange }: HabitTrackerWidg
                   e.stopPropagation();
                   handleCheckIn(today);
                 }}
-                className="px-2 py-1 text-[9px] font-mono border border-[var(--los-border)] rounded-sm text-[var(--los-muted)] hover:text-black hover:bg-[var(--los-accent)] transition-colors"
+                className="px-2 py-1 text-k-chip font-mono border border-[var(--los-border)] rounded-sm text-[var(--los-muted)] hover:text-black hover:bg-[var(--los-accent)] transition-colors"
               >
                 CHECK IN TODAY
               </button>
@@ -184,7 +180,7 @@ export const HabitTrackerWidget = ({ content, mode, onChange }: HabitTrackerWidg
                   e.stopPropagation();
                   handleCheckIn(yesterday);
                 }}
-                className="px-2 py-1 text-[9px] font-mono border border-[var(--los-border)] rounded-sm text-[var(--los-muted)] hover:text-black hover:bg-[var(--los-muted)] transition-colors"
+                className="px-2 py-1 text-k-chip font-mono border border-[var(--los-border)] rounded-sm text-[var(--los-muted)] hover:text-black hover:bg-[var(--los-muted)] transition-colors"
               >
                 CHECK IN YESTERDAY
               </button>
@@ -238,7 +234,7 @@ export const HabitTrackerWidget = ({ content, mode, onChange }: HabitTrackerWidg
         </CompactHero>
 
         <div className="mt-auto border-t border-[var(--los-border)] pt-4 pb-2">
-          <MonoText className="text-[10px] text-[var(--los-muted)] mb-2 uppercase text-center">
+          <MonoText className="text-k-chip text-[var(--los-muted)] mb-2 text-center">
             Last 20 Weeks
           </MonoText>
           <div className="flex justify-center gap-[2px] opacity-70">
@@ -274,7 +270,7 @@ export const HabitTrackerWidget = ({ content, mode, onChange }: HabitTrackerWidg
       <div className="flex flex-col overflow-x-auto pb-2 min-h-0 shrink-0 custom-scrollbar">
         <div className="flex flex-col gap-1 mx-auto">
           {/* Month Labels */}
-          <div className="flex text-[10px] text-[var(--los-muted)] h-4 relative">
+          <div className="flex text-k-chip text-[var(--los-muted)] h-4 relative">
             {monthLabels.map((l) => (
               <div key={l.index} className="absolute" style={{ left: `${l.index * 14}px` }}>
                 {' '}
@@ -318,23 +314,17 @@ export const HabitTrackerWidget = ({ content, mode, onChange }: HabitTrackerWidg
           <MonoText className="text-sm font-bold text-[var(--los-fg)]">
             {stats.currentStreak}
           </MonoText>
-          <MonoText className="text-[9px] text-[var(--los-muted)] uppercase tracking-wider">
-            days
-          </MonoText>
+          <MonoText className="text-k-chip text-[var(--los-muted)]">days</MonoText>
         </div>
         <div className="flex items-center gap-1.5">
           <CalendarCheck size={14} className="text-[var(--los-accent)]" />
           <MonoText className="text-sm font-bold text-[var(--los-fg)]">{stats.weekStreak}</MonoText>
-          <MonoText className="text-[9px] text-[var(--los-muted)] uppercase tracking-wider">
-            weeks
-          </MonoText>
+          <MonoText className="text-k-chip text-[var(--los-muted)]">weeks</MonoText>
         </div>
         <div className="flex items-center gap-1.5">
           <Trophy size={14} className="text-[var(--los-accent)]" />
           <MonoText className="text-sm font-bold text-[var(--los-fg)]">{stats.totalCount}</MonoText>
-          <MonoText className="text-[9px] text-[var(--los-muted)] uppercase tracking-wider">
-            total
-          </MonoText>
+          <MonoText className="text-k-chip text-[var(--los-muted)]">total</MonoText>
         </div>
       </div>
 
@@ -358,7 +348,7 @@ export const HabitTrackerWidget = ({ content, mode, onChange }: HabitTrackerWidg
               handleCheckIn(today);
             }}
             className={cn(
-              'px-3 py-1 text-[10px] font-mono border rounded-sm transition-all flex-1 text-center whitespace-nowrap',
+              'px-3 py-1 text-k-chip font-mono border rounded-sm transition-all flex-1 text-center whitespace-nowrap',
               isCheckedToday
                 ? 'bg-[var(--los-hover)] text-[var(--los-muted)] border-transparent cursor-not-allowed'
                 : 'border-[var(--los-accent)] text-[var(--los-accent)] hover:bg-[var(--los-accent)] hover:text-black',
@@ -375,7 +365,7 @@ export const HabitTrackerWidget = ({ content, mode, onChange }: HabitTrackerWidg
               handleCheckIn(yesterday);
             }}
             className={cn(
-              'px-3 py-1 text-[10px] font-mono border rounded-sm transition-all flex-1 text-center whitespace-nowrap',
+              'px-3 py-1 text-k-chip font-mono border rounded-sm transition-all flex-1 text-center whitespace-nowrap',
               isCheckedYesterday
                 ? 'bg-[var(--los-muted)] text-black border-[var(--los-muted)] cursor-not-allowed opacity-50 input-disabled'
                 : 'border-[var(--los-muted)] text-[var(--los-muted)] hover:bg-[var(--los-muted)] hover:text-black',

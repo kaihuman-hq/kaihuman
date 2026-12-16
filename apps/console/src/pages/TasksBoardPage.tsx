@@ -262,7 +262,7 @@ const NavRow = ({
 );
 
 const SectionLabel = ({ children }: { children: ComponentChildren }) => (
-  <div class="px-3 pt-4 pb-1 text-[10px] font-mono uppercase tracking-wider text-[var(--los-muted)] opacity-70">
+  <div class="px-3 pt-4 pb-1 text-k-chip font-mono text-[var(--los-muted)] opacity-70">
     {children}
   </div>
 );

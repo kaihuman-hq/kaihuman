@@ -46,7 +46,7 @@ const buttonClass =
 
 const StatusBadge = ({ status }: { status: IdeaStatus }) => (
   <span
-    class="px-1.5 py-0.5 text-[10px] uppercase tracking-widest font-bold"
+    class="px-1.5 py-0.5 text-k-chip font-bold"
     style={{ color: statusColor(status), background: tint(status, 15) }}
   >
     {status}
@@ -71,7 +71,7 @@ const ActivityStrip = ({ card, now }: { card: IdeaCard; now: Date }) => {
           />
         ))}
       </span>
-      <span class={`text-[10px] ${idle ? 'italic text-[var(--los-muted)]' : ''}`}>
+      <span class={`text-k-chip ${idle ? 'italic text-[var(--los-muted)]' : ''}`}>
         {activitySummary(card.activity, now)}
       </span>
     </div>
@@ -79,7 +79,7 @@ const ActivityStrip = ({ card, now }: { card: IdeaCard; now: Date }) => {
 };
 
 const Legend = () => (
-  <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-[10px] text-[var(--los-muted)]">
+  <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-k-chip text-[var(--los-muted)]">
     <span class="flex items-center gap-2 flex-wrap">
       {IDEA_STATUSES.map((status) => (
         <span key={status} class="flex items-center gap-1">
@@ -137,7 +137,7 @@ const IdeaDetails = ({ card, path, onSaved }: DetailsProps) => {
       {idea.summary && <p class="whitespace-pre-wrap leading-relaxed">{idea.summary}</p>}
 
       <section class="flex flex-col gap-1">
-        <h3 class="text-[10px] uppercase tracking-widest text-[var(--los-muted)]">Log</h3>
+        <h3 class="text-k-chip text-[var(--los-muted)]">Log</h3>
         {idea.log.length === 0 ? (
           <p class="italic text-[var(--los-muted)]">No log entries yet.</p>
         ) : (
@@ -154,9 +154,7 @@ const IdeaDetails = ({ card, path, onSaved }: DetailsProps) => {
       </section>
 
       <section class="flex flex-col gap-1">
-        <h3 class="text-[10px] uppercase tracking-widest text-[var(--los-muted)]">
-          Open challenges
-        </h3>
+        <h3 class="text-k-chip text-[var(--los-muted)]">Open challenges</h3>
         {openChallenges.length === 0 ? (
           <p class="italic text-[var(--los-muted)]">None.</p>
         ) : (
@@ -291,7 +289,7 @@ const IdeaCardView = ({ card, path, now, expanded, onToggle, onSaved }: CardProp
         <div class="flex items-center gap-2 flex-wrap">
           <StatusBadge status={idea.status} />
           <span
-            class="idea-level px-1.5 py-0.5 text-[10px] uppercase tracking-widest"
+            class="idea-level px-1.5 py-0.5 text-k-chip"
             data-level={activity.total === 0 ? 'none' : activity.level}
             title="Activity: hot ≤ 7 d, warm ≤ 30 d, cool ≤ 90 d, dormant older or never"
           >
@@ -299,7 +297,7 @@ const IdeaCardView = ({ card, path, now, expanded, onToggle, onSaved }: CardProp
           </span>
           {card.openChallenges > 0 && (
             <span
-              class="flex items-center gap-1 text-[10px] text-[var(--idea-status-parked)]"
+              class="flex items-center gap-1 text-k-chip text-[var(--idea-status-parked)]"
               title="Open challenges"
             >
               <AlertTriangle size={11} /> {card.openChallenges}
@@ -308,10 +306,10 @@ const IdeaCardView = ({ card, path, now, expanded, onToggle, onSaved }: CardProp
         </div>
         <div class="min-w-0">
           <h2 class="text-sm font-bold leading-snug break-words">{idea.title}</h2>
-          <span class="text-[10px] font-mono text-[var(--los-muted)] break-all">{card.slug}</span>
+          <span class="text-k-chip font-mono text-[var(--los-muted)] break-all">{card.slug}</span>
         </div>
         {(idea.product || idea.tags.length > 0) && (
-          <div class="flex flex-wrap gap-1 text-[10px]">
+          <div class="flex flex-wrap gap-1 text-k-chip">
             {idea.product && (
               <span class="px-1.5 py-0.5 border border-[var(--los-border)]">{idea.product}</span>
             )}
@@ -328,7 +326,7 @@ const IdeaCardView = ({ card, path, now, expanded, onToggle, onSaved }: CardProp
           </p>
         )}
         {last && (
-          <p class="text-[11px] text-[var(--los-muted)] line-clamp-2">
+          <p class="text-k-meta text-[var(--los-muted)] line-clamp-2">
             <span class="text-[var(--los-accent)]">{last.author}</span>
             {' · '}
             {lastAt === null ? last.at : relativeTime(lastAt, now)}
@@ -484,7 +482,7 @@ export const IdeasPage = () => {
                 type="button"
                 aria-pressed={active}
                 onClick={() => setStatus(active ? null : s)}
-                class={`flex items-center gap-1.5 px-2 py-1 text-[11px] border ${
+                class={`flex items-center gap-1.5 px-2 py-1 text-k-meta border ${
                   closed && !showClosed && !active ? 'opacity-60' : ''
                 }`}
                 style={{
@@ -497,7 +495,7 @@ export const IdeasPage = () => {
               </button>
             );
           })}
-          <label class="flex items-center gap-1.5 text-[11px] text-[var(--los-muted)] ml-1">
+          <label class="flex items-center gap-1.5 text-k-meta text-[var(--los-muted)] ml-1">
             <input
               type="checkbox"
               checked={showClosed}
@@ -545,7 +543,7 @@ export const IdeasPage = () => {
         </div>
         <Legend />
         {loadErrors.length > 0 && (
-          <p class="text-[11px] text-[var(--idea-status-dropped)]">
+          <p class="text-k-meta text-[var(--idea-status-dropped)]">
             Could not read {loadErrors.length} file(s): {loadErrors.join('; ')}
           </p>
         )}
@@ -589,10 +587,8 @@ export const IdeasPage = () => {
             <span class="text-xs font-mono">BACK</span>
           </button>
           <div class="h-4 w-px bg-[var(--los-border)]" />
-          <span class="text-sm font-mono font-bold tracking-widest text-[var(--los-accent)]">
-            IDEAS
-          </span>
-          <span class="hidden sm:inline text-[10px] font-mono text-[var(--los-muted)] opacity-60">
+          <span class="text-sm font-mono font-bold text-[var(--los-accent)]">IDEAS</span>
+          <span class="hidden sm:inline text-k-chip font-mono text-[var(--los-muted)] opacity-60">
             .kh/ideas/
           </span>
           <button

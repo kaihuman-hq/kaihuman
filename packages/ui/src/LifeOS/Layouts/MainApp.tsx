@@ -2547,7 +2547,7 @@ export const FocusedTileInternal = ({
                 )}
                 title="Toggle History"
               >
-                <span className="text-[10px] hidden md:inline">
+                <span className="text-k-chip hidden md:inline">
                   {showHistory ? 'HISTORY ON' : 'HISTORY'}
                 </span>
                 <History
@@ -2569,7 +2569,7 @@ export const FocusedTileInternal = ({
                   )}
                   title="Add to Dashboard"
                 >
-                  <span className="text-[10px] hidden md:inline">[+ DASHBOARD]</span>
+                  <span className="text-k-chip hidden md:inline">[+ DASHBOARD]</span>
                   {/* Fix 1.23: "Add to Dashboard" icon ambiguity */}
                   <Plus
                     size={14}
@@ -2595,9 +2595,9 @@ export const FocusedTileInternal = ({
                 title="Toggle Zen Mode (Ctrl+Shift+Z)"
               >
                 {zenMode ? (
-                  <span className="text-[10px] hidden md:inline">EXIT ZEN</span>
+                  <span className="text-k-chip hidden md:inline">EXIT ZEN</span>
                 ) : (
-                  <span className="text-[10px] hidden md:inline">ZEN MODE</span>
+                  <span className="text-k-chip hidden md:inline">ZEN MODE</span>
                 )}
                 <div
                   className={cn(
@@ -2618,7 +2618,7 @@ export const FocusedTileInternal = ({
                 className="flex items-center gap-2 group px-2 py-1 hover:bg-red-500/10 rounded-sm transition-colors"
                 title="Close Tile"
               >
-                <span className="text-[10px] text-[var(--los-muted)] group-hover:text-red-500 hidden md:inline">
+                <span className="text-k-chip text-[var(--los-muted)] group-hover:text-red-500 hidden md:inline">
                   [CLOSE]
                 </span>
                 <div className="w-2 h-2 rounded-full border border-[var(--los-muted)] group-hover:border-red-500 group-hover:bg-red-500 transition-colors" />
@@ -2635,7 +2635,7 @@ export const FocusedTileInternal = ({
                   type="button"
                   onClick={() => setViewMode('WIDGET')}
                   className={cn(
-                    'px-3 py-1.5 text-[10px] font-mono transition-colors rounded-sm whitespace-nowrap flex-1 md:flex-none text-center',
+                    'px-3 py-1.5 text-k-chip font-mono transition-colors rounded-sm whitespace-nowrap flex-1 md:flex-none text-center',
                     viewMode === 'WIDGET' || viewMode === 'EDIT'
                       ? 'bg-[var(--los-bg)] text-[var(--los-fg)]'
                       : 'text-[var(--los-muted)] hover:text-[var(--los-fg)]',
@@ -2649,7 +2649,7 @@ export const FocusedTileInternal = ({
                     type="button"
                     onClick={() => setViewMode('CHARTS')}
                     className={cn(
-                      'px-3 py-1.5 text-[10px] font-mono transition-colors rounded-sm whitespace-nowrap flex-1 md:flex-none text-center',
+                      'px-3 py-1.5 text-k-chip font-mono transition-colors rounded-sm whitespace-nowrap flex-1 md:flex-none text-center',
                       viewMode === 'CHARTS'
                         ? 'bg-[var(--los-bg)] text-[var(--los-fg)]'
                         : 'text-[var(--los-muted)] hover:text-[var(--los-fg)]',
@@ -2664,7 +2664,7 @@ export const FocusedTileInternal = ({
                     type="button"
                     onClick={() => setViewMode('ADD')}
                     className={cn(
-                      'px-3 py-1.5 text-[10px] font-mono transition-colors rounded-sm whitespace-nowrap flex-1 md:flex-none text-center',
+                      'px-3 py-1.5 text-k-chip font-mono transition-colors rounded-sm whitespace-nowrap flex-1 md:flex-none text-center',
                       viewMode === 'ADD'
                         ? 'bg-[var(--los-bg)] text-[var(--los-fg)]'
                         : 'text-[var(--los-muted)] hover:text-[var(--los-fg)]',
@@ -2679,7 +2679,7 @@ export const FocusedTileInternal = ({
                     type="button"
                     onClick={() => setViewMode('ADD')}
                     className={cn(
-                      'px-3 py-1.5 text-[10px] font-mono transition-colors rounded-sm whitespace-nowrap flex-1 md:flex-none text-center',
+                      'px-3 py-1.5 text-k-chip font-mono transition-colors rounded-sm whitespace-nowrap flex-1 md:flex-none text-center',
                       viewMode === 'ADD'
                         ? 'bg-[var(--los-bg)] text-[var(--los-fg)]'
                         : 'text-[var(--los-muted)] hover:text-[var(--los-fg)]',
@@ -2694,7 +2694,7 @@ export const FocusedTileInternal = ({
                     type="button"
                     onClick={() => setViewMode('ADD')}
                     className={cn(
-                      'px-3 py-1.5 text-[10px] font-mono transition-colors rounded-sm whitespace-nowrap flex-1 md:flex-none text-center',
+                      'px-3 py-1.5 text-k-chip font-mono transition-colors rounded-sm whitespace-nowrap flex-1 md:flex-none text-center',
                       viewMode === 'ADD'
                         ? 'bg-[var(--los-bg)] text-[var(--los-fg)]'
                         : 'text-[var(--los-muted)] hover:text-[var(--los-fg)]',
@@ -2709,7 +2709,7 @@ export const FocusedTileInternal = ({
                     type="button"
                     onClick={() => setViewMode('ADD')}
                     className={cn(
-                      'px-3 py-1.5 text-[10px] font-mono transition-colors rounded-sm whitespace-nowrap flex-1 md:flex-none text-center',
+                      'px-3 py-1.5 text-k-chip font-mono transition-colors rounded-sm whitespace-nowrap flex-1 md:flex-none text-center',
                       viewMode === 'ADD'
                         ? 'bg-[var(--los-bg)] text-[var(--los-fg)]'
                         : 'text-[var(--los-muted)] hover:text-[var(--los-fg)]',
@@ -2732,7 +2732,7 @@ export const FocusedTileInternal = ({
                     type="button"
                     onClick={() => setViewMode('ADD')}
                     className={cn(
-                      'px-3 py-1.5 text-[10px] font-mono transition-colors rounded-sm whitespace-nowrap flex-1 md:flex-none text-center',
+                      'px-3 py-1.5 text-k-chip font-mono transition-colors rounded-sm whitespace-nowrap flex-1 md:flex-none text-center',
                       viewMode === 'ADD'
                         ? 'bg-[var(--los-bg)] text-[var(--los-fg)]'
                         : 'text-[var(--los-muted)] hover:text-[var(--los-fg)]',
@@ -2747,7 +2747,7 @@ export const FocusedTileInternal = ({
                     type="button"
                     onClick={() => setViewMode('ADD')}
                     className={cn(
-                      'px-3 py-1.5 text-[10px] font-mono transition-colors rounded-sm whitespace-nowrap flex-1 md:flex-none text-center',
+                      'px-3 py-1.5 text-k-chip font-mono transition-colors rounded-sm whitespace-nowrap flex-1 md:flex-none text-center',
                       viewMode === 'ADD'
                         ? 'bg-[var(--los-bg)] text-[var(--los-fg)]'
                         : 'text-[var(--los-muted)] hover:text-[var(--los-fg)]',
@@ -2762,7 +2762,7 @@ export const FocusedTileInternal = ({
                     type="button"
                     onClick={() => setViewMode('ADD')}
                     className={cn(
-                      'px-3 py-1.5 text-[10px] font-mono transition-colors rounded-sm whitespace-nowrap flex-1 md:flex-none text-center',
+                      'px-3 py-1.5 text-k-chip font-mono transition-colors rounded-sm whitespace-nowrap flex-1 md:flex-none text-center',
                       viewMode === 'ADD'
                         ? 'bg-[var(--los-bg)] text-[var(--los-fg)]'
                         : 'text-[var(--los-muted)] hover:text-[var(--los-fg)]',
@@ -2777,7 +2777,7 @@ export const FocusedTileInternal = ({
                     type="button"
                     onClick={() => setViewMode('ADD')}
                     className={cn(
-                      'px-3 py-1.5 text-[10px] font-mono transition-colors rounded-sm whitespace-nowrap flex-1 md:flex-none text-center',
+                      'px-3 py-1.5 text-k-chip font-mono transition-colors rounded-sm whitespace-nowrap flex-1 md:flex-none text-center',
                       viewMode === 'ADD'
                         ? 'bg-[var(--los-bg)] text-[var(--los-fg)]'
                         : 'text-[var(--los-muted)] hover:text-[var(--los-fg)]',
@@ -2793,7 +2793,7 @@ export const FocusedTileInternal = ({
                       type="button"
                       onClick={() => setViewMode('ACCOUNTS')}
                       className={cn(
-                        'px-3 py-1.5 text-[10px] font-mono transition-colors rounded-sm whitespace-nowrap flex-1 md:flex-none text-center',
+                        'px-3 py-1.5 text-k-chip font-mono transition-colors rounded-sm whitespace-nowrap flex-1 md:flex-none text-center',
                         viewMode === 'ACCOUNTS'
                           ? 'bg-[var(--los-bg)] text-[var(--los-fg)]'
                           : 'text-[var(--los-muted)] hover:text-[var(--los-fg)]',
@@ -2805,7 +2805,7 @@ export const FocusedTileInternal = ({
                       type="button"
                       onClick={() => setViewMode('ADD')}
                       className={cn(
-                        'px-3 py-1.5 text-[10px] font-mono transition-colors rounded-sm whitespace-nowrap flex-1 md:flex-none text-center',
+                        'px-3 py-1.5 text-k-chip font-mono transition-colors rounded-sm whitespace-nowrap flex-1 md:flex-none text-center',
                         viewMode === 'ADD'
                           ? 'bg-[var(--los-bg)] text-[var(--los-fg)]'
                           : 'text-[var(--los-muted)] hover:text-[var(--los-fg)]',
@@ -2821,7 +2821,7 @@ export const FocusedTileInternal = ({
                     type="button"
                     onClick={() => setViewMode('TABLE')}
                     className={cn(
-                      'px-3 py-1.5 text-[10px] font-mono transition-colors rounded-sm whitespace-nowrap flex-1 md:flex-none text-center',
+                      'px-3 py-1.5 text-k-chip font-mono transition-colors rounded-sm whitespace-nowrap flex-1 md:flex-none text-center',
                       viewMode === 'TABLE'
                         ? 'bg-[var(--los-bg)] text-[var(--los-fg)]'
                         : 'text-[var(--los-muted)] hover:text-[var(--los-fg)]',
@@ -2836,7 +2836,7 @@ export const FocusedTileInternal = ({
                     type="button"
                     onClick={() => setViewMode('COLUMNS')}
                     className={cn(
-                      'px-3 py-1.5 text-[10px] font-mono transition-colors rounded-sm whitespace-nowrap flex-1 md:flex-none text-center',
+                      'px-3 py-1.5 text-k-chip font-mono transition-colors rounded-sm whitespace-nowrap flex-1 md:flex-none text-center',
                       viewMode === 'COLUMNS'
                         ? 'bg-[var(--los-bg)] text-[var(--los-fg)]'
                         : 'text-[var(--los-muted)] hover:text-[var(--los-fg)]',
@@ -2851,7 +2851,7 @@ export const FocusedTileInternal = ({
                     type="button"
                     onClick={() => setViewMode('FEEDS')}
                     className={cn(
-                      'px-3 py-1.5 text-[10px] font-mono transition-colors rounded-sm whitespace-nowrap flex-1 md:flex-none text-center',
+                      'px-3 py-1.5 text-k-chip font-mono transition-colors rounded-sm whitespace-nowrap flex-1 md:flex-none text-center',
                       viewMode === 'FEEDS'
                         ? 'bg-[var(--los-bg)] text-[var(--los-fg)]'
                         : 'text-[var(--los-muted)] hover:text-[var(--los-fg)]',
@@ -2866,7 +2866,7 @@ export const FocusedTileInternal = ({
                     type="button"
                     onClick={() => setViewMode('ARCHIVE')}
                     className={cn(
-                      'px-3 py-1.5 text-[10px] font-mono transition-colors rounded-sm whitespace-nowrap flex-1 md:flex-none text-center',
+                      'px-3 py-1.5 text-k-chip font-mono transition-colors rounded-sm whitespace-nowrap flex-1 md:flex-none text-center',
                       viewMode === 'ARCHIVE'
                         ? 'bg-[var(--los-bg)] text-[var(--los-fg)]'
                         : 'text-[var(--los-muted)] hover:text-[var(--los-fg)]',
@@ -2880,7 +2880,7 @@ export const FocusedTileInternal = ({
                   type="button"
                   onClick={() => setViewMode('CODE')}
                   className={cn(
-                    'px-3 py-1.5 text-[10px] font-mono transition-colors rounded-sm whitespace-nowrap flex-1 md:flex-none text-center',
+                    'px-3 py-1.5 text-k-chip font-mono transition-colors rounded-sm whitespace-nowrap flex-1 md:flex-none text-center',
                     viewMode === 'CODE'
                       ? 'bg-[var(--los-bg)] text-[var(--los-fg)]'
                       : 'text-[var(--los-muted)] hover:text-[var(--los-fg)]',

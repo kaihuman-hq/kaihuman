@@ -256,7 +256,7 @@ const PromptSection = ({
           setOpen((v) => !v);
         }}
         className={cn(
-          'flex items-center gap-1 text-[10px] font-mono transition-colors',
+          'flex items-center gap-1 text-k-chip font-mono transition-colors',
           hasPrompt
             ? 'text-[var(--los-accent)] hover:opacity-80'
             : 'text-[var(--los-muted)] hover:text-[var(--los-fg)]',
@@ -284,7 +284,7 @@ const PromptSection = ({
               />
               <input
                 type="text"
-                className="w-full bg-transparent border-b border-[var(--los-border)] focus:border-[var(--los-accent)] text-[10px] font-mono py-1 outline-none text-[var(--los-muted)]"
+                className="w-full bg-transparent border-b border-[var(--los-border)] focus:border-[var(--los-accent)] text-k-chip font-mono py-1 outline-none text-[var(--los-muted)]"
                 value={ref}
                 onInput={(e) => setRef(e.currentTarget.value)}
                 placeholder="ref: path/to/prompts.md (optional)"
@@ -293,7 +293,7 @@ const PromptSection = ({
                 <button
                   type="button"
                   onClick={handleSave}
-                  className="text-[10px] font-mono px-2 py-0.5 bg-[var(--los-accent)] text-black hover:opacity-90"
+                  className="text-k-chip font-mono px-2 py-0.5 bg-[var(--los-accent)] text-black hover:opacity-90"
                 >
                   SAVE
                 </button>
@@ -303,7 +303,7 @@ const PromptSection = ({
                     e.stopPropagation();
                     setEditing(false);
                   }}
-                  className="text-[10px] font-mono px-2 py-0.5 border border-[var(--los-border)] text-[var(--los-muted)] hover:text-[var(--los-fg)]"
+                  className="text-k-chip font-mono px-2 py-0.5 border border-[var(--los-border)] text-[var(--los-muted)] hover:text-[var(--los-fg)]"
                 >
                   CANCEL
                 </button>
@@ -317,10 +317,10 @@ const PromptSection = ({
                 </p>
               ))}
               {item.prompt?.refFile && (
-                <p className="text-[10px] text-[var(--los-muted)]">ref: {item.prompt.refFile}</p>
+                <p className="text-k-chip text-[var(--los-muted)]">ref: {item.prompt.refFile}</p>
               )}
               {!hasPrompt && (
-                <p className="text-[10px] text-[var(--los-muted)] italic">No prompt yet.</p>
+                <p className="text-k-chip text-[var(--los-muted)] italic">No prompt yet.</p>
               )}
               <div className="flex gap-2 pt-1">
                 <button
@@ -331,7 +331,7 @@ const PromptSection = ({
                     setText((item.prompt?.lines ?? []).join('\n'));
                     setRef(item.prompt?.refFile ?? '');
                   }}
-                  className="text-[10px] font-mono text-[var(--los-muted)] hover:text-[var(--los-fg)] border-b border-transparent hover:border-[var(--los-muted)]"
+                  className="text-k-chip font-mono text-[var(--los-muted)] hover:text-[var(--los-fg)] border-b border-transparent hover:border-[var(--los-muted)]"
                 >
                   EDIT
                 </button>
@@ -339,7 +339,7 @@ const PromptSection = ({
                   <button
                     type="button"
                     onClick={handleCopy}
-                    className="flex items-center gap-1 text-[10px] font-mono text-[var(--los-muted)] hover:text-[var(--los-fg)]"
+                    className="flex items-center gap-1 text-k-chip font-mono text-[var(--los-muted)] hover:text-[var(--los-fg)]"
                   >
                     {copied ? <Check size={10} /> : <Copy size={10} />}
                     {copied ? 'COPIED' : 'COPY'}
@@ -377,7 +377,7 @@ const MilestonePicker = ({
           setOpen((v) => !v);
         }}
         className={cn(
-          'text-[9px] font-mono border px-1 py-0.5 transition-colors',
+          'text-k-chip font-mono border px-1 py-0.5 transition-colors',
           current
             ? 'text-[var(--los-accent)] border-[var(--los-accent)]/30 hover:border-[var(--los-accent)]'
             : 'text-[var(--los-muted)] border-[var(--los-border)] hover:border-[var(--los-accent)] hover:text-[var(--los-accent)]',
@@ -422,7 +422,9 @@ const MilestonePicker = ({
               )}
             >
               <span>!{m.id}</span>
-              {m.dueDate && <span className="text-[9px] text-[var(--los-muted)]">{m.dueDate}</span>}
+              {m.dueDate && (
+                <span className="text-k-chip text-[var(--los-muted)]">{m.dueDate}</span>
+              )}
             </button>
           ))}
         </div>
@@ -481,7 +483,7 @@ const MilestoneManager = ({
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="flex items-center gap-1 text-[10px] font-mono text-[var(--los-muted)] hover:text-[var(--los-fg)] transition-colors"
+        className="flex items-center gap-1 text-k-chip font-mono text-[var(--los-muted)] hover:text-[var(--los-fg)] transition-colors"
       >
         {open ? <ChevronDown size={10} /> : <ChevronRight size={10} />}
         MILESTONES{milestones.length > 0 ? ` (${milestones.length})` : ''}
@@ -496,7 +498,7 @@ const MilestoneManager = ({
                 key={m.id}
                 className="flex items-center gap-2 py-1 border border-[var(--los-border)] px-2 text-xs font-mono"
               >
-                <span className="text-[var(--los-accent)] shrink-0 text-[10px]">!{m.id}</span>
+                <span className="text-[var(--los-accent)] shrink-0 text-k-chip">!{m.id}</span>
                 <span className="flex-1 min-w-0 truncate text-[var(--los-fg)]">{m.name}</span>
                 {editingId === m.id ? (
                   <>
@@ -504,7 +506,7 @@ const MilestoneManager = ({
                       type="date"
                       value={editDate}
                       onChange={(e) => setEditDate(e.currentTarget.value)}
-                      className="bg-transparent border-b border-[var(--los-accent)] text-[10px] outline-none text-[var(--los-fg)] w-28"
+                      className="bg-transparent border-b border-[var(--los-accent)] text-k-chip outline-none text-[var(--los-fg)] w-28"
                     />
                     <button
                       type="button"
@@ -525,7 +527,7 @@ const MilestoneManager = ({
                   <>
                     <span
                       className={cn(
-                        'text-[10px] shrink-0',
+                        'text-k-chip shrink-0',
                         overdue ? 'text-red-400' : 'text-[var(--los-muted)]',
                       )}
                     >
@@ -564,13 +566,13 @@ const MilestoneManager = ({
               onInput={(e) => setNewName(e.currentTarget.value)}
               onKeyDown={(e) => e.key === 'Enter' && handleAdd()}
               placeholder="Name"
-              className="flex-1 min-w-0 bg-transparent border-b border-[var(--los-border)] focus:border-[var(--los-accent)] text-[10px] font-mono outline-none text-[var(--los-fg)] placeholder-[var(--los-muted)] py-0.5"
+              className="flex-1 min-w-0 bg-transparent border-b border-[var(--los-border)] focus:border-[var(--los-accent)] text-k-chip font-mono outline-none text-[var(--los-fg)] placeholder-[var(--los-muted)] py-0.5"
             />
             <input
               type="date"
               value={newDate}
               onChange={(e) => setNewDate(e.currentTarget.value)}
-              className="bg-transparent border-b border-[var(--los-border)] focus:border-[var(--los-accent)] text-[10px] font-mono outline-none text-[var(--los-fg)] w-28 py-0.5"
+              className="bg-transparent border-b border-[var(--los-border)] focus:border-[var(--los-accent)] text-k-chip font-mono outline-none text-[var(--los-fg)] w-28 py-0.5"
             />
             <button
               type="button"
@@ -612,7 +614,7 @@ const DueMarks = ({
   const picker = onSetDue && open;
   if (!badge && !(item.repeat && item.dueDate) && !picker) return null;
   const badgeEl = badge && (
-    <span className={cn('text-[9px] font-mono border px-1', badge.className)}>{badge.label}</span>
+    <span className={cn('text-k-chip font-mono border px-1', badge.className)}>{badge.label}</span>
   );
   return (
     <span className={cn('inline-flex items-center gap-1 shrink-0', className)}>
@@ -744,9 +746,7 @@ export const TodoWidget = ({
       <div className={cn('flex items-stretch h-full w-full', className)}>
         <div className="flex flex-col items-center justify-center flex-1 p-2 gap-1">
           <MonoHeader className="text-4xl font-bold leading-none">{activeCount}</MonoHeader>
-          <MonoText className="text-[10px] text-[var(--los-muted)] uppercase tracking-wider">
-            OPEN TASKS
-          </MonoText>
+          <MonoText className="text-k-chip text-[var(--los-muted)]">OPEN TASKS</MonoText>
         </div>
         {onOpenAdd && (
           <button
@@ -788,7 +788,7 @@ export const TodoWidget = ({
               </button>
             )}
           </div>
-          <MonoText className="text-[10px] text-[var(--los-accent)]">{activeCount} ACTIVE</MonoText>
+          <MonoText className="text-k-chip text-[var(--los-accent)]">{activeCount} ACTIVE</MonoText>
         </div>
         <CompactList>
           {topItems.length === 0 ? (
@@ -887,7 +887,7 @@ export const TodoWidget = ({
                 />
               ) : (
                 item.milestoneId && (
-                  <span className="shrink-0 text-[9px] font-mono text-[var(--los-accent)] border border-[var(--los-accent)]/30 px-1 py-0.5 rounded-sm opacity-70">
+                  <span className="shrink-0 text-k-chip font-mono text-[var(--los-accent)] border border-[var(--los-accent)]/30 px-1 py-0.5 rounded-sm opacity-70">
                     !{item.milestoneId}
                   </span>
                 )
@@ -907,7 +907,7 @@ export const TodoWidget = ({
                 {item.tags.map((tag) => (
                   <span
                     key={tag}
-                    className="text-[9px] font-mono text-[var(--los-muted)] opacity-70"
+                    className="text-k-chip font-mono text-[var(--los-muted)] opacity-70"
                   >
                     #{tag}
                   </span>
@@ -940,7 +940,7 @@ export const TodoWidget = ({
               <button
                 type="button"
                 onClick={handleMigrate}
-                className="flex items-center gap-1 text-[10px] font-mono text-yellow-400 hover:text-yellow-300 border border-yellow-400/30 px-2 py-0.5 hover:bg-yellow-400/10 transition-colors"
+                className="flex items-center gap-1 text-k-chip font-mono text-yellow-400 hover:text-yellow-300 border border-yellow-400/30 px-2 py-0.5 hover:bg-yellow-400/10 transition-colors"
                 title="This file uses the old format. Click to migrate."
               >
                 <AlertTriangle size={10} />
@@ -952,7 +952,7 @@ export const TodoWidget = ({
                 type="button"
                 onClick={() => setShowAllInFocus((v) => !v)}
                 className={cn(
-                  'flex items-center gap-1 text-[10px] font-mono border px-2 py-0.5 transition-colors',
+                  'flex items-center gap-1 text-k-chip font-mono border px-2 py-0.5 transition-colors',
                   showAllInFocus
                     ? 'border-[var(--los-accent)] text-[var(--los-accent)] bg-[var(--los-accent)]/5'
                     : 'border-[var(--los-border)] text-[var(--los-muted)] hover:border-[var(--los-fg)] hover:text-[var(--los-fg)]',
@@ -963,7 +963,7 @@ export const TodoWidget = ({
                 {showAllInFocus ? 'ALL' : 'RECENT'}
               </button>
             )}
-            <MonoText className="text-[10px] text-[var(--los-muted)]">
+            <MonoText className="text-k-chip text-[var(--los-muted)]">
               {activeCount} ACTIVE
             </MonoText>
             {onOpenBoard && (
@@ -1000,7 +1000,7 @@ export const TodoWidget = ({
                 setView(v);
               }}
               className={cn(
-                'text-[9px] font-mono uppercase px-1.5 py-0.5 border transition-colors',
+                'text-k-chip font-mono px-1.5 py-0.5 border transition-colors',
                 view === v
                   ? 'border-[var(--los-accent)] text-[var(--los-accent)] bg-[var(--los-accent)]/5'
                   : 'border-[var(--los-border)] text-[var(--los-muted)] hover:border-[var(--los-fg)] hover:text-[var(--los-fg)]',
@@ -1033,7 +1033,7 @@ export const TodoWidget = ({
               type="button"
               onClick={() => setActiveTag(null)}
               className={cn(
-                'text-[10px] font-mono px-2 py-0.5 border transition-colors',
+                'text-k-chip font-mono px-2 py-0.5 border transition-colors',
                 !activeTag
                   ? 'border-[var(--los-accent)] text-[var(--los-accent)] bg-[var(--los-accent)]/5'
                   : 'border-[var(--los-border)] text-[var(--los-muted)] hover:border-[var(--los-fg)] hover:text-[var(--los-fg)]',
@@ -1047,7 +1047,7 @@ export const TodoWidget = ({
                 type="button"
                 onClick={() => setActiveTag(activeTag === tag ? null : tag)}
                 className={cn(
-                  'text-[10px] font-mono px-2 py-0.5 border transition-colors',
+                  'text-k-chip font-mono px-2 py-0.5 border transition-colors',
                   activeTag === tag
                     ? 'border-[var(--los-accent)] text-[var(--los-accent)] bg-[var(--los-accent)]/5'
                     : 'border-[var(--los-border)] text-[var(--los-muted)] hover:border-[var(--los-fg)] hover:text-[var(--los-fg)]',
@@ -1070,7 +1070,7 @@ export const TodoWidget = ({
             displayData.items.map(renderItem)
           ) : sections.length === 0 ? (
             <div className="py-6 text-center">
-              <MonoText className="text-[10px] text-[var(--los-muted)]">
+              <MonoText className="text-k-chip text-[var(--los-muted)]">
                 {EMPTY_VIEW[view]}
               </MonoText>
             </div>
@@ -1079,7 +1079,7 @@ export const TodoWidget = ({
               <section key={section.key} aria-label={section.label}>
                 <div
                   className={cn(
-                    'flex justify-between px-1 pt-2 pb-1 text-[9px] font-mono uppercase tracking-wider border-b border-[var(--los-border)]',
+                    'flex justify-between px-1 pt-2 pb-1 text-k-chip font-mono border-b border-[var(--los-border)]',
                     section.overdue ? 'text-red-500' : 'text-[var(--los-muted)]',
                   )}
                 >
@@ -1100,14 +1100,14 @@ export const TodoWidget = ({
           {/* Hidden items notice */}
           {view === 'all' && !isFocus && hiddenCount > 0 && (
             <div className="text-center py-2">
-              <MonoText className="text-[10px] text-[var(--los-muted)]">
+              <MonoText className="text-k-chip text-[var(--los-muted)]">
                 + {hiddenCount} completed
               </MonoText>
             </div>
           )}
           {view === 'all' && isFocus && !showAllInFocus && hiddenCount > 0 && (
             <div className="text-center py-2">
-              <MonoText className="text-[10px] text-[var(--los-muted)]">
+              <MonoText className="text-k-chip text-[var(--los-muted)]">
                 + {hiddenCount} older than 2h —{' '}
                 <button
                   type="button"

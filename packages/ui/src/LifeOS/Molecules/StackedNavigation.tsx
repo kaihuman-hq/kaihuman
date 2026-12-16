@@ -66,7 +66,7 @@ export const StackedNavigation = ({
           </button>
         )}
         <div className="flex flex-col">
-          <span className="text-xs text-[var(--los-muted)] uppercase tracking-wider">
+          <span className="text-xs text-[var(--los-muted)]">
             {activeColumnIndex === 0
               ? 'Home'
               : fileSystem.columns[activeColumnIndex - 1]?.items.find(

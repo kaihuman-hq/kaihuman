@@ -29,7 +29,7 @@ export interface VacationWidgetProps {
 type SortBy = 'manual' | 'price' | 'rating' | 'name';
 
 const selectClass =
-  'bg-[var(--los-bg)] border border-[var(--los-border)] text-[10px] font-mono px-1 py-0.5 text-[var(--los-fg)]';
+  'bg-[var(--los-bg)] border border-[var(--los-border)] text-k-chip font-mono px-1 py-0.5 text-[var(--los-fg)]';
 
 const windowText = (doc: VacationDoc): string =>
   [doc.from, doc.to].filter(Boolean).join(' → ') || 'any time';
@@ -96,7 +96,7 @@ export const VacationWidget = ({
             {(doc.title || 'VACATION').toUpperCase()}
           </MonoHeader>
           <div className="flex items-center gap-2">
-            <MonoText className="text-[10px] text-[var(--los-accent)]">
+            <MonoText className="text-k-chip text-[var(--los-accent)]">
               {count(doc.destinations.length)}
             </MonoText>
             {onEditMeta && (
@@ -104,14 +104,14 @@ export const VacationWidget = ({
                 type="button"
                 aria-label="Edit details"
                 onClick={onEditMeta}
-                className="text-[10px] font-mono px-2 py-0.5 border border-[var(--los-border)] text-[var(--los-muted)] hover:text-[var(--los-fg)] inline-flex items-center gap-1"
+                className="text-k-chip font-mono px-2 py-0.5 border border-[var(--los-border)] text-[var(--los-muted)] hover:text-[var(--los-fg)] inline-flex items-center gap-1"
               >
                 <Pencil className="w-3 h-3" /> DETAILS
               </button>
             )}
           </div>
         </div>
-        <MonoText className="text-[10px] text-[var(--los-muted)]">{metaText(doc)}</MonoText>
+        <MonoText className="text-k-chip text-[var(--los-muted)]">{metaText(doc)}</MonoText>
         {doc.notes && <MonoText className="text-xs text-[var(--los-fg)]">{doc.notes}</MonoText>}
         <div className="grid grid-cols-2 gap-2">
           <CustomList fields={doc.custom} />
@@ -169,12 +169,12 @@ const Overview = ({ doc, className }: { doc: VacationDoc; className?: string }) 
         <MonoHeader className="text-lg font-bold text-[var(--los-fg)] truncate">
           {doc.title || 'Vacation'}
         </MonoHeader>
-        <MonoText className="text-[10px] text-[var(--los-muted)] block">{windowText(doc)}</MonoText>
+        <MonoText className="text-k-chip text-[var(--los-muted)] block">{windowText(doc)}</MonoText>
         <MonoText className="text-sm text-[var(--los-accent)] block mt-1">
           {shortlist} shortlisted
         </MonoText>
       </div>
-      <MonoText className="text-[10px] text-[var(--los-muted)] uppercase tracking-widest">
+      <MonoText className="text-k-chip text-[var(--los-muted)]">
         {count(doc.destinations.length)}
       </MonoText>
     </div>
@@ -197,7 +197,7 @@ const DestinationView = ({
       <div className="flex items-center gap-2">
         <div className="min-w-0 flex-1">
           <MonoText className="font-bold text-[var(--los-fg)] block truncate">{dest.name}</MonoText>
-          <MonoText className="text-[10px] text-[var(--los-muted)] block">
+          <MonoText className="text-k-chip text-[var(--los-muted)] block">
             {dest.status}
             {dest.rating !== undefined && ` · ${'★'.repeat(dest.rating)}`}
             {dest.price !== undefined && ` · ${money(dest.price, currency)}`}
@@ -209,7 +209,7 @@ const DestinationView = ({
             type="button"
             aria-label="Edit destination"
             onClick={() => onEdit(dest.id)}
-            className="text-[10px] font-mono px-2 py-0.5 border border-[var(--los-border)] text-[var(--los-muted)] hover:text-[var(--los-fg)] inline-flex items-center gap-1"
+            className="text-k-chip font-mono px-2 py-0.5 border border-[var(--los-border)] text-[var(--los-muted)] hover:text-[var(--los-fg)] inline-flex items-center gap-1"
           >
             <Pencil className="w-3 h-3" /> EDIT
           </button>

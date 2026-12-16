@@ -149,9 +149,7 @@ export const ReadItLaterWidget = ({
         <MonoHeader className="text-5xl font-bold text-[var(--los-fg)] mb-1">
           {newItems.length}
         </MonoHeader>
-        <MonoText className="text-[10px] text-[var(--los-muted)] uppercase tracking-widest">
-          SAVED ITEMS
-        </MonoText>
+        <MonoText className="text-k-chip text-[var(--los-muted)]">SAVED ITEMS</MonoText>
       </div>
     );
   }
@@ -161,7 +159,7 @@ export const ReadItLaterWidget = ({
       <CompactWidgetLayout>
         <div className="flex justify-between items-center shrink-0 border-b border-[var(--los-border)] pb-2">
           <MonoHeader className="text-xs text-[var(--los-muted)]">READING LIST</MonoHeader>
-          <MonoText className="text-[10px] text-[var(--los-accent)]">
+          <MonoText className="text-k-chip text-[var(--los-accent)]">
             {newItems.length} ITEMS
           </MonoText>
         </div>
@@ -313,7 +311,7 @@ const ItemRow = ({
             {item.name || item.url}
           </MonoText>
         </SafeLink>
-        <div className="flex gap-2 text-[10px] text-[var(--los-muted)]">
+        <div className="flex gap-2 text-k-chip text-[var(--los-muted)]">
           <span>{new Date(item.createdAt).toLocaleDateString()}</span>
           {item.tags && item.tags.length > 0 && (
             <>

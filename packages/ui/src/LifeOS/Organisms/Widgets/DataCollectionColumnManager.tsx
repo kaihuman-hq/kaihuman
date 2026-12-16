@@ -121,12 +121,12 @@ export const DataCollectionColumnManager = ({
                 <div className="flex items-center gap-2">
                   <MonoText className="text-[var(--los-fg)] font-bold">{col.name}</MonoText>
                   {col.unit && (
-                    <MonoText className="text-[var(--los-muted)] text-[10px]">
+                    <MonoText className="text-[var(--los-muted)] text-k-chip">
                       ({col.unit})
                     </MonoText>
                   )}
                 </div>
-                <MonoText className="text-[var(--los-muted)] text-[10px] font-mono">
+                <MonoText className="text-[var(--los-muted)] text-k-chip font-mono">
                   {col.type}
                 </MonoText>
               </div>
@@ -134,14 +134,14 @@ export const DataCollectionColumnManager = ({
                 <button
                   type="button"
                   onClick={() => handleEdit(col)}
-                  className="px-2 py-1 text-[10px] border border-[var(--los-border)] rounded hover:bg-[var(--los-fg)] hover:text-[var(--los-bg)] transition-colors"
+                  className="px-2 py-1 text-k-chip border border-[var(--los-border)] rounded hover:bg-[var(--los-fg)] hover:text-[var(--los-bg)] transition-colors"
                 >
                   EDIT
                 </button>
                 <button
                   type="button"
                   onClick={() => handleDelete(col.name)}
-                  className="px-2 py-1 text-[10px] border border-red-900/50 text-red-500 rounded hover:bg-red-900/20 transition-colors"
+                  className="px-2 py-1 text-k-chip border border-red-900/50 text-red-500 rounded hover:bg-red-900/20 transition-colors"
                 >
                   DEL
                 </button>
@@ -164,7 +164,7 @@ export const DataCollectionColumnManager = ({
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="space-y-1">
-            <label htmlFor="col-name" className="text-[10px] text-[var(--los-muted)]">
+            <label htmlFor="col-name" className="text-k-chip text-[var(--los-muted)]">
               NAME
             </label>
             <input
@@ -177,7 +177,7 @@ export const DataCollectionColumnManager = ({
           </div>
 
           <div className="space-y-1">
-            <label htmlFor="col-type" className="text-[10px] text-[var(--los-muted)]">
+            <label htmlFor="col-type" className="text-k-chip text-[var(--los-muted)]">
               TYPE
             </label>
             <select
@@ -195,7 +195,7 @@ export const DataCollectionColumnManager = ({
           </div>
 
           <div className="space-y-1">
-            <label htmlFor="col-unit" className="text-[10px] text-[var(--los-muted)]">
+            <label htmlFor="col-unit" className="text-k-chip text-[var(--los-muted)]">
               UNIT (OPTIONAL)
             </label>
             <input
@@ -208,7 +208,7 @@ export const DataCollectionColumnManager = ({
           </div>
         </div>
 
-        {error && <div className="text-red-500 text-[10px] mt-2 font-mono">! {error}</div>}
+        {error && <div className="text-red-500 text-k-chip mt-2 font-mono">! {error}</div>}
 
         <div className="flex gap-2 mt-4 justify-end">
           {editingName && (

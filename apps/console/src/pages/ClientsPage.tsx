@@ -7,8 +7,7 @@ import { todayLocal } from '../lib/business/dates';
 import { clientSummaries } from '../lib/business/overview';
 import { useBusinessRepo } from '../lib/business/use-business-repo';
 
-const th =
-  'text-left text-[10px] uppercase tracking-widest text-[var(--los-muted)] font-normal py-1 pr-3';
+const th = 'text-left text-k-chip text-[var(--los-muted)] font-normal py-1 pr-3';
 const td = 'py-1 pr-3 align-top';
 
 export function ClientsPage() {

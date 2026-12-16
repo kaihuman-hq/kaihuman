@@ -64,12 +64,12 @@ export const TimezoneAddForm = ({ onAdd, onCancel }: TimezoneAddFormProps) => {
             >
               <div>
                 <MonoText className="text-xs">{tz.name}</MonoText>
-                <MonoText className="text-[10px] text-[var(--los-muted)] truncate max-w-[200px]">
+                <MonoText className="text-k-chip text-[var(--los-muted)] truncate max-w-[200px]">
                   {tz.cities.join(', ')}
                 </MonoText>
               </div>
               <div className="flex items-center gap-3">
-                <MonoText className="text-[10px] text-[var(--los-muted)] group-hover:text-[var(--los-fg)]">
+                <MonoText className="text-k-chip text-[var(--los-muted)] group-hover:text-[var(--los-fg)]">
                   {tz.offset}
                 </MonoText>
                 <Plus

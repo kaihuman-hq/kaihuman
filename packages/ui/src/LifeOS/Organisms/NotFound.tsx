@@ -28,7 +28,7 @@ export const NotFound = ({ onGoHome }: { onGoHome?: () => void }) => {
       <button
         type="button"
         onClick={handleHome}
-        className="mt-8 px-6 py-2 border border-[var(--los-accent)] text-[var(--los-accent)] hover:bg-[var(--los-accent)] hover:text-[var(--los-bg)] transition-colors font-mono text-sm tracking-wider uppercase cursor-pointer"
+        className="mt-8 px-6 py-2 border border-[var(--los-accent)] text-[var(--los-accent)] hover:bg-[var(--los-accent)] hover:text-[var(--los-bg)] transition-colors font-mono text-sm cursor-pointer"
       >
         Return to Dashboard
       </button>

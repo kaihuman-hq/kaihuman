@@ -114,7 +114,7 @@ export function KBCommandsModal({ isOpen, onClose }: KBCommandsModalProps) {
               >
                 <p class="text-xs font-bold text-[var(--los-accent)] font-mono mb-1">{cmd.name}</p>
                 <p class="text-xs text-[var(--los-fg)] font-mono mb-1">{cmd.description}</p>
-                <p class="text-[11px] text-[var(--los-fg-dim)] font-mono">{cmd.detail}</p>
+                <p class="text-k-meta text-[var(--los-fg-dim)] font-mono">{cmd.detail}</p>
               </div>
             ))}
           </div>

@@ -139,7 +139,7 @@ export const TodoAddForm = ({
                   type="button"
                   onClick={() => toggleTag(tag)}
                   className={cn(
-                    'text-[10px] font-mono px-2 py-0.5 border transition-colors',
+                    'text-k-chip font-mono px-2 py-0.5 border transition-colors',
                     selectedTags.includes(tag)
                       ? 'border-[var(--los-accent)] text-[var(--los-accent)] bg-[var(--los-accent)]/5'
                       : 'border-[var(--los-border)] text-[var(--los-muted)] hover:border-[var(--los-fg)] hover:text-[var(--los-fg)]',
@@ -176,7 +176,7 @@ export const TodoAddForm = ({
           </div>
 
           {selectedTags.length > 0 && (
-            <MonoText className="text-[10px] text-[var(--los-muted)]">
+            <MonoText className="text-k-chip text-[var(--los-muted)]">
               Selected: {selectedTags.map((t) => `#${t}`).join(' ')}
             </MonoText>
           )}
@@ -246,7 +246,7 @@ export const TodoAddForm = ({
                 <MonoLabel>FILENAME</MonoLabel>
                 <div className="flex items-center gap-2">
                   {basePath && (
-                    <MonoText className="text-[10px] text-[var(--los-muted)] shrink-0">
+                    <MonoText className="text-k-chip text-[var(--los-muted)] shrink-0">
                       {basePath}
                     </MonoText>
                   )}
@@ -258,7 +258,7 @@ export const TodoAddForm = ({
                     className="flex-1 bg-[var(--los-bg)] border border-[var(--los-border)] px-2 py-1 text-xs font-mono focus:border-[var(--los-accent)] outline-none transition-colors"
                   />
                 </div>
-                <MonoText className="text-[9px] text-[var(--los-muted)]">
+                <MonoText className="text-k-chip text-[var(--los-muted)]">
                   Full path: {basePath}
                   {toFileName(promptFileName || 'prompt')}
                 </MonoText>

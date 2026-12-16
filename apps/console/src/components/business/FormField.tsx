@@ -20,7 +20,7 @@ export function Field(props: {
       </label>
       {props.children}
       {props.hint && !props.error && (
-        <p class="text-[10px] text-[var(--los-fg-dim)] mt-1">{props.hint}</p>
+        <p class="text-k-chip text-[var(--los-fg-dim)] mt-1">{props.hint}</p>
       )}
       {props.error && (
         <p

@@ -31,7 +31,7 @@ const ICON_BUTTON_CLASS =
   'shrink-0 p-1 border border-[var(--los-border)] text-[var(--los-muted)] hover:border-[var(--los-fg)] hover:text-[var(--los-fg)] disabled:opacity-30 disabled:pointer-events-none transition-colors';
 
 const TEXT_BUTTON_CLASS =
-  'flex items-center gap-1 text-[10px] font-mono uppercase px-2 py-1 border border-[var(--los-border)] text-[var(--los-muted)] hover:border-[var(--los-fg)] hover:text-[var(--los-fg)] disabled:opacity-40 disabled:pointer-events-none transition-colors';
+  'flex items-center gap-1 text-k-chip font-mono px-2 py-1 border border-[var(--los-border)] text-[var(--los-muted)] hover:border-[var(--los-fg)] hover:text-[var(--los-fg)] disabled:opacity-40 disabled:pointer-events-none transition-colors';
 
 /** `list` with the entry at `index` moved one place up (-1) or down (1). */
 const moved = <T,>(list: readonly T[], index: number, offset: -1 | 1): T[] => {
@@ -160,7 +160,7 @@ const ParamsEditor = ({
 
 /** The link built for the sample query, so a template can be checked before it is saved. */
 const Preview = ({ link }: { link: Pick<SearchEngineSetting, 'url' | 'params'> }) => (
-  <MonoText className="text-[9px] text-[var(--los-muted)] break-all block">
+  <MonoText className="text-k-chip text-[var(--los-muted)] break-all block">
     “{SAMPLE_QUERY}” → {buildLinkUrl(link, SAMPLE_QUERY)}
   </MonoText>
 );
@@ -168,7 +168,7 @@ const Preview = ({ link }: { link: Pick<SearchEngineSetting, 'url' | 'params'> }
 const SectionHeader = ({ title, note }: { title: string; note: string }) => (
   <div className="flex flex-col gap-0.5">
     <MonoHeader className="text-sm">{title}</MonoHeader>
-    <MonoText className="text-[10px] text-[var(--los-muted)]">{note}</MonoText>
+    <MonoText className="text-k-chip text-[var(--los-muted)]">{note}</MonoText>
   </div>
 );
 
@@ -314,9 +314,7 @@ export const CommandPaletteSettingsWidget = ({
             read.settings.assistants.length +
             read.settings.tools.length}
         </MonoHeader>
-        <MonoText className="text-[10px] text-[var(--los-muted)] uppercase tracking-widest">
-          PALETTE LINKS
-        </MonoText>
+        <MonoText className="text-k-chip text-[var(--los-muted)]">PALETTE LINKS</MonoText>
       </div>
     );
   }
@@ -324,25 +322,21 @@ export const CommandPaletteSettingsWidget = ({
   if (mode === 'SMALL' || mode === 'MOBILE_EXPANDED') {
     const body = (
       <div className="flex flex-col gap-3">
-        {read.error && <MonoText className="text-[10px] text-red-400">{read.error}</MonoText>}
+        {read.error && <MonoText className="text-k-chip text-red-400">{read.error}</MonoText>}
         <div className="flex flex-col gap-1">
-          <MonoText className="text-[9px] text-[var(--los-muted)] uppercase">
-            Search engines
-          </MonoText>
+          <MonoText className="text-k-chip text-[var(--los-muted)]">Search engines</MonoText>
           <MonoText className="text-xs">
             {read.settings.searchEngines.map((engine) => engine.name).join(' · ') || 'None'}
           </MonoText>
         </div>
         <div className="flex flex-col gap-1">
-          <MonoText className="text-[9px] text-[var(--los-muted)] uppercase">
-            AI assistants (&gt;a)
-          </MonoText>
+          <MonoText className="text-k-chip text-[var(--los-muted)]">AI assistants (&gt;a)</MonoText>
           <MonoText className="text-xs">
             {read.settings.assistants.map((assistant) => assistant.name).join(' · ') || 'None'}
           </MonoText>
         </div>
         <div className="flex flex-col gap-1">
-          <MonoText className="text-[9px] text-[var(--los-muted)] uppercase">Tools</MonoText>
+          <MonoText className="text-k-chip text-[var(--los-muted)]">Tools</MonoText>
           {read.settings.tools.length === 0 && <MonoText className="text-xs">None</MonoText>}
           {read.settings.tools.map((tool) => (
             <MonoText key={tool.prefix} className="text-xs truncate block">
@@ -386,7 +380,7 @@ export const CommandPaletteSettingsWidget = ({
   return (
     <div className="w-full flex flex-col gap-6 p-6 min-h-full overflow-y-auto custom-scrollbar">
       <div className="flex items-center gap-2 flex-wrap">
-        <MonoText className="text-[10px] text-[var(--los-muted)] flex-1">
+        <MonoText className="text-k-chip text-[var(--los-muted)] flex-1">
           {dirty ? 'Unsaved changes' : 'Read by the browser extension and the desktop palette'}
         </MonoText>
         <button
@@ -418,7 +412,7 @@ export const CommandPaletteSettingsWidget = ({
 
       {problems.length > 0 && (
         <div className="flex flex-col gap-1 border border-red-400/50 p-3">
-          <MonoText className="text-[10px] text-red-400 uppercase">
+          <MonoText className="text-k-chip text-red-400">
             Left out of the palette until fixed
           </MonoText>
           {problems.map((problem) => (

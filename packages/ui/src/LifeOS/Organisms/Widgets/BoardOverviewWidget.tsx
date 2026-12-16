@@ -224,7 +224,7 @@ const FocusView = ({
             <MonoHeader className={cn('text-2xl tabular-nums', highlight ? 'text-orange-400' : '')}>
               {count}
             </MonoHeader>
-            <MonoText className="text-[10px] text-[var(--los-muted)] uppercase">{label}</MonoText>
+            <MonoText className="text-k-chip text-[var(--los-muted)]">{label}</MonoText>
           </div>
         ))}
         {activeColumns.length === 0 && (
@@ -238,9 +238,7 @@ const FocusView = ({
       <div className="flex-1 overflow-y-auto p-5 space-y-6">
         {/* Columns */}
         <section className="space-y-3">
-          <MonoLabel className="text-[var(--los-muted)] text-[10px] uppercase">
-            Visible Columns
-          </MonoLabel>
+          <MonoLabel className="text-[var(--los-muted)] text-k-chip">Visible Columns</MonoLabel>
           <div className="grid grid-cols-2 gap-2">
             {(
               [
@@ -263,16 +261,14 @@ const FocusView = ({
 
         {/* Scope */}
         <section className="space-y-3">
-          <MonoLabel className="text-[var(--los-muted)] text-[10px] uppercase">Scope</MonoLabel>
+          <MonoLabel className="text-[var(--los-muted)] text-k-chip">Scope</MonoLabel>
           <ScopeToggle value={localCfg.scope ?? 'all'} onChange={(v) => update({ scope: v })} />
         </section>
 
         {/* Overdue threshold */}
         {localCfg.showOverdue && (
           <section className="space-y-3">
-            <MonoLabel className="text-[var(--los-muted)] text-[10px] uppercase">
-              Overdue Threshold
-            </MonoLabel>
+            <MonoLabel className="text-[var(--los-muted)] text-k-chip">Overdue Threshold</MonoLabel>
             <NumberInput
               label="Days in progress before overdue"
               value={localCfg.overdueDays}
@@ -284,9 +280,7 @@ const FocusView = ({
 
         {/* Age filter */}
         <section className="space-y-3">
-          <MonoLabel className="text-[var(--los-muted)] text-[10px] uppercase">
-            Age Filter
-          </MonoLabel>
+          <MonoLabel className="text-[var(--los-muted)] text-k-chip">Age Filter</MonoLabel>
           <NumberInput
             label="Only count items older than N days (0 = show all)"
             value={localCfg.minAgeDays}

@@ -25,7 +25,7 @@ interface VacationEditFormProps {
 }
 
 const smallButtonClass =
-  'self-start text-[10px] font-mono px-2 py-0.5 border border-[var(--los-border)] text-[var(--los-muted)] hover:text-[var(--los-fg)]';
+  'self-start text-k-chip font-mono px-2 py-0.5 border border-[var(--los-border)] text-[var(--los-muted)] hover:text-[var(--los-fg)]';
 const iconButtonClass =
   'p-1 text-[var(--los-muted)] hover:text-[var(--los-fg)] transition-colors disabled:opacity-30';
 const selectClass =
@@ -227,7 +227,7 @@ const DestinationForm = ({
           onValue={(name) => patch({ name })}
         />
         <label className="flex flex-col gap-0.5 min-w-0">
-          <span className="text-[10px] text-[var(--los-muted)] uppercase">Status</span>
+          <span className="text-k-chip text-[var(--los-muted)]">Status</span>
           <select
             aria-label="Destination status"
             value={draft.status}

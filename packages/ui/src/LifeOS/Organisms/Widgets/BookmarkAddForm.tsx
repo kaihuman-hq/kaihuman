@@ -32,7 +32,7 @@ export const BookmarkAddForm = ({ onAdd, onCancel, existingTags = [] }: Bookmark
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-4 max-w-md">
         <div className="flex flex-col gap-1">
-          <label for="bookmark-url" className="text-[10px] text-[var(--los-muted)] uppercase">
+          <label for="bookmark-url" className="text-k-chip text-[var(--los-muted)]">
             URL
           </label>
           <input
@@ -46,7 +46,7 @@ export const BookmarkAddForm = ({ onAdd, onCancel, existingTags = [] }: Bookmark
         </div>
 
         <div className="flex flex-col gap-1">
-          <label for="bookmark-title" className="text-[10px] text-[var(--los-muted)] uppercase">
+          <label for="bookmark-title" className="text-k-chip text-[var(--los-muted)]">
             Title
           </label>
           <input
@@ -60,7 +60,7 @@ export const BookmarkAddForm = ({ onAdd, onCancel, existingTags = [] }: Bookmark
         </div>
 
         <div className="flex flex-col gap-1">
-          <label for="bookmark-tags" className="text-[10px] text-[var(--los-muted)] uppercase">
+          <label for="bookmark-tags" className="text-k-chip text-[var(--los-muted)]">
             Tags
           </label>
           <input
@@ -78,7 +78,7 @@ export const BookmarkAddForm = ({ onAdd, onCancel, existingTags = [] }: Bookmark
                   key={tag}
                   type="button"
                   onClick={() => setTagInput(tags.includes(tag) ? tagInput : `${tagInput} ${tag}`)}
-                  className="text-[10px] font-mono px-1.5 py-0.5 border border-[var(--los-border)] text-[var(--los-muted)] hover:text-[var(--los-accent)] hover:border-[var(--los-accent)] transition-colors"
+                  className="text-k-chip font-mono px-1.5 py-0.5 border border-[var(--los-border)] text-[var(--los-muted)] hover:text-[var(--los-accent)] hover:border-[var(--los-accent)] transition-colors"
                 >
                   #{tag}
                 </button>

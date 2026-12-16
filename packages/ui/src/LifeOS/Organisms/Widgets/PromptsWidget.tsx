@@ -28,7 +28,7 @@ const CopyButton = ({
       navigator.clipboard?.writeText(body).then(onCopy, () => {});
     }}
     className={cn(
-      'shrink-0 flex items-center gap-1 text-[9px] font-mono uppercase px-2 py-1 border transition-colors',
+      'shrink-0 flex items-center gap-1 text-k-chip font-mono px-2 py-1 border transition-colors',
       copied
         ? 'border-[var(--los-accent)] text-[var(--los-accent)]'
         : 'border-[var(--los-border)] text-[var(--los-muted)] hover:border-[var(--los-fg)] hover:text-[var(--los-fg)]',
@@ -103,9 +103,7 @@ export const PromptsWidget = ({ content, mode, onChange }: PromptsWidgetProps) =
         <MonoHeader className="text-5xl font-bold text-[var(--los-fg)] mb-1">
           {totalCount}
         </MonoHeader>
-        <MonoText className="text-[10px] text-[var(--los-muted)] uppercase tracking-widest">
-          PROMPTS
-        </MonoText>
+        <MonoText className="text-k-chip text-[var(--los-muted)]">PROMPTS</MonoText>
       </div>
     );
   }
@@ -115,7 +113,7 @@ export const PromptsWidget = ({ content, mode, onChange }: PromptsWidgetProps) =
       <CompactWidgetLayout>
         <div className="flex justify-between items-end shrink-0">
           <MonoHeader className="text-xs text-[var(--los-muted)]">PROMPTS</MonoHeader>
-          <MonoText className="text-[10px] text-[var(--los-muted)]">{totalCount} TOTAL</MonoText>
+          <MonoText className="text-k-chip text-[var(--los-muted)]">{totalCount} TOTAL</MonoText>
         </div>
         <div className="flex-1 min-h-0 overflow-y-auto flex flex-col gap-2">
           {prompts.slice(0, 6).map((prompt, index) => (
@@ -132,7 +130,7 @@ export const PromptsWidget = ({ content, mode, onChange }: PromptsWidgetProps) =
             </div>
           ))}
           {totalCount === 0 && (
-            <div className="text-[var(--los-muted)] text-[10px] text-center mt-4">
+            <div className="text-[var(--los-muted)] text-k-chip text-center mt-4">
               No prompts yet.
             </div>
           )}
@@ -146,7 +144,7 @@ export const PromptsWidget = ({ content, mode, onChange }: PromptsWidgetProps) =
       <div className="w-full flex flex-col p-4 relative h-full">
         <div className="flex justify-between items-end mb-2 shrink-0">
           <MonoHeader className="text-sm">PROMPTS</MonoHeader>
-          <MonoText className="text-[10px] text-[var(--los-muted)]">{totalCount} ITEMS</MonoText>
+          <MonoText className="text-k-chip text-[var(--los-muted)]">{totalCount} ITEMS</MonoText>
         </div>
         <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar">
           <div className="flex flex-col gap-2">
@@ -160,7 +158,7 @@ export const PromptsWidget = ({ content, mode, onChange }: PromptsWidgetProps) =
                     {prompt.title}
                   </MonoText>
                   {prompt.tags.length > 0 && (
-                    <MonoText className="text-[9px] text-[var(--los-accent)] opacity-70 truncate block">
+                    <MonoText className="text-k-chip text-[var(--los-accent)] opacity-70 truncate block">
                       {prompt.tags.map((t) => `#${t}`).join(' ')}
                     </MonoText>
                   )}
@@ -173,7 +171,7 @@ export const PromptsWidget = ({ content, mode, onChange }: PromptsWidgetProps) =
               </div>
             ))}
             {totalCount === 0 && (
-              <div className="text-[var(--los-muted)] text-[10px] text-center mt-4">
+              <div className="text-[var(--los-muted)] text-k-chip text-center mt-4">
                 No prompts yet.
               </div>
             )}
@@ -207,7 +205,7 @@ export const PromptsWidget = ({ content, mode, onChange }: PromptsWidgetProps) =
               type="button"
               onClick={() => setActiveTag(activeTag === tag ? null : tag)}
               className={cn(
-                'text-[10px] font-mono px-2 py-0.5 border transition-colors',
+                'text-k-chip font-mono px-2 py-0.5 border transition-colors',
                 activeTag === tag
                   ? 'border-[var(--los-accent)] text-[var(--los-accent)] bg-[var(--los-accent)]/10'
                   : 'border-[var(--los-border)] text-[var(--los-muted)] hover:border-[var(--los-fg)] hover:text-[var(--los-fg)]',
@@ -221,7 +219,7 @@ export const PromptsWidget = ({ content, mode, onChange }: PromptsWidgetProps) =
             <button
               type="button"
               onClick={() => setShowAllTags((v) => !v)}
-              className="text-[10px] font-mono px-2 py-0.5 border border-dashed border-[var(--los-border)] text-[var(--los-muted)] hover:text-[var(--los-fg)] hover:border-[var(--los-fg)] transition-colors"
+              className="text-k-chip font-mono px-2 py-0.5 border border-dashed border-[var(--los-border)] text-[var(--los-muted)] hover:text-[var(--los-fg)] hover:border-[var(--los-fg)] transition-colors"
             >
               {showAllTags ? 'Show less' : `+${allTags.length - 10} more`}
             </button>
@@ -260,7 +258,7 @@ export const PromptsWidget = ({ content, mode, onChange }: PromptsWidgetProps) =
                     key={t}
                     type="button"
                     onClick={() => setActiveTag(activeTag === t ? null : t)}
-                    className="text-[9px] font-mono text-[var(--los-accent)] opacity-70 hover:opacity-100 transition-opacity"
+                    className="text-k-chip font-mono text-[var(--los-accent)] opacity-70 hover:opacity-100 transition-opacity"
                   >
                     #{t}
                   </button>
@@ -269,21 +267,21 @@ export const PromptsWidget = ({ content, mode, onChange }: PromptsWidgetProps) =
             )}
 
             {expanded === index && (
-              <pre className="mt-1 text-[11px] font-mono text-[var(--los-muted)] whitespace-pre-wrap break-words bg-[var(--los-bg)] border border-[var(--los-border)] p-2">
+              <pre className="mt-1 text-k-meta font-mono text-[var(--los-muted)] whitespace-pre-wrap break-words bg-[var(--los-bg)] border border-[var(--los-border)] p-2">
                 {prompt.body}
               </pre>
             )}
           </div>
         ))}
         {filtered.length === 0 && (
-          <div className="text-[var(--los-muted)] text-[10px] text-center py-8">
+          <div className="text-[var(--los-muted)] text-k-chip text-center py-8">
             {isFiltered ? 'No prompts match the current filter.' : 'No prompts yet.'}
           </div>
         )}
       </div>
 
       {/* Footer */}
-      <div className="pt-2 border-t border-[var(--los-border)] flex justify-between text-[9px] font-mono text-[var(--los-muted)]">
+      <div className="pt-2 border-t border-[var(--los-border)] flex justify-between text-k-chip font-mono text-[var(--los-muted)]">
         <span>
           {isFiltered ? `${filtered.length} of ${totalCount} prompts` : `${totalCount} prompts`}
         </span>

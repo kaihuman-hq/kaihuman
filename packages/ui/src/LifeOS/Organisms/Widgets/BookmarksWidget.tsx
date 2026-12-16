@@ -85,9 +85,7 @@ export const BookmarksWidget = ({
         <MonoHeader className="text-5xl font-bold text-[var(--los-fg)] mb-1">
           {config.bookmarks.length}
         </MonoHeader>
-        <MonoText className="text-[10px] text-[var(--los-muted)] uppercase tracking-widest">
-          BOOKMARKS
-        </MonoText>
+        <MonoText className="text-k-chip text-[var(--los-muted)]">BOOKMARKS</MonoText>
       </div>
     );
   }
@@ -109,7 +107,7 @@ export const BookmarksWidget = ({
       <CompactWidgetLayout className={className}>
         <div className="flex justify-between items-center shrink-0 border-b border-[var(--los-border)] pb-2">
           <MonoHeader className="text-xs text-[var(--los-muted)]">BOOKMARKS</MonoHeader>
-          <MonoText className="text-[10px] text-[var(--los-accent)]">
+          <MonoText className="text-k-chip text-[var(--los-accent)]">
             {config.bookmarks.length} SAVED
           </MonoText>
         </div>
@@ -152,7 +150,7 @@ export const BookmarksWidget = ({
               type="button"
               onClick={() => setSort(value)}
               className={cn(
-                'text-[10px] font-mono px-1.5 py-0.5 border transition-colors',
+                'text-k-chip font-mono px-1.5 py-0.5 border transition-colors',
                 sort === value
                   ? 'border-[var(--los-accent)] text-[var(--los-accent)]'
                   : 'border-[var(--los-border)] text-[var(--los-muted)] hover:text-[var(--los-fg)]',
@@ -170,7 +168,7 @@ export const BookmarksWidget = ({
                 type="button"
                 onClick={() => setActiveTag(activeTag === tag ? null : tag)}
                 className={cn(
-                  'text-[10px] font-mono px-1.5 py-0.5 border transition-colors',
+                  'text-k-chip font-mono px-1.5 py-0.5 border transition-colors',
                   activeTag === tag
                     ? 'border-[var(--los-accent)] text-[var(--los-accent)]'
                     : 'border-[var(--los-border)] text-[var(--los-muted)] hover:text-[var(--los-fg)]',
@@ -270,19 +268,19 @@ const BookmarkEditor = ({
         placeholder="https://example.com"
         className={editorInputClass}
       />
-      {error && <div className="text-[10px] text-red-500 font-mono">{error}</div>}
+      {error && <div className="text-k-chip text-red-500 font-mono">{error}</div>}
       <div className="flex gap-2">
         <button
           type="submit"
           disabled={!url.trim()}
-          className="text-[10px] font-mono px-2 py-0.5 bg-[var(--los-accent)] text-black hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed"
+          className="text-k-chip font-mono px-2 py-0.5 bg-[var(--los-accent)] text-black hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed"
         >
           SAVE
         </button>
         <button
           type="button"
           onClick={onCancel}
-          className="text-[10px] font-mono px-2 py-0.5 border border-[var(--los-border)] text-[var(--los-muted)] hover:text-[var(--los-fg)]"
+          className="text-k-chip font-mono px-2 py-0.5 border border-[var(--los-border)] text-[var(--los-muted)] hover:text-[var(--los-fg)]"
         >
           CANCEL
         </button>
@@ -313,7 +311,7 @@ const BookmarkRow = ({
             {bookmark.title}
           </MonoText>
         </SafeLink>
-        <div className="flex flex-wrap gap-2 text-[10px] text-[var(--los-muted)] mt-0.5">
+        <div className="flex flex-wrap gap-2 text-k-chip text-[var(--los-muted)] mt-0.5">
           <span className="truncate max-w-[220px]">{bookmark.url}</span>
           {created && <span>{created}</span>}
           <span className={bookmark.useCount === 0 ? 'text-[var(--los-accent)]' : undefined}>

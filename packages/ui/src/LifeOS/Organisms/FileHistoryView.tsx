@@ -63,7 +63,7 @@ export const FileHistoryView = ({ path, onClose }: FileHistoryViewProps) => {
                         <MonoText className="font-bold text-sm text-[var(--los-fg)] line-clamp-2">
                           {commit.commit.message}
                         </MonoText>
-                        <span className="text-[10px] uppercase tracking-wider text-[var(--los-muted)] whitespace-nowrap bg-[var(--los-bg)] px-1 rounded">
+                        <span className="text-k-chip text-[var(--los-muted)] whitespace-nowrap bg-[var(--los-bg)] px-1 rounded">
                           {commit.sha.substring(0, 7)}
                         </span>
                       </div>

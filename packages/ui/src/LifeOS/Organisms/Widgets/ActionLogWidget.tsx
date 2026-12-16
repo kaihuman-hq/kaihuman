@@ -124,9 +124,7 @@ export const ActionLogWidget = ({ content, mode, onChange }: ActionLogWidgetProp
         <MonoHeader className="text-5xl font-bold text-[var(--los-fg)] mb-1">
           {todayCount}
         </MonoHeader>
-        <MonoText className="text-[10px] text-[var(--los-muted)] uppercase tracking-widest">
-          ACTIONS TODAY
-        </MonoText>
+        <MonoText className="text-k-chip text-[var(--los-muted)]">ACTIONS TODAY</MonoText>
       </div>
     );
   }
@@ -144,7 +142,7 @@ export const ActionLogWidget = ({ content, mode, onChange }: ActionLogWidgetProp
         <div className="flex-1 min-h-0 overflow-hidden relative">
           <div className="absolute inset-0 bg-gradient-to-b from-transparent to-[var(--los-bg)] pointer-events-none z-10 opactiy-50" />
           <div className="flex flex-col gap-3 opacity-60">
-            <MonoHeader className="text-[10px] text-[var(--los-muted)]">RECENT</MonoHeader>
+            <MonoHeader className="text-k-chip text-[var(--los-muted)]">RECENT</MonoHeader>
             {recentLogs.map((entry) => (
               <div
                 key={entry.timestamp}
@@ -167,19 +165,19 @@ export const ActionLogWidget = ({ content, mode, onChange }: ActionLogWidgetProp
       <div className="w-full flex flex-col p-4 relative h-full">
         <div className="flex justify-between items-end mb-2 shrink-0">
           <MonoHeader className="text-sm">ACTION LOG</MonoHeader>
-          <MonoText className="text-[10px] text-[var(--los-muted)]">{totalCount} ITEMS</MonoText>
+          <MonoText className="text-k-chip text-[var(--los-muted)]">{totalCount} ITEMS</MonoText>
         </div>
         <div className="flex gap-4 mb-4 pb-2 border-b border-[var(--los-border)]">
           <div className="flex flex-col">
-            <MonoText className="text-[10px] text-[var(--los-muted)]">WEEK</MonoText>
+            <MonoText className="text-k-chip text-[var(--los-muted)]">WEEK</MonoText>
             <MonoText className="text-[12px] text-[var(--los-fg)]">{stats.lastWeek}</MonoText>
           </div>
           <div className="flex flex-col">
-            <MonoText className="text-[10px] text-[var(--los-muted)]">MONTH</MonoText>
+            <MonoText className="text-k-chip text-[var(--los-muted)]">MONTH</MonoText>
             <MonoText className="text-[12px] text-[var(--los-fg)]">{stats.lastMonth}</MonoText>
           </div>
           <div className="flex flex-col ml-auto text-right">
-            <MonoText className="text-[10px] text-[var(--los-muted)]">TOTAL</MonoText>
+            <MonoText className="text-k-chip text-[var(--los-muted)]">TOTAL</MonoText>
             <MonoText className="text-[12px] text-[var(--los-fg)]">{totalCount}</MonoText>
           </div>
         </div>
@@ -190,7 +188,7 @@ export const ActionLogWidget = ({ content, mode, onChange }: ActionLogWidgetProp
                 key={entry.timestamp}
                 className="flex flex-col gap-1 border-b border-[var(--los-border)] pb-2 last:border-0 last:pb-0"
               >
-                <MonoText className="text-[10px] text-[var(--los-accent)] opacity-70 whitespace-nowrap">
+                <MonoText className="text-k-chip text-[var(--los-accent)] opacity-70 whitespace-nowrap">
                   {entry.timestamp}
                 </MonoText>
                 <MonoText className="text-xs leading-tight break-words whitespace-pre-wrap">
@@ -199,7 +197,7 @@ export const ActionLogWidget = ({ content, mode, onChange }: ActionLogWidgetProp
               </div>
             ))}
             {sortedEntries.length === 0 && (
-              <div className="text-[var(--los-muted)] text-[10px] text-center mt-4">
+              <div className="text-[var(--los-muted)] text-k-chip text-center mt-4">
                 No actions logged yet.
               </div>
             )}
@@ -227,7 +225,7 @@ export const ActionLogWidget = ({ content, mode, onChange }: ActionLogWidgetProp
             type="button"
             onClick={() => setFocusView(v)}
             className={cn(
-              'text-[10px] font-mono uppercase tracking-widest px-3 py-1 transition-colors',
+              'text-k-chip font-mono px-3 py-1 transition-colors',
               focusView === v
                 ? 'text-[var(--los-accent)] border-b-2 border-[var(--los-accent)] -mb-[2px]'
                 : 'text-[var(--los-muted)] hover:text-[var(--los-fg)]',
@@ -258,7 +256,7 @@ export const ActionLogWidget = ({ content, mode, onChange }: ActionLogWidgetProp
                   type="button"
                   onClick={() => setActiveTag(activeTag === tag ? null : tag)}
                   className={cn(
-                    'text-[10px] font-mono px-2 py-0.5 border transition-colors',
+                    'text-k-chip font-mono px-2 py-0.5 border transition-colors',
                     activeTag === tag
                       ? 'border-[var(--los-accent)] text-[var(--los-accent)] bg-[var(--los-accent)]/10'
                       : 'border-[var(--los-border)] text-[var(--los-muted)] hover:border-[var(--los-fg)] hover:text-[var(--los-fg)]',
@@ -272,7 +270,7 @@ export const ActionLogWidget = ({ content, mode, onChange }: ActionLogWidgetProp
                 <button
                   type="button"
                   onClick={() => setShowAllTags((v) => !v)}
-                  className="text-[10px] font-mono px-2 py-0.5 border border-dashed border-[var(--los-border)] text-[var(--los-muted)] hover:text-[var(--los-fg)] hover:border-[var(--los-fg)] transition-colors"
+                  className="text-k-chip font-mono px-2 py-0.5 border border-dashed border-[var(--los-border)] text-[var(--los-muted)] hover:text-[var(--los-fg)] hover:border-[var(--los-fg)] transition-colors"
                 >
                   {showAllTags ? 'Show less' : `+${allTags.length - 10} more`}
                 </button>
@@ -287,7 +285,7 @@ export const ActionLogWidget = ({ content, mode, onChange }: ActionLogWidgetProp
                 key={entry.timestamp}
                 className="flex flex-col gap-1 border-b border-[var(--los-border)] pb-3 last:border-0 last:pb-0"
               >
-                <MonoText className="text-[10px] text-[var(--los-accent)] opacity-70 whitespace-nowrap">
+                <MonoText className="text-k-chip text-[var(--los-accent)] opacity-70 whitespace-nowrap">
                   {entry.timestamp}
                 </MonoText>
                 <MonoText className="text-xs leading-tight break-words whitespace-pre-wrap">
@@ -300,7 +298,7 @@ export const ActionLogWidget = ({ content, mode, onChange }: ActionLogWidgetProp
                         key={t}
                         type="button"
                         onClick={() => setActiveTag(activeTag === t ? null : t)}
-                        className="text-[9px] font-mono text-[var(--los-accent)] opacity-70 hover:opacity-100 transition-opacity"
+                        className="text-k-chip font-mono text-[var(--los-accent)] opacity-70 hover:opacity-100 transition-opacity"
                       >
                         #{t}
                       </button>
@@ -310,14 +308,14 @@ export const ActionLogWidget = ({ content, mode, onChange }: ActionLogWidgetProp
               </div>
             ))}
             {focusDisplayEntries.length === 0 && (
-              <div className="text-[var(--los-muted)] text-[10px] text-center py-8">
+              <div className="text-[var(--los-muted)] text-k-chip text-center py-8">
                 {isFiltered ? 'No entries match the current filter.' : 'No actions logged yet.'}
               </div>
             )}
           </div>
 
           {/* Footer */}
-          <div className="pt-2 border-t border-[var(--los-border)] flex justify-between text-[9px] font-mono text-[var(--los-muted)]">
+          <div className="pt-2 border-t border-[var(--los-border)] flex justify-between text-k-chip font-mono text-[var(--los-muted)]">
             <span>
               {isFiltered
                 ? `${focusDisplayEntries.length} of ${totalCount} entries`
@@ -336,19 +334,19 @@ export const ActionLogWidget = ({ content, mode, onChange }: ActionLogWidgetProp
           {/* Summary tiles */}
           <div className="grid grid-cols-3 gap-3">
             <div className="border border-[var(--los-border)] p-3">
-              <MonoLabel className="text-[10px] block mb-1">TOTAL</MonoLabel>
+              <MonoLabel className="text-k-chip block mb-1">TOTAL</MonoLabel>
               <span className="text-2xl font-bold font-mono text-[var(--los-fg)]">
                 {totalCount}
               </span>
             </div>
             <div className="border border-[var(--los-border)] p-3">
-              <MonoLabel className="text-[10px] block mb-1">LAST 7 DAYS</MonoLabel>
+              <MonoLabel className="text-k-chip block mb-1">LAST 7 DAYS</MonoLabel>
               <span className="text-2xl font-bold font-mono text-[var(--los-fg)]">
                 {stats.lastWeek}
               </span>
             </div>
             <div className="border border-[var(--los-border)] p-3">
-              <MonoLabel className="text-[10px] block mb-1">LAST 30 DAYS</MonoLabel>
+              <MonoLabel className="text-k-chip block mb-1">LAST 30 DAYS</MonoLabel>
               <span className="text-2xl font-bold font-mono text-[var(--los-fg)]">
                 {stats.lastMonth}
               </span>
@@ -358,10 +356,10 @@ export const ActionLogWidget = ({ content, mode, onChange }: ActionLogWidgetProp
           {/* Per year */}
           {report.byYear.length > 0 && (
             <div>
-              <MonoLabel className="text-[10px] block mb-2">PER YEAR</MonoLabel>
+              <MonoLabel className="text-k-chip block mb-2">PER YEAR</MonoLabel>
               <div className="flex flex-col gap-1.5">
                 {report.byYear.map(([year, count]) => (
-                  <div key={year} className="flex items-center gap-3 text-[11px] font-mono">
+                  <div key={year} className="flex items-center gap-3 text-k-meta font-mono">
                     <span className="text-[var(--los-muted)] w-12 shrink-0">{year}</span>
                     <div className="flex-1 h-2 bg-[var(--los-border)]/30 relative">
                       <div
@@ -379,10 +377,10 @@ export const ActionLogWidget = ({ content, mode, onChange }: ActionLogWidgetProp
           {/* Per month (last 12) */}
           {report.byMonth.length > 0 && (
             <div>
-              <MonoLabel className="text-[10px] block mb-2">PER MONTH (LAST 12)</MonoLabel>
+              <MonoLabel className="text-k-chip block mb-2">PER MONTH (LAST 12)</MonoLabel>
               <div className="flex flex-col gap-1.5">
                 {report.byMonth.map(([month, count]) => (
-                  <div key={month} className="flex items-center gap-3 text-[11px] font-mono">
+                  <div key={month} className="flex items-center gap-3 text-k-meta font-mono">
                     <span className="text-[var(--los-muted)] w-16 shrink-0">{month}</span>
                     <div className="flex-1 h-2 bg-[var(--los-border)]/30 relative">
                       <div
@@ -400,13 +398,13 @@ export const ActionLogWidget = ({ content, mode, onChange }: ActionLogWidgetProp
           {/* Per week (last 8) */}
           {report.byWeek.length > 0 && (
             <div>
-              <MonoLabel className="text-[10px] block mb-2">PER WEEK (LAST 8)</MonoLabel>
+              <MonoLabel className="text-k-chip block mb-2">PER WEEK (LAST 8)</MonoLabel>
               <div className="flex flex-col gap-1.5">
                 {report.byWeek.map(([weekKey, count]) => {
                   const parts = weekKey.split('-W');
                   const label = `W${parseInt(parts[1] ?? '0', 10)}/${parts[0] ?? ''}`;
                   return (
-                    <div key={weekKey} className="flex items-center gap-3 text-[11px] font-mono">
+                    <div key={weekKey} className="flex items-center gap-3 text-k-meta font-mono">
                       <span className="text-[var(--los-muted)] w-16 shrink-0">{label}</span>
                       <div className="flex-1 h-2 bg-[var(--los-border)]/30 relative">
                         <div
@@ -425,12 +423,12 @@ export const ActionLogWidget = ({ content, mode, onChange }: ActionLogWidgetProp
           {/* Tags */}
           {allTags.length > 0 && (
             <div>
-              <MonoLabel className="text-[10px] block mb-2">TAGS ({allTags.length})</MonoLabel>
+              <MonoLabel className="text-k-chip block mb-2">TAGS ({allTags.length})</MonoLabel>
               <div className="flex flex-wrap gap-2">
                 {allTags.map(({ tag, count }) => (
                   <div
                     key={tag}
-                    className="flex items-center gap-1.5 border border-[var(--los-border)] px-2 py-1 text-[10px] font-mono"
+                    className="flex items-center gap-1.5 border border-[var(--los-border)] px-2 py-1 text-k-chip font-mono"
                   >
                     <span className="text-[var(--los-accent)]">#{tag}</span>
                     <span className="text-[var(--los-muted)]">{count}</span>
@@ -441,7 +439,7 @@ export const ActionLogWidget = ({ content, mode, onChange }: ActionLogWidgetProp
           )}
 
           {totalCount === 0 && (
-            <div className="text-[var(--los-muted)] text-[10px] text-center py-8">
+            <div className="text-[var(--los-muted)] text-k-chip text-center py-8">
               No actions logged yet.
             </div>
           )}

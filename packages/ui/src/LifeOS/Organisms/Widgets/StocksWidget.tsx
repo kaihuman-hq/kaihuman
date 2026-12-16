@@ -227,7 +227,7 @@ const ForecastChart = ({ historical, forecast, width, height, period }: Forecast
       {/* Tooltip */}
       {hovered && hoveredX !== null && hoveredIdx !== null && (
         <div
-          className="absolute pointer-events-none z-10 border border-[var(--los-border)] bg-[var(--los-bg)] p-2 text-[10px] font-mono"
+          className="absolute pointer-events-none z-10 border border-[var(--los-border)] bg-[var(--los-bg)] p-2 text-k-chip font-mono"
           style={{
             left: Math.min(hoveredX + 8, width - 120),
             top: pad.top,
@@ -256,7 +256,7 @@ const ForecastChart = ({ historical, forecast, width, height, period }: Forecast
 
       {/* Legend */}
       {forecast.length > 0 && (
-        <div className="flex gap-4 mt-2 text-[9px] font-mono text-[var(--los-muted)]">
+        <div className="flex gap-4 mt-2 text-k-chip font-mono text-[var(--los-muted)]">
           <span className="flex items-center gap-1">
             <span
               className="w-5 h-px inline-block"
@@ -399,7 +399,7 @@ const GroupedBarChart = ({ points, width, height, period }: GroupedBarChartProps
 
       {hovered !== null && points[hovered] && (
         <div
-          className="absolute pointer-events-none z-10 border border-[var(--los-border)] bg-[var(--los-bg)] p-2 text-[10px] font-mono"
+          className="absolute pointer-events-none z-10 border border-[var(--los-border)] bg-[var(--los-bg)] p-2 text-k-chip font-mono"
           style={{
             left: Math.min(pad.left + hovered * groupW + groupW, width - 120),
             top: pad.top,
@@ -535,7 +535,7 @@ const ChangeChart = ({ points, width, height, period }: ChangeChartProps) => {
       {/* Tooltip */}
       {hoveredPoint != null && hoveredIdx !== null && hoveredX !== null && (
         <div
-          className="absolute pointer-events-none z-10 border border-[var(--los-border)] bg-[var(--los-bg)] p-2 text-[10px] font-mono"
+          className="absolute pointer-events-none z-10 border border-[var(--los-border)] bg-[var(--los-bg)] p-2 text-k-chip font-mono"
           style={{
             left: Math.min(hoveredX + 8, width - 110),
             top: pad.top,
@@ -584,7 +584,7 @@ const OverviewTable = ({ points, period }: { points: PeriodPoint[]; period: Stoc
   return (
     <div className="flex flex-col gap-2">
       <div className="border border-[var(--los-border)] overflow-x-auto">
-        <table className="w-full text-[10px] font-mono">
+        <table className="w-full text-k-chip font-mono">
           <thead>
             <tr className="border-b border-[var(--los-border)]">
               <th className="text-left px-3 py-2 text-[var(--los-muted)] font-normal">Period</th>
@@ -639,7 +639,7 @@ const OverviewTable = ({ points, period }: { points: PeriodPoint[]; period: Stoc
       </div>
 
       {totalPages > 1 && (
-        <div className="flex items-center justify-between text-[10px] font-mono text-[var(--los-muted)]">
+        <div className="flex items-center justify-between text-k-chip font-mono text-[var(--los-muted)]">
           <span>
             {page * PAGE_SIZE + 1}–{Math.min((page + 1) * PAGE_SIZE, rows.length)} of {rows.length}
           </span>
@@ -693,7 +693,7 @@ const AddForm = ({ onAdd }: { onAdd: (value: number, invest: number, date: Date)
     <form onSubmit={handleSubmit} className="flex flex-col gap-4 max-w-sm w-full p-4">
       <MonoLabel>Add Stock Entry</MonoLabel>
       <div className="flex flex-col gap-1">
-        <MonoText className="text-[10px] text-[var(--los-muted)]">Date</MonoText>
+        <MonoText className="text-k-chip text-[var(--los-muted)]">Date</MonoText>
         <input
           type="date"
           className={inputCls}
@@ -702,7 +702,7 @@ const AddForm = ({ onAdd }: { onAdd: (value: number, invest: number, date: Date)
         />
       </div>
       <div className="flex flex-col gap-1">
-        <MonoText className="text-[10px] text-[var(--los-muted)]">Current Value</MonoText>
+        <MonoText className="text-k-chip text-[var(--los-muted)]">Current Value</MonoText>
         <input
           type="number"
           step="any"
@@ -713,7 +713,7 @@ const AddForm = ({ onAdd }: { onAdd: (value: number, invest: number, date: Date)
         />
       </div>
       <div className="flex flex-col gap-1">
-        <MonoText className="text-[10px] text-[var(--los-muted)]">Invested this period</MonoText>
+        <MonoText className="text-k-chip text-[var(--los-muted)]">Invested this period</MonoText>
         <input
           type="number"
           step="any"
@@ -725,7 +725,7 @@ const AddForm = ({ onAdd }: { onAdd: (value: number, invest: number, date: Date)
       </div>
       <button
         type="submit"
-        className="border border-[var(--los-accent)] text-[var(--los-accent)] font-mono text-xs uppercase tracking-widest px-4 py-2 hover:bg-[var(--los-accent)] hover:text-black transition-colors"
+        className="border border-[var(--los-accent)] text-[var(--los-accent)] font-mono text-xs px-4 py-2 hover:bg-[var(--los-accent)] hover:text-black transition-colors"
       >
         Add Entry
       </button>
@@ -751,7 +751,7 @@ const StatTile = ({
   extras?: { label: string; value: string; positive?: boolean }[];
 }) => (
   <div className="border border-[var(--los-border)] p-3 flex flex-col gap-1">
-    <MonoLabel className="text-[10px]">{label}</MonoLabel>
+    <MonoLabel className="text-k-chip">{label}</MonoLabel>
     <span
       className={cn(
         'text-xl font-bold font-mono leading-none',
@@ -766,11 +766,11 @@ const StatTile = ({
     >
       {value}
     </span>
-    {sub && <span className="text-[9px] font-mono text-[var(--los-muted)]">{sub}</span>}
+    {sub && <span className="text-k-chip font-mono text-[var(--los-muted)]">{sub}</span>}
     {extras && extras.length > 0 && (
       <div className="flex flex-col gap-0.5 mt-0.5 pt-1 border-t border-[var(--los-border)]/40">
         {extras.map((extra) => (
-          <div key={extra.label} className="flex justify-between gap-1 text-[9px] font-mono">
+          <div key={extra.label} className="flex justify-between gap-1 text-k-chip font-mono">
             <span className="text-[var(--los-muted)]">{extra.label}</span>
             <span
               className={
@@ -858,13 +858,11 @@ export const StocksWidget = ({ content, mode, onChange }: StocksWidgetProps) => 
         >
           {fmtNum(stats.latestValue)}
         </span>
-        <span className="text-[10px] font-mono text-[var(--los-muted)] uppercase tracking-wider">
-          Current Value
-        </span>
+        <span className="text-k-chip font-mono text-[var(--los-muted)]">Current Value</span>
         {stats.changeVsPrevPct !== null && (
           <span
             className={cn(
-              'text-[10px] font-mono',
+              'text-k-chip font-mono',
               stats.changeVsPrevPct >= 0 ? 'text-green-400' : 'text-red-400',
             )}
           >
@@ -1006,7 +1004,7 @@ export const StocksWidget = ({ content, mode, onChange }: StocksWidgetProps) => 
             type="button"
             onClick={() => setPeriod(p)}
             className={cn(
-              'text-[10px] font-mono uppercase tracking-widest px-3 py-1 border transition-colors',
+              'text-k-chip font-mono px-3 py-1 border transition-colors',
               period === p
                 ? 'border-[var(--los-accent)] text-[var(--los-accent)]'
                 : 'border-[var(--los-border)] text-[var(--los-muted)] hover:border-[var(--los-fg)]',
@@ -1025,7 +1023,7 @@ export const StocksWidget = ({ content, mode, onChange }: StocksWidgetProps) => 
             type="button"
             onClick={() => setChartTab(key)}
             className={cn(
-              'text-[10px] font-mono uppercase tracking-widest px-3 py-1 transition-colors',
+              'text-k-chip font-mono px-3 py-1 transition-colors',
               chartTab === key
                 ? 'text-[var(--los-accent)] border-b-2 border-[var(--los-accent)] -mb-[2px]'
                 : 'text-[var(--los-muted)] hover:text-[var(--los-fg)]',
@@ -1040,7 +1038,7 @@ export const StocksWidget = ({ content, mode, onChange }: StocksWidgetProps) => 
       <div className="w-full overflow-x-auto">
         {chartTab === 'bars' && (
           <>
-            <div className="flex gap-4 mb-3 text-[9px] font-mono text-[var(--los-muted)]">
+            <div className="flex gap-4 mb-3 text-k-chip font-mono text-[var(--los-muted)]">
               <span className="flex items-center gap-1">
                 <span className="w-3 h-[2px] inline-block opacity-60 bg-[var(--los-muted)]" />
                 Invest
@@ -1082,7 +1080,7 @@ export const StocksWidget = ({ content, mode, onChange }: StocksWidgetProps) => 
             {/* Forecast table */}
             {periodForecast.forecastPoints.length > 0 && (
               <div className="border border-[var(--los-border)] overflow-x-auto">
-                <table className="w-full text-[10px] font-mono">
+                <table className="w-full text-k-chip font-mono">
                   <thead>
                     <tr className="border-b border-[var(--los-border)]">
                       <th className="text-left px-3 py-2 text-[var(--los-muted)] font-normal">
@@ -1146,7 +1144,7 @@ export const StocksWidget = ({ content, mode, onChange }: StocksWidgetProps) => 
             )}
 
             {/* Forecast model info */}
-            <p className="text-[9px] font-mono text-[var(--los-muted)] opacity-60">
+            <p className="text-k-chip font-mono text-[var(--los-muted)] opacity-60">
               Linear trend · {periodForecast.periodsRemaining} periods remaining · R² ={' '}
               {periodForecast.r2.toFixed(2)} · lookback{' '}
               {period === 'weekly' ? '52w' : period === 'monthly' ? '24mo' : 'all'}
@@ -1170,7 +1168,7 @@ export const StocksWidget = ({ content, mode, onChange }: StocksWidgetProps) => 
         <OverviewTable points={aggregated} period={period} />
       )}
 
-      <p className="text-[9px] font-mono text-[var(--los-muted)] opacity-40">
+      <p className="text-k-chip font-mono text-[var(--los-muted)] opacity-40">
         {entries.length} entries · {aggregated.length} {period} periods
       </p>
     </div>

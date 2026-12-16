@@ -180,7 +180,7 @@ const FileSelect = ({
         }}
         className={cn(
           'flex items-center gap-1.5 bg-[var(--los-bg)] border border-[var(--los-border)] font-mono outline-none transition-colors hover:border-[var(--los-fg)]',
-          triggerClassName ?? 'text-[10px] px-2 py-1 text-[var(--los-muted)]',
+          triggerClassName ?? 'text-k-chip px-2 py-1 text-[var(--los-muted)]',
         )}
       >
         <span className="flex-1 truncate text-left">
@@ -212,7 +212,7 @@ const FileSelect = ({
               value={search}
               onInput={(e) => setSearch(e.currentTarget.value)}
               placeholder="Search lists…"
-              className="flex-1 bg-transparent text-[10px] font-mono outline-none text-[var(--los-fg)] placeholder:text-[var(--los-muted)] min-w-0"
+              className="flex-1 bg-transparent text-k-chip font-mono outline-none text-[var(--los-fg)] placeholder:text-[var(--los-muted)] min-w-0"
             />
           </div>
           <div className="overflow-y-auto flex-1">
@@ -224,7 +224,7 @@ const FileSelect = ({
                   setOpen(false);
                 }}
                 className={cn(
-                  'w-full text-left px-3 py-2 text-[10px] font-mono hover:bg-white/5 transition-colors',
+                  'w-full text-left px-3 py-2 text-k-chip font-mono hover:bg-white/5 transition-colors',
                   value === '' ? 'text-[var(--los-accent)]' : 'text-[var(--los-muted)]',
                 )}
               >
@@ -242,12 +242,12 @@ const FileSelect = ({
                     setOpen(false);
                   }}
                   className={cn(
-                    'w-full text-left px-3 py-2 text-[10px] font-mono hover:bg-white/5 transition-colors leading-snug',
+                    'w-full text-left px-3 py-2 text-k-chip font-mono hover:bg-white/5 transition-colors leading-snug',
                     value === fp ? 'bg-[var(--los-accent)]/10' : '',
                   )}
                 >
                   {dir && (
-                    <span className="block text-[var(--los-muted)] opacity-70 text-[9px]">
+                    <span className="block text-[var(--los-muted)] opacity-70 text-k-chip">
                       {dir}
                     </span>
                   )}
@@ -263,7 +263,7 @@ const FileSelect = ({
               );
             })}
             {filteredOptions.length === 0 && (
-              <div className="px-3 py-2 text-[10px] font-mono text-[var(--los-muted)]">
+              <div className="px-3 py-2 text-k-chip font-mono text-[var(--los-muted)]">
                 No results
               </div>
             )}
@@ -461,7 +461,7 @@ const AddTaskModal = ({
                     )
                   }
                   className={cn(
-                    'text-[10px] font-mono px-2 py-0.5 border transition-colors',
+                    'text-k-chip font-mono px-2 py-0.5 border transition-colors',
                     selectedTags.includes(tag)
                       ? 'border-[var(--los-accent)] text-[var(--los-accent)] bg-[var(--los-accent)]/10'
                       : 'border-[var(--los-border)] text-[var(--los-muted)] hover:border-[var(--los-fg)]',
@@ -496,7 +496,7 @@ const AddTaskModal = ({
             </button>
           </div>
           {selectedTags.length > 0 && (
-            <MonoText className="text-[10px] text-[var(--los-muted)] mt-1">
+            <MonoText className="text-k-chip text-[var(--los-muted)] mt-1">
               Selected: {selectedTags.map((t) => `#${t}`).join(' ')}
             </MonoText>
           )}
@@ -524,7 +524,7 @@ const AddTaskModal = ({
                 <MonoLabel>FILENAME</MonoLabel>
                 <div className="flex items-center gap-2">
                   {basePath && (
-                    <span className="text-[10px] font-mono text-[var(--los-muted)] shrink-0">
+                    <span className="text-k-chip font-mono text-[var(--los-muted)] shrink-0">
                       {basePath}
                     </span>
                   )}
@@ -536,7 +536,7 @@ const AddTaskModal = ({
                     className="flex-1 bg-transparent border border-[var(--los-border)] focus:border-[var(--los-accent)] px-2 py-1 text-xs font-mono outline-none transition-colors"
                   />
                 </div>
-                <span className="text-[9px] font-mono text-[var(--los-muted)]">
+                <span className="text-k-chip font-mono text-[var(--los-muted)]">
                   {basePath}
                   {toFileName(promptFileName || 'prompt')}
                 </span>
@@ -549,7 +549,7 @@ const AddTaskModal = ({
                   onChange={(e) => setOpenAfter(e.currentTarget.checked)}
                   className="accent-[var(--los-accent)] w-4 h-4 shrink-0"
                 />
-                <MonoLabel className="cursor-pointer text-[10px]">
+                <MonoLabel className="cursor-pointer text-k-chip">
                   OPEN IN FOCUS MODE AFTERWARDS
                 </MonoLabel>
               </label>
@@ -565,7 +565,7 @@ const AddTaskModal = ({
               onChange={(e) => setCreateAnother(e.currentTarget.checked)}
               className="accent-[var(--los-accent)] w-4 h-4 shrink-0"
             />
-            <MonoLabel className="cursor-pointer text-[10px]">
+            <MonoLabel className="cursor-pointer text-k-chip">
               CREATE ANOTHER AFTER SAVING
             </MonoLabel>
           </label>
@@ -576,7 +576,7 @@ const AddTaskModal = ({
             className="w-full py-2 bg-[var(--los-accent)] text-black text-xs font-mono font-bold hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition-opacity flex items-center justify-center gap-2"
           >
             ADD TASK
-            <span className="opacity-50 font-normal text-[9px]">ctrl+↵</span>
+            <span className="opacity-50 font-normal text-k-chip">ctrl+↵</span>
           </button>
         </div>
       </div>
@@ -662,11 +662,11 @@ const MilestoneManager = ({
               <div>
                 <MonoText className="text-sm">{ms.name}</MonoText>
                 {ms.dueDate && (
-                  <MonoText className="text-[10px] text-[var(--los-muted)]">
+                  <MonoText className="text-k-chip text-[var(--los-muted)]">
                     Due: {ms.dueDate}
                   </MonoText>
                 )}
-                <MonoText className="text-[9px] text-[var(--los-muted)] opacity-60">
+                <MonoText className="text-k-chip text-[var(--los-muted)] opacity-60">
                   !{ms.id}
                 </MonoText>
               </div>
@@ -848,7 +848,7 @@ const KanbanCard = ({
                 if (trimmed && onEditText) onEditText(filePath, agg.itemIndex, trimmed);
                 setEditing(false);
               }}
-              className="text-[9px] font-mono px-2 py-0.5 bg-[var(--los-accent)] text-black hover:opacity-90"
+              className="text-k-chip font-mono px-2 py-0.5 bg-[var(--los-accent)] text-black hover:opacity-90"
             >
               SAVE
             </button>
@@ -858,7 +858,7 @@ const KanbanCard = ({
                 e.stopPropagation();
                 setEditing(false);
               }}
-              className="text-[9px] font-mono px-2 py-0.5 border border-[var(--los-border)] text-[var(--los-muted)] hover:text-[var(--los-fg)]"
+              className="text-k-chip font-mono px-2 py-0.5 border border-[var(--los-border)] text-[var(--los-muted)] hover:text-[var(--los-fg)]"
             >
               CANCEL
             </button>
@@ -880,12 +880,12 @@ const KanbanCard = ({
 
           <div className="flex flex-wrap gap-1">
             {item.tags.map((t) => (
-              <span key={t} className="text-[9px] font-mono text-[var(--los-muted)]">
+              <span key={t} className="text-k-chip font-mono text-[var(--los-muted)]">
                 #{t}
               </span>
             ))}
             {item.milestoneId && (
-              <span className="text-[9px] font-mono text-[var(--los-accent)] border border-[var(--los-accent)]/30 px-1">
+              <span className="text-k-chip font-mono text-[var(--los-accent)] border border-[var(--los-accent)]/30 px-1">
                 !{item.milestoneId}
               </span>
             )}
@@ -898,7 +898,7 @@ const KanbanCard = ({
                   e.stopPropagation();
                   openDueEditor();
                 }}
-                className={cn('text-[9px] font-mono border px-1', badge.className)}
+                className={cn('text-k-chip font-mono border px-1', badge.className)}
               >
                 {badge.label}
               </button>
@@ -922,7 +922,7 @@ const KanbanCard = ({
                     setRepeatState(NO_REPEAT);
                   }
                 }}
-                className="bg-[var(--los-bg)] border border-[var(--los-border)] text-[10px] font-mono px-1 py-0.5 outline-none focus:border-[var(--los-accent)]"
+                className="bg-[var(--los-bg)] border border-[var(--los-border)] text-k-chip font-mono px-1 py-0.5 outline-none focus:border-[var(--los-accent)]"
               />
               <input
                 type="time"
@@ -930,7 +930,7 @@ const KanbanCard = ({
                 value={dueTime}
                 disabled={!dueDate}
                 onInput={(e) => setDueTime(e.currentTarget.value)}
-                className="bg-[var(--los-bg)] border border-[var(--los-border)] text-[10px] font-mono px-1 py-0.5 outline-none focus:border-[var(--los-accent)] disabled:opacity-40"
+                className="bg-[var(--los-bg)] border border-[var(--los-border)] text-k-chip font-mono px-1 py-0.5 outline-none focus:border-[var(--los-accent)] disabled:opacity-40"
               />
               <button
                 type="button"
@@ -944,7 +944,7 @@ const KanbanCard = ({
                   );
                   setEditingDue(false);
                 }}
-                className="text-[9px] font-mono px-2 py-0.5 bg-[var(--los-accent)] text-black hover:opacity-90 disabled:opacity-40"
+                className="text-k-chip font-mono px-2 py-0.5 bg-[var(--los-accent)] text-black hover:opacity-90 disabled:opacity-40"
               >
                 SAVE
               </button>
@@ -956,7 +956,7 @@ const KanbanCard = ({
                     onSetDue(filePath, agg.itemIndex, undefined);
                     setEditingDue(false);
                   }}
-                  className="text-[9px] font-mono px-2 py-0.5 border border-[var(--los-border)] text-[var(--los-muted)] hover:text-[var(--los-fg)]"
+                  className="text-k-chip font-mono px-2 py-0.5 border border-[var(--los-border)] text-[var(--los-muted)] hover:text-[var(--los-fg)]"
                 >
                   CLEAR
                 </button>
@@ -964,7 +964,7 @@ const KanbanCard = ({
               <button
                 type="button"
                 onClick={() => setEditingDue(false)}
-                className="text-[9px] font-mono px-2 py-0.5 border border-[var(--los-border)] text-[var(--los-muted)] hover:text-[var(--los-fg)]"
+                className="text-k-chip font-mono px-2 py-0.5 border border-[var(--los-border)] text-[var(--los-muted)] hover:text-[var(--los-fg)]"
               >
                 CANCEL
               </button>
@@ -972,7 +972,7 @@ const KanbanCard = ({
           )}
 
           <div className="flex items-center justify-between">
-            <MonoText className="text-[9px] text-[var(--los-muted)] opacity-60 truncate max-w-[60%]">
+            <MonoText className="text-k-chip text-[var(--los-muted)] opacity-60 truncate max-w-[60%]">
               {fileName}
             </MonoText>
             <div
@@ -990,7 +990,7 @@ const KanbanCard = ({
                     setEditing(true);
                   }}
                   title="Edit todo text"
-                  className="text-[9px] font-mono text-[var(--los-muted)] hover:text-[var(--los-accent)] border border-[var(--los-border)] px-1.5 py-0.5 transition-colors flex items-center gap-1"
+                  className="text-k-chip font-mono text-[var(--los-muted)] hover:text-[var(--los-accent)] border border-[var(--los-border)] px-1.5 py-0.5 transition-colors flex items-center gap-1"
                 >
                   <Pencil size={9} />
                   EDIT
@@ -1004,7 +1004,7 @@ const KanbanCard = ({
                     openDueEditor();
                   }}
                   title="Set due date"
-                  className="text-[9px] font-mono text-[var(--los-muted)] hover:text-[var(--los-accent)] border border-[var(--los-border)] px-1.5 py-0.5 transition-colors flex items-center gap-1"
+                  className="text-k-chip font-mono text-[var(--los-muted)] hover:text-[var(--los-accent)] border border-[var(--los-border)] px-1.5 py-0.5 transition-colors flex items-center gap-1"
                 >
                   <CalendarDays size={9} />
                   DUE
@@ -1018,7 +1018,7 @@ const KanbanCard = ({
                     onOpenFile(promptRefFile);
                   }}
                   title={`Open prompt: ${promptRefFile}`}
-                  className="text-[9px] font-mono text-[var(--los-muted)] hover:text-[var(--los-accent)] border border-[var(--los-border)] px-1.5 py-0.5 transition-colors flex items-center gap-1"
+                  className="text-k-chip font-mono text-[var(--los-muted)] hover:text-[var(--los-accent)] border border-[var(--los-border)] px-1.5 py-0.5 transition-colors flex items-center gap-1"
                 >
                   <Pencil size={9} />
                   PROMPT
@@ -1032,7 +1032,7 @@ const KanbanCard = ({
                       e.stopPropagation();
                       setShowMoveMenu((v) => !v);
                     }}
-                    className="text-[9px] font-mono text-[var(--los-muted)] hover:text-[var(--los-accent)] border border-[var(--los-border)] px-1.5 py-0.5 transition-colors"
+                    className="text-k-chip font-mono text-[var(--los-muted)] hover:text-[var(--los-accent)] border border-[var(--los-border)] px-1.5 py-0.5 transition-colors"
                   >
                     MOVE
                   </button>
@@ -1048,10 +1048,10 @@ const KanbanCard = ({
                               onMove(fp);
                               setShowMoveMenu(false);
                             }}
-                            className="w-full text-left px-3 py-2 text-[9px] font-mono hover:bg-white/5 transition-colors leading-snug"
+                            className="w-full text-left px-3 py-2 text-k-chip font-mono hover:bg-white/5 transition-colors leading-snug"
                           >
                             {dir && (
-                              <span className="block text-[var(--los-muted)] opacity-70 text-[9px]">
+                              <span className="block text-[var(--los-muted)] opacity-70 text-k-chip">
                                 {dir}
                               </span>
                             )}
@@ -1066,7 +1066,7 @@ const KanbanCard = ({
               <button
                 type="button"
                 onClick={() => onStatusChange(filePath, agg.itemIndex, NEXT_STATUS[item.status])}
-                className="text-[9px] font-mono text-[var(--los-muted)] hover:text-[var(--los-accent)] border border-[var(--los-border)] px-1.5 py-0.5 transition-colors"
+                className="text-k-chip font-mono text-[var(--los-muted)] hover:text-[var(--los-accent)] border border-[var(--los-border)] px-1.5 py-0.5 transition-colors"
               >
                 → {STATUS_LABELS[NEXT_STATUS[item.status]]}
               </button>
@@ -1106,7 +1106,7 @@ const AssignMilestonePanel = ({
       <div className="h-12 border-b border-[var(--los-border)] flex items-center gap-4 px-6 shrink-0 bg-[var(--los-accent)]/5">
         <Tags size={14} className="text-[var(--los-accent)] shrink-0" />
         <MonoText className="text-xs text-[var(--los-accent)] font-bold">ASSIGN MILESTONE</MonoText>
-        <MonoText className="text-[10px] text-[var(--los-muted)]">{fileName}</MonoText>
+        <MonoText className="text-k-chip text-[var(--los-muted)]">{fileName}</MonoText>
         <div className="flex-1" />
         {data.milestones.length > 1 && (
           <select
@@ -1128,7 +1128,7 @@ const AssignMilestonePanel = ({
               !{selectedMilestone.id}
             </MonoText>
             {selectedMilestone.dueDate && (
-              <MonoText className="text-[10px] text-[var(--los-muted)]">
+              <MonoText className="text-k-chip text-[var(--los-muted)]">
                 · {selectedMilestone.dueDate}
               </MonoText>
             )}
@@ -1137,7 +1137,7 @@ const AssignMilestonePanel = ({
         <button
           type="button"
           onClick={onClose}
-          className="flex items-center gap-1.5 text-[10px] font-mono border border-[var(--los-border)] px-2 py-1 text-[var(--los-muted)] hover:border-[var(--los-fg)] hover:text-[var(--los-fg)] transition-colors"
+          className="flex items-center gap-1.5 text-k-chip font-mono border border-[var(--los-border)] px-2 py-1 text-[var(--los-muted)] hover:border-[var(--los-fg)] hover:text-[var(--los-fg)] transition-colors"
         >
           <X size={10} />
           DONE
@@ -1180,12 +1180,12 @@ const AssignMilestonePanel = ({
 
               <div className="flex items-center gap-2 shrink-0">
                 {/* Status */}
-                <span className="text-[9px] font-mono text-[var(--los-muted)]">
+                <span className="text-k-chip font-mono text-[var(--los-muted)]">
                   {STATUS_LABELS[item.status]}
                 </span>
                 {/* Current milestone (if different from selected) */}
                 {hasOtherMilestone && (
-                  <span className="text-[9px] font-mono text-[var(--los-muted)] border border-[var(--los-border)] px-1">
+                  <span className="text-k-chip font-mono text-[var(--los-muted)] border border-[var(--los-border)] px-1">
                     !{item.milestoneId}
                   </span>
                 )}
@@ -1217,7 +1217,7 @@ const HeaderToggle = <T extends string>({
         aria-pressed={value === v}
         onClick={() => onChange(v)}
         className={cn(
-          'text-[10px] font-mono px-2 py-1 transition-colors',
+          'text-k-chip font-mono px-2 py-1 transition-colors',
           value === v
             ? 'text-[var(--los-accent)] bg-[var(--los-accent)]/5'
             : 'text-[var(--los-muted)] hover:text-[var(--los-fg)]',
@@ -1586,7 +1586,7 @@ export const KanbanBoard = ({
               }}
             />
           ) : (
-            <MonoText className="text-[10px] text-[var(--los-muted)]">
+            <MonoText className="text-k-chip text-[var(--los-muted)]">
               {todoFilePaths.length} file{todoFilePaths.length !== 1 ? 's' : ''}
             </MonoText>
           )}
@@ -1605,7 +1605,7 @@ export const KanbanBoard = ({
                 type="button"
                 onClick={() => setAssignMode((v) => !v)}
                 className={cn(
-                  'flex items-center gap-1.5 text-[10px] font-mono border px-2 py-1 transition-colors',
+                  'flex items-center gap-1.5 text-k-chip font-mono border px-2 py-1 transition-colors',
                   assignMode
                     ? 'border-[var(--los-accent)] text-[var(--los-accent)] bg-[var(--los-accent)]/5'
                     : 'border-[var(--los-border)] text-[var(--los-muted)] hover:border-[var(--los-accent)] hover:text-[var(--los-accent)]',
@@ -1627,7 +1627,7 @@ export const KanbanBoard = ({
             value={searchQuery}
             onInput={(e) => setSearchQuery(e.currentTarget.value)}
             placeholder="Search tasks…"
-            className="flex-1 bg-transparent text-[10px] font-mono outline-none text-[var(--los-fg)] placeholder:text-[var(--los-muted)] min-w-0"
+            className="flex-1 bg-transparent text-k-chip font-mono outline-none text-[var(--los-fg)] placeholder:text-[var(--los-muted)] min-w-0"
           />
           {searchQuery && (
             <button
@@ -1678,7 +1678,7 @@ export const KanbanBoard = ({
                 type="button"
                 onClick={() => setShowUpcoming((v) => !v)}
                 className={cn(
-                  'flex items-center gap-1.5 text-[10px] font-mono border px-2 py-1 transition-colors',
+                  'flex items-center gap-1.5 text-k-chip font-mono border px-2 py-1 transition-colors',
                   showUpcoming
                     ? 'border-[var(--los-accent)] text-[var(--los-accent)] bg-[var(--los-accent)]/5'
                     : 'border-[var(--los-border)] text-[var(--los-muted)] hover:border-[var(--los-fg)] hover:text-[var(--los-fg)]',
@@ -1735,7 +1735,7 @@ export const KanbanBoard = ({
               type="button"
               onClick={() => setColorMode((v) => !v)}
               className={cn(
-                'flex items-center gap-1.5 text-[10px] font-mono border px-2 py-1 transition-colors',
+                'flex items-center gap-1.5 text-k-chip font-mono border px-2 py-1 transition-colors',
                 colorMode
                   ? 'border-[var(--los-accent)] text-[var(--los-accent)] bg-[var(--los-accent)]/5'
                   : 'border-[var(--los-border)] text-[var(--los-muted)] hover:border-[var(--los-accent)] hover:text-[var(--los-accent)]',
@@ -1749,7 +1749,7 @@ export const KanbanBoard = ({
             <button
               type="button"
               onClick={() => setShowMilestoneManager(true)}
-              className="flex items-center gap-1.5 text-[10px] font-mono border border-[var(--los-border)] px-2 py-1 text-[var(--los-muted)] hover:border-[var(--los-accent)] hover:text-[var(--los-accent)] transition-colors"
+              className="flex items-center gap-1.5 text-k-chip font-mono border border-[var(--los-border)] px-2 py-1 text-[var(--los-muted)] hover:border-[var(--los-accent)] hover:text-[var(--los-accent)] transition-colors"
             >
               <Pencil size={10} />
               MILESTONES
@@ -1759,7 +1759,7 @@ export const KanbanBoard = ({
               <button
                 type="button"
                 onClick={onAnalyticsClick}
-                className="flex items-center gap-1.5 text-[10px] font-mono border border-[var(--los-border)] px-2 py-1 text-[var(--los-muted)] hover:border-[var(--los-accent)] hover:text-[var(--los-accent)] transition-colors"
+                className="flex items-center gap-1.5 text-k-chip font-mono border border-[var(--los-border)] px-2 py-1 text-[var(--los-muted)] hover:border-[var(--los-accent)] hover:text-[var(--los-accent)] transition-colors"
                 title="Todo Analytics"
               >
                 <BarChart2 size={10} />
@@ -1777,7 +1777,7 @@ export const KanbanBoard = ({
             type="button"
             onClick={() => setFocusedFiles(new Set())}
             className={cn(
-              'text-[10px] font-mono border px-2 py-0.5 shrink-0 transition-colors whitespace-nowrap',
+              'text-k-chip font-mono border px-2 py-0.5 shrink-0 transition-colors whitespace-nowrap',
               focusedFiles.size === 0
                 ? 'border-[var(--los-accent)] text-[var(--los-accent)] bg-[var(--los-accent)]/5'
                 : 'border-[var(--los-border)] text-[var(--los-muted)] hover:border-[var(--los-fg)] hover:text-[var(--los-fg)]',
@@ -1806,7 +1806,7 @@ export const KanbanBoard = ({
                   color ? { borderColor: color, color: isActive ? color : undefined } : undefined
                 }
                 className={cn(
-                  'text-[10px] font-mono border px-2 py-0.5 shrink-0 transition-colors whitespace-nowrap',
+                  'text-k-chip font-mono border px-2 py-0.5 shrink-0 transition-colors whitespace-nowrap',
                   isActive
                     ? colorMode
                       ? 'opacity-100 bg-white/5'
@@ -1880,7 +1880,7 @@ export const KanbanBoard = ({
                 <div className="h-10 border-b border-[var(--los-border)] flex items-center gap-2 px-4 shrink-0">
                   <ColIcon size={12} className={col.colorClass} />
                   <MonoLabel className="text-xs">{col.label.toUpperCase()}</MonoLabel>
-                  <span className="ml-auto text-[10px] font-mono text-[var(--los-muted)]">
+                  <span className="ml-auto text-k-chip font-mono text-[var(--los-muted)]">
                     {isFiltered && filteredItems.length !== colItems.length
                       ? `${filteredItems.length}/${colItems.length}`
                       : colItems.length}
@@ -1889,7 +1889,7 @@ export const KanbanBoard = ({
                     <button
                       type="button"
                       onClick={() => setShowAddTask(true)}
-                      className="flex items-center gap-1 text-[9px] font-mono border border-[var(--los-border)] px-1.5 py-0.5 text-[var(--los-muted)] hover:border-[var(--los-accent)] hover:text-[var(--los-accent)] transition-colors"
+                      className="flex items-center gap-1 text-k-chip font-mono border border-[var(--los-border)] px-1.5 py-0.5 text-[var(--los-muted)] hover:border-[var(--los-accent)] hover:text-[var(--los-accent)] transition-colors"
                       title="Add new task"
                     >
                       <Plus size={9} />
@@ -1905,7 +1905,7 @@ export const KanbanBoard = ({
                       }))
                     }
                     className={cn(
-                      'text-[9px] font-mono border px-1 py-0.5 transition-colors',
+                      'text-k-chip font-mono border px-1 py-0.5 transition-colors',
                       isFiltered
                         ? 'border-[var(--los-accent)]/60 text-[var(--los-accent)]'
                         : 'border-[var(--los-border)] text-[var(--los-muted)] hover:border-[var(--los-fg)]',
@@ -1948,7 +1948,7 @@ export const KanbanBoard = ({
                   }}
                 >
                   {filteredItems.length === 0 ? (
-                    <div className="flex items-center justify-center h-16 text-[var(--los-muted)] text-[10px] font-mono opacity-40">
+                    <div className="flex items-center justify-center h-16 text-[var(--los-muted)] text-k-chip font-mono opacity-40">
                       empty
                     </div>
                   ) : (
@@ -1963,7 +1963,7 @@ export const KanbanBoard = ({
                           {bucket.label && (
                             <div className="flex items-center gap-2 px-3 py-2">
                               <div className="h-px flex-1 bg-[var(--los-border)]" />
-                              <span className="text-[9px] font-mono text-[var(--los-muted)] uppercase tracking-widest shrink-0 opacity-60">
+                              <span className="text-k-chip font-mono text-[var(--los-muted)] shrink-0 opacity-60">
                                 {bucket.label}
                               </span>
                               <div className="h-px flex-1 bg-[var(--los-border)]" />

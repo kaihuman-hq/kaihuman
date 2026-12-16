@@ -28,7 +28,7 @@ const CopyButton = ({
       navigator.clipboard?.writeText(text).then(onCopy, () => {});
     }}
     className={cn(
-      'shrink-0 flex items-center gap-1 text-[9px] font-mono uppercase px-2 py-1 border transition-colors',
+      'shrink-0 flex items-center gap-1 text-k-chip font-mono px-2 py-1 border transition-colors',
       copied
         ? 'border-[var(--los-accent)] text-[var(--los-accent)]'
         : 'border-[var(--los-border)] text-[var(--los-muted)] hover:border-[var(--los-fg)] hover:text-[var(--los-fg)]',
@@ -107,9 +107,7 @@ export const CommandsWidget = ({ content, mode, onChange }: CommandsWidgetProps)
         <MonoHeader className="text-5xl font-bold text-[var(--los-fg)] mb-1">
           {totalCount}
         </MonoHeader>
-        <MonoText className="text-[10px] text-[var(--los-muted)] uppercase tracking-widest">
-          COMMANDS
-        </MonoText>
+        <MonoText className="text-k-chip text-[var(--los-muted)]">COMMANDS</MonoText>
       </div>
     );
   }
@@ -123,7 +121,7 @@ export const CommandsWidget = ({ content, mode, onChange }: CommandsWidgetProps)
       >
         <div className="min-w-0 flex-1">
           <MonoText className="text-xs leading-tight truncate block">{entry.title}</MonoText>
-          <MonoText className="text-[9px] text-[var(--los-muted)] truncate block">
+          <MonoText className="text-k-chip text-[var(--los-muted)] truncate block">
             {entry.command.split('\n')[0]}
           </MonoText>
         </div>
@@ -140,7 +138,7 @@ export const CommandsWidget = ({ content, mode, onChange }: CommandsWidgetProps)
       <div className="flex flex-col gap-2">
         {compactList(mode === 'SMALL' ? 10 : 6)}
         {totalCount === 0 && (
-          <div className="text-[var(--los-muted)] text-[10px] text-center mt-4">
+          <div className="text-[var(--los-muted)] text-k-chip text-center mt-4">
             No commands yet.
           </div>
         )}
@@ -151,7 +149,7 @@ export const CommandsWidget = ({ content, mode, onChange }: CommandsWidgetProps)
         <CompactWidgetLayout>
           <div className="flex justify-between items-end shrink-0">
             <MonoHeader className="text-xs text-[var(--los-muted)]">COMMANDS</MonoHeader>
-            <MonoText className="text-[10px] text-[var(--los-muted)]">{totalCount} TOTAL</MonoText>
+            <MonoText className="text-k-chip text-[var(--los-muted)]">{totalCount} TOTAL</MonoText>
           </div>
           <div className="flex-1 min-h-0 overflow-y-auto">{body}</div>
         </CompactWidgetLayout>
@@ -161,7 +159,7 @@ export const CommandsWidget = ({ content, mode, onChange }: CommandsWidgetProps)
       <div className="w-full flex flex-col p-4 relative h-full">
         <div className="flex justify-between items-end mb-2 shrink-0">
           <MonoHeader className="text-sm">COMMANDS</MonoHeader>
-          <MonoText className="text-[10px] text-[var(--los-muted)]">{totalCount} ITEMS</MonoText>
+          <MonoText className="text-k-chip text-[var(--los-muted)]">{totalCount} ITEMS</MonoText>
         </div>
         <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar">{body}</div>
       </div>
@@ -190,7 +188,7 @@ export const CommandsWidget = ({ content, mode, onChange }: CommandsWidgetProps)
               type="button"
               onClick={() => setActiveTag(activeTag === tag ? null : tag)}
               className={cn(
-                'text-[10px] font-mono px-2 py-0.5 border transition-colors',
+                'text-k-chip font-mono px-2 py-0.5 border transition-colors',
                 activeTag === tag
                   ? 'border-[var(--los-accent)] text-[var(--los-accent)] bg-[var(--los-accent)]/10'
                   : 'border-[var(--los-border)] text-[var(--los-muted)] hover:border-[var(--los-fg)] hover:text-[var(--los-fg)]',
@@ -222,7 +220,7 @@ export const CommandsWidget = ({ content, mode, onChange }: CommandsWidgetProps)
                 <div className="flex-1 min-w-0">
                   <MonoText className="text-xs leading-tight break-words">{entry.title}</MonoText>
                   {entry.tags.length > 0 && (
-                    <MonoText className="text-[9px] text-[var(--los-accent)] opacity-70 block">
+                    <MonoText className="text-k-chip text-[var(--los-accent)] opacity-70 block">
                       {entry.tags.map((tag) => `#${tag}`).join(' ')}
                     </MonoText>
                   )}
@@ -234,7 +232,7 @@ export const CommandsWidget = ({ content, mode, onChange }: CommandsWidgetProps)
                 />
               </div>
               {entry.note && (
-                <MonoText className="text-[10px] text-[var(--los-muted)] whitespace-pre-wrap">
+                <MonoText className="text-k-chip text-[var(--los-muted)] whitespace-pre-wrap">
                   {entry.note}
                 </MonoText>
               )}
@@ -248,25 +246,25 @@ export const CommandsWidget = ({ content, mode, onChange }: CommandsWidgetProps)
                       value={typed[name] ?? ''}
                       onInput={(e) => setValue(index, name, e.currentTarget.value)}
                       placeholder={name}
-                      className="flex-1 min-w-[8rem] bg-transparent border border-[var(--los-border)] focus:border-[var(--los-accent)] px-2 py-1 text-[11px] font-mono text-[var(--los-fg)] focus:outline-none"
+                      className="flex-1 min-w-[8rem] bg-transparent border border-[var(--los-border)] focus:border-[var(--los-accent)] px-2 py-1 text-k-meta font-mono text-[var(--los-fg)] focus:outline-none"
                     />
                   ))}
                 </div>
               )}
-              <pre className="text-[11px] font-mono text-[var(--los-fg)] whitespace-pre-wrap break-words bg-[var(--los-bg)] border border-[var(--los-border)] p-2">
+              <pre className="text-k-meta font-mono text-[var(--los-fg)] whitespace-pre-wrap break-words bg-[var(--los-bg)] border border-[var(--los-border)] p-2">
                 {filled}
               </pre>
             </div>
           );
         })}
         {filtered.length === 0 && (
-          <div className="text-[var(--los-muted)] text-[10px] text-center py-8">
+          <div className="text-[var(--los-muted)] text-k-chip text-center py-8">
             {isFiltered ? 'No commands match the current filter.' : 'No commands yet.'}
           </div>
         )}
       </div>
 
-      <div className="pt-2 border-t border-[var(--los-border)] flex justify-between text-[9px] font-mono text-[var(--los-muted)]">
+      <div className="pt-2 border-t border-[var(--los-border)] flex justify-between text-k-chip font-mono text-[var(--los-muted)]">
         <span>
           {isFiltered ? `${filtered.length} of ${totalCount} commands` : `${totalCount} commands`}
         </span>

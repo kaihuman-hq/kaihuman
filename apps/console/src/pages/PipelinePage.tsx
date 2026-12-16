@@ -120,7 +120,7 @@ export function PipelinePage() {
                 const clients = inStage(stage);
                 return (
                   <section key={stage} class="border border-[var(--los-border)] p-3 min-w-0">
-                    <h2 class="text-[10px] uppercase tracking-widest text-[var(--los-muted)] mb-2">
+                    <h2 class="text-k-chip text-[var(--los-muted)] mb-2">
                       {STAGE_LABEL[stage]} ({clients.length})
                     </h2>
                     {clients.length === 0 ? (

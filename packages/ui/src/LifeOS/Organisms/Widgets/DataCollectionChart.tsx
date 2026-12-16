@@ -178,7 +178,7 @@ export const DataCollectionDeltaChart = ({
                 className="w-2 h-2 rounded-full"
                 style={{ backgroundColor: COLORS[i % COLORS.length] }}
               />
-              <span className="text-[9px] font-mono text-[var(--los-muted)]">{col.name}</span>
+              <span className="text-k-chip font-mono text-[var(--los-muted)]">{col.name}</span>
             </button>
           ))}
         </div>
@@ -344,7 +344,7 @@ export const DataCollectionDeltaChart = ({
               {hoveredIndex !== null && mousePos !== null && (
                 <div
                   ref={tooltipRef}
-                  className="absolute z-10 bg-[var(--los-bg)] border border-[var(--los-border)] p-2 rounded shadow-xl pointer-events-none opacity-0 text-[10px] font-mono"
+                  className="absolute z-10 bg-[var(--los-bg)] border border-[var(--los-border)] p-2 rounded shadow-xl pointer-events-none opacity-0 text-k-chip font-mono"
                 >
                   <div className="text-[var(--los-muted)] mb-1">{labels[hoveredIndex]}</div>
                   {numericColumns.map((col, i) => {
@@ -571,7 +571,7 @@ export const DataCollectionChart = ({
                 className="w-2 h-2 rounded-full"
                 style={{ backgroundColor: COLORS[i % COLORS.length] }}
               />
-              <span className="text-[9px] font-mono text-[var(--los-muted)]">{col.name}</span>
+              <span className="text-k-chip font-mono text-[var(--los-muted)]">{col.name}</span>
             </button>
           ))}
         </div>
@@ -612,7 +612,7 @@ export const DataCollectionChart = ({
                         x={padding.left - 5}
                         y={y + 3}
                         textAnchor="end"
-                        className="text-[10px] fill-[var(--los-muted)] font-mono"
+                        className="text-k-chip fill-[var(--los-muted)] font-mono"
                       >
                         {formatNumber(val)}
                       </text>
@@ -626,7 +626,7 @@ export const DataCollectionChart = ({
                     <text
                       x={padding.left}
                       y={height - 5}
-                      className="text-[9px] fill-[var(--los-muted)] font-mono"
+                      className="text-k-chip fill-[var(--los-muted)] font-mono"
                     >
                       {xColumn.type.includes('date')
                         ? parseDate(sortedRows[0]?.[xColumn.name]).toLocaleDateString(undefined, {
@@ -639,7 +639,7 @@ export const DataCollectionChart = ({
                       x={width - padding.right}
                       y={height - 5}
                       textAnchor="end"
-                      className="text-[9px] fill-[var(--los-muted)] font-mono"
+                      className="text-k-chip fill-[var(--los-muted)] font-mono"
                     >
                       {xColumn.type.includes('date')
                         ? parseDate(
@@ -700,7 +700,7 @@ export const DataCollectionChart = ({
                   ref={tooltipRef}
                   className="absolute z-10 bg-[var(--los-bg)] border border-[var(--los-border)] p-2 rounded shadow-xl pointer-events-none opacity-0"
                 >
-                  <div className="text-[10px] text-[var(--los-muted)] font-mono mb-1">
+                  <div className="text-k-chip text-[var(--los-muted)] font-mono mb-1">
                     {xColumn.type.includes('date')
                       ? parseDate(sortedRows[hoveredIndex]?.[xColumn.name]).toLocaleDateString()
                       : sortedRows[hoveredIndex]?.[xColumn.name]}
@@ -709,7 +709,7 @@ export const DataCollectionChart = ({
                     if (!isLineActive(col.name)) return null;
                     const val = Number(sortedRows[hoveredIndex]?.[col.name]);
                     return (
-                      <div key={col.name} className="flex items-center gap-2 text-[10px] font-mono">
+                      <div key={col.name} className="flex items-center gap-2 text-k-chip font-mono">
                         <div
                           className="w-2 h-2 rounded-full"
                           style={{ backgroundColor: COLORS[i % COLORS.length] }}
