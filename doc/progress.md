@@ -1,5 +1,11 @@
 # Progress
 
+## 2026-12-16 — Business pages on brand atoms
+
+- Business pages share `PageShell`: `PageHeader` title, content capped at 1280 px, flat page. `components/business/Card.tsx` wraps the `Card` atom with `SectionHead` (same props). `Stat` is a card, `StatusPill` is a `Chip` (overdue warn).
+- Shared button classes mirror the `Button` atom (pills). One lime per page: `Log time` primary; the timer Start / Stop and row actions are secondary. The section nav keeps real links (tests and routing) styled like `Segmented`; the clients stage filter is a `Segmented`.
+- "Needs attention" is a card with a `SectionHead` and a count; no amber heading. The business pages and `components/business` are in the style guard with all seven patterns.
+
 ## 2026-12-16 — Files view on brand atoms
 
 - Files grid is a `PageHeader` (folder name) plus `Card` tiles on the dashboard grid (320 px columns, 152 px rows, max 1280, same left edge as the title). No blue folder fill. "New file" is a secondary button in the page head, not a dashed tile; the old column list uses neutral rows.

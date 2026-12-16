@@ -111,7 +111,7 @@ export function PipelinePage() {
             )}
             <output class="block text-xs min-h-4">{announcement}</output>
             {error && (
-              <p role="alert" class="text-xs text-[var(--los-error,#c33)] break-words">
+              <p role="alert" class="text-xs text-[var(--k-bad)] break-words">
                 {error}
               </p>
             )}

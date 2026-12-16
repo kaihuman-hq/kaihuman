@@ -12,7 +12,7 @@ export function GettingStarted() {
   return (
     <section
       aria-labelledby="getting-started"
-      class="border border-[var(--los-accent)] p-4 sm:p-6 space-y-4"
+      class="space-y-4 rounded-[20px] border border-[var(--k-edge)] bg-[var(--k-card)] p-6 shadow-[var(--k-shadow-card)]"
     >
       <div class="space-y-1">
         <h2 id="getting-started" class="text-sm font-bold">
@@ -28,11 +28,7 @@ export function GettingStarted() {
           <li key={title} class="flex gap-2 min-w-0">
             <span
               aria-hidden="true"
-              class={`shrink-0 w-6 h-6 grid place-items-center border text-xs font-bold ${
-                i === 0
-                  ? 'border-[var(--los-accent)] text-[var(--los-accent)]'
-                  : 'border-[var(--los-border)] text-[var(--los-muted)]'
-              }`}
+              class="grid size-6 shrink-0 place-items-center rounded-full bg-[var(--k-pane)] text-k-chip text-[var(--k-fg2)]"
             >
               {i + 1}
             </span>

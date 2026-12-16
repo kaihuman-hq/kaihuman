@@ -96,7 +96,7 @@ const SELECTS: {
   { key: 'font', label: 'Font', options: PRINT_FONTS },
 ];
 const TEXTS: { key: 'accent' | 'website' | 'logo' | 'bank_name'; label: string; hint: string }[] = [
-  { key: 'accent', label: 'Accent colour', hint: 'e.g. #0b6cf0' },
+  { key: 'accent', label: 'Accent colour', hint: 'e.g. #0b6cf0' }, // guard-ok: example value shown to the user, not a style
   { key: 'website', label: 'Website', hint: 'Printed in the footer.' },
   { key: 'logo', label: 'Logo', hint: 'SVG or PNG in the business folder, e.g. assets/logo.svg' },
   { key: 'bank_name', label: 'Bank name', hint: 'Printed beside IBAN and BIC.' },
