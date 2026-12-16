@@ -183,7 +183,7 @@ function Overview(props: {
     <>
       <header class="space-y-2">
         <div class="flex flex-wrap items-baseline gap-3">
-          <h2 class="text-base font-bold break-words">{client.name}</h2>
+          <h2 class="text-base font-semibold break-words">{client.name}</h2>
           <span class="text-xs text-[var(--los-muted)]">{client.stage}</span>
         </div>
         {contact && (

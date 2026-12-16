@@ -289,7 +289,7 @@ export const TodoAddForm = ({
           <button
             type="submit"
             disabled={!text.trim()}
-            className="flex-1 py-2 bg-[var(--los-cta)] text-[var(--los-on-cta)] text-xs font-mono font-bold hover:brightness-110 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex-1 py-2 bg-[var(--los-cta)] text-[var(--los-on-cta)] text-xs font-mono font-semibold hover:brightness-110 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
           >
             Add task
           </button>

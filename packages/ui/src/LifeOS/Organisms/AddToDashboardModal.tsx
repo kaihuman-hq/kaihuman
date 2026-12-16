@@ -72,7 +72,7 @@ export const AddToDashboardModal = ({
                       )}
                     />
                     <div className="flex flex-col">
-                      <span className="font-mono text-sm font-bold">{ws.name}</span>
+                      <span className="font-mono text-sm font-semibold">{ws.name}</span>
                       <span
                         className={cn(
                           'font-mono text-k-chip',

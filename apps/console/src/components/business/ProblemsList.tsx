@@ -11,7 +11,7 @@ export function ProblemsList(props: {
   if (files.size === 0) return null;
   return (
     <details class="border border-[var(--los-border)] p-3 text-xs">
-      <summary class="cursor-pointer font-bold text-[var(--los-warning)]">
+      <summary class="cursor-pointer font-semibold text-[var(--los-warning)]">
         {files.size === 1 ? '1 file has problems' : `${files.size} files have problems`}
       </summary>
       <ul class="mt-2 space-y-1">

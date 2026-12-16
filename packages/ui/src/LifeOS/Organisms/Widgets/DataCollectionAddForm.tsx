@@ -113,7 +113,7 @@ export const DataCollectionAddForm = ({ data, onAdd }: DataCollectionAddFormProp
         <button
           type="button"
           onClick={handleSubmit}
-          className="bg-[var(--los-cta)] text-[var(--los-on-cta)] px-6 py-2 font-bold font-mono text-xs hover:opacity-90 transition-opacity flex items-center gap-2"
+          className="bg-[var(--los-cta)] text-[var(--los-on-cta)] px-6 py-2 font-semibold font-mono text-xs hover:opacity-90 transition-opacity flex items-center gap-2"
         >
           Save entry <ArrowRight size={14} />
         </button>

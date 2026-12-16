@@ -28,7 +28,7 @@ export function DemoBanner() {
       </span>
       <button
         type="button"
-        class="shrink-0 font-bold text-[var(--los-accent)] hover:underline"
+        class="shrink-0 font-semibold text-[var(--los-accent)] hover:underline"
         onClick={() => {
           exitDemoMode();
           authStore.login();

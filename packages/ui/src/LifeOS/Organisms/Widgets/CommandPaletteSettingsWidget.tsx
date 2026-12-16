@@ -309,7 +309,7 @@ export const CommandPaletteSettingsWidget = ({
   if (mode === 'MOBILE_COLLAPSED') {
     return (
       <div className="flex flex-col items-center justify-center h-full w-full p-4 text-center">
-        <MonoHeader className="text-5xl font-bold text-[var(--los-fg)] mb-1">
+        <MonoHeader className="text-5xl font-semibold text-[var(--los-fg)] mb-1">
           {read.settings.searchEngines.length +
             read.settings.assistants.length +
             read.settings.tools.length}

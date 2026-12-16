@@ -24,10 +24,10 @@ export const RepositorySelector = ({
     <div className="h-screen w-full flex flex-col items-center justify-center bg-[var(--k-bg)] text-[var(--k-fg)] p-4 font-mono animate-in fade-in duration-500 overflow-y-auto">
       <div className="max-w-xl w-full flex flex-col items-center py-12">
         <div className="border border-[var(--k-line2)] rounded-full px-6 py-2 mb-8 bg-[var(--k-card)]">
-          <span className="text-sm font-bold text-[var(--los-accent)]">Welcome to Life OS</span>
+          <span className="text-sm font-semibold text-[var(--los-accent)]">Welcome to Life OS</span>
         </div>
 
-        <h1 className="text-4xl mb-2 font-bold text-center">Select Repository</h1>
+        <h1 className="text-4xl mb-2 font-semibold text-center">Select Repository</h1>
         <p className="text-[var(--k-mut)] mb-12 text-center text-sm max-w-lg">
           Choose a GitHub repository to mount as your file system. This will act as the root of your
           kaihuman instance.
@@ -45,7 +45,7 @@ export const RepositorySelector = ({
                 className="flex flex-col items-start p-6 border border-[var(--k-line2)] bg-[var(--k-card)] hover:bg-[var(--k-pane)] hover:border-[var(--k-mut)] transition-all cursor-pointer group text-left w-full rounded-sm relative overflow-hidden"
               >
                 <div className="flex justify-between w-full items-start relative z-10">
-                  <span className="text-lg font-bold group-hover:translate-x-1 transition-transform">
+                  <span className="text-lg font-semibold group-hover:translate-x-1 transition-transform">
                     {r.name}
                   </span>
                   <span className="text-k-chip text-[var(--k-mut)] font-mono border border-[var(--k-line2)] px-1 rounded group-hover:border-[var(--k-mut)] transition-colors">

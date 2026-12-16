@@ -119,7 +119,7 @@ export const DataCollectionColumnManager = ({
             >
               <div className="flex flex-col">
                 <div className="flex items-center gap-2">
-                  <MonoText className="text-[var(--los-fg)] font-bold">{col.name}</MonoText>
+                  <MonoText className="text-[var(--los-fg)] font-semibold">{col.name}</MonoText>
                   {col.unit && (
                     <MonoText className="text-[var(--los-muted)] text-k-chip">
                       ({col.unit})
@@ -223,7 +223,7 @@ export const DataCollectionColumnManager = ({
           <button
             type="button"
             onClick={handleSave}
-            className="px-4 py-2 text-xs bg-[var(--los-fg)] text-[var(--los-bg)] font-bold rounded hover:opacity-90 transition-opacity"
+            className="px-4 py-2 text-xs bg-[var(--los-fg)] text-[var(--los-bg)] font-semibold rounded hover:opacity-90 transition-opacity"
           >
             {editingName ? 'Update column' : 'Add column'}
           </button>

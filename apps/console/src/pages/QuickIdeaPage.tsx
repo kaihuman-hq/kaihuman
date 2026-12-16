@@ -123,7 +123,7 @@ export const QuickIdeaPage = () => {
             <span class="text-xs font-mono">Back</span>
           </button>
           <div class="h-4 w-px bg-[var(--los-border)]" />
-          <span class="text-sm font-mono font-bold text-[var(--los-accent)]">Idea</span>
+          <span class="text-sm font-mono font-semibold text-[var(--los-accent)]">Idea</span>
           <span class="text-k-chip font-mono text-[var(--los-muted)] opacity-60">.kh/ideas/</span>
         </div>
 
@@ -209,7 +209,7 @@ export const QuickIdeaPage = () => {
               <button
                 type="submit"
                 disabled={!canSave}
-                class="py-2 bg-[var(--los-cta)] text-[var(--los-on-cta)] text-xs font-mono font-bold hover:brightness-110 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                class="py-2 bg-[var(--los-cta)] text-[var(--los-on-cta)] text-xs font-mono font-semibold hover:brightness-110 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {saving ? 'Saving...' : isHandoff ? 'Apply hand-off' : 'Save idea'}
               </button>

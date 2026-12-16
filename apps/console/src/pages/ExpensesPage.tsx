@@ -94,8 +94,8 @@ function VatBlock(props: { summary: VatSummary; currency: string }) {
         <dd class="text-right">{money(summary.inputTax, currency)}</dd>
         <dt>Reverse-charge net</dt>
         <dd class="text-right">{money(summary.reverseChargeNet, currency)}</dd>
-        <dt class="font-bold">{due < 0 ? 'Refund' : 'Payable'}</dt>
-        <dd class="text-right font-bold">{money(Math.abs(due), currency)}</dd>
+        <dt class="font-semibold">{due < 0 ? 'Refund' : 'Payable'}</dt>
+        <dd class="text-right font-semibold">{money(Math.abs(due), currency)}</dd>
       </dl>
     </div>
   );
@@ -246,7 +246,7 @@ function ExpensesBody(props: { target: KBRepo; data: Parameters<typeof vatSummar
         </div>
         <a
           href="/business/expenses/new"
-          class="px-3 py-1.5 text-xs rounded bg-[var(--los-cta)] text-[var(--los-on-cta)] font-bold hover:opacity-90"
+          class="px-3 py-1.5 text-xs rounded bg-[var(--los-cta)] text-[var(--los-on-cta)] font-semibold hover:opacity-90"
         >
           New expense
         </a>

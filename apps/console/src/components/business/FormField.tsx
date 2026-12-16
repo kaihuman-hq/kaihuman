@@ -44,7 +44,7 @@ export const a11y = (id: string, error: string | undefined) => ({
 export function More(props: { open?: boolean; children: ComponentChildren }) {
   return (
     <details open={props.open} class="border border-[var(--los-border)] rounded p-3">
-      <summary class="cursor-pointer text-xs font-bold text-[var(--los-fg)]">More</summary>
+      <summary class="cursor-pointer text-xs font-semibold text-[var(--los-fg)]">More</summary>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3">{props.children}</div>
     </details>
   );

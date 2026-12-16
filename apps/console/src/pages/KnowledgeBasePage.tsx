@@ -163,7 +163,7 @@ export function KnowledgeBasePage() {
     return (
       <>
         <div class="h-[calc(100vh-2rem)] p-6 font-mono space-y-4 max-w-lg">
-          <h1 class="text-lg font-bold text-[var(--los-fg)]">Knowledge Base</h1>
+          <h1 class="text-lg font-semibold text-[var(--los-fg)]">Knowledge Base</h1>
           <p class="text-sm text-[var(--los-fg-dim)]">
             Not set up in <span class="text-[var(--los-accent)]">{repo.full_name}</span>. This
             creates {'·'}
@@ -176,7 +176,7 @@ export function KnowledgeBasePage() {
             type="button"
             onClick={handleSetup}
             disabled={scaffolding}
-            class="px-4 py-2 bg-[var(--los-cta)] text-[var(--los-on-cta)] font-bold text-sm rounded hover:opacity-90 disabled:opacity-50"
+            class="px-4 py-2 bg-[var(--los-cta)] text-[var(--los-on-cta)] font-semibold text-sm rounded hover:opacity-90 disabled:opacity-50"
           >
             {scaffolding ? 'Setting up...' : 'Set Up Knowledge Base'}
           </button>
@@ -191,7 +191,7 @@ export function KnowledgeBasePage() {
     <>
       <div class="h-[calc(100vh-2rem)] p-4 font-mono flex flex-col gap-4 overflow-hidden">
         <header class="flex items-center justify-between shrink-0">
-          <h1 class="text-base font-bold text-[var(--los-fg)]">Knowledge Base</h1>
+          <h1 class="text-base font-semibold text-[var(--los-fg)]">Knowledge Base</h1>
           <div class="flex items-center gap-3">
             {skillsUpdated && (
               <span class="text-k-chip text-[var(--los-success)]">
@@ -263,7 +263,7 @@ export function KnowledgeBasePage() {
                       type="button"
                       onClick={handleAddNote}
                       disabled={submittingNote || !noteText.trim()}
-                      class="px-3 py-1 bg-[var(--los-cta)] text-[var(--los-on-cta)] font-bold text-xs rounded hover:opacity-90 disabled:opacity-50"
+                      class="px-3 py-1 bg-[var(--los-cta)] text-[var(--los-on-cta)] font-semibold text-xs rounded hover:opacity-90 disabled:opacity-50"
                     >
                       {submittingNote ? 'Saving...' : 'Save to inbox'}
                     </button>
@@ -314,7 +314,7 @@ export function KnowledgeBasePage() {
               <button
                 type="button"
                 onClick={() => route('/wiki')}
-                class="self-start px-3 py-1.5 bg-[var(--los-cta)] text-[var(--los-on-cta)] font-bold text-xs rounded hover:opacity-90"
+                class="self-start px-3 py-1.5 bg-[var(--los-cta)] text-[var(--los-on-cta)] font-semibold text-xs rounded hover:opacity-90"
               >
                 Open wiki →
               </button>

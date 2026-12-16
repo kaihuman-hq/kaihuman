@@ -576,7 +576,7 @@ export const NewFileWizard = ({
               type="button"
               onClick={handleCreate}
               disabled={!filename || !!error || (encryptFile && !password)}
-              className="bg-[var(--los-cta)] text-[var(--los-on-cta)] font-bold py-3 px-6 flex items-center justify-center gap-2 hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition-opacity w-full sm:w-auto"
+              className="bg-[var(--los-cta)] text-[var(--los-on-cta)] font-semibold py-3 px-6 flex items-center justify-center gap-2 hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition-opacity w-full sm:w-auto"
             >
               <span>Create file</span>
               <ArrowRight size={16} />

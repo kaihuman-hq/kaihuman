@@ -122,7 +122,7 @@ export const EventAddForm = ({ onAdd, onCancel }: EventAddFormProps) => {
           <button
             type="submit"
             disabled={!name}
-            className="flex-1 py-2 bg-[var(--los-cta)] text-[var(--los-on-cta)] text-xs font-mono font-bold hover:brightness-110 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex-1 py-2 bg-[var(--los-cta)] text-[var(--los-on-cta)] text-xs font-mono font-semibold hover:brightness-110 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
           >
             Save event
           </button>

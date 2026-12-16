@@ -33,7 +33,7 @@ export function LinesEditor(props: {
 
   return (
     <fieldset class="space-y-3" disabled={props.disabled}>
-      <legend class="text-xs font-bold mb-2">Lines</legend>
+      <legend class="text-xs font-semibold mb-2">Lines</legend>
       {lines.map((line, i) => {
         const id = (name: string) => `line-${i}-${name}`;
         const err = (path: string) => errors[`lines[${i}].${path}`];
@@ -145,8 +145,8 @@ export function LinesEditor(props: {
         <dd class="text-right">{money(totals.net, currency)}</dd>
         <dt>VAT</dt>
         <dd class="text-right">{money(totals.vat, currency)}</dd>
-        <dt class="font-bold">Gross</dt>
-        <dd class="text-right font-bold">{money(totals.gross, currency)}</dd>
+        <dt class="font-semibold">Gross</dt>
+        <dd class="text-right font-semibold">{money(totals.gross, currency)}</dd>
       </dl>
     </fieldset>
   );

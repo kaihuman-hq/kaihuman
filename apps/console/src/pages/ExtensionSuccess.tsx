@@ -38,7 +38,7 @@ export function ExtensionSuccess() {
           />
         </svg>
       </div>
-      <h1 class="text-2xl font-bold text-[var(--los-fg)]">You're connected.</h1>
+      <h1 class="text-2xl font-semibold text-[var(--los-fg)]">You're connected.</h1>
       <p class="text-[var(--los-fg-dim)] text-center max-w-sm">
         kaihuman is now available in your browser. Capture notes, log actions, and keep improving —
         one tab at a time.
@@ -46,7 +46,7 @@ export function ExtensionSuccess() {
       <button
         type="button"
         onClick={() => window.close()}
-        class="mt-4 rounded bg-[var(--los-bg-hover)] px-4 py-2 border border-[var(--los-border)] font-bold text-[var(--los-fg)] hover:text-[var(--los-accent)] transition-colors"
+        class="mt-4 rounded bg-[var(--los-bg-hover)] px-4 py-2 border border-[var(--los-border)] font-semibold text-[var(--los-fg)] hover:text-[var(--los-accent)] transition-colors"
       >
         Close Tab
       </button>

@@ -34,7 +34,7 @@ export const AIPanel = () => {
       <div className="flex items-center justify-between p-4 border-b border-[var(--los-border)] bg-[var(--los-bg-hover)]">
         <div className="flex items-center gap-2">
           <Bot size={16} className="text-[var(--los-accent)]" />
-          <MonoText className="font-bold text-sm">LifeOS Copilot</MonoText>
+          <MonoText className="font-semibold text-sm">LifeOS Copilot</MonoText>
         </div>
 
         <div className="flex items-center gap-3">
@@ -133,7 +133,7 @@ export const AIPanel = () => {
       <div className="p-4 border-t border-[var(--los-border)] bg-[var(--los-bg)]">
         {!aiStore.isConnected.value ? (
           <div className="w-full bg-red-500/10 border border-red-500/20 rounded-lg p-4 flex flex-col items-center justify-center space-y-3">
-            <MonoText className="text-xs text-red-400 text-center font-bold">
+            <MonoText className="text-xs text-red-400 text-center font-semibold">
               AI Server Disconnected
             </MonoText>
             <MonoText className="text-k-chip text-red-400/70 text-center">
@@ -142,7 +142,7 @@ export const AIPanel = () => {
             <button
               type="button"
               onClick={() => aiStore.checkConnection()} // Re-run the health check without toggling panel
-              className="px-3 py-1.5 bg-red-500/20 hover:bg-red-500/30 text-red-400 rounded text-xs font-bold transition-colors"
+              className="px-3 py-1.5 bg-red-500/20 hover:bg-red-500/30 text-red-400 rounded text-xs font-semibold transition-colors"
             >
               Retry Connection
             </button>

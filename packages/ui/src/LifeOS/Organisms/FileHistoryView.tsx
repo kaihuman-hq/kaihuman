@@ -60,7 +60,7 @@ export const FileHistoryView = ({ path, onClose }: FileHistoryViewProps) => {
 
                     <div className="bg-[var(--los-surface)] border border-[var(--los-border)] p-3 rounded-sm hover:border-[var(--los-accent)]/50 transition-colors">
                       <div className="flex items-start justify-between gap-4">
-                        <MonoText className="font-bold text-sm text-[var(--los-fg)] line-clamp-2">
+                        <MonoText className="font-semibold text-sm text-[var(--los-fg)] line-clamp-2">
                           {commit.commit.message}
                         </MonoText>
                         <span className="text-k-chip text-[var(--los-muted)] whitespace-nowrap bg-[var(--los-bg)] px-1 rounded">

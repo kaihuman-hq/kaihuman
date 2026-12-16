@@ -15,7 +15,7 @@ export function GettingStarted() {
       class="space-y-4 rounded-[20px] border border-[var(--k-edge)] bg-[var(--k-card)] p-6 shadow-[var(--k-shadow-card)]"
     >
       <div class="space-y-1">
-        <h2 id="getting-started" class="text-sm font-bold">
+        <h2 id="getting-started" class="text-sm font-semibold">
           Start by adding your first client
         </h2>
         <p class="text-xs text-[var(--los-fg-dim)] max-w-prose">
@@ -33,7 +33,7 @@ export function GettingStarted() {
               {i + 1}
             </span>
             <span class="min-w-0">
-              <span class="block text-xs font-bold">{title}</span>
+              <span class="block text-xs font-semibold">{title}</span>
               <span class="block text-xs text-[var(--los-fg-dim)]">{text}</span>
             </span>
           </li>

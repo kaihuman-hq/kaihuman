@@ -55,7 +55,7 @@ export const Login = ({ onLogin, onTryDemo }: LoginProps) => (
       {/* Main copy */}
       <div className="flex flex-col gap-10">
         <div className="flex flex-col gap-4">
-          <h1 className="text-5xl font-bold font-mono text-[var(--los-fg)] leading-tight">
+          <h1 className="text-5xl font-semibold font-mono text-[var(--los-fg)] leading-tight">
             The ever-improving
             <br />
             <span className="text-[var(--los-accent)]">human.</span>
@@ -74,7 +74,9 @@ export const Login = ({ onLogin, onTryDemo }: LoginProps) => (
                 <Icon size={14} className="text-[var(--los-accent)]" />
               </div>
               <div>
-                <span className="text-xs font-mono font-bold text-[var(--los-fg)]">{title}</span>
+                <span className="text-xs font-mono font-semibold text-[var(--los-fg)]">
+                  {title}
+                </span>
                 <p className="text-xs font-mono text-[var(--los-muted)] mt-0.5 leading-relaxed">
                   {desc}
                 </p>
@@ -110,7 +112,7 @@ export const Login = ({ onLogin, onTryDemo }: LoginProps) => (
       <button
         type="button"
         onClick={onLogin}
-        className="w-full max-w-sm flex items-center justify-center gap-3 bg-[var(--los-cta)] text-[var(--los-on-cta)] font-mono font-bold text-sm px-6 py-4 hover:opacity-90 active:opacity-75 transition-opacity"
+        className="w-full max-w-sm flex items-center justify-center gap-3 bg-[var(--los-cta)] text-[var(--los-on-cta)] font-mono font-semibold text-sm px-6 py-4 hover:opacity-90 active:opacity-75 transition-opacity"
       >
         <Github size={18} />
         Sign in with GitHub
@@ -120,7 +122,7 @@ export const Login = ({ onLogin, onTryDemo }: LoginProps) => (
         <button
           type="button"
           onClick={onTryDemo}
-          className="w-full max-w-sm -mt-6 flex items-center justify-center gap-3 border border-[var(--los-border)] text-[var(--los-fg)] font-mono font-bold text-sm px-6 py-4 hover:border-[var(--los-accent)] hover:text-[var(--los-accent)] transition-colors"
+          className="w-full max-w-sm -mt-6 flex items-center justify-center gap-3 border border-[var(--los-border)] text-[var(--los-fg)] font-mono font-semibold text-sm px-6 py-4 hover:border-[var(--los-accent)] hover:text-[var(--los-accent)] transition-colors"
         >
           <LayoutGrid size={18} />
           View demo
@@ -131,7 +133,7 @@ export const Login = ({ onLogin, onTryDemo }: LoginProps) => (
       <div className="w-full max-w-sm border border-[var(--los-accent)]/40 bg-[var(--los-accent)]/5 p-5 flex flex-col gap-3">
         <div className="flex items-center gap-2">
           <AlertTriangle size={14} className="text-[var(--los-accent)] shrink-0" />
-          <span className="text-k-chip font-mono font-bold text-[var(--los-accent)]">
+          <span className="text-k-chip font-mono font-semibold text-[var(--los-accent)]">
             GitHub Read &amp; Write Access Required
           </span>
         </div>

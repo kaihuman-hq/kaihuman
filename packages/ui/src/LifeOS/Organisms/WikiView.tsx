@@ -270,7 +270,7 @@ export const WikiView = ({ rootPath = '', onEdit, onClientLink }: WikiViewProps)
         )}
       >
         <div className="p-4 border-b border-[var(--k-line2)] flex items-center justify-between">
-          <span className="font-bold text-sm truncate">Wiki</span>
+          <span className="font-semibold text-sm truncate">Wiki</span>
         </div>
         {scopeTags.length > 0 && (
           <div className="p-2 border-b border-[var(--k-line2)] flex flex-wrap gap-1">
@@ -333,7 +333,7 @@ export const WikiView = ({ rootPath = '', onEdit, onClientLink }: WikiViewProps)
             <button
               type="button"
               onClick={handleEdit}
-              className="flex items-center gap-2 px-3 py-1 bg-[var(--k-acc)] text-white text-xs font-bold rounded hover:opacity-90 transition-colors"
+              className="flex items-center gap-2 px-3 py-1 bg-[var(--k-acc)] text-white text-xs font-semibold rounded hover:opacity-90 transition-colors"
             >
               <Edit3 size={14} />
               Edit
@@ -411,7 +411,7 @@ export const WikiView = ({ rootPath = '', onEdit, onClientLink }: WikiViewProps)
               </ReactMarkdown>
               {backlinks.length > 0 && (
                 <div className="not-prose mt-12 pt-4 border-t border-[var(--k-line2)]">
-                  <div className="text-xs font-bold text-[var(--k-mut)] mb-2">
+                  <div className="text-xs font-semibold text-[var(--k-mut)] mb-2">
                     Linked from ({backlinks.length})
                   </div>
                   <div className="flex flex-col gap-0.5">
@@ -433,7 +433,7 @@ export const WikiView = ({ rootPath = '', onEdit, onClientLink }: WikiViewProps)
               <button
                 type="button"
                 onClick={handleEdit}
-                className="flex items-center gap-2 px-3 py-1 bg-[var(--k-acc)] text-white text-xs font-bold rounded hover:opacity-90 transition-colors mx-auto"
+                className="flex items-center gap-2 px-3 py-1 bg-[var(--k-acc)] text-white text-xs font-semibold rounded hover:opacity-90 transition-colors mx-auto"
               >
                 <Edit3 size={14} />
                 Open in editor

@@ -1913,7 +1913,7 @@ abbreviations: undefined
                 type="button"
                 onClick={() => handleDumpSave(dumpContent)}
                 disabled={!dumpContent.trim()}
-                className="px-3 py-1.5 bg-[var(--los-cta)] text-[var(--los-on-cta)] text-xs font-mono font-bold hover:brightness-110 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+                className="px-3 py-1.5 bg-[var(--los-cta)] text-[var(--los-on-cta)] text-xs font-mono font-semibold hover:brightness-110 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 Save
               </button>

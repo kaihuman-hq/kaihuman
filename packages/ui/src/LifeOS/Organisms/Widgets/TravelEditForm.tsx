@@ -161,7 +161,7 @@ export const TravelEditForm = ({ content, tripId, onChange, onDone }: TravelEdit
         <button
           type="button"
           onClick={save}
-          className="bg-[var(--los-cta)] text-[var(--los-on-cta)] font-bold px-4 py-2 text-xs font-mono hover:opacity-90"
+          className="bg-[var(--los-cta)] text-[var(--los-on-cta)] font-semibold px-4 py-2 text-xs font-mono hover:opacity-90"
         >
           Save
         </button>
@@ -293,7 +293,7 @@ const StepEditor = ({
     <div className="border border-[var(--los-border)] p-2 flex flex-col gap-1.5">
       <div className="flex items-center gap-2">
         <Icon className="w-4 h-4 text-[var(--los-accent)]" />
-        <MonoText className="text-xs font-bold flex-1">{STEP_LABEL[step.type]}</MonoText>
+        <MonoText className="text-xs font-semibold flex-1">{STEP_LABEL[step.type]}</MonoText>
         <button
           type="button"
           aria-label="Move step up"
