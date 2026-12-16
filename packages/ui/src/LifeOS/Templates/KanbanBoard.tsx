@@ -51,7 +51,7 @@ import { cn } from '../../utils';
 import { Button as AtomButton, IconButton } from '../Atoms/Button';
 import { Card } from '../Atoms/Card';
 import { Chip, hueOf } from '../Atoms/Chip';
-import { Textarea } from '../Atoms/Field';
+import { Field, Select, Textarea } from '../Atoms/Field';
 import { PageHeader } from '../Atoms/PageHeader';
 import { Segmented } from '../Atoms/Segmented';
 import { MonoHeader, MonoLabel, MonoText } from '../Atoms/Typography';
@@ -93,7 +93,7 @@ const COLUMNS: { status: TodoStatus; label: string; icon: typeof Circle; colorCl
     icon: PlayCircle,
     colorClass: 'text-[var(--k-warn)]',
   },
-  { status: 'done', label: 'Done', icon: CheckCircle2, colorClass: 'text-[var(--k-acc-text)]' },
+  { status: 'done', label: 'Done', icon: CheckCircle2, colorClass: 'text-[var(--k-fg2)]' },
   { status: 'rejected', label: 'Rejected', icon: XCircle, colorClass: 'text-[var(--k-mut)]' },
 ];
 
@@ -193,7 +193,7 @@ const FileSelect = ({
           {display ? (
             <>
               <span className="opacity-60">{display.dir}</span>
-              <span className="font-bold text-[var(--los-fg)]">{display.name}</span>
+              <span className="font-medium text-[var(--k-fg)]">{display.name}</span>
             </>
           ) : (
             <span>All files</span>
@@ -210,7 +210,7 @@ const FileSelect = ({
           )}
         >
           <div className="flex shrink-0 items-center gap-1.5 border-b border-[var(--k-edge)] px-3 py-2">
-            <Search size={10} className="text-[var(--los-muted)] shrink-0" />
+            <Search size={12} className="text-[var(--k-mut)] shrink-0" />
             <input
               // biome-ignore lint/a11y/noAutofocus: intentional focus on dropdown open
               autoFocus
@@ -218,7 +218,7 @@ const FileSelect = ({
               value={search}
               onInput={(e) => setSearch(e.currentTarget.value)}
               placeholder="Search lists…"
-              className="flex-1 bg-transparent text-k-chip font-mono outline-none text-[var(--los-fg)] placeholder:text-[var(--los-muted)] min-w-0"
+              className="min-w-0 flex-1 bg-transparent text-k-body text-[var(--k-fg)] outline-none placeholder:text-[var(--k-mut)]"
             />
           </div>
           <div className="overflow-y-auto flex-1">
@@ -230,8 +230,8 @@ const FileSelect = ({
                   setOpen(false);
                 }}
                 className={cn(
-                  'w-full text-left px-3 py-2 text-k-chip font-mono hover:bg-white/5 transition-colors',
-                  value === '' ? 'text-[var(--los-accent)]' : 'text-[var(--los-muted)]',
+                  'w-full px-3 py-2 text-left text-k-ui transition-colors hover:bg-[var(--k-paper2)]',
+                  value === '' ? 'bg-[var(--k-paper2)] text-[var(--k-fg)]' : 'text-[var(--k-fg2)]',
                 )}
               >
                 All files
@@ -248,19 +248,15 @@ const FileSelect = ({
                     setOpen(false);
                   }}
                   className={cn(
-                    'w-full text-left px-3 py-2 text-k-chip font-mono hover:bg-white/5 transition-colors leading-snug',
-                    value === fp ? 'bg-[var(--los-accent)]/10' : '',
+                    'w-full px-3 py-2 text-left text-k-ui leading-snug transition-colors hover:bg-[var(--k-paper2)]',
+                    value === fp ? 'bg-[var(--k-paper2)]' : '',
                   )}
                 >
-                  {dir && (
-                    <span className="block text-[var(--los-muted)] opacity-70 text-k-chip">
-                      {dir}
-                    </span>
-                  )}
+                  {dir && <span className="block text-k-meta text-[var(--k-mut)]">{dir}</span>}
                   <span
                     className={cn(
-                      'font-bold',
-                      value === fp ? 'text-[var(--los-accent)]' : 'text-[var(--los-fg)]',
+                      value === fp ? 'font-semibold' : 'font-medium',
+                      'text-[var(--k-fg)]',
                     )}
                   >
                     {name}
@@ -269,9 +265,7 @@ const FileSelect = ({
               );
             })}
             {filteredOptions.length === 0 && (
-              <div className="px-3 py-2 text-k-chip font-mono text-[var(--los-muted)]">
-                No results
-              </div>
+              <div className="px-3 py-2 text-k-meta text-[var(--k-mut)]">No results</div>
             )}
           </div>
         </div>
@@ -279,6 +273,9 @@ const FileSelect = ({
     </div>
   );
 };
+
+// Field does not forward refs, so focus goes through the id.
+const TEXT_INPUT_ID = 'kanban-add-task-text';
 
 // ─── AddTaskModal ─────────────────────────────────────────────────────────────
 
@@ -331,7 +328,6 @@ const AddTaskModal = ({
   const [promptFileName, setPromptFileName] = useState('');
   const [openAfter, setOpenAfter] = useState(false);
   const [createAnother, setCreateAnother] = useState(false);
-  const textInputRef = useRef<HTMLInputElement>(null);
 
   const fileData = useMemo(
     () => parsedFiles.find((f) => f.path === selectedFile)?.data ?? null,
@@ -374,7 +370,7 @@ const AddTaskModal = ({
       setNewTag('');
       setCreatePromptFile(false);
       setPromptFileName('');
-      textInputRef.current?.focus();
+      document.getElementById(TEXT_INPUT_ID)?.focus();
     } else {
       onClose();
     }
@@ -413,13 +409,9 @@ const AddTaskModal = ({
       >
         <div className="flex items-center justify-between mb-6">
           <MonoHeader>Add task</MonoHeader>
-          <button
-            type="button"
-            onClick={onClose}
-            className="hover:text-[var(--los-accent)] transition-colors"
-          >
+          <IconButton label="Close" size={32} onClick={onClose}>
             <X size={16} />
-          </button>
+          </IconButton>
         </div>
 
         {showFileDropdown && (
@@ -433,15 +425,14 @@ const AddTaskModal = ({
                 setSelectedTags([]);
               }}
               allowEmpty={false}
-              triggerClassName="w-full text-sm px-3 py-2 text-[var(--los-fg)] justify-between"
+              triggerClassName="h-10 w-full justify-between px-3 text-k-body text-[var(--k-fg)]"
               dropdownClassName="w-full max-h-60"
             />
           </div>
         )}
 
-        <input
-          ref={textInputRef}
-          // biome-ignore lint/a11y/noAutofocus: intentional modal focus
+        <Field
+          id={TEXT_INPUT_ID}
           autoFocus
           type="text"
           value={text}
@@ -450,7 +441,7 @@ const AddTaskModal = ({
             if (e.key === 'Enter' && !e.ctrlKey && !e.metaKey) handleAdd();
           }}
           placeholder="Task description"
-          className="w-full bg-transparent border border-[var(--los-border)] focus:border-[var(--los-accent)] px-3 py-2 text-sm font-mono outline-none transition-colors mb-4"
+          class="mb-4"
         />
 
         <div className="mb-4">
@@ -461,16 +452,17 @@ const AddTaskModal = ({
                 <button
                   key={tag}
                   type="button"
+                  aria-pressed={selectedTags.includes(tag)}
                   onClick={() =>
                     setSelectedTags((prev) =>
                       prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag],
                     )
                   }
                   className={cn(
-                    'text-k-chip font-mono px-2 py-0.5 border transition-colors',
+                    'h-[22px] rounded-full px-2 text-k-chip transition-colors',
                     selectedTags.includes(tag)
-                      ? 'border-[var(--los-accent)] text-[var(--los-accent)] bg-[var(--los-accent)]/10'
-                      : 'border-[var(--los-border)] text-[var(--los-muted)] hover:border-[var(--los-fg)]',
+                      ? 'bg-[var(--k-fg)] text-[var(--k-bg)]'
+                      : 'bg-[var(--k-pane)] text-[var(--k-fg2)] hover:bg-[var(--k-paper2)]',
                   )}
                 >
                   #{tag}
@@ -479,7 +471,7 @@ const AddTaskModal = ({
             </div>
           )}
           <div className="flex gap-2">
-            <input
+            <Field
               type="text"
               value={newTag}
               onInput={(e) => setNewTag(e.currentTarget.value)}
@@ -489,27 +481,22 @@ const AddTaskModal = ({
                   addNewTag();
                 }
               }}
-              className="flex-1 bg-transparent border border-[var(--los-border)] focus:border-[var(--los-accent)] px-3 py-1.5 text-sm font-mono outline-none transition-colors"
+              class="flex-1"
               placeholder="new-tag"
             />
-            <button
-              type="button"
-              onClick={addNewTag}
-              disabled={!newTag.trim()}
-              className="px-3 border border-[var(--los-border)] text-xs font-mono hover:bg-white/5 disabled:opacity-40 transition-colors"
-            >
+            <AtomButton onClick={addNewTag} disabled={!newTag.trim()}>
               Add
-            </button>
+            </AtomButton>
           </div>
           {selectedTags.length > 0 && (
-            <MonoText className="text-k-chip text-[var(--los-muted)] mt-1">
+            <MonoText className="mt-1 text-k-meta text-[var(--k-mut)]">
               Selected: {selectedTags.map((t) => `#${t}`).join(' ')}
             </MonoText>
           )}
         </div>
 
         {/* Prompt file */}
-        <div className="flex flex-col gap-4 border-t border-[var(--los-border)] pt-5">
+        <div className="flex flex-col gap-4 border-t border-[var(--k-line2)] pt-5">
           <label className="flex items-center gap-3 cursor-pointer select-none">
             <input
               type="checkbox"
@@ -519,30 +506,28 @@ const AddTaskModal = ({
                 if (v && !promptFileName) setPromptFileName(slugify(text) || 'prompt');
                 setCreatePromptFile(v);
               }}
-              className="accent-[var(--los-accent)] w-4 h-4 shrink-0"
+              className="accent-[var(--k-fg)] w-4 h-4 shrink-0"
             />
             <MonoLabel className="cursor-pointer">Create prompt file</MonoLabel>
           </label>
 
           {createPromptFile && (
-            <div className="flex flex-col gap-4 pl-4 border-l-2 border-[var(--los-accent)]/30">
+            <div className="flex flex-col gap-4 pl-4 border-l-2 border-[var(--k-line2)]">
               <div className="flex flex-col gap-2">
                 <MonoLabel>File name</MonoLabel>
                 <div className="flex items-center gap-2">
                   {basePath && (
-                    <span className="text-k-chip font-mono text-[var(--los-muted)] shrink-0">
-                      {basePath}
-                    </span>
+                    <span className="shrink-0 text-k-meta text-[var(--k-mut)]">{basePath}</span>
                   )}
-                  <input
+                  <Field
                     type="text"
                     value={promptFileName}
                     onInput={(e) => setPromptFileName(e.currentTarget.value)}
                     placeholder="prompt.md"
-                    className="flex-1 bg-transparent border border-[var(--los-border)] focus:border-[var(--los-accent)] px-2 py-1 text-xs font-mono outline-none transition-colors"
+                    class="flex-1"
                   />
                 </div>
-                <span className="text-k-chip font-mono text-[var(--los-muted)]">
+                <span className="text-k-meta text-[var(--k-mut)]">
                   {basePath}
                   {toFileName(promptFileName || 'prompt')}
                 </span>
@@ -553,7 +538,7 @@ const AddTaskModal = ({
                   type="checkbox"
                   checked={openAfter}
                   onChange={(e) => setOpenAfter(e.currentTarget.checked)}
-                  className="accent-[var(--los-accent)] w-4 h-4 shrink-0"
+                  className="accent-[var(--k-fg)] w-4 h-4 shrink-0"
                 />
                 <MonoLabel className="cursor-pointer text-k-chip">
                   Open in focus mode afterwards
@@ -569,21 +554,21 @@ const AddTaskModal = ({
               type="checkbox"
               checked={createAnother}
               onChange={(e) => setCreateAnother(e.currentTarget.checked)}
-              className="accent-[var(--los-accent)] w-4 h-4 shrink-0"
+              className="accent-[var(--k-fg)] w-4 h-4 shrink-0"
             />
             <MonoLabel className="cursor-pointer text-k-chip">
               Create another after saving
             </MonoLabel>
           </label>
-          <button
-            type="button"
+          <AtomButton
+            kind="primary"
             onClick={handleAdd}
             disabled={!text.trim() || !selectedFile}
-            className="w-full py-2 bg-[var(--los-accent)] text-black text-xs font-mono font-bold hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition-opacity flex items-center justify-center gap-2"
+            class="w-full"
           >
             Add task
-            <span className="opacity-50 font-normal text-k-chip">ctrl+↵</span>
-          </button>
+            <span className="text-k-meta opacity-60">ctrl+↵</span>
+          </AtomButton>
         </div>
       </div>
     </div>
@@ -646,85 +631,57 @@ const MilestoneManager = ({
       >
         <div className="flex items-center justify-between mb-6">
           <MonoHeader>Milestones</MonoHeader>
-          <button
-            type="button"
-            onClick={onClose}
-            className="hover:text-[var(--los-accent)] transition-colors"
-          >
+          <IconButton label="Close" size={32} onClick={onClose}>
             <X size={16} />
-          </button>
+          </IconButton>
         </div>
 
         {/* Existing milestones */}
         <div className="space-y-2 mb-6">
           {milestones.length === 0 && (
-            <MonoText className="text-[var(--los-muted)] text-xs">No milestones yet.</MonoText>
+            <MonoText className="text-k-meta text-[var(--k-mut)]">No milestones yet.</MonoText>
           )}
           {milestones.map((ms) => (
             <div
               key={ms.id}
-              className="flex items-center justify-between border border-[var(--los-border)] px-3 py-2"
+              className="flex items-center justify-between rounded-[14px] bg-[var(--k-pane)] px-4 py-3"
             >
               <div>
-                <MonoText className="text-sm">{ms.name}</MonoText>
+                <MonoText className="text-k-row text-[var(--k-fg)]">{ms.name}</MonoText>
                 {ms.dueDate && (
-                  <MonoText className="text-k-chip text-[var(--los-muted)]">
-                    Due: {ms.dueDate}
-                  </MonoText>
+                  <MonoText className="text-k-meta text-[var(--k-mut)]">Due: {ms.dueDate}</MonoText>
                 )}
-                <MonoText className="text-k-chip text-[var(--los-muted)] opacity-60">
-                  !{ms.id}
-                </MonoText>
+                <MonoText className="text-k-meta text-[var(--k-mut)]">!{ms.id}</MonoText>
               </div>
-              <button
-                type="button"
-                onClick={() => handleRemove(ms)}
-                className="text-[var(--k-mut)] hover:text-[var(--k-bad)] transition-colors p-1"
-                title="Remove milestone"
-              >
-                <Trash2 size={12} />
-              </button>
+              <IconButton label="Remove milestone" size={28} onClick={() => handleRemove(ms)}>
+                <Trash2 size={14} />
+              </IconButton>
             </div>
           ))}
         </div>
 
         {/* Add new milestone */}
-        <div className="border-t border-[var(--los-border)] pt-4 space-y-3">
+        <div className="border-t border-[var(--k-line2)] pt-4 space-y-3">
           <MonoLabel>Add milestone</MonoLabel>
-          <input
+          <Field
             type="text"
             value={name}
             onInput={(e) => setName(e.currentTarget.value)}
             placeholder="Milestone name"
-            className="w-full bg-transparent border border-[var(--los-border)] focus:border-[var(--los-accent)] px-3 py-2 text-sm font-mono outline-none transition-colors"
           />
-          <input
-            type="date"
-            value={dueDate}
-            onInput={(e) => setDueDate(e.currentTarget.value)}
-            className="w-full bg-transparent border border-[var(--los-border)] focus:border-[var(--los-accent)] px-3 py-2 text-sm font-mono outline-none transition-colors"
-          />
+          <Field type="date" value={dueDate} onInput={(e) => setDueDate(e.currentTarget.value)} />
           {allFilePaths.length > 1 && (
-            <select
-              value={targetFile}
-              onChange={(e) => setTargetFile(e.currentTarget.value)}
-              className="w-full bg-[var(--los-bg)] border border-[var(--los-border)] px-3 py-2 text-sm font-mono focus:border-[var(--los-accent)] outline-none"
-            >
+            <Select value={targetFile} onChange={(e) => setTargetFile(e.currentTarget.value)}>
               {allFilePaths.map((fp) => (
                 <option key={fp} value={fp}>
                   {fp.split('/').pop()}
                 </option>
               ))}
-            </select>
+            </Select>
           )}
-          <button
-            type="button"
-            onClick={handleAdd}
-            disabled={!name.trim()}
-            className="w-full py-2 bg-[var(--los-accent)] text-black text-xs font-mono font-bold hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition-opacity"
-          >
+          <AtomButton kind="primary" onClick={handleAdd} disabled={!name.trim()} class="w-full">
             Add milestone
-          </button>
+          </AtomButton>
         </div>
       </div>
     </div>
@@ -745,7 +702,7 @@ function renderTextWithLinks(text: string) {
         href={m[0]}
         target="_blank"
         rel="noopener noreferrer"
-        className="underline text-[var(--los-accent)] break-all"
+        className="underline text-[var(--k-fg)] break-all"
         onClick={(e) => e.stopPropagation()}
       >
         {m[0]}
@@ -897,7 +854,7 @@ const KanbanCard = ({
                   {t}
                 </Chip>
               ))}
-              {item.milestoneId && <Chip kind="selected">!{item.milestoneId}</Chip>}
+              {item.milestoneId && <Chip>!{item.milestoneId}</Chip>}
               {badge && (
                 <button
                   type="button"
@@ -1118,16 +1075,17 @@ const AssignMilestonePanel = ({
   return (
     <div className="flex-1 overflow-hidden flex flex-col">
       {/* Assign toolbar */}
-      <div className="h-12 border-b border-[var(--los-border)] flex items-center gap-4 px-6 shrink-0 bg-[var(--los-accent)]/5">
-        <Tags size={14} className="text-[var(--los-accent)] shrink-0" />
-        <MonoText className="text-xs text-[var(--los-accent)] font-bold">Assign milestone</MonoText>
-        <MonoText className="text-k-chip text-[var(--los-muted)]">{fileName}</MonoText>
+      <div className="flex h-14 shrink-0 items-center gap-3 border-b border-[var(--k-edge)] bg-[var(--k-pane)] px-6">
+        <Tags size={14} className="shrink-0 text-[var(--k-fg2)]" />
+        <h2 className="text-k-row text-[var(--k-fg)]">Assign milestone</h2>
+        <MonoLabel>{fileName}</MonoLabel>
         <div className="flex-1" />
         {data.milestones.length > 1 && (
-          <select
+          <Select
+            aria-label="Milestone"
             value={selectedMilestoneId}
             onChange={(e) => setSelectedMilestoneId(e.currentTarget.value)}
-            className="bg-[var(--los-bg)] border border-[var(--los-accent)]/40 text-xs font-mono px-2 py-1 focus:border-[var(--los-accent)] outline-none text-[var(--los-fg)]"
+            class="h-9 w-auto rounded-full px-3 text-k-ui"
           >
             {data.milestones.map((m) => (
               <option key={m.id} value={m.id}>
@@ -1135,35 +1093,27 @@ const AssignMilestonePanel = ({
                 {m.dueDate ? ` · ${m.dueDate}` : ''}
               </option>
             ))}
-          </select>
+          </Select>
         )}
         {data.milestones.length === 1 && selectedMilestone && (
-          <div className="flex items-center gap-1.5 border border-[var(--los-accent)]/40 px-2 py-1">
-            <MonoText className="text-xs text-[var(--los-accent)]">
-              !{selectedMilestone.id}
-            </MonoText>
-            {selectedMilestone.dueDate && (
-              <MonoText className="text-k-chip text-[var(--los-muted)]">
-                · {selectedMilestone.dueDate}
-              </MonoText>
-            )}
-          </div>
+          <Chip>
+            !{selectedMilestone.id}
+            {selectedMilestone.dueDate ? ` · ${selectedMilestone.dueDate}` : ''}
+          </Chip>
         )}
-        <button
-          type="button"
-          onClick={onClose}
-          className="flex items-center gap-1.5 text-k-chip font-mono border border-[var(--los-border)] px-2 py-1 text-[var(--los-muted)] hover:border-[var(--los-fg)] hover:text-[var(--los-fg)] transition-colors"
-        >
-          <X size={10} />
+        <AtomButton size="sm" onClick={onClose}>
+          <X size={12} />
           Done
-        </button>
+        </AtomButton>
       </div>
 
       {/* Item list */}
-      <div className="flex-1 overflow-y-auto">
+      <div className="flex-1 overflow-y-auto p-3">
         {activeItems.length === 0 && (
-          <div className="flex items-center justify-center h-32 text-[var(--los-muted)]">
-            <MonoText className="text-xs">No active todos in this file.</MonoText>
+          <div className="flex h-32 items-center justify-center text-[var(--k-mut)]">
+            <MonoText className="text-k-meta text-[var(--k-mut)]">
+              No active todos in this file.
+            </MonoText>
           </div>
         )}
         {activeItems.map(({ item, idx }) => {
@@ -1175,35 +1125,31 @@ const AssignMilestonePanel = ({
               type="button"
               onClick={() => onSave(idx, isAssigned ? undefined : selectedMilestoneId)}
               className={cn(
-                'w-full flex items-center gap-4 px-6 py-3 border-b border-[var(--los-border)] text-left transition-colors hover:bg-white/5',
-                isAssigned && 'bg-[var(--los-accent)]/5',
+                'flex w-full items-center gap-3 rounded-[14px] px-4 py-3 text-left transition-colors hover:bg-[var(--k-paper2)]',
+                isAssigned && 'bg-[var(--k-pane)]',
               )}
             >
               {/* Checkbox indicator */}
               <div
                 className={cn(
-                  'w-4 h-4 shrink-0 border flex items-center justify-center transition-colors',
-                  isAssigned
-                    ? 'border-[var(--los-accent)] bg-[var(--los-accent)]'
-                    : 'border-[var(--los-border)]',
+                  'flex size-4 shrink-0 items-center justify-center rounded-full border transition-colors',
+                  isAssigned ? 'border-[var(--k-fg)] bg-[var(--k-fg)]' : 'border-[var(--k-line2)]',
                 )}
               >
-                {isAssigned && <CheckCircle2 size={10} className="text-black" />}
+                {isAssigned && <CheckCircle2 size={10} className="text-[var(--k-bg)]" />}
               </div>
 
-              <MonoText className="flex-1 text-xs break-words">{item.text}</MonoText>
+              <MonoText className="flex-1 break-words text-k-body text-[var(--k-fg)]">
+                {item.text}
+              </MonoText>
 
-              <div className="flex items-center gap-2 shrink-0">
+              <div className="flex shrink-0 items-center gap-2">
                 {/* Status */}
-                <span className="text-k-chip font-mono text-[var(--los-muted)]">
+                <span className="text-k-meta text-[var(--k-mut)]">
                   {sentence(STATUS_LABELS[item.status])}
                 </span>
                 {/* Current milestone (if different from selected) */}
-                {hasOtherMilestone && (
-                  <span className="text-k-chip font-mono text-[var(--los-muted)] border border-[var(--los-border)] px-1">
-                    !{item.milestoneId}
-                  </span>
-                )}
+                {hasOtherMilestone && <Chip>!{item.milestoneId}</Chip>}
               </div>
             </button>
           );
@@ -1239,7 +1185,7 @@ const Pill = ({
       'inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-k-ui transition-colors focus-visible:outline-2 focus-visible:outline-[var(--k-acc)]',
       compact ? 'h-8' : 'h-9',
       pressed
-        ? 'bg-[var(--k-acc-sub)] text-[var(--k-acc-text)]'
+        ? 'bg-[var(--k-fg)] text-[var(--k-bg)]'
         : 'bg-[var(--k-pane)] text-[var(--k-fg2)] hover:bg-[var(--k-paper2)]',
     )}
   >
@@ -1851,7 +1797,7 @@ export const KanbanBoard = ({
                 key={col.status}
                 className={cn(
                   'flex min-w-[240px] flex-1 flex-col rounded-[20px] bg-[var(--k-pane)] transition-colors',
-                  dragOverStatus === col.status && 'bg-[var(--k-acc-sub)]',
+                  dragOverStatus === col.status && 'bg-[var(--k-paper2)]',
                 )}
               >
                 <div className="flex h-12 shrink-0 items-center gap-2 px-4">
@@ -1880,7 +1826,7 @@ export const KanbanBoard = ({
                       className={cn(
                         'h-7 whitespace-nowrap rounded-full px-2.5 text-k-meta transition-colors',
                         isFiltered
-                          ? 'bg-[var(--k-acc-sub)] text-[var(--k-acc-text)]'
+                          ? 'bg-[var(--k-fg)] text-[var(--k-bg)]'
                           : 'text-[var(--k-mut)] hover:bg-[var(--k-paper2)]',
                       )}
                       title={

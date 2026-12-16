@@ -29,7 +29,7 @@ export {
 const STATUS_UI: Record<TodoStatus, { icon: typeof Circle; text: string; title: string }> = {
   backlog: { icon: Circle, text: 'text-[var(--k-mut)]', title: 'Backlog' },
   'in-progress': { icon: PlayCircle, text: 'text-[var(--k-warn)]', title: 'In progress' },
-  done: { icon: CheckCircle2, text: 'text-[var(--k-acc-text)]', title: 'Done' },
+  done: { icon: CheckCircle2, text: 'text-[var(--k-fg2)]', title: 'Done' },
   rejected: { icon: XCircle, text: 'text-[var(--k-mut)]', title: 'Rejected' },
 };
 
@@ -80,7 +80,7 @@ const StreamTile = ({
           onClick={() => onOpenFile?.(file.path)}
           disabled={!onOpenFile}
           title={file.path}
-          className="min-w-0 flex-1 truncate text-left text-k-row text-[var(--k-fg)] hover:text-[var(--k-acc-text)] transition-colors"
+          className="min-w-0 flex-1 truncate text-left text-k-row text-[var(--k-fg)] hover:text-[var(--k-fg2)] transition-colors"
         >
           {fileLabel(file.path)}
         </button>
@@ -133,8 +133,8 @@ const StreamTile = ({
                 'group relative flex cursor-grab items-start gap-2 rounded-xl px-2 py-1.5 hover:bg-[var(--k-paper2)]',
                 showLine &&
                   (dragFrom !== null && dragFrom < index
-                    ? 'border-b-2 border-b-[var(--k-acc)]'
-                    : 'border-t-2 border-t-[var(--k-acc)]'),
+                    ? 'border-b-2 border-b-[var(--k-fg2)]'
+                    : 'border-t-2 border-t-[var(--k-fg2)]'),
               )}
             >
               <Icon size={14} className={cn('mt-1 shrink-0', ui.text)} aria-label={ui.title} />
