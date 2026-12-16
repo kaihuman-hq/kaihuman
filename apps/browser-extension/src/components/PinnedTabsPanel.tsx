@@ -150,7 +150,8 @@ export function PinnedTabsPanel({ repo }: PinnedTabsPanelProps) {
         title="Pinned tabs"
         meta={
           <Button
-            kind={editMode ? 'primary' : 'ghost'}
+            kind={editMode ? 'secondary' : 'ghost'}
+            aria-pressed={editMode}
             size="sm"
             onClick={toggleEditMode}
             disabled={!!busy}

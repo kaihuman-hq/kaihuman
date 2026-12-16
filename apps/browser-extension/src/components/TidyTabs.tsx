@@ -2,7 +2,7 @@ import { newItemId } from '@kaihuman/formats';
 import { useEffect, useState } from 'preact/hooks';
 import type { TabProposal, TidyTab } from '../background/ai/tidy';
 import { send } from '../palette/port';
-import { Button, errorClass } from './atoms';
+import { Button, errorClass, SectionHead } from './atoms';
 
 interface Loaded {
   tabs: TidyTab[];
@@ -90,12 +90,14 @@ export function TidyTabs({ onClose }: { onClose: () => void }) {
 
   return (
     <section class="space-y-3">
-      <div class="flex items-center justify-between">
-        <h2 class="m-0 text-nt-headline text-[var(--k-fg)]">Tidy open tabs</h2>
-        <Button kind="ghost" size="sm" onClick={onClose}>
-          Back
-        </Button>
-      </div>
+      <SectionHead
+        title="Tidy open tabs"
+        meta={
+          <Button kind="ghost" size="sm" onClick={onClose}>
+            Back
+          </Button>
+        }
+      />
 
       {!loaded && !error && <p class="text-nt-meta text-[var(--k-mut)]">Looking at your tabs…</p>}
 

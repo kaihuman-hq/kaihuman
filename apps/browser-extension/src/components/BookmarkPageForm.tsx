@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { Button, errorClass, fieldClass, labelClass } from './atoms';
+import { Button, errorClass, fieldClass, labelClass, SectionHead } from './atoms';
 
 interface DraftDuplicate {
   kind: 'bookmark' | 'read-later' | 'stream';
@@ -125,12 +125,14 @@ export function BookmarkPageForm({ page, repo, onClose }: BookmarkPageFormProps)
 
   return (
     <div class="flex flex-col gap-3">
-      <div class="flex items-center justify-between">
-        <h2 class="m-0 text-nt-headline text-[var(--k-fg)]">Bookmark this page</h2>
-        <Button kind="ghost" size="sm" onClick={onClose}>
-          Back
-        </Button>
-      </div>
+      <SectionHead
+        title="Bookmark this page"
+        meta={
+          <Button kind="ghost" size="sm" onClick={onClose}>
+            Back
+          </Button>
+        }
+      />
 
       <form
         onSubmit={(e) => {

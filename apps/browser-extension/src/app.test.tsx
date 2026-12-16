@@ -46,4 +46,15 @@ describe('popup', () => {
     expect(host.querySelectorAll('[data-kind="primary"]')).toHaveLength(1);
     expect(host.querySelector('[data-kind="primary"]')?.textContent).toBe('Add note');
   });
+
+  it('keeps one primary action in pinned tabs edit mode', async () => {
+    render(<App />, host);
+    for (let i = 0; i < 100 && !host.textContent?.includes('Add note'); i++) await tick();
+    const edit = [...host.querySelectorAll('button')].find((b) => b.textContent === 'Edit');
+    edit?.click();
+    for (let i = 0; i < 100 && !host.textContent?.includes('Done'); i++) await tick();
+    const done = [...host.querySelectorAll('button')].find((b) => b.textContent === 'Done');
+    expect(done?.getAttribute('aria-pressed')).toBe('true');
+    expect(host.querySelectorAll('[data-kind="primary"]')).toHaveLength(1);
+  });
 });
