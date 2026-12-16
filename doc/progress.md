@@ -1,5 +1,10 @@
 # Progress
 
+## 2026-12-16 — Files view on brand atoms
+
+- Files grid is a `PageHeader` (folder name) plus `Card` tiles on the dashboard grid (320 px columns, 152 px rows, max 1280, same left edge as the title). No blue folder fill. "New file" is a secondary button in the page head, not a dashed tile; the old column list uses neutral rows.
+- `Tile` is now `Card` + `CardHeader` when it has a title, and a plain stage without one. File menu uses card surface, `--k-bad` for Delete. The `FileBrowser` stub uses `Row`. The three files are in the UI style guard with all seven patterns.
+
 ## 2026-12-16 — Boards, streams, tasks, analytics and action log on brand atoms
 
 - Kanban, Streams, Tasks, Analytics and Action log use `PageHeader` (sentence-case title, "Tasks" or "Logs" eyebrow), content capped at 1280 px and aligned to the header edge. The header BACK button is gone; Analytics and Action log keep a ghost `Back` for their sub view.

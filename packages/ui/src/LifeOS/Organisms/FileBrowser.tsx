@@ -1,37 +1,23 @@
 import { cn } from '../../utils';
-import { MonoText } from '../Atoms/Typography';
+import { Row } from '../Atoms/Row';
 
-const Column = ({ title: _title, active }: { title: string; active?: boolean }) => (
-  <div className="flex-1 border-r border-[var(--los-border)] flex flex-col min-w-[200px]">
+// Placeholder browser used by stories: a Row list per column, selection on the neutral hover surface.
+const Column = ({ active }: { active?: boolean }) => (
+  <div className="flex min-w-[200px] flex-1 flex-col gap-1 border-r border-[var(--k-edge)] p-2">
     {[1, 2, 3, 4, 5].map((i) => (
-      <div
-        key={i}
-        className={cn(
-          'px-3 py-1 flex items-center justify-between cursor-pointer hover:bg-white/5 group',
-          active &&
-            i === 2 &&
-            'bg-[var(--los-accent)] text-black font-bold hover:bg-[var(--los-accent)]',
-        )}
-      >
-        <MonoText
-          className={cn('text-xs group-hover:text-white', active && i === 2 && 'text-black')}
-        >
-          {active && i === 2 ? 'selected_folder' : `folder_0${i}`}
-        </MonoText>
-        <span className="text-k-chip opacity-50">{'>'}</span>
+      <div key={i} className={cn('rounded-[14px]', active && i === 2 && 'bg-[var(--k-paper2)]')}>
+        <Row title={active && i === 2 ? 'selected_folder' : `folder_0${i}`} right=">" />
       </div>
     ))}
   </div>
 );
 
-export const FileBrowser = () => {
-  return (
-    <div className="h-full w-full flex overflow-x-auto bg-[var(--los-bg)]">
-      <Column title="Root" />
-      <Column title="Projects" active />
-      <div className="flex-1 bg-[var(--los-bg)] p-4 flex items-center justify-center text-[var(--los-muted)]">
-        <MonoText>Preview Pane</MonoText>
-      </div>
+export const FileBrowser = () => (
+  <div className="flex h-full w-full overflow-x-auto bg-[var(--k-bg)]">
+    <Column />
+    <Column active />
+    <div className="flex flex-1 items-center justify-center p-4 text-k-body text-[var(--k-mut)]">
+      Preview pane
     </div>
-  );
-};
+  </div>
+);
