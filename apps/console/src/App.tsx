@@ -1,5 +1,5 @@
 import { authStore } from '@kaihuman/core';
-import { NotFound } from '@kaihuman/ui';
+import { NotFound, resolvedTheme } from '@kaihuman/ui';
 import { Route, Router, route } from 'preact-router';
 import { DemoBanner } from './components/DemoBanner';
 import { DueNotifierWatcher } from './components/DueNotifier';
@@ -85,8 +85,8 @@ const ProtectedRoute = ({ component: Component, ...props }: any) => {
 export const App = () => {
   return (
     <div
-      data-theme="dark"
-      class="life-os-root h-screen w-screen overflow-hidden bg-[var(--los-bg)] text-[var(--los-fg)] font-mono selection:bg-[var(--los-accent-dim)] selection:text-[var(--los-accent)] md:p-3 md:pl-[244px]"
+      data-theme={resolvedTheme.value}
+      class="life-os-root h-screen w-screen overflow-hidden bg-[var(--los-bg)] text-[var(--los-fg)] font-sans selection:bg-[var(--los-accent-dim)] selection:text-[var(--los-accent)] md:p-3 md:pl-[244px]"
     >
       <ExtensionAuthBridge />
       <DemoBanner />

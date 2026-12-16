@@ -16,7 +16,14 @@ import { useEffect, useState } from 'preact/hooks';
 import { cn } from '../../utils';
 import { MonoHeader, MonoText } from '../Atoms/Typography';
 import { DEFAULT_NAVBAR, NAVBAR_ITEMS, type NavbarItemDef } from '../navbar-items';
+import { choiceOf, storedOf, type ThemeChoice } from '../theme';
 import type { DashboardConfig, DashboardWorkspace, NavItemId } from '../types';
+
+const THEME_CHOICES: { choice: ThemeChoice; label: string; swatch: string }[] = [
+  { choice: 'light', label: 'Light', swatch: '#f7f7f6' },
+  { choice: 'dark', label: 'Dark', swatch: '#191919' },
+  { choice: 'system', label: 'System', swatch: 'linear-gradient(90deg, #f7f7f6 50%, #191919 50%)' },
+];
 
 interface SettingsViewProps {
   config: DashboardConfig;
@@ -181,27 +188,24 @@ export const SettingsView = ({
             </div>
 
             <div className="flex items-center gap-4">
-              {['nexus', 'light', 'amethyst'].map((theme) => (
+              {THEME_CHOICES.map(({ choice, label, swatch }) => (
                 <button
                   type="button"
-                  key={theme}
-                  onClick={() => onConfigChange({ ...config, theme: theme as any })} // Cast because types might lag? No, types are updated.
+                  key={choice}
+                  aria-pressed={choiceOf(config.theme) === choice}
+                  onClick={() => onConfigChange({ ...config, theme: storedOf(choice) })}
                   className={cn(
                     'flex flex-col items-center gap-2 p-2 rounded border transition-all',
-                    config.theme === theme || (!config.theme && theme === 'nexus')
+                    choiceOf(config.theme) === choice
                       ? 'border-[var(--los-accent)] bg-[var(--los-accent-dim)]'
                       : 'border-[var(--los-border)] hover:border-[var(--los-fg)]',
                   )}
                 >
                   <div
-                    className={cn(
-                      'w-12 h-12 rounded-full border shadow-sm',
-                      theme === 'nexus' && 'bg-[#191919] border-[#373737]',
-                      theme === 'light' && 'bg-[#f7f7f6] border-[#dcdcda]',
-                      theme === 'amethyst' && 'bg-[#232323] border-[#2e2e2e]',
-                    )}
-                  ></div>
-                  <MonoText className="text-[10px] uppercase">{theme}</MonoText>
+                    className="w-12 h-12 rounded-full border shadow-sm"
+                    style={{ background: swatch }}
+                  />
+                  <MonoText className="text-xs">{label}</MonoText>
                 </button>
               ))}
             </div>

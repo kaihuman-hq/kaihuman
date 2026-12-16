@@ -1,6 +1,6 @@
 /* Brand tokens, copied from brand/foundations/tokens.css. Dark selectors are narrowed to :root
    because .life-os-root carries data-theme=dark for Cascivo and must not flip the brand palette.
-   nexus and amethyst are legacy theme names that now resolve to the dark brand palette. */
+   nexus and amethyst are legacy stored names; theme.ts resolves them to data-theme=dark. */
 /* kaihuman tokens (mobile v6, graphite + lime). Mirrors tokens.json (the source); change both together. */
 :root {
   color-scheme: light;

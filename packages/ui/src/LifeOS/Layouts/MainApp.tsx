@@ -211,6 +211,7 @@ const parseUrlState = () => {
 
 import { StackedNavigation } from '../Molecules/StackedNavigation';
 import { defaultNavbar, NAVBAR_ITEMS } from '../navbar-items';
+import { applyTheme } from '../theme';
 import type { NavItemId } from '../types';
 
 // Helper hook for mobile detection
@@ -290,48 +291,20 @@ export const MainApp = ({
   }, [props.currentRepository?.name]);
 
   // THEME MANAGEMENT
+  // Config is the source of truth once loaded; before that the cached key avoids a flash.
   useEffect(() => {
-    // 1. Determine effective theme
-    // Priority: Config Prop -> LocalStorage -> Default 'nexus'
-    // Actually, config prop IS the source of truth if available.
-    // Dashboard.tsx loads config. If config has theme, we use it.
-
-    // First run follows the system setting; nexus and amethyst are legacy names for the dark brand palette.
-    let themeToUse: 'nexus' | 'light' | 'amethyst' =
-      typeof window !== 'undefined' && window.matchMedia?.('(prefers-color-scheme: light)').matches
-        ? 'light'
-        : 'nexus';
-
-    if (config?.theme) {
-      themeToUse = config.theme;
-    } else {
-      // Fallback to localStorage if not in config (e.g. first load before config patch)
-      // or if config is not yet loaded? config is usually loaded by Dashboard before MainApp.
-      try {
-        const stored = localStorage.getItem('lifeos-theme');
-        if (stored === 'light' || stored === 'amethyst' || stored === 'nexus') {
-          themeToUse = stored;
-        }
-      } catch (_e) {
-        // Ignore
-      }
+    if (config) {
+      applyTheme(config.theme);
+      return;
     }
-
-    // 2. Apply Theme
-    if (typeof document !== 'undefined') {
-      document.documentElement.setAttribute('data-theme', themeToUse);
-      // Also set on body for safety, or just root (html) as per styles.css [data-theme] selector which usually applies to children if on root.
-      // My styles.css uses [data-theme="..."] which matches any element with that attribute.
-      // If I put it on html, variables cascade.
-    }
-
-    // 3. Persist to LocalStorage (Cache)
+    let cached: string | null = null;
     try {
-      localStorage.setItem('lifeos-theme', themeToUse);
+      cached = localStorage.getItem('lifeos-theme');
     } catch (_e) {
       // Ignore
     }
-  }, [config?.theme]);
+    applyTheme(cached);
+  }, [config?.theme, config]);
 
   // --- STORE ACCESSORS ---
   const activeTileId = layoutStore.activeTileId.value;

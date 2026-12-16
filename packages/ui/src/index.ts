@@ -24,5 +24,6 @@ export * from './LifeOS/Templates/KanbanBoard';
 export * from './LifeOS/Templates/Login';
 export * from './LifeOS/Templates/StreamsBoard';
 export * from './LifeOS/Templates/TodoAnalytics';
+export * from './LifeOS/theme';
 export * from './LifeOS/types';
 export * from './utils';
