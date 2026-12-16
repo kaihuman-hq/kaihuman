@@ -35,11 +35,6 @@ body {
 .font-bold {
   font-weight: 600;
 }
-:is(ul, li, div).border-t.border-nt-divider,
-:is(ul, li).border-b.border-nt-rule {
-  padding-block: 2px;
-}
-
 /* Round everything that is a control; cards are rounder. */
 button,
 input:not([type="checkbox"], [type="radio"]),

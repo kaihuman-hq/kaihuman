@@ -9,8 +9,6 @@
   --color-nt-muted: var(--k-mut);
   --color-nt-faint: var(--k-mut);
   --color-nt-icon: var(--k-mut);
-  --color-nt-divider: var(--k-line);
-  --color-nt-rule: var(--k-line);
   --color-nt-missed: var(--k-paper2);
   --color-nt-row-hover: var(--k-paper2);
   --color-nt-accent: var(--k-acc);
