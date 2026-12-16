@@ -1,8 +1,8 @@
 import { buildInbox, workSummary } from '../background/work/inbox';
+import { SectionHead } from '../components/atoms';
 import { useOpenSidePanel } from '../sidepanel/open-panel';
 import { useInboxLabels } from '../sidepanel/useInboxLabels';
 import { useWorkState } from '../sidepanel/useWorkState';
-import { SectionHead } from './Today';
 
 const REASON_LABELS: Record<string, string> = {
   'review-requested': 'review requested',
@@ -45,7 +45,7 @@ export function WorkCard() {
     ? buildInbox(snapshot, file, dismissed, new Date(), muted).waiting.slice(0, SHOWN_ROWS)
     : [];
   return (
-    <section class="flex flex-col gap-[10px]">
+    <section class="flex flex-col gap-3 [&>[data-kind=section-head]]:mb-0">
       <SectionHead title="Work" />
       <button
         type="button"

@@ -24,6 +24,7 @@ import {
 } from '../background/bookmarks';
 import { type ServiceStatus, STATUS_CACHE_TTL_MS } from '../background/service-status';
 import { DEFAULT_ACTION_LOG_PATH, type TodaySummary } from '../background/today';
+import { Kbd, SectionHead } from '../components/atoms';
 import { CONSOLE_URL, consoleFileUrl } from '../console';
 import { askHandler } from '../palette/ask';
 import { notesMode } from '../palette/notes-mode';
@@ -39,7 +40,6 @@ import {
   FocusLine,
   ReadLater,
   Resurface,
-  SectionHead,
   SyncStatus,
   Trackers,
 } from './Today';
@@ -758,27 +758,25 @@ export function StartPage() {
 
   return (
     <div class={root}>
-      <div class="mx-auto w-full max-w-[1240px] px-8 pt-8 pb-16 flex flex-col gap-7">
-        <header class="flex flex-wrap items-end justify-between gap-x-8 gap-y-4 pb-5 border-b border-nt-divider">
-          <div class="flex flex-wrap items-center gap-x-7 gap-y-2">
+      <div class="mx-auto w-full max-w-[1200px] px-8 pt-8 pb-16 flex flex-col gap-8">
+        <header class="flex h-10 items-center justify-between gap-x-8">
+          <div class="flex min-w-0 items-center gap-x-4">
             {title}
-            <span class="text-[13px] text-nt-muted">{dateLine(now)}</span>
+            <span class="text-nt-meta text-[var(--k-mut)] truncate">{dateLine(now)}</span>
           </div>
-          <div class="flex flex-wrap items-end gap-x-7 gap-y-3 min-w-0">
+          <div class="flex min-w-0 items-center gap-x-6">
             {today && <Clocks clocks={today.clocks} now={now} />}
-            <div class="flex flex-col items-end gap-0.5 min-w-0">
-              <span class="text-[13px] text-nt-muted truncate max-w-full" title={repo}>
-                {repo}
-              </span>
-              <SyncStatus
-                syncedAt={sync.syncedAt}
-                pendingOpens={sync.pendingOpens}
-                syncing={syncing}
-                error={syncError}
-                now={now}
-                onSync={() => void syncNow()}
-              />
-            </div>
+            <span class="text-nt-meta text-[var(--k-mut)] truncate max-w-[200px]" title={repo}>
+              {repo}
+            </span>
+            <SyncStatus
+              syncedAt={sync.syncedAt}
+              pendingOpens={sync.pendingOpens}
+              syncing={syncing}
+              error={syncError}
+              now={now}
+              onSync={() => void syncNow()}
+            />
           </div>
         </header>
 
@@ -794,10 +792,21 @@ export function StartPage() {
           }
         />
 
-        <div class="flex items-center gap-3 h-[52px] px-4 border border-nt-control focus-within:border-nt-accent">
-          <span aria-hidden="true" class="text-[15px] text-nt-accent">
-            &gt;
-          </span>
+        <div class="flex h-12 items-center gap-3 rounded-full border border-[var(--k-line2)] bg-[var(--k-pane)] px-5 focus-within:border-[var(--k-acc)] focus-within:ring-2 focus-within:ring-[var(--k-acc)]">
+          <svg
+            aria-hidden="true"
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            class="shrink-0 text-[var(--k-mut)]"
+          >
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.5-3.5" />
+          </svg>
           <input
             ref={searchRef}
             type="text"
@@ -809,21 +818,19 @@ export function StartPage() {
             }}
             aria-label="Search"
             placeholder="Search bookmarks, the repo, the web, and every action…"
-            class="flex-1 min-w-0 bg-transparent border-none outline-none text-[14px] placeholder:text-nt-faint"
+            class="flex-1 min-w-0 bg-transparent border-none outline-none text-[15px] placeholder:text-[var(--k-mut)]"
           />
-          <span class="hidden sm:flex gap-1.5 text-[11px] text-nt-muted">
-            <kbd class="border border-nt-control px-1.5 py-0.5 font-nt">/</kbd>
-            <kbd class="border border-nt-control px-1.5 py-0.5 font-nt">
-              {isMac() ? '⌘⇧K' : 'Ctrl+Shift+K'}
-            </kbd>
+          <span class="hidden sm:flex gap-1.5">
+            <Kbd>/</Kbd>
+            <Kbd>{isMac() ? '⌘⇧K' : 'Ctrl+Shift+K'}</Kbd>
           </span>
         </div>
 
         {todayError && error(todayError)}
 
-        <div class="flex flex-wrap items-start gap-10">
-          <main class="flex-[2_1_560px] min-w-0 flex flex-col gap-8">
-            <section class="flex flex-col gap-[10px]">
+        <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+          <main class="min-w-0 flex flex-col gap-8 lg:col-span-7">
+            <section class="flex flex-col gap-3 [&>[data-kind=section-head]]:mb-0">
               <SectionHead
                 title="Pinned"
                 meta={
@@ -872,7 +879,7 @@ export function StartPage() {
               )}
             </section>
 
-            <section class="flex flex-col gap-[10px]">
+            <section class="flex flex-col gap-3 [&>[data-kind=section-head]]:mb-0">
               <SectionHead title="Tab groups" />
               {tabGroupsError && error(tabGroupsError)}
               {tabGroups.length === 0 ? (
@@ -942,7 +949,7 @@ export function StartPage() {
               )}
             </section>
 
-            <section class="flex flex-col gap-[10px]">
+            <section class="flex flex-col gap-3 [&>[data-kind=section-head]]:mb-0">
               <SectionHead title="Likely next" meta={`${recent.length} links`} />
               {bookmarksError ? (
                 error(bookmarksError)
@@ -1006,42 +1013,47 @@ export function StartPage() {
                 }
               />
             )}
+
+            {today && (
+              <Braindumps
+                today={today}
+                now={now}
+                busyPath={busyPath}
+                onOpenFile={openFile}
+                onDelete={(path, sha) => void deleteBraindump(path, sha)}
+                onMakeTodo={makeTodoFrom}
+                onMakeIdea={makeSeedIdea}
+              />
+            )}
           </main>
 
-          <aside class="flex-[1_1_320px] min-w-0 flex flex-col gap-6">
+          <aside class="min-w-0 flex flex-col gap-8 lg:col-span-5">
+            {today && <FocusLine focus={aiCards.focus} />}
+            {today && (
+              <Doing
+                today={today}
+                now={now}
+                busyPath={busyPath}
+                onOpenFile={openFile}
+                onToggleTimer={(path) =>
+                  void commitToday(path, { type: 'TODAY_TOGGLE_TIMER', path })
+                }
+              />
+            )}
             <WorkCard />
             {today && (
               <>
-                <FocusLine focus={aiCards.focus} />
-                <Doing
-                  today={today}
-                  now={now}
-                  busyPath={busyPath}
-                  onOpenFile={openFile}
-                  onToggleTimer={(path) =>
-                    void commitToday(path, { type: 'TODAY_TOGGLE_TIMER', path })
-                  }
-                />
                 <ComingUp today={today} onOpenFile={openFile} />
                 <Trackers
                   today={today}
                   busyPath={busyPath}
                   onCheckIn={(path) => void commitToday(path, { type: 'TODAY_CHECK_IN', path })}
                 />
-                <Braindumps
-                  today={today}
-                  now={now}
-                  busyPath={busyPath}
-                  onOpenFile={openFile}
-                  onDelete={(path, sha) => void deleteBraindump(path, sha)}
-                  onMakeTodo={makeTodoFrom}
-                  onMakeIdea={makeSeedIdea}
-                />
                 <Resurface today={today} onOpenIdea={(title) => palette().open(`>id ${title}`)} />
               </>
             )}
 
-            <section class="flex flex-col gap-[10px]">
+            <section class="flex flex-col gap-3 [&>[data-kind=section-head]]:mb-0">
               <div class="flex items-baseline justify-between gap-4">
                 <fieldset class="flex gap-[14px]">
                   <legend class="sr-only">Capture as</legend>

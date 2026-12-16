@@ -124,7 +124,7 @@ const BTN_KIND = {
   danger: 'bg-[var(--k-card)] text-[var(--k-bad)] border-[var(--k-line2)]',
 } as const;
 
-type ButtonProps = JSX.HTMLAttributes<HTMLButtonElement> & {
+type ButtonProps = JSX.ButtonHTMLAttributes<HTMLButtonElement> & {
   kind?: 'primary' | 'secondary' | 'ghost' | 'danger';
   size?: 'md' | 'sm';
 };
@@ -154,7 +154,10 @@ export function Button({
   );
 }
 
-type IconButtonProps = JSX.HTMLAttributes<HTMLButtonElement> & { label: string; size?: 32 | 28 };
+type IconButtonProps = JSX.ButtonHTMLAttributes<HTMLButtonElement> & {
+  label: string;
+  size?: 32 | 28;
+};
 
 export function IconButton({ label, size = 32, class: cls, children, ...rest }: IconButtonProps) {
   return (

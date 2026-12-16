@@ -3,25 +3,15 @@
  * trackers, the read-later queue and the world clocks. Everything here is drawn from the summary
  * the worker builds out of its hourly cache, so a new tab costs no GitHub request.
  */
-import type { ComponentChildren } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import type { Theme } from '../background/ai/digest';
 import { availability } from '../background/ai/model';
 import { readAiSettings } from '../background/ai/settings';
 import { EVENTS_HORIZON_DAYS, HABIT_WEEK_DAYS, type TodaySummary } from '../background/today';
+import { Button, SectionHead } from '../components/atoms';
 import { send } from '../palette/port';
 
 const linkButton = 'text-left hover:text-nt-accent truncate';
-
-/** The heading every section shares, with an optional note on the right. */
-export function SectionHead(props: { title: string; meta?: ComponentChildren }) {
-  return (
-    <div class="flex items-baseline justify-between gap-4">
-      <h2 class="text-[12px] tracking-[1.5px] uppercase text-nt-muted">{props.title}</h2>
-      {props.meta && <span class="text-[11px] text-nt-faint">{props.meta}</span>}
-    </div>
-  );
-}
 
 const pad = (value: number) => String(value).padStart(2, '0');
 
@@ -92,7 +82,7 @@ export function SyncStatus(props: {
   const pending =
     pendingOpens > 0 ? ` · ${pendingOpens} open${pendingOpens === 1 ? '' : 's'} to push` : '';
   return (
-    <span class="flex items-baseline gap-1.5 text-[11px] text-nt-faint">
+    <span class="flex items-center gap-1.5 text-nt-meta text-[var(--k-mut)]">
       {error ? (
         <span class="text-nt-prod" title={error}>
           sync failed
@@ -103,15 +93,15 @@ export function SyncStatus(props: {
           {pending}
         </span>
       )}
-      <button
-        type="button"
+      <Button
+        kind="ghost"
+        size="sm"
         onClick={onSync}
         disabled={syncing}
-        class="underline text-nt-muted hover:text-nt-accent disabled:opacity-50"
         title="Fetch from GitHub and push counted opens now"
       >
         {syncing ? 'syncing…' : 'sync'}
-      </button>
+      </Button>
     </span>
   );
 }
@@ -119,11 +109,15 @@ export function SyncStatus(props: {
 export function Clocks({ clocks, now }: { clocks: TodaySummary['clocks']; now: Date }) {
   if (clocks.length === 0) return null;
   return (
-    <ul aria-label="World clocks" class="flex flex-wrap gap-x-5 gap-y-1 text-[13px]">
+    <ul aria-label="World clocks" class="flex flex-wrap items-baseline gap-x-5 gap-y-1">
       {clocks.map((clock) => (
-        <li key={`${clock.zone}:${clock.label}`} title={clock.zone} class="flex gap-2">
-          <span class="text-nt-muted">{clock.label}</span>{' '}
-          <span class="tabular-nums">{timeIn(clock.zone, now)}</span>
+        <li
+          key={`${clock.zone}:${clock.label}`}
+          title={clock.zone}
+          class="flex items-baseline gap-2"
+        >
+          <span class="text-nt-meta text-[var(--k-mut)]">{clock.label}</span>{' '}
+          <span class="text-nt-body tabular-nums">{timeIn(clock.zone, now)}</span>
         </li>
       ))}
     </ul>
@@ -155,7 +149,7 @@ export function Doing(props: {
   if (!tasks && timers.length === 0 && inbox.count === 0 && !business) return null;
 
   return (
-    <section class="border border-nt-control p-4 flex flex-col gap-[14px]">
+    <section class="border border-nt-control p-4 flex flex-col gap-3 [&>[data-kind=section-head]]:mb-0">
       <SectionHead
         title="Doing"
         meta={
@@ -256,7 +250,7 @@ export function ComingUp(props: { today: TodaySummary; onOpenFile: (path: string
   const upcoming = upcomingOf(props.today);
   const when = 'shrink-0 w-[72px] text-[12px] text-nt-muted pt-0.5';
   return (
-    <section class="flex flex-col gap-[10px]">
+    <section class="flex flex-col gap-3 [&>[data-kind=section-head]]:mb-0">
       <SectionHead title="Coming up" />
       {events.length === 0 && !milestone ? (
         <p class="text-[13px] text-nt-faint">Nothing in the next {EVENTS_HORIZON_DAYS} days.</p>
@@ -310,7 +304,7 @@ export function Trackers(props: {
   const { busyPath } = props;
   if (habits.length === 0) return null;
   return (
-    <section class="flex flex-col gap-[10px]">
+    <section class="flex flex-col gap-3 [&>[data-kind=section-head]]:mb-0">
       <SectionHead title="Trackers" />
       <ul aria-label="Trackers" class="flex flex-col border-t border-nt-divider">
         {habits.map((habit) => {
@@ -376,7 +370,7 @@ export function Resurface(props: { today: TodaySummary; onOpenIdea: (title: stri
   const { resurface } = props.today;
   if (resurface.length === 0) return null;
   return (
-    <section class="flex flex-col gap-[10px]">
+    <section class="flex flex-col gap-3 [&>[data-kind=section-head]]:mb-0">
       <SectionHead title="Resurface" />
       <ul aria-label="Resurface" class="flex flex-col border-t border-nt-divider">
         {resurface.map((idea) => (
@@ -409,7 +403,7 @@ export function ReadLater(props: {
   const { readLater, unreadCount, readLaterReasons, archive } = props.today;
   const { busyPath, onOpenUrl } = props;
   return (
-    <section class="flex flex-col gap-[10px]">
+    <section class="flex flex-col gap-3 [&>[data-kind=section-head]]:mb-0">
       <SectionHead title="Read later" meta={`${unreadCount} unread`} />
       {readLater.length === 0 ? (
         <p class="text-[13px] text-nt-faint">Nothing saved.</p>
@@ -554,7 +548,7 @@ export function Braindumps(props: {
   };
 
   return (
-    <section class="flex flex-col gap-[10px]">
+    <section class="flex flex-col gap-3 [&>[data-kind=section-head]]:mb-0">
       <SectionHead
         title="Braindumps"
         meta={
