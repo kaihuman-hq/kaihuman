@@ -143,7 +143,7 @@ describe('VacationAddForm', () => {
     });
     typeInto(host.querySelector('#vacation-name'), 'Porto');
     typeInto(host.querySelector('#vacation-price'), '600');
-    clickText('ADD DESTINATION');
+    clickText('Add destination');
     const doc = parseVacation(onChange.mock.calls[0]?.[0]);
     expect(doc.destinations.map((d) => d.name)).toEqual(['Lisbon', 'Oslo', 'Rome', 'Porto']);
     expect(doc.destinations[3]).toMatchObject({ status: 'idea', price: 600 });
@@ -169,7 +169,7 @@ describe('VacationEditForm', () => {
     typeInto(byLabel('Vacation title'), 'Winter 2027');
     typeInto(byLabel('Vacation budget'), '4200');
     typeInto(byLabel('Vacation travelers'), '2');
-    clickText('SAVE');
+    clickText('Save');
     const doc = parseVacation(onChange.mock.calls[0]?.[0]);
     expect(doc).toMatchObject({ title: 'Winter 2027', budget: 4200, travelers: 2 });
     expect(doc.destinations).toHaveLength(3);
@@ -192,7 +192,7 @@ describe('VacationEditForm', () => {
     typeInto(byLabel('Destination name'), 'Bergen');
     choose('Destination status', 'booked');
     typeInto(byLabel('Destination rating'), '9');
-    clickText('SAVE');
+    clickText('Save');
     const d = parseVacation(onChange.mock.calls[0]?.[0]).destinations.find((x) => x.id === 'd2');
     expect(d).toMatchObject({ name: 'Bergen', status: 'booked' });
     expect(d?.rating).toBeUndefined();
@@ -211,7 +211,7 @@ describe('VacationEditForm', () => {
         host,
       );
     });
-    clickText('DELETE DESTINATION');
+    clickText('Delete destination');
     expect(parseVacation(onChange.mock.calls[0]?.[0]).destinations.map((d) => d.id)).toEqual([
       'd2',
       'd3',
@@ -236,7 +236,7 @@ describe('VacationEditForm', () => {
 
 describe('vacation form review fixes', () => {
   const saveButton = () =>
-    [...host.querySelectorAll('button')].find((b) => b.textContent?.trim() === 'SAVE');
+    [...host.querySelectorAll('button')].find((b) => b.textContent?.trim() === 'Save');
 
   it('blocks saving a destination with a cleared name', () => {
     const onChange = vi.fn();
@@ -253,7 +253,7 @@ describe('vacation form review fixes', () => {
     });
     typeInto(byLabel('Destination name'), '  ');
     expect(saveButton()?.disabled).toBe(true);
-    clickText('SAVE');
+    clickText('Save');
     expect(onChange).not.toHaveBeenCalled();
   });
 
@@ -263,7 +263,7 @@ describe('vacation form review fixes', () => {
       render(<VacationEditForm content="{broken" onChange={onChange} onDone={() => {}} />, host);
     });
     expect(saveButton()?.disabled).toBe(true);
-    clickText('SAVE');
+    clickText('Save');
     act(() => {
       render(<VacationAddForm content="{broken" onChange={onChange} />, host);
     });
@@ -279,7 +279,7 @@ describe('vacation form review fixes', () => {
     });
     typeInto(byLabel('Vacation currency'), '');
     expect(byLabel('Vacation currency').value).toBe('');
-    clickText('SAVE');
+    clickText('Save');
     expect(parseVacation(onChange.mock.calls[0]?.[0]).currency).toBe('EUR');
   });
 
@@ -290,7 +290,7 @@ describe('vacation form review fixes', () => {
         render(<VacationEditForm content={sample()} onChange={onChange} onDone={() => {}} />, host);
       });
       typeInto(byLabel('Vacation travelers'), v);
-      clickText('SAVE');
+      clickText('Save');
       expect(parseVacation(onChange.mock.calls[0]?.[0]).travelers).toBeUndefined();
     }
   });

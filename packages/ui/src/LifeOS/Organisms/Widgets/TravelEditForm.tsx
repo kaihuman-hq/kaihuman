@@ -78,7 +78,7 @@ export const TravelEditForm = ({ content, tripId, onChange, onDone }: TravelEdit
 
   return (
     <div className="w-full max-w-2xl text-[var(--los-fg)] p-4 flex flex-col gap-4">
-      <MonoHeader className="text-xl text-[var(--los-accent)]">EDIT TRIP</MonoHeader>
+      <MonoHeader className="text-xl text-[var(--los-accent)]">Edit trip</MonoHeader>
 
       <div className="grid grid-cols-2 gap-2">
         <LabeledInput
@@ -163,14 +163,14 @@ export const TravelEditForm = ({ content, tripId, onChange, onDone }: TravelEdit
           onClick={save}
           className="bg-[var(--los-cta)] text-[var(--los-on-cta)] font-bold px-4 py-2 text-xs font-mono hover:opacity-90"
         >
-          SAVE
+          Save
         </button>
         <button
           type="button"
           onClick={onDone}
           className="px-4 py-2 text-xs font-mono text-[var(--los-muted)] hover:text-[var(--los-fg)]"
         >
-          CANCEL
+          Cancel
         </button>
         <button
           type="button"
@@ -178,7 +178,7 @@ export const TravelEditForm = ({ content, tripId, onChange, onDone }: TravelEdit
           onClick={remove}
           className="ml-auto px-4 py-2 text-xs font-mono text-red-500 hover:opacity-80 inline-flex items-center gap-1"
         >
-          <Trash2 className="w-3 h-3" /> DELETE TRIP
+          <Trash2 className="w-3 h-3" /> Delete trip
         </button>
       </div>
     </div>

@@ -24,7 +24,7 @@ export const TimezoneAddForm = ({ onAdd, onCancel }: TimezoneAddFormProps) => {
 
   return (
     <div className="flex flex-col h-full w-full max-w-md mx-auto">
-      <MonoHeader className="mb-4 text-center">ADD TIMEZONE</MonoHeader>
+      <MonoHeader className="mb-4 text-center">Add timezone</MonoHeader>
 
       <div className="relative mb-4">
         <div className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--los-muted)]">
@@ -88,7 +88,7 @@ export const TimezoneAddForm = ({ onAdd, onCancel }: TimezoneAddFormProps) => {
           onClick={onCancel}
           className="px-4 py-2 border border-[var(--los-border)] hover:bg-[var(--k-paper2)] transition-colors text-xs font-mono"
         >
-          CANCEL
+          Cancel
         </button>
       </div>
     </div>

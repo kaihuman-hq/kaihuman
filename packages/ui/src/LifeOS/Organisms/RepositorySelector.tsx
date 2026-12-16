@@ -49,7 +49,7 @@ export const RepositorySelector = ({
                     {r.name}
                   </span>
                   <span className="text-k-chip text-[var(--k-mut)] font-mono border border-[var(--k-line2)] px-1 rounded group-hover:border-[var(--k-mut)] transition-colors">
-                    REPO
+                    Repo
                   </span>
                 </div>
                 <span className="text-xs text-[var(--k-mut)] font-mono relative z-10 truncate w-full mt-1">
@@ -67,7 +67,7 @@ export const RepositorySelector = ({
                 onClick={() => setVisibleCount((prev) => prev + 6)}
                 className="mt-4 py-3 border border-dashed border-[var(--k-mut)] text-[var(--k-mut)] hover:text-[var(--los-fg)] hover:border-[var(--los-fg)] transition-colors text-xs w-full"
               >
-                LOAD MORE REPOSITORIES ({repositories.length - visibleCount} REMAINING)
+                Load more repositories ({repositories.length - visibleCount} remaining)
               </button>
             )}
           </div>

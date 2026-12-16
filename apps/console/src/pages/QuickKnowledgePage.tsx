@@ -48,10 +48,10 @@ export const QuickKnowledgePage = () => {
             class="flex items-center gap-1.5 text-[var(--los-muted)] hover:text-[var(--los-fg)] transition-colors"
           >
             <ArrowLeft size={14} />
-            <span class="text-xs font-mono">BACK</span>
+            <span class="text-xs font-mono">Back</span>
           </button>
           <div class="h-4 w-px bg-[var(--los-border)]" />
-          <span class="text-sm font-mono font-bold text-[var(--los-accent)]">KNOWLEDGE</span>
+          <span class="text-sm font-mono font-bold text-[var(--los-accent)]">Knowledge</span>
           <span class="text-k-chip font-mono text-[var(--los-muted)] opacity-60">.kh/raw/</span>
         </div>
 
@@ -93,7 +93,7 @@ export const QuickKnowledgePage = () => {
                   disabled={!text.trim() || saving}
                   class="flex-1 py-2 bg-[var(--los-cta)] text-[var(--los-on-cta)] text-xs font-mono font-bold hover:brightness-110 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  {saving ? 'SAVING...' : 'SAVE TO KNOWLEDGE'}
+                  {saving ? 'Saving...' : 'Save to knowledge'}
                 </button>
               </div>
 

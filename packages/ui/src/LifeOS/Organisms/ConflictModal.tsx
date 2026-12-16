@@ -32,7 +32,7 @@ export const ConflictModal = () => {
             <AlertTriangle strokeWidth={2.5} size={24} />
           </div>
           <div>
-            <MonoHeader className="text-orange-400 text-lg">FILE CONFLICT DETECTED</MonoHeader>
+            <MonoHeader className="text-orange-400 text-lg">File conflict detected</MonoHeader>
             <MonoText className="text-k-meta text-[var(--los-muted)]">
               Multiple edits detected on the same file.
             </MonoText>
@@ -42,7 +42,7 @@ export const ConflictModal = () => {
         {/* Body content */}
         <div className="p-6 flex flex-col gap-6">
           <div className="space-y-1">
-            <MonoLabel className="text-[var(--los-muted)]">AFFECTED FILE</MonoLabel>
+            <MonoLabel className="text-[var(--los-muted)]">Affected file</MonoLabel>
             <div className="text-sm font-mono text-[var(--los-fg)] bg-[var(--los-panel)] p-2 rounded border border-[var(--los-border)] break-all">
               {currentPath}
             </div>
@@ -65,7 +65,7 @@ export const ConflictModal = () => {
                   size={18}
                   className="text-[var(--los-fg)] group-hover:text-[var(--los-accent)]"
                 />
-                <MonoLabel className="text-sm text-[var(--los-fg)]">KEEP LOCAL</MonoLabel>
+                <MonoLabel className="text-sm text-[var(--los-fg)]">Keep local</MonoLabel>
               </div>
               <MonoText className="text-k-chip text-[var(--los-muted)] leading-relaxed w-full">
                 Keep the version currently open in your editor. It replaces the remote version shown
@@ -84,7 +84,7 @@ export const ConflictModal = () => {
                   size={18}
                   className="text-[var(--los-fg)] group-hover:text-orange-400"
                 />
-                <MonoLabel className="text-sm text-[var(--los-fg)]">USE INCOMING</MonoLabel>
+                <MonoLabel className="text-sm text-[var(--los-fg)]">Use incoming</MonoLabel>
               </div>
               <MonoText className="text-k-chip text-[var(--los-muted)] leading-relaxed w-full">
                 Discard your uncommitted local changes and load the latest version from GitHub

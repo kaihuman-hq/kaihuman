@@ -90,7 +90,7 @@ export const DuePicker = ({
         {children ?? (
           <span className="inline-flex items-center gap-0.5 text-k-chip font-mono border border-dashed border-[var(--los-border)] px-1 text-[var(--los-muted)] hover:text-[var(--los-accent)] hover:border-[var(--los-accent)]">
             <CalendarDays size={9} />
-            DUE
+            Due
           </span>
         )}
       </button>

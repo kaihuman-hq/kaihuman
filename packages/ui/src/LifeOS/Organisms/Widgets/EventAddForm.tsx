@@ -28,7 +28,7 @@ export const EventAddForm = ({ onAdd, onCancel }: EventAddFormProps) => {
 
   return (
     <div className="w-full text-[var(--los-fg)] p-4">
-      <MonoHeader className="text-xl mb-6 text-[var(--los-accent)]">ADD EVENT</MonoHeader>
+      <MonoHeader className="text-xl mb-6 text-[var(--los-accent)]">Add event</MonoHeader>
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-4 max-w-md">
         {/* Type Selection */}
@@ -47,7 +47,7 @@ export const EventAddForm = ({ onAdd, onCancel }: EventAddFormProps) => {
                   : 'text-[var(--los-muted)] hover:text-[var(--los-fg)]',
               )}
             >
-              GENERAL
+              General
             </button>
             <button
               type="button"
@@ -59,7 +59,7 @@ export const EventAddForm = ({ onAdd, onCancel }: EventAddFormProps) => {
                   : 'text-[var(--los-muted)] hover:text-[var(--los-fg)]',
               )}
             >
-              BIRTHDAY
+              Birthday
             </button>
           </div>
         </div>
@@ -117,14 +117,14 @@ export const EventAddForm = ({ onAdd, onCancel }: EventAddFormProps) => {
             onClick={onCancel}
             className="flex-1 py-2 border border-[var(--los-border)] text-xs font-mono text-[var(--los-muted)] hover:bg-[var(--k-paper2)] transition-colors"
           >
-            CANCEL
+            Cancel
           </button>
           <button
             type="submit"
             disabled={!name}
             className="flex-1 py-2 bg-[var(--los-cta)] text-[var(--los-on-cta)] text-xs font-mono font-bold hover:brightness-110 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            SAVE EVENT
+            Save event
           </button>
         </div>
       </form>

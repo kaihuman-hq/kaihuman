@@ -76,14 +76,14 @@ const Actions = ({
       disabled={!canSave}
       className="bg-[var(--los-cta)] text-[var(--los-on-cta)] font-bold px-4 py-2 text-xs font-mono hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed"
     >
-      SAVE
+      Save
     </button>
     <button
       type="button"
       onClick={onCancel}
       className="px-4 py-2 text-xs font-mono text-[var(--los-muted)] hover:text-[var(--los-fg)]"
     >
-      CANCEL
+      Cancel
     </button>
     {children}
   </div>
@@ -116,7 +116,7 @@ const MetaForm = ({
 
   return (
     <div className="w-full max-w-2xl text-[var(--los-fg)] p-4 flex flex-col gap-4">
-      <MonoHeader className="text-xl text-[var(--los-accent)]">EDIT DETAILS</MonoHeader>
+      <MonoHeader className="text-xl text-[var(--los-accent)]">Edit details</MonoHeader>
       <div className="grid grid-cols-2 gap-2">
         <LabeledInput
           label="Title"
@@ -218,7 +218,7 @@ const DestinationForm = ({
 
   return (
     <div className="w-full max-w-2xl text-[var(--los-fg)] p-4 flex flex-col gap-4">
-      <MonoHeader className="text-xl text-[var(--los-accent)]">EDIT DESTINATION</MonoHeader>
+      <MonoHeader className="text-xl text-[var(--los-accent)]">Edit destination</MonoHeader>
       <div className="grid grid-cols-2 gap-2">
         <LabeledInput
           label="Name"
@@ -320,7 +320,7 @@ const DestinationForm = ({
             'ml-auto px-4 py-2 text-xs font-mono text-red-500 hover:opacity-80 inline-flex items-center gap-1',
           )}
         >
-          <Trash2 className="w-3 h-3" /> DELETE DESTINATION
+          <Trash2 className="w-3 h-3" /> Delete destination
         </button>
       </Actions>
     </div>

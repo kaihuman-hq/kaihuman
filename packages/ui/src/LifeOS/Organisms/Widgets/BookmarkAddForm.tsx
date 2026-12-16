@@ -28,7 +28,7 @@ export const BookmarkAddForm = ({ onAdd, onCancel, existingTags = [] }: Bookmark
 
   return (
     <div className="w-full text-[var(--los-fg)] p-4">
-      <MonoHeader className="text-xl mb-6 text-[var(--los-accent)]">ADD BOOKMARK</MonoHeader>
+      <MonoHeader className="text-xl mb-6 text-[var(--los-accent)]">Add bookmark</MonoHeader>
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-4 max-w-md">
         <div className="flex flex-col gap-1">
@@ -95,14 +95,14 @@ export const BookmarkAddForm = ({ onAdd, onCancel, existingTags = [] }: Bookmark
             disabled={!url.trim()}
             className="bg-[var(--los-cta)] text-[var(--los-on-cta)] font-bold px-4 py-2 text-xs font-mono hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition-opacity"
           >
-            ADD BOOKMARK
+            Add bookmark
           </button>
           <button
             type="button"
             onClick={onCancel}
             className="px-4 py-2 text-xs font-mono text-[var(--los-muted)] hover:text-[var(--los-fg)] transition-colors"
           >
-            CANCEL
+            Cancel
           </button>
         </div>
       </form>

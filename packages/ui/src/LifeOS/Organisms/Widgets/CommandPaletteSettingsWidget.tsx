@@ -314,7 +314,7 @@ export const CommandPaletteSettingsWidget = ({
             read.settings.assistants.length +
             read.settings.tools.length}
         </MonoHeader>
-        <MonoText className="text-k-chip text-[var(--los-muted)]">PALETTE LINKS</MonoText>
+        <MonoText className="text-k-chip text-[var(--los-muted)]">Palette links</MonoText>
       </div>
     );
   }
@@ -350,7 +350,7 @@ export const CommandPaletteSettingsWidget = ({
       return (
         <CompactWidgetLayout>
           <MonoHeader className="text-xs text-[var(--los-muted)] shrink-0">
-            COMMAND PALETTE
+            Command palette
           </MonoHeader>
           <div className="flex-1 min-h-0 overflow-y-auto">{body}</div>
         </CompactWidgetLayout>
@@ -358,7 +358,7 @@ export const CommandPaletteSettingsWidget = ({
     }
     return (
       <div className="w-full flex flex-col p-4 relative h-full">
-        <MonoHeader className="text-sm mb-2 shrink-0">COMMAND PALETTE</MonoHeader>
+        <MonoHeader className="text-sm mb-2 shrink-0">Command palette</MonoHeader>
         <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar">{body}</div>
       </div>
     );
@@ -424,7 +424,7 @@ export const CommandPaletteSettingsWidget = ({
       )}
 
       <LinkListSection
-        title="SEARCH ENGINES"
+        title="Search engines"
         note="Offered for anything typed, in this order — ⏎ with nothing else matching searches the first. {query} in the URL is what is typed."
         noun="Search engine"
         placeholder="https://example.com/search?q={query}"
@@ -434,7 +434,7 @@ export const CommandPaletteSettingsWidget = ({
       />
 
       <LinkListSection
-        title="AI ASSISTANTS"
+        title="Ai assistants"
         note="What >a offers a question to, in this order. {query} in the URL is the question; the palette also copies it, for assistants that open an empty chat."
         noun="Assistant"
         placeholder="https://example.com/chat?q={query}"
@@ -445,7 +445,7 @@ export const CommandPaletteSettingsWidget = ({
 
       <section className="flex flex-col gap-3">
         <SectionHeader
-          title="TOOLS"
+          title="Tools"
           note="A link behind a prefix: >l then a term opens the link built from it. Parameters are added to the URL in order; {query} in a value is the term."
         />
         {draft.tools.map((tool, index) => (

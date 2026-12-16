@@ -63,7 +63,7 @@ export class ErrorBoundary extends Component<Props, State> {
             className="flex items-center gap-2 px-4 py-2 bg-[var(--los-cta)] text-[var(--los-on-cta)] rounded-sm font-mono text-sm font-bold hover:opacity-90 transition-opacity"
           >
             <RefreshCw size={16} />
-            TRY AGAIN
+            Try again
           </button>
         </div>
       );

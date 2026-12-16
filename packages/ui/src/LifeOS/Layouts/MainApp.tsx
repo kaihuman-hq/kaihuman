@@ -1422,7 +1422,7 @@ abbreviations: undefined
           <div className="flex items-center justify-between p-4 border-b border-[var(--los-border)]">
             <div className="flex items-center gap-2">
               <GitCommit className="text-[var(--los-accent)]" size={20} />
-              <MonoHeader>REPOSITORY HISTORY</MonoHeader>
+              <MonoHeader>Repository history</MonoHeader>
             </div>
             <button
               type="button"
@@ -1906,7 +1906,7 @@ abbreviations: undefined
           <div className="flex items-center justify-between p-4 border-b border-[var(--los-border)]">
             <div className="flex items-center gap-2">
               <FileText className="text-[var(--los-accent)]" size={20} />
-              <MonoHeader>QUICK DUMP</MonoHeader>
+              <MonoHeader>Quick dump</MonoHeader>
             </div>
             <div className="flex items-center gap-2">
               <button
@@ -1915,7 +1915,7 @@ abbreviations: undefined
                 disabled={!dumpContent.trim()}
                 className="px-3 py-1.5 bg-[var(--los-cta)] text-[var(--los-on-cta)] text-xs font-mono font-bold hover:brightness-110 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
               >
-                SAVE
+                Save
               </button>
               <button
                 type="button"
@@ -2555,7 +2555,7 @@ export const FocusedTileInternal = ({
                 title="Toggle History"
               >
                 <span className="text-k-chip hidden md:inline">
-                  {showHistory ? 'HISTORY ON' : 'HISTORY'}
+                  {showHistory ? 'History on' : 'History'}
                 </span>
                 <History
                   size={14}
@@ -2602,9 +2602,9 @@ export const FocusedTileInternal = ({
                 title="Toggle Zen Mode (Ctrl+Shift+Z)"
               >
                 {zenMode ? (
-                  <span className="text-k-chip hidden md:inline">EXIT ZEN</span>
+                  <span className="text-k-chip hidden md:inline">Exit zen</span>
                 ) : (
-                  <span className="text-k-chip hidden md:inline">ZEN MODE</span>
+                  <span className="text-k-chip hidden md:inline">Zen mode</span>
                 )}
                 <div
                   className={cn(
@@ -2648,7 +2648,7 @@ export const FocusedTileInternal = ({
                       : 'text-[var(--los-muted)] hover:text-[var(--los-fg)]',
                   )}
                 >
-                  WIDGET
+                  Widget
                 </button>
 
                 {isTimeTracking && (
@@ -2662,7 +2662,7 @@ export const FocusedTileInternal = ({
                         : 'text-[var(--los-muted)] hover:text-[var(--los-fg)]',
                     )}
                   >
-                    CHARTS
+                    Charts
                   </button>
                 )}
 
@@ -2677,7 +2677,7 @@ export const FocusedTileInternal = ({
                         : 'text-[var(--los-muted)] hover:text-[var(--los-fg)]',
                     )}
                   >
-                    ADD BOOKMARK
+                    Add bookmark
                   </button>
                 )}
 
@@ -2692,7 +2692,7 @@ export const FocusedTileInternal = ({
                         : 'text-[var(--los-muted)] hover:text-[var(--los-fg)]',
                     )}
                   >
-                    ADD TRIP
+                    Add trip
                   </button>
                 )}
 
@@ -2707,7 +2707,7 @@ export const FocusedTileInternal = ({
                         : 'text-[var(--los-muted)] hover:text-[var(--los-fg)]',
                     )}
                   >
-                    ADD DESTINATION
+                    Add destination
                   </button>
                 )}
 
@@ -2723,14 +2723,14 @@ export const FocusedTileInternal = ({
                     )}
                   >
                     {isEvents
-                      ? 'ADD EVENT'
+                      ? 'Add event'
                       : isTodos
-                        ? 'ADD TASK'
+                        ? 'Add task'
                         : isTimezones
-                          ? 'ADD TIMEZONE'
+                          ? 'Add timezone'
                           : isActionLog
-                            ? 'ADD ACTION'
-                            : 'ADD ENTRY'}
+                            ? 'Add action'
+                            : 'Add entry'}
                   </button>
                 )}
 
@@ -2745,7 +2745,7 @@ export const FocusedTileInternal = ({
                         : 'text-[var(--los-muted)] hover:text-[var(--los-fg)]',
                     )}
                   >
-                    ADD ACTION
+                    Add action
                   </button>
                 )}
 
@@ -2760,7 +2760,7 @@ export const FocusedTileInternal = ({
                         : 'text-[var(--los-muted)] hover:text-[var(--los-fg)]',
                     )}
                   >
-                    ADD PROMPT
+                    Add prompt
                   </button>
                 )}
 
@@ -2775,7 +2775,7 @@ export const FocusedTileInternal = ({
                         : 'text-[var(--los-muted)] hover:text-[var(--los-fg)]',
                     )}
                   >
-                    ADD COMMAND
+                    Add command
                   </button>
                 )}
 
@@ -2790,7 +2790,7 @@ export const FocusedTileInternal = ({
                         : 'text-[var(--los-muted)] hover:text-[var(--los-fg)]',
                     )}
                   >
-                    ADD ENTRY
+                    Add entry
                   </button>
                 )}
 
@@ -2806,7 +2806,7 @@ export const FocusedTileInternal = ({
                           : 'text-[var(--los-muted)] hover:text-[var(--los-fg)]',
                       )}
                     >
-                      ACCOUNTS
+                      Accounts
                     </button>
                     <button
                       type="button"
@@ -2818,7 +2818,7 @@ export const FocusedTileInternal = ({
                           : 'text-[var(--los-muted)] hover:text-[var(--los-fg)]',
                       )}
                     >
-                      ADD TRANSACTION
+                      Add transaction
                     </button>
                   </>
                 )}
@@ -2834,7 +2834,7 @@ export const FocusedTileInternal = ({
                         : 'text-[var(--los-muted)] hover:text-[var(--los-fg)]',
                     )}
                   >
-                    TABLE
+                    Table
                   </button>
                 )}
 
@@ -2849,7 +2849,7 @@ export const FocusedTileInternal = ({
                         : 'text-[var(--los-muted)] hover:text-[var(--los-fg)]',
                     )}
                   >
-                    COLUMNS
+                    Columns
                   </button>
                 )}
 
@@ -2864,7 +2864,7 @@ export const FocusedTileInternal = ({
                         : 'text-[var(--los-muted)] hover:text-[var(--los-fg)]',
                     )}
                   >
-                    MANAGE FEEDS
+                    Manage feeds
                   </button>
                 )}
 
@@ -2879,7 +2879,7 @@ export const FocusedTileInternal = ({
                         : 'text-[var(--los-muted)] hover:text-[var(--los-fg)]',
                     )}
                   >
-                    ARCHIVE
+                    Archive
                   </button>
                 )}
 
@@ -2893,7 +2893,7 @@ export const FocusedTileInternal = ({
                       : 'text-[var(--los-muted)] hover:text-[var(--los-fg)]',
                   )}
                 >
-                  CODE
+                  Code
                 </button>
               </div>
             )}

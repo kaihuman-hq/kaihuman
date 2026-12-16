@@ -255,7 +255,7 @@ const SmallWidget = ({
           onClick={handleSubmit}
           className="px-3 py-1 bg-[var(--k-paper2)] text-[var(--k-fg2)] text-k-chip hover:opacity-80 transition-opacity"
         >
-          ADD
+          Add
         </button>
       </div>
     );
@@ -557,7 +557,7 @@ const ColumnsTab = ({
           disabled={!key.trim()}
           className="px-4 py-1.5 bg-[var(--k-paper2)] text-[var(--k-fg2)] text-k-chip hover:opacity-80 disabled:opacity-40 disabled:cursor-not-allowed transition-opacity"
         >
-          ADD COLUMN
+          Add column
         </button>
       </div>
     </div>
@@ -661,7 +661,7 @@ const AddEntryTab = ({
         onClick={handleSubmit}
         className="px-4 py-1.5 bg-[var(--k-paper2)] text-[var(--k-fg2)] text-k-chip hover:opacity-80 transition-opacity"
       >
-        ADD ENTRY
+        Add entry
       </button>
     </div>
   );

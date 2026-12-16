@@ -110,12 +110,12 @@ export const TodoAddForm = ({
 
   return (
     <div className="w-full text-[var(--los-fg)] p-4">
-      <MonoHeader className="text-xl mb-6 text-[var(--los-accent)]">ADD TASK</MonoHeader>
+      <MonoHeader className="text-xl mb-6 text-[var(--los-accent)]">Add task</MonoHeader>
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-5 max-w-md">
         {/* Task text */}
         <div className="flex flex-col gap-1">
-          <MonoLabel>TASK</MonoLabel>
+          <MonoLabel>Task</MonoLabel>
           <input
             type="text"
             // biome-ignore lint/a11y/noAutofocus: intentional form focus
@@ -171,7 +171,7 @@ export const TodoAddForm = ({
               disabled={!newTag.trim()}
               className="px-3 border border-[var(--los-border)] text-xs font-mono hover:bg-[var(--k-paper2)] disabled:opacity-40 transition-colors"
             >
-              ADD
+              Add
             </button>
           </div>
 
@@ -237,13 +237,13 @@ export const TodoAddForm = ({
               onChange={(e) => handleTogglePromptFile(e.currentTarget.checked)}
               className="accent-[var(--los-accent)]"
             />
-            <MonoLabel className="cursor-pointer">CREATE PROMPT FILE</MonoLabel>
+            <MonoLabel className="cursor-pointer">Create prompt file</MonoLabel>
           </label>
 
           {createPromptFile && (
             <div className="flex flex-col gap-3 pl-4 border-l-2 border-[var(--los-accent)]/30">
               <div className="flex flex-col gap-1">
-                <MonoLabel>FILENAME</MonoLabel>
+                <MonoLabel>Filename</MonoLabel>
                 <div className="flex items-center gap-2">
                   {basePath && (
                     <MonoText className="text-k-chip text-[var(--los-muted)] shrink-0">
@@ -271,7 +271,7 @@ export const TodoAddForm = ({
                   onChange={(e) => setOpenAfter(e.currentTarget.checked)}
                   className="accent-[var(--los-accent)]"
                 />
-                <MonoLabel className="cursor-pointer">OPEN IN FOCUS MODE AFTERWARDS</MonoLabel>
+                <MonoLabel className="cursor-pointer">Open in focus mode afterwards</MonoLabel>
               </label>
             </div>
           )}
@@ -284,14 +284,14 @@ export const TodoAddForm = ({
             onClick={onCancel}
             className="flex-1 py-2 border border-[var(--los-border)] text-xs font-mono text-[var(--los-muted)] hover:bg-[var(--k-paper2)] transition-colors"
           >
-            CANCEL
+            Cancel
           </button>
           <button
             type="submit"
             disabled={!text.trim()}
             className="flex-1 py-2 bg-[var(--los-cta)] text-[var(--los-on-cta)] text-xs font-mono font-bold hover:brightness-110 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            ADD TASK
+            Add task
           </button>
         </div>
       </form>

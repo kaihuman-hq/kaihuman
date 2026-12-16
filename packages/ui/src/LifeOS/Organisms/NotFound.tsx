@@ -19,7 +19,7 @@ export const NotFound = ({ onGoHome }: { onGoHome?: () => void }) => {
       <div className="w-16 h-16 rounded-full bg-[var(--los-accent)]/10 flex items-center justify-center text-[var(--los-accent)] mb-4">
         <AlertTriangle size={32} />
       </div>
-      <MonoHeader className="text-2xl text-[var(--los-fg)]">404: SIGNAL LOST</MonoHeader>
+      <MonoHeader className="text-2xl text-[var(--los-fg)]">404: Signal lost</MonoHeader>
       <MonoText className="text-[var(--los-muted)] max-w-md">
         The requested frequency location could not be established. The tile or directory you are
         looking for may have been moved or deleted.

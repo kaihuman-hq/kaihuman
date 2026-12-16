@@ -360,10 +360,10 @@ export const NewFileWizard = ({
         {/* Header */}
         <div className="h-14 border-b border-[var(--los-border)] flex items-center justify-between px-6 shrink-0">
           <div className="flex items-center gap-2">
-            <MonoHeader>NEW FILE</MonoHeader>
+            <MonoHeader>New file</MonoHeader>
             <span className="text-[var(--los-muted)]">/</span>
             <MonoText className="text-[var(--los-accent)]">
-              {step === 'TEMPLATE' ? 'SELECT TEMPLATE' : 'Review & Create'}
+              {step === 'TEMPLATE' ? 'Select template' : 'Review & Create'}
             </MonoText>
           </div>
           <button
@@ -440,13 +440,13 @@ export const NewFileWizard = ({
                   onClick={() => setStep('TEMPLATE')}
                   className="ml-auto text-xs text-[var(--los-muted)] hover:text-[var(--los-fg)] underline"
                 >
-                  CHANGE
+                  Change
                 </button>
               </div>
 
               <div className="space-y-4">
                 <div className="space-y-2">
-                  <MonoLabel>FILENAME</MonoLabel>
+                  <MonoLabel>Filename</MonoLabel>
                   <div className="flex items-center relative">
                     <input
                       type="text"
@@ -475,7 +475,7 @@ export const NewFileWizard = ({
 
                 <div className="space-y-2">
                   <div className="flex justify-between items-end">
-                    <MonoLabel>LOCATION</MonoLabel>
+                    <MonoLabel>Location</MonoLabel>
                     <div className="flex items-center gap-2">
                       <button
                         type="button"
@@ -535,7 +535,7 @@ export const NewFileWizard = ({
                   {encryptFile && (
                     <div className="space-y-4 pl-6 animate-in slide-in-from-top-2 fade-in duration-200 border-l border-[var(--los-border)] ml-1">
                       <div className="space-y-2">
-                        <MonoLabel>PASSWORD</MonoLabel>
+                        <MonoLabel>Password</MonoLabel>
                         <input
                           type="password"
                           value={password}
@@ -578,7 +578,7 @@ export const NewFileWizard = ({
               disabled={!filename || !!error || (encryptFile && !password)}
               className="bg-[var(--los-cta)] text-[var(--los-on-cta)] font-bold py-3 px-6 flex items-center justify-center gap-2 hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition-opacity w-full sm:w-auto"
             >
-              <span>CREATE FILE</span>
+              <span>Create file</span>
               <ArrowRight size={16} />
             </button>
           </div>

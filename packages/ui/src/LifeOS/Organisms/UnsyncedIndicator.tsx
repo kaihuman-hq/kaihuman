@@ -13,7 +13,7 @@ export function UnsyncedIndicator() {
       className="hidden md:flex items-center gap-2 whitespace-nowrap"
       title={`${count} ${count === 1 ? 'file has' : 'files have'} edits waiting to reach GitHub. They are saved on this device and sync automatically when a connection is available.`}
     >
-      <MonoLabel className="text-k-chip">UNSYNCED</MonoLabel>
+      <MonoLabel className="text-k-chip">Unsynced</MonoLabel>
       <MonoText className="text-k-chip text-[var(--los-accent)]">{count}</MonoText>
     </div>
   );

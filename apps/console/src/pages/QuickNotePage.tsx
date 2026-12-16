@@ -79,10 +79,10 @@ export const QuickNotePage = () => {
             class="flex items-center gap-1.5 text-[var(--los-muted)] hover:text-[var(--los-fg)] transition-colors"
           >
             <ArrowLeft size={14} />
-            <span class="text-xs font-mono">BACK</span>
+            <span class="text-xs font-mono">Back</span>
           </button>
           <div class="h-4 w-px bg-[var(--los-border)]" />
-          <span class="text-sm font-mono font-bold text-[var(--los-accent)]">NOTE</span>
+          <span class="text-sm font-mono font-bold text-[var(--los-accent)]">Note</span>
           <span class="text-k-chip font-mono text-[var(--los-muted)] opacity-60">{dumpPath}</span>
         </div>
 
@@ -122,7 +122,7 @@ export const QuickNotePage = () => {
                   disabled={!text.trim() || saving}
                   class="flex-1 py-2 bg-[var(--los-cta)] text-[var(--los-on-cta)] text-xs font-mono font-bold hover:brightness-110 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  {saving ? 'SAVING...' : 'SAVE NOTE'}
+                  {saving ? 'Saving...' : 'Save note'}
                 </button>
               </div>
 

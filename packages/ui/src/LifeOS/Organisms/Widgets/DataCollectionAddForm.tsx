@@ -75,7 +75,7 @@ export const DataCollectionAddForm = ({ data, onAdd }: DataCollectionAddFormProp
   return (
     <div className="p-8 w-full max-w-xl mx-auto flex flex-col gap-6">
       <div className="border-b border-[var(--los-border)] pb-4">
-        <MonoLabel className="text-lg text-[var(--los-accent)]">ADD ENTRY</MonoLabel>
+        <MonoLabel className="text-lg text-[var(--los-accent)]">Add entry</MonoLabel>
         <MonoText className="text-xs text-[var(--los-muted)]">
           Fill in the fields below. Auto-generated fields will be calculated automatically.
         </MonoText>
@@ -85,7 +85,7 @@ export const DataCollectionAddForm = ({ data, onAdd }: DataCollectionAddFormProp
         {inputColumns.map((col) => (
           <div key={col.name} className="flex flex-col gap-2">
             <div className="flex justify-between">
-              <MonoLabel>{col.name.toUpperCase()}</MonoLabel>
+              <MonoLabel>{col.name}</MonoLabel>
               {col.unit && (
                 <span className="text-k-chip text-[var(--los-muted)] font-mono">[{col.unit}]</span>
               )}
@@ -115,7 +115,7 @@ export const DataCollectionAddForm = ({ data, onAdd }: DataCollectionAddFormProp
           onClick={handleSubmit}
           className="bg-[var(--los-cta)] text-[var(--los-on-cta)] px-6 py-2 font-bold font-mono text-xs hover:opacity-90 transition-opacity flex items-center gap-2"
         >
-          SAVE ENTRY <ArrowRight size={14} />
+          Save entry <ArrowRight size={14} />
         </button>
       </div>
     </div>

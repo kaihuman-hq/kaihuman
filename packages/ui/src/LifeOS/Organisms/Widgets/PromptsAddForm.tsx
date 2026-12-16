@@ -31,14 +31,14 @@ export const PromptsAddForm = ({ onAdd, onCancel, noun = 'prompt' }: PromptsAddF
   return (
     <div className="flex flex-col h-full w-full max-w-md mx-auto">
       <div className="flex justify-between items-center mb-6">
-        <MonoHeader>{isCommand ? 'ADD COMMAND' : 'ADD PROMPT'}</MonoHeader>
+        <MonoHeader>{isCommand ? 'Add command' : 'Add prompt'}</MonoHeader>
         {onCancel && (
           <button
             type="button"
             onClick={onCancel}
             className="text-xs text-[var(--los-muted)] hover:text-[var(--los-fg)] px-2 py-1"
           >
-            CANCEL
+            Cancel
           </button>
         )}
       </div>

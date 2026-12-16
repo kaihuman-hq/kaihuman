@@ -97,7 +97,7 @@ export const MoveFileModal = ({
         {/* Header */}
         <div className="h-14 border-b border-[var(--los-border)] flex items-center justify-between px-6 shrink-0">
           <div className="flex items-center gap-2">
-            <MonoHeader>MOVE FILE</MonoHeader>
+            <MonoHeader>Move file</MonoHeader>
             <span className="text-[var(--los-muted)]">/</span>
             <MonoText className="text-[var(--los-accent)]">{originalFilename}</MonoText>
           </div>
@@ -114,7 +114,7 @@ export const MoveFileModal = ({
         <div className="p-6 space-y-6">
           {/* Filename Input (Rename while moving) */}
           <div className="space-y-2">
-            <MonoLabel>FILENAME</MonoLabel>
+            <MonoLabel>Filename</MonoLabel>
             <div className="flex items-center relative">
               <input
                 type="text"
@@ -128,7 +128,7 @@ export const MoveFileModal = ({
           {/* Folder Selector */}
           <div className="space-y-2">
             <div className="flex justify-between items-end">
-              <MonoLabel>DESTINATION FOLDER</MonoLabel>
+              <MonoLabel>Destination folder</MonoLabel>
               <div className="flex items-center gap-2">
                 <button
                   type="button"
@@ -165,7 +165,7 @@ export const MoveFileModal = ({
               onClick={onClose}
               className="text-xs px-4 py-2 hover:bg-[var(--k-paper2)] border border-transparent hover:border-[var(--los-border)] transition-all"
             >
-              CANCEL
+              Cancel
             </button>
             <button
               type="button"
@@ -173,7 +173,7 @@ export const MoveFileModal = ({
               disabled={isSubmitting || !filename}
               className="bg-[var(--los-cta)] text-[var(--los-on-cta)] font-bold px-6 py-2 flex items-center gap-2 hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition-opacity"
             >
-              <span>MOVE</span>
+              <span>Move</span>
               <ArrowRight size={16} />
             </button>
           </div>

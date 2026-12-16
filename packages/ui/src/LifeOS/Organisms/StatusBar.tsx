@@ -128,9 +128,9 @@ const RepoSubView = ({
         className="cursor-pointer hover:text-[var(--los-accent)] flex items-center gap-1"
       >
         <ChevronLeft size={16} />
-        <MonoLabel>BACK</MonoLabel>
+        <MonoLabel>Back</MonoLabel>
       </div>
-      <MonoLabel className="text-[var(--los-accent)] ml-auto">REPOSITORIES</MonoLabel>
+      <MonoLabel className="text-[var(--los-accent)] ml-auto">Repositories</MonoLabel>
     </div>
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
       {repositories.map((repo) => (
@@ -205,9 +205,9 @@ const WorkspaceSubView = ({
         className="cursor-pointer hover:text-[var(--los-accent)] flex items-center gap-1"
       >
         <ChevronLeft size={16} />
-        <MonoLabel>BACK</MonoLabel>
+        <MonoLabel>Back</MonoLabel>
       </div>
-      <MonoLabel className="text-[var(--los-accent)] ml-auto">WORKSPACES</MonoLabel>
+      <MonoLabel className="text-[var(--los-accent)] ml-auto">Workspaces</MonoLabel>
     </div>
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
       {workspaces.map((ws) => (
@@ -321,7 +321,7 @@ const RecentFilesSubView = ({ recentFiles, onClose, onBack }: RecentFilesSubView
       >
         <ChevronLeft size={16} />
       </button>
-      <MonoLabel className="text-xs text-[var(--los-muted)]">RECENT FILES</MonoLabel>
+      <MonoLabel className="text-xs text-[var(--los-muted)]">Recent files</MonoLabel>
     </div>
     {recentFiles.length === 0 ? (
       <div className="px-6 py-4">

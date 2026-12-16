@@ -31,7 +31,7 @@ export const AddToDashboardModal = ({
 
       <div className="relative w-full max-w-md bg-[var(--los-bg)] text-[var(--los-fg)] border border-[var(--los-accent)] shadow-2xl rounded-md overflow-hidden flex flex-col animate-in fade-in zoom-in-95 duration-200">
         <div className="flex items-center justify-between px-4 py-3 border-b border-[var(--los-border)]">
-          <MonoHeader className="text-sm">ADD TO DASHBOARD</MonoHeader>
+          <MonoHeader className="text-sm">Add to dashboard</MonoHeader>
           <button
             type="button"
             onClick={onClose}
