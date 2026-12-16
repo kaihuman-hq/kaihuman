@@ -1,4 +1,5 @@
 import { authStore, exitDemoMode, isDemoMode } from '@kaihuman/core';
+import { useEffect } from 'preact/hooks';
 import { route } from 'preact-router';
 
 /**
@@ -8,7 +9,14 @@ import { route } from 'preact-router';
  * Floats over the page rather than taking a row, since every page sizes itself to the viewport.
  */
 export function DemoBanner() {
-  if (!isDemoMode.value) return null;
+  const shown = isDemoMode.value;
+  // Pages read this to keep their last row clear of the floating banner.
+  useEffect(() => {
+    if (!shown) return;
+    document.documentElement.style.setProperty('--kh-banner-h', '56px');
+    return () => document.documentElement.style.removeProperty('--kh-banner-h');
+  }, [shown]);
+  if (!shown) return null;
   return (
     <aside
       aria-label="Demo mode"

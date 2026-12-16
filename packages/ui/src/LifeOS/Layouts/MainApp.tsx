@@ -46,6 +46,9 @@ import type { ComponentChildren } from 'preact';
 import { createPortal, memo } from 'preact/compat';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { cn } from '../../utils';
+import { IconButton } from '../Atoms/Button';
+import { Card, CardHeader } from '../Atoms/Card';
+import { PageHeader } from '../Atoms/PageHeader';
 import { MonoHeader, MonoText } from '../Atoms/Typography';
 import { EncryptedTileWrapper } from '../Molecules/EncryptedTileWrapper';
 import { MillerColumn } from '../Molecules/MillerColumn';
@@ -103,6 +106,7 @@ import { VacationWidget } from '../Organisms/Widgets/VacationWidget';
 import { AIPanel } from '../Templates/AIPanel';
 import type { DashboardConfig, DashboardEntry } from '../types';
 import { MainGrid } from './MainGrid';
+import { tileSpan, tileTitle } from './tile-layout';
 
 const logger = new Logger('MainApp');
 
@@ -1299,9 +1303,9 @@ abbreviations: undefined
     }
   };
 
-  const getResponsiveGridClass = (_count: number) => {
-    return 'grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4';
-  };
+  const dashboardName =
+    layoutStore.remoteConfig.value?.dashboards.find((d) => d.id === currentDashboardId)?.name ||
+    'Dashboard';
 
   // Search State
   // const [showSearch, setShowSearch] = useState(false); // REMOVED local state
@@ -1645,9 +1649,7 @@ abbreviations: undefined
                 <div
                   className={cn(
                     'absolute top-0 left-0 right-0 bottom-14 md:bottom-0 overflow-y-auto overflow-x-hidden',
-                    !layoutStore.remoteConfig.value || showFiles
-                      ? 'block'
-                      : getResponsiveGridClass(displayTiles.length),
+                    'block',
                   )}
                   key="matrix"
                 >
@@ -1669,30 +1671,32 @@ abbreviations: undefined
                                 (
                                   <div
                                     className={cn(
-                                      'grid gap-3 md:gap-4 content-start w-full p-4 md:p-6',
-                                      'max-w-screen-2xl mx-auto', // Center content
-                                      getResponsiveGridClass(displayTiles.length),
+                                      'w-full max-w-[1280px] px-4 pt-4 md:px-6 min-[1280px]:px-10 min-[1280px]:pt-10',
+                                      'pb-[calc(32px+var(--kh-banner-h,0px))]',
                                     )}
                                   >
-                                    {displayTiles.map((tile) => (
-                                      <SortableTileItem
-                                        key={tile.id}
-                                        tile={tile}
-                                        renderTileContent={renderTileContent}
-                                        setActiveTileId={setActiveTileId}
-                                        handleDragStart={handleDragStartLogic}
-                                        handleDragSave={handleDragSave}
-                                        dragEnabled={dragEnabled}
-                                        isExpanded={expandedTiles.has(String(tile.id))}
-                                        onToggleSize={() => toggleTileSize(tile.id)}
-                                        onDeleteFile={onDeleteFile}
-                                        onRenameFile={onRenameFile}
-                                        onRequestMove={(path: string) => setFileToMove(path)}
-                                        isMobile={isMobile}
-                                        onToggleQuickNote={handleToggleQuickNote}
-                                        isQuickNote={isQuickNote}
-                                      />
-                                    ))}
+                                    <PageHeader title={dashboardName} />
+                                    <div className="grid content-start gap-4 [grid-auto-flow:dense] md:[grid-template-columns:repeat(auto-fill,minmax(320px,1fr))] md:[grid-auto-rows:152px]">
+                                      {displayTiles.map((tile) => (
+                                        <SortableTileItem
+                                          key={tile.id}
+                                          tile={tile}
+                                          renderTileContent={renderTileContent}
+                                          setActiveTileId={setActiveTileId}
+                                          handleDragStart={handleDragStartLogic}
+                                          handleDragSave={handleDragSave}
+                                          dragEnabled={dragEnabled}
+                                          isExpanded={expandedTiles.has(String(tile.id))}
+                                          onToggleSize={() => toggleTileSize(tile.id)}
+                                          onDeleteFile={onDeleteFile}
+                                          onRenameFile={onRenameFile}
+                                          onRequestMove={(path: string) => setFileToMove(path)}
+                                          isMobile={isMobile}
+                                          onToggleQuickNote={handleToggleQuickNote}
+                                          isQuickNote={isQuickNote}
+                                        />
+                                      ))}
+                                    </div>
                                   </div>
                                 ) as any
                               }
@@ -1701,7 +1705,7 @@ abbreviations: undefined
                             <DragOverlay dropAnimation={dropAnimation}>
                               {
                                 (activeId ? (
-                                  <div className="bg-[var(--los-bg)] ring-2 ring-[var(--los-accent)] opacity-90 scale-95 w-full h-full pb-[100%]">
+                                  <div className="bg-[var(--los-bg)] ring-2 ring-[var(--los-accent)] opacity-90 scale-95 relative w-full h-full min-h-[152px]">
                                     <TileContentStructure
                                       tile={displayTiles.find((t) => t.id === activeId) as TileDef}
                                       renderTileContent={renderTileContent}
@@ -1723,7 +1727,7 @@ abbreviations: undefined
                       <div
                         key={tile.id}
                         onClick={() => setActiveTileId(tile.id)}
-                        className="bg-[var(--los-card)] border border-[var(--k-edge)] rounded-[22px] overflow-hidden shadow-[var(--k-shadow-card)] hover:shadow-[var(--k-lift-2)] transition-shadow group relative cursor-pointer w-full pb-[100%]"
+                        className="rounded-[20px] group relative cursor-pointer w-full min-h-[152px]"
                       >
                         <TileContentStructure
                           tile={tile}
@@ -3327,6 +3331,8 @@ const TileContentStructure = ({
   isQuickNote?: (path: string) => boolean;
 }) => {
   const [activeMenu, setActiveMenu] = useState<{ id: string; x: number; y: number } | null>(null);
+  const path = String(tile.id);
+  const heading = tileTitle(path);
 
   useEffect(() => {
     const handleClick = () => setActiveMenu(null);
@@ -3361,6 +3367,7 @@ const TileContentStructure = ({
         style={{ top: activeMenu.y, left: activeMenu.x }}
         onClick={(e) => e.stopPropagation()}
       >
+        <div className="px-3 py-1 text-k-meta text-white/60 max-w-[240px] truncate">{path}</div>
         {/* biome-ignore lint/a11y/noStaticElementInteractions: context menu item */}
         {/* biome-ignore lint/a11y/useKeyWithClickEvents: context menu item */}
         <div
@@ -3424,71 +3431,49 @@ const TileContentStructure = ({
   };
 
   return (
-    <div className="absolute inset-0 overflow-hidden p-4 flex flex-col pointer-events-none">
-      <div className="flex justify-between items-start shrink-0 mb-2 pointer-events-auto">
-        <MonoText className="text-xs opacity-50 group-hover:opacity-100 transition-opacity flex-1 mr-2 flex truncate">
-          {(() => {
-            if (!tile.title) return null;
-            const lastSlashIdx = tile.title.lastIndexOf('/');
-            const dirPart = lastSlashIdx !== -1 ? tile.title.slice(0, lastSlashIdx + 1) : '';
-            const baseWithExt =
-              lastSlashIdx !== -1 ? tile.title.slice(lastSlashIdx + 1) : tile.title;
+    <Card class="h-full min-h-[152px]">
+      <CardHeader
+        title={heading.title}
+        subtitle={heading.subtitle}
+        tooltip={path}
+        actions={
+          <>
+            {onToggleSize && (
+              <IconButton
+                size={28}
+                label={isExpanded ? 'Collapse' : 'Expand'}
+                onClick={(e: Event) => {
+                  e.stopPropagation();
+                  onToggleSize();
+                }}
+              >
+                {isExpanded ? (
+                  <Minimize2 size={16} strokeWidth={1.7} />
+                ) : (
+                  <Maximize2 size={16} strokeWidth={1.7} />
+                )}
+              </IconButton>
+            )}
+            {tile.type === 'FILE' && onDeleteFile && (
+              <IconButton
+                size={28}
+                label="More"
+                onClick={handleMenuTrigger}
+                class={activeMenu ? 'bg-[var(--k-paper2)] text-[var(--k-fg)]' : undefined}
+              >
+                <MoreVertical size={16} strokeWidth={1.7} />
+              </IconButton>
+            )}
+          </>
+        }
+      />
 
-            const firstDotIdx = baseWithExt.indexOf('.');
-            const namePart = firstDotIdx !== -1 ? baseWithExt.slice(0, firstDotIdx) : baseWithExt;
-            const extPart = firstDotIdx !== -1 ? baseWithExt.slice(firstDotIdx) : '';
-
-            return (
-              <span className="truncate">
-                {dirPart && <span className="text-[var(--los-muted)]">{dirPart}</span>}
-                <span className="text-[var(--los-fg)] font-bold">{namePart}</span>
-                {extPart && <span className="text-[var(--los-muted)]">{extPart}</span>}
-              </span>
-            );
-          })()}
-        </MonoText>{' '}
-        <div className="flex items-center gap-2">
-          {onToggleSize && (
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                onToggleSize();
-              }}
-              className="text-[var(--los-muted)] hover:text-[var(--los-accent)] transition-colors p-1"
-              title={isExpanded ? 'Collapse' : 'Expand'}
-            >
-              {isExpanded ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
-            </button>
-          )}
-
-          {tile.type === 'FILE' && onDeleteFile && (
-            <button
-              type="button"
-              onClick={handleMenuTrigger}
-              className={cn(
-                'p-1 rounded cursor-pointer transition-colors',
-                activeMenu ? 'text-white bg-white/10' : 'text-[var(--los-muted)] hover:text-white',
-              )}
-            >
-              <MoreVertical size={14} />
-            </button>
-          )}
-
-          {tile.type === 'FOLDER' ? (
-            <div className="w-2 h-2 border border-[var(--los-muted)] rotate-45 shrink-0" />
-          ) : (
-            <div className="w-2 h-2 rounded-full border border-[var(--los-border)] group-hover:bg-[var(--los-accent)] transition-colors shrink-0" />
-          )}
-        </div>
-      </div>
-
-      <div className="flex-1 overflow-y-auto min-h-0 w-full pointer-events-auto">
+      <div className="flex-1 overflow-y-auto min-h-0 w-full">
         {renderTileContent(tile, 'SMALL')}
       </div>
 
       {renderContextMenu()}
-    </div>
+    </Card>
   );
 };
 
@@ -3520,6 +3505,7 @@ const SortableTileItem = ({
     zIndex: isDragging ? 999 : 'auto',
   };
 
+  const span = tileSpan(tileTitle(String(tile.id)).kind, !!isExpanded);
   const [pressing, setPressing] = useState(false);
 
   const lastUpTime = useRef(0);
@@ -3570,14 +3556,18 @@ const SortableTileItem = ({
         if (!dragEnabled) setActiveTileId(tile.id);
       }}
       className={cn(
-        'bg-[var(--los-card)] border border-[var(--k-edge)] rounded-[22px] overflow-hidden shadow-[var(--k-shadow-card)] hover:shadow-[var(--k-lift-2)] transition-shadow group relative cursor-pointer w-full',
-        !isExpanded && (isMobile ? 'h-44 pb-0' : 'pb-[100%]'), // Mobile: Compact Fixed Height (h-44), Desktop: Square
-        isExpanded && 'min-h-[60dvh] md:min-h-auto md:h-auto md:row-span-2 md:col-span-2 pb-0', // Mobile: Compact Expanded (60dvh > width), Desktop: 2x2 grid
+        'rounded-[20px] group relative cursor-pointer w-full min-w-0',
+        isMobile
+          ? isExpanded
+            ? 'min-h-[60dvh]'
+            : 'h-44'
+          : 'md:[grid-column:span_var(--tile-cols)] md:[grid-row:span_var(--tile-rows)]',
         dragEnabled && 'touch-none cursor-move ring-[var(--los-accent)] ring-2 opacity-90 scale-95',
       )}
       style={{
         ...style,
-        paddingBottom: isExpanded || isMobile ? '0' : undefined,
+        '--tile-cols': span.cols,
+        '--tile-rows': span.rows,
       }}
     >
       <TileContentStructure

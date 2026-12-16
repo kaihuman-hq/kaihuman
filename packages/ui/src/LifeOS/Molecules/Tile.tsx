@@ -19,7 +19,6 @@ export const Tile = ({
   isCollapsed = false,
   className,
   onClick,
-  type = 'FILE',
 }: TileProps) => {
   return (
     // biome-ignore lint/a11y/noStaticElementInteractions: tile click handler
@@ -45,7 +44,7 @@ export const Tile = ({
         >
           <MonoText
             className={cn(
-              'text-[10px] uppercase tracking-widest truncate transition-opacity duration-200 flex',
+              'text-xs truncate transition-opacity duration-200 flex',
               isCollapsed ? 'opacity-0 w-0 hidden' : 'opacity-100',
             )}
           >
@@ -74,9 +73,6 @@ export const Tile = ({
             <div className="absolute inset-0 flex items-center justify-center">
               <div className="w-1 h-1 bg-[var(--los-accent)] rounded-full animate-pulse" />
             </div>
-          )}
-          {type === 'FOLDER' && !isCollapsed && (
-            <div className="ml-auto w-2 h-2 border border-[var(--los-muted)] rotate-45" />
           )}
         </div>
       )}

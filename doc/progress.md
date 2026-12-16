@@ -1,5 +1,11 @@
 # Progress
 
+## 2026-12-16 — Dashboard grid, card header, page title
+
+- Dashboard tiles sit on a `repeat(auto-fill, minmax(320px, 1fr))` grid (gap 16, 152 px rows, dense, max 1280 wide). Size comes from the file kind (`tile-layout.ts`): small, medium, large; expand goes one size up.
+- Tile header = `Card` + `CardHeader` (name, "Kind · folder", full path as tooltip and in the tile menu) with 28 px icon buttons; the dot and folder diamond are gone. The dashboard name is the page title.
+- Demo banner sets `--kh-banner-h`, so the last row stays clear of it.
+
 ## 2026-12-16 — Desktop palette (Tauri app) removed
 
 - `apps/desktop-palette` is gone: the desktop palette is magic-palette with the kaihuman plugin and `kh` (`doc/palette-guide.md`).
