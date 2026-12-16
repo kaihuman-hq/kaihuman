@@ -35,19 +35,6 @@ body {
 .font-bold {
   font-weight: 600;
 }
-.uppercase {
-  text-transform: none;
-}
-.tracking-wider,
-[class*="tracking-[1.5px]"] {
-  letter-spacing: 0;
-}
-
-/* Air, not lines: rows are separated by space. */
-.border-b:is(.border-nt-rule, .border-nt-divider, .border-\[var\(--los-border\)\]):not(header),
-.border-t:is(.border-nt-rule, .border-nt-divider, .border-\[var\(--los-border\)\]) {
-  border-color: transparent;
-}
 :is(ul, li, div).border-t.border-nt-divider,
 :is(ul, li).border-b.border-nt-rule {
   padding-block: 2px;
@@ -70,14 +57,8 @@ button[class*="p-[14px]"],
 .border:is(kbd, span, a) {
   border-radius: var(--k-radius-chip);
 }
-div.border {
-  border-radius: var(--k-radius-stack);
-}
 
 /* Lime is the one call to action: ink on lime, never blue-on-hover. */
-.text-black {
-  color: var(--k-ink);
-}
 .bg-nt-primary:not(:disabled):hover {
   background: var(--k-lime);
   filter: brightness(0.94);

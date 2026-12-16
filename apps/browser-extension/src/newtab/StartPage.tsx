@@ -729,7 +729,7 @@ export function StartPage() {
         <p class="text-[13px] text-nt-muted">Log in to the console to use this page.</p>
         <a
           href={CONSOLE_URL}
-          class="px-4 py-2 bg-nt-primary text-black text-[13px] font-bold hover:bg-nt-accent"
+          class="px-4 py-2 bg-nt-primary text-[var(--k-ink)] text-[13px] font-bold hover:bg-nt-accent"
         >
           Open Console
         </a>
@@ -800,7 +800,7 @@ export function StartPage() {
           }
         />
 
-        <div class="flex h-12 items-center gap-3 rounded-full border border-[var(--k-line2)] bg-[var(--k-pane)] px-5 focus-within:border-[var(--k-acc)] focus-within:ring-2 focus-within:ring-[var(--k-acc)]">
+        <div class="flex h-12 items-center gap-3 rounded-[var(--k-radius-stack)] border border-[var(--k-line2)] bg-[var(--k-pane)] px-5 focus-within:border-[var(--k-acc)] focus-within:ring-2 focus-within:ring-[var(--k-acc)]">
           <svg
             aria-hidden="true"
             width="18"
