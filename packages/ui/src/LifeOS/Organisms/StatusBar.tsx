@@ -50,6 +50,8 @@ export interface NavbarLink {
 }
 
 export interface StatusBarProps {
+  /** The app's route; the URL only catches up after render, so the host passes it. */
+  currentPath?: string;
   mode?: string;
   breadcrumbs?: string[];
   stats?: {
@@ -614,6 +616,7 @@ export const StatusBar = ({
   shortcutItems,
   recentFiles,
   version: _version,
+  currentPath,
 }: StatusBarProps) => {
   // One nav source: pages that wire no navbar get the same destinations from the shared stores.
   const remoteConfig = layoutStore.remoteConfig.value;
@@ -641,7 +644,7 @@ export const StatusBar = ({
       layoutStore.activeDashboardId.value = ws.id;
       go('/');
     });
-  const path = typeof window !== 'undefined' ? window.location.pathname : '/';
+  const path = currentPath ?? (typeof window !== 'undefined' ? window.location.pathname : '/');
   const isActive = (id: string) =>
     id === 'dashboard' ? path === '/' : path === `/${id}` || path.startsWith(`/${id}/`);
   // Dashboard entries own the "current" state on the dashboard route so only one item is active.

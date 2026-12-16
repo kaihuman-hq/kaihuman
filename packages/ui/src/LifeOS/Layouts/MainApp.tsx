@@ -238,6 +238,30 @@ const useIsMobile = () => {
   return isMobile;
 };
 
+/** The URL a UI state maps to; the URL sync effect and the sidebar both read it. */
+const urlFor = (state: {
+  showNewFileWizard: boolean;
+  showDumpMode: boolean;
+  activeTileId: unknown;
+  showFiles: boolean;
+}): string => {
+  const { showNewFileWizard, showDumpMode, activeTileId, showFiles } = state;
+  // Wizard opened from dump mode: encode both flags in the URL so the
+  // URL→State round-trip keeps dump mode alive and returns here on close.
+  if (showNewFileWizard && showDumpMode) return '/new/save';
+  if (showNewFileWizard) return '/files/new';
+  if (showDumpMode) return '/new';
+  if (activeTileId && typeof activeTileId === 'string') {
+    // Split by slash and encode each segment to preserve structure
+    return `/files/${activeTileId
+      .split('/')
+      .map((segment) => encodeURIComponent(segment))
+      .join('/')}`;
+  }
+  if (showFiles) return '/files';
+  return '/';
+};
+
 export const MainApp = ({
   tiles = [],
   config,
@@ -489,6 +513,7 @@ abbreviations: undefined
   const [hoverNav, setHoverNav] = useState<'prev' | 'next' | null>(null);
 
   // ROUTING LOGIC (Feature 3.10.1)
+  const routeUrl = urlFor({ showNewFileWizard, showDumpMode, activeTileId, showFiles });
   // Sync State -> URL
   const isInitialMount = useRef(true);
   useEffect(() => {
@@ -498,33 +523,13 @@ abbreviations: undefined
       return;
     }
 
-    let url = '/';
-    if (showNewFileWizard && showDumpMode) {
-      // Wizard opened from dump mode: encode both flags in the URL so the
-      // URL→State round-trip keeps dump mode alive and returns here on close.
-      url = '/new/save';
-    } else if (showNewFileWizard) {
-      url = '/files/new';
-    } else if (showDumpMode) {
-      url = '/new';
-    } else if (activeTileId && typeof activeTileId === 'string') {
-      // Split by slash and encode each segment to preserve structure
-      const cleanPath = activeTileId
-        .split('/')
-        .map((segment) => encodeURIComponent(segment))
-        .join('/');
-      url = `/files/${cleanPath}`;
-    } else if (showFiles) {
-      url = '/files';
-    } else {
-      url = '/';
-    }
+    const url = routeUrl;
 
     if (window.location.pathname !== url) {
       logger.info(`[MainApp] Syncing State -> URL: ${url}`, { from: window.location.pathname });
       window.history.pushState({}, '', url);
     }
-  }, [activeTileId, showFiles, showNewFileWizard, showDumpMode]);
+  }, [routeUrl]);
 
   // Sync URL -> State (Popstate) & Resolve Path (Deep Liking)
   // We need to resolve against fileSystem to know if it's a folder or file
@@ -2017,6 +2022,7 @@ abbreviations: undefined
       {/* Sticky Status Bar */}
       {!zenMode && (
         <StatusBar
+          currentPath={routeUrl}
           mode={
             activeTileId !== null ? 'FOCUS' : showFiles ? 'FILES' : dragEnabled ? 'DND' : 'NORMAL'
           }

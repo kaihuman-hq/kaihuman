@@ -95,6 +95,20 @@ describe('StatusBar sidebar', () => {
     expect(current).toHaveLength(1);
   });
 
+  it('follows currentPath over the stale URL', () => {
+    setup();
+    setRoute('/');
+    act(() =>
+      render(
+        <StatusBar workspaces={dashboards} currentWorkspace={dashboards[0]} currentPath="/files" />,
+        host,
+      ),
+    );
+    const current = [...host.querySelectorAll('[aria-current="page"]')];
+    expect(current).toHaveLength(1);
+    expect(current[0]?.textContent).toContain('Files');
+  });
+
   it('never renders a bare ~ breadcrumb', () => {
     setup();
     act(() => render(<StatusBar />, host));
