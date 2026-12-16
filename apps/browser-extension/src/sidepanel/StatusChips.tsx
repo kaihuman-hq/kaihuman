@@ -39,7 +39,10 @@ const CI = {
 
 type Chip = readonly [label: string, tone: Tone];
 
-const chipsOf = (status: WorkItemStatus | PinnedStatus | undefined, unread: boolean): Chip[] => {
+export const chipsOf = (
+  status: WorkItemStatus | PinnedStatus | undefined,
+  unread: boolean,
+): Chip[] => {
   const chips: Chip[] = [];
   if (status && 'error' in status) {
     chips.push([status.error === 'forbidden' ? 'no access' : 'not found', 'bad']);

@@ -9,6 +9,7 @@
 - Layout pass: console gets a borderless sidebar (search pill, lime compose, nav tiles) and one rounded content card with gaps; dashboard widgets are rounded cards. Mobile gets icon-only floating dock, a permanent search pill with lime `+` above it, a round menu button and a big-title header.
 - Console sidebar lists the dashboards ("Dashboards" section); picking one returns to the dashboard view.
 - Mobile quick menu is a floating card anchored above the search pill; its lime + turns into the close button (drag-to-dismiss dropped, with its tests).
+- Review fixes: mobile quick-capture routes no longer crash (React #300: `CloseButton` passed as `headerRight` ran its hooks in the header), Today pager pages get a bounded height so the last tiles scroll above the dock, search Cancel no longer overlapped. Extension: action log form full width, sidepanel PR reason chips deduped against status chips, new-tab "Coming up" sorted by date.
 - Mobile: `src/theme/tokens.ts` (brand tokens) drives `Palette` and one Inter type scale; lime `cta` for filled button, FAB and the floating tab-dock `+`; blue accent; 22 radius cards with lift; no row separators.
 
 ## 2026-12-15 — Cloudflare deploys build only their target

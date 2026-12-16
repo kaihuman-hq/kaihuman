@@ -141,6 +141,9 @@ function SearchPill({
         testID="search-bar"
         style={{
           flex: 1,
+          // A web text input has an intrinsic width; without this the pill outgrew its row and the
+          // clear glyph drew over Cancel.
+          minWidth: 0,
           flexDirection: 'row',
           alignItems: 'center',
           gap: spacing.sm,
@@ -171,6 +174,7 @@ function SearchPill({
             type.body,
             {
               flex: 1,
+              minWidth: 0,
               color: colors.label,
               fontFamily: fontFamily.system,
               paddingVertical: 0,
@@ -195,6 +199,7 @@ function SearchPill({
           accessibilityRole="button"
           accessibilityLabel="Cancel"
           hitSlop={8}
+          style={{ flexShrink: 0 }}
           onPress={() => {
             onQueryChange('');
             inputRef.current?.blur();

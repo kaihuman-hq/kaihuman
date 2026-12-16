@@ -74,6 +74,8 @@ function Hint({ children }: { children: ReactNode }) {
 interface PageProps {
   page: DashboardPage;
   width: number;
+  /** The list's height. On web the row of pages is as tall as its tallest page and the list clips it, so a page's scroll view never got shorter than its content and the last tiles sat under the dock. */
+  height: number;
   defaulted: boolean;
   now: Date;
   loading: boolean;
@@ -91,6 +93,7 @@ interface PageProps {
 const Page = memo(function Page({
   page,
   width,
+  height,
   defaulted,
   now,
   loading,
@@ -153,7 +156,10 @@ const Page = memo(function Page({
     );
 
   return (
-    <View style={{ width }} testID={clone ? undefined : `dashboard-page-${page.id}`}>
+    <View
+      style={height > 0 ? { width, height } : { width }}
+      testID={clone ? undefined : `dashboard-page-${page.id}`}
+    >
       <ScrollView
         scrollEnabled={scrollEnabled}
         keyboardShouldPersistTaps="handled"
@@ -410,6 +416,7 @@ export function DashboardPager({
   const insets = useInsets();
   const dockInset = useDockInset();
   const { width } = useWindowDimensions();
+  const [listHeight, setListHeight] = useState(0);
   const items = pages.length > 0 ? pages : [PLACEHOLDER];
   // Endless swipe: [last, ...pages, first] (see pager-loop.ts).
   const slots =
@@ -570,6 +577,7 @@ export function DashboardPager({
         scrollEventThrottle={16}
         onMomentumScrollEnd={onMomentumScrollEnd}
         style={{ flex: 1 }}
+        onLayout={(e) => setListHeight(e.nativeEvent.layout.height)}
         renderItem={({ item: { page, clone } }) =>
           clone && !cloneLive ? (
             <View style={{ width }} />
@@ -578,6 +586,7 @@ export function DashboardPager({
               page={page}
               clone={clone}
               width={width}
+              height={listHeight}
               defaulted={defaulted}
               now={now}
               loading={loading}

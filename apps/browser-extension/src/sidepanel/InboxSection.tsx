@@ -6,7 +6,7 @@ import type { WorkItemStatus } from '../background/work/types.js';
 import { send } from '../palette/port.js';
 import { age } from './age.js';
 import { Choice, errorText, Heading, iconButton, NewStreamInput } from './controls.js';
-import { chipClass, Rail, StatusChips, type Tone, toneOf } from './StatusChips.js';
+import { chipClass, chipsOf, Rail, StatusChips, type Tone, toneOf } from './StatusChips.js';
 import { fileAsSuggested, suggestionName, useSuggestion } from './useSuggestion.js';
 
 const REASONS: Record<string, readonly [label: string, tone: Tone]> = {
@@ -18,6 +18,27 @@ const REASONS: Record<string, readonly [label: string, tone: Tone]> = {
 };
 const reasonOf = (reason: string) =>
   REASONS[reason] ?? ([reason.replaceAll('_', ' '), 'plain'] as const);
+
+/**
+ * One chip per meaning. A row can carry the same reason from a search and from a notification
+ * thread (`review-requested` and `review_requested`), and the status chips often say the same
+ * thing again (`review requested`, `CI ✗` for `CI failing`), so repeats and echoes are dropped.
+ */
+export function reasonChips(
+  reasons: readonly string[],
+  status: WorkItemStatus | undefined,
+  unread: boolean,
+): (readonly [label: string, tone: Tone])[] {
+  const seen = new Set(chipsOf(status, unread).map(([label]) => label));
+  if (status?.ci === 'failure') seen.add('CI failing');
+  const chips: (readonly [string, Tone])[] = [];
+  for (const [label, tone] of reasons.map(reasonOf)) {
+    if (seen.has(label)) continue;
+    seen.add(label);
+    chips.push([label, tone]);
+  }
+  return chips;
+}
 
 interface Props {
   file: StreamsFile | null;
@@ -148,6 +169,7 @@ function Row({
   };
   const ref = row.number === undefined ? row.repo : `${row.repo}#${row.number}`;
   const reasons = row.reasons.map(reasonOf);
+  const chips = reasonChips(row.reasons, row.status, unread);
   const tone = toneOf(
     row.status,
     unread,
@@ -180,7 +202,7 @@ function Row({
             <span class="min-w-0 max-w-full truncate text-[11px] text-nt-muted" title={ref}>
               {ref}
             </span>
-            {reasons.map(([label, t]) => (
+            {chips.map(([label, t]) => (
               <span key={label} class={chipClass(t)}>
                 {label}
               </span>

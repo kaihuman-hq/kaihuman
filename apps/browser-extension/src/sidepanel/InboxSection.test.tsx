@@ -3,6 +3,7 @@ import { render } from 'preact';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { suggestStream } from '../background/work/suggest';
 import type { StreamsCache, WorkItemStatus, WorkSnapshot } from '../background/work/types';
+import { reasonChips } from './InboxSection';
 import { SidePanel } from './SidePanel';
 import { resetSuggestions } from './useSuggestion';
 
@@ -402,5 +403,38 @@ describe('InboxSection', () => {
     expect((byLabel(section('Waiting on you (2)'), 'Pin PR 2') as HTMLButtonElement).disabled).toBe(
       true,
     );
+  });
+});
+
+describe('reasonChips', () => {
+  const status = (patch: Partial<WorkItemStatus>): WorkItemStatus => ({
+    key: 'acme/web#1' as never,
+    url: 'https://github.com/acme/web/pull/1',
+    repo: 'acme/web',
+    number: 1,
+    kind: 'pr',
+    title: 'PR',
+    state: 'open',
+    isDraft: false,
+    review: null,
+    ci: null,
+    conflict: false,
+    updatedAt: '2026-10-14T09:00:00.000Z',
+    ...patch,
+  });
+
+  it('merges the search and thread spellings of one reason', () => {
+    expect(reasonChips(['review-requested', 'review_requested'], undefined, false)).toEqual([
+      ['review requested', 'warn'],
+    ]);
+  });
+
+  it('drops reasons the status chips already say', () => {
+    const labels = (s: WorkItemStatus, reasons: string[]) =>
+      reasonChips(reasons, s, false).map(([l]) => l);
+    expect(labels(status({ review: 'review_required' }), ['review-requested'])).toEqual([]);
+    expect(labels(status({ review: 'changes_requested' }), ['changes-requested'])).toEqual([]);
+    expect(labels(status({ ci: 'failure' }), ['failing'])).toEqual([]);
+    expect(labels(status({ ci: 'failure' }), ['failing', 'assigned'])).toEqual(['assigned']);
   });
 });

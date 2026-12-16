@@ -185,6 +185,15 @@ describe('SearchView', () => {
     dismiss.mockRestore();
   });
 
+  // Regression: a web text input has an intrinsic width, so without `minWidth: 0` the pill outgrew
+  // the row and its clear glyph drew over Cancel.
+  it('lets the pill shrink so the clear glyph stays clear of Cancel', () => {
+    render(<SearchView {...props({ query: 'fix' })} />);
+    act(() => screen.getByLabelText('Search').focus());
+    expect(getComputedStyle(screen.getByLabelText('Search')).minWidth).toBe('0px');
+    expect(getComputedStyle(screen.getByLabelText('Cancel')).flexShrink).toBe('0');
+  });
+
   it('removes one recent search with its own button', () => {
     const onRemoveRecent = vi.fn();
     const onPickRecent = vi.fn();
