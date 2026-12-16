@@ -24,7 +24,16 @@ import {
 } from '../background/bookmarks';
 import { type ServiceStatus, STATUS_CACHE_TTL_MS } from '../background/service-status';
 import { DEFAULT_ACTION_LOG_PATH, type TodaySummary } from '../background/today';
-import { Chip, EmptyLine, Kbd, Row, SectionHead } from '../components/atoms';
+import {
+  Button,
+  Card,
+  Chip,
+  EmptyLine,
+  Kbd,
+  Row,
+  SectionHead,
+  Segmented,
+} from '../components/atoms';
 import { CONSOLE_URL, consoleFileUrl } from '../console';
 import { askHandler } from '../palette/ask';
 import { notesMode } from '../palette/notes-mode';
@@ -703,7 +712,7 @@ export function StartPage() {
   const title = (
     <a
       href={CONSOLE_URL}
-      class="flex items-center gap-3 text-[24px] font-semibold tracking-[-0.6px] text-nt-fg"
+      class="flex items-center gap-3 text-nt-title text-nt-fg"
       title={`Open ${CONSOLE_URL}`}
     >
       <img src="/icon.svg" alt="" class="w-8 h-8" />
@@ -1038,36 +1047,29 @@ export function StartPage() {
               </>
             )}
 
-            <section class="flex flex-col gap-3 [&>[data-kind=section-head]]:mb-0">
-              <div class="flex items-baseline justify-between gap-4">
-                <fieldset class="flex gap-[14px]">
-                  <legend class="sr-only">Capture as</legend>
-                  {captureKinds.map((kind) => (
-                    <button
-                      key={kind}
-                      type="button"
-                      onClick={() => {
-                        setCapture(kind);
-                        // "Added!" belongs to the last target, not the one just picked.
-                        setNoteStatus('idle');
-                      }}
-                      aria-pressed={capture === kind}
-                      class={`text-[12px] tracking-[1.5px] uppercase ${
-                        capture === kind ? 'text-nt-accent' : 'text-nt-muted hover:text-nt-fg'
-                      }`}
-                    >
-                      {CAPTURE[kind].label}
-                    </button>
-                  ))}
-                </fieldset>
+            <Card as="section" class="flex flex-col gap-3">
+              <div class="flex items-center justify-between gap-4">
+                <Segmented
+                  label="Capture as"
+                  options={captureKinds.map((kind) => ({
+                    value: kind,
+                    label: CAPTURE[kind].label,
+                  }))}
+                  value={capture}
+                  onChange={(kind) => {
+                    setCapture(kind);
+                    // "Added!" belongs to the last target, not the one just picked.
+                    setNoteStatus('idle');
+                  }}
+                />
                 {capture === 'auto' ? (
-                  <span class="text-[11px] text-nt-faint truncate" aria-live="polite">
+                  <span class="truncate text-nt-meta text-[var(--k-mut)]" aria-live="polite">
                     {guess ? preview(guess) : ''}
                     {guesses.length > 1 && ` (${guessIndex + 1}/${guesses.length}, Tab for next)`}
                   </span>
                 ) : (
                   <span
-                    class="text-[11px] text-nt-faint truncate"
+                    class="truncate text-nt-meta text-[var(--k-mut)]"
                     title={`${repo}/${captureTarget}`}
                   >
                     {captureTarget}
@@ -1090,33 +1092,32 @@ export function StartPage() {
                   }
                 }}
                 aria-label={`${CAPTURE[capture].label} text`}
-                class="h-24 resize-y bg-transparent border border-nt-control px-3 py-[10px] text-[13px] outline-none focus:border-nt-accent placeholder:text-nt-faint"
+                class="h-24 resize-y rounded-[12px] border border-[var(--k-line2)] bg-transparent px-3 py-[10px] text-nt-body text-[var(--k-fg)] outline-none focus:border-[var(--k-acc)] placeholder:text-[var(--k-mut)]"
                 placeholder={CAPTURE[capture].placeholder}
               />
               {noteStatus === 'error' && noteError && error(noteError)}
               <div class="flex items-center justify-between gap-4">
-                <span class="text-[11px] text-nt-faint">
+                <span class="text-nt-meta text-[var(--k-mut)]">
                   {isMac() ? '⌘+Enter' : 'Ctrl+Enter'} to save
                 </span>
-                <button
-                  type="button"
+                <Button
+                  kind="primary"
                   onClick={() => void addNote()}
                   disabled={noteStatus === 'saving'}
-                  class="px-4 py-2 bg-nt-primary text-black text-[13px] font-bold hover:bg-nt-accent disabled:opacity-50"
                 >
                   {noteStatus === 'saving'
                     ? 'Saving…'
                     : noteStatus === 'success'
                       ? 'Added!'
                       : CAPTURE[capture].submit}
-                </button>
+                </Button>
               </div>
               {captureLog[capture].length > 0 && (
                 <ul aria-label="Latest captures" class="flex flex-col">
                   {captureLog[capture].map((entry) => (
                     <li
                       key={`${entry.time}:${entry.text}`}
-                      class="flex gap-[10px] py-1.5 border-b border-nt-rule text-[12px]"
+                      class="flex gap-[10px] py-1.5 border-b border-nt-rule text-nt-meta"
                     >
                       <span class="shrink-0 text-nt-faint tabular-nums">{entry.time}</span>
                       <span class="min-w-0 break-words text-pretty">{entry.text}</span>
@@ -1124,7 +1125,7 @@ export function StartPage() {
                   ))}
                 </ul>
               )}
-            </section>
+            </Card>
           </aside>
         </div>
       </div>

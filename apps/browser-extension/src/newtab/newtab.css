@@ -14,7 +14,6 @@
   --color-nt-rule: var(--k-line);
   --color-nt-missed: var(--k-paper2);
   --color-nt-row-hover: var(--k-paper2);
-  --color-nt-pin-hover: var(--k-acc-sub);
   --color-nt-accent: var(--k-acc);
   --color-nt-done: var(--k-ok);
   --color-nt-pin: var(--k-edge);
@@ -22,5 +21,4 @@
   --color-nt-mark: var(--k-mark);
   --color-nt-prod: var(--k-bad);
   --color-nt-int: var(--k-warn);
-  --color-nt-dev: var(--k-acc);
 }

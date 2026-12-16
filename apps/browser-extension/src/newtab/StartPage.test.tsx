@@ -166,7 +166,9 @@ const recentTitles = () => titlesIn('Likely next');
 
 /** The capture box's own button, not the tab of the same name. */
 const clickSubmit = (label: string) => {
-  const button = buttons().find((b) => b.textContent === label && !b.hasAttribute('aria-pressed'));
+  const button = buttons().find(
+    (b) => b.textContent === label && b.getAttribute('role') !== 'radio',
+  );
   if (!button) throw new Error(`No submit button labelled "${label}"`);
   button.click();
 };
@@ -527,12 +529,12 @@ describe('StartPage', () => {
     expect(text).toContain("Anna's birthday");
     expect(text).toContain('Launch');
     expect(text).toContain('3 in the inbox');
-    expect(text).toContain('! Fix alpha');
+    expect(text).toContain('Fix alpha');
     expect(text).toContain('4d');
     expect(host.querySelector('[aria-label="4 of the last 7 days"]')).not.toBeNull();
     expect(text).toContain('work today');
     expect(text).toContain('2h 05m');
-    expect(text).toContain('▶ start');
+    expect(buttons().some((b) => b.textContent === 'Start')).toBe(true);
     expect(text).toContain('Long read');
     expect(text).toContain('7 unread');
     expect(host.querySelector('ul[aria-label="World clocks"]')?.textContent).toMatch(
@@ -561,6 +563,30 @@ describe('StartPage', () => {
     expect(host.querySelector('[data-testid="business-today"]')?.textContent).toBe(
       'Business today: 2.5 h · timer running for acme-gmbh',
     );
+  });
+
+  it('shows a running timer with a secondary Stop button', async () => {
+    TODAY = {
+      ...emptyToday(),
+      timers: [
+        {
+          path: '.kh/work.timetracking.csv',
+          name: 'work',
+          running: true,
+          closedMinutes: 10,
+          runningSince: new Date().toISOString(),
+        },
+      ],
+    };
+    await mount(() => host.querySelector('[data-running="true"]') !== null);
+    const stop = buttons().find((b) => b.textContent === 'Stop');
+    expect(stop?.getAttribute('data-kind')).toBe('secondary');
+  });
+
+  it('has the composer submit as the only primary button', async () => {
+    await mount(() => host.textContent?.includes('newer') ?? false);
+    const primary = [...host.querySelectorAll('[data-kind="primary"]')];
+    expect(primary.map((b) => b.textContent)).toEqual(['Add note']);
   });
 
   it('shows no business line without business files', async () => {
@@ -780,7 +806,7 @@ describe('StartPage', () => {
         expect(
           buttons()
             .find((b) => b.textContent === 'Todo')
-            ?.getAttribute('aria-pressed'),
+            ?.getAttribute('aria-checked'),
         ).toBe('true');
       });
 
@@ -872,7 +898,7 @@ describe('StartPage', () => {
       'GitHub: outage',
       'GCP: operational',
     ]);
-    expect(lights[0]?.querySelector('span')?.className).toContain('bg-nt-prod');
+    expect(lights[0]?.querySelector('[data-level]')?.getAttribute('data-level')).toBe('outage');
     expect(lights[1]?.getAttribute('title')).toContain('latest check failed');
 
     click('GitHub');
@@ -1085,7 +1111,7 @@ describe('StartPage', () => {
         () =>
           buttons()
             .find((b) => b.textContent === 'Auto')
-            ?.getAttribute('aria-pressed') === 'true',
+            ?.getAttribute('aria-checked') === 'true',
       );
       return host.querySelector('textarea') as HTMLTextAreaElement;
     };
@@ -1099,7 +1125,7 @@ describe('StartPage', () => {
       expect(
         buttons()
           .find((b) => b.textContent === 'Note')
-          ?.getAttribute('aria-pressed'),
+          ?.getAttribute('aria-checked'),
       ).toBe('true');
     });
 

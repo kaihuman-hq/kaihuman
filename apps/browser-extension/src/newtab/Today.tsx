@@ -8,10 +8,8 @@ import type { Theme } from '../background/ai/digest';
 import { availability } from '../background/ai/model';
 import { readAiSettings } from '../background/ai/settings';
 import { EVENTS_HORIZON_DAYS, HABIT_WEEK_DAYS, type TodaySummary } from '../background/today';
-import { Button, Card, EmptyLine, IconButton, Row, SectionHead } from '../components/atoms';
+import { Button, Card, Chip, EmptyLine, IconButton, Row, SectionHead } from '../components/atoms';
 import { send } from '../palette/port';
-
-const linkButton = 'text-left hover:text-nt-accent truncate';
 
 const pad = (value: number) => String(value).padStart(2, '0');
 
@@ -84,7 +82,7 @@ export function SyncStatus(props: {
   return (
     <span class="flex items-center gap-1.5 text-nt-meta text-[var(--k-mut)]">
       {error ? (
-        <span class="text-nt-prod" title={error}>
+        <span class="text-[var(--k-bad)]" title={error}>
           sync failed
         </span>
       ) : (
@@ -128,9 +126,12 @@ export function Clocks({ clocks, now }: { clocks: TodaySummary['clocks']; now: D
 export function FocusLine(props: { focus: string | undefined }) {
   if (!props.focus) return null;
   return (
-    <p data-testid="focus-line" class="text-[16px] text-nt-fg border-l-2 border-nt-accent pl-3">
-      {props.focus}
-    </p>
+    <div class="flex flex-col gap-1">
+      <span class="text-nt-meta text-[var(--k-mut)]">Focus</span>
+      <p data-testid="focus-line" class="m-0 text-nt-headline text-[var(--k-fg)]">
+        {props.focus}
+      </p>
+    </div>
   );
 }
 
@@ -148,15 +149,22 @@ export function Doing(props: {
   const tasks = overdue.length > 0 || inProgress.length > 0;
   if (!tasks && timers.length === 0 && inbox.count === 0 && !business) return null;
 
+  const dot = (
+    <span
+      aria-hidden="true"
+      class="mr-2 inline-block size-1.5 rounded-full align-middle"
+      style={{ background: 'var(--k-ring-mid)' }}
+    />
+  );
   return (
-    <section class="border border-nt-control p-4 flex flex-col gap-3 [&>[data-kind=section-head]]:mb-0">
+    <Card as="section" class="flex flex-col gap-3 [&>[data-kind=section-head]]:mb-0">
       <SectionHead
         title="Doing"
         meta={
           inbox.count > 0 && (
             <button
               type="button"
-              class="hover:text-nt-accent"
+              class="cursor-pointer border-0 bg-transparent p-0 text-inherit hover:text-[var(--k-fg)]"
               onClick={() => onOpenFile(inbox.path)}
               title={inbox.path}
             >
@@ -166,35 +174,38 @@ export function Doing(props: {
         }
       />
       {tasks && (
-        <ul class="flex flex-col gap-2 text-[16px]">
+        <ul class="m-0 -mx-2 flex list-none flex-col gap-0.5 p-0">
           {overdue.map((todo) => (
             <li key={`overdue:${todo.path}:${todo.text}`} class="flex min-w-0">
-              <button
-                type="button"
-                class={linkButton}
+              <Row
+                title={
+                  <>
+                    {dot}
+                    {todo.text}
+                  </>
+                }
+                right={<Chip kind="warn">overdue</Chip>}
                 onClick={() => onOpenFile(todo.path)}
-                title={`${todo.milestone} is overdue — ${todo.path}`}
-              >
-                <span class="text-nt-prod">!</span> {todo.text}
-              </button>
+              />
             </li>
           ))}
           {inProgress.map((todo) => (
             <li key={`doing:${todo.path}:${todo.text}`} class="flex min-w-0">
-              <button
-                type="button"
-                class={linkButton}
+              <Row
+                title={
+                  <>
+                    {dot}
+                    {todo.text}
+                  </>
+                }
                 onClick={() => onOpenFile(todo.path)}
-                title={todo.path}
-              >
-                <span class="text-nt-accent">&gt;</span> {todo.text}
-              </button>
+              />
             </li>
           ))}
         </ul>
       )}
       {business && (
-        <p data-testid="business-today" class="text-[13px] text-nt-muted">
+        <p data-testid="business-today" class="m-0 text-nt-body text-[var(--k-mut)]">
           Business today: {hoursLabel(business.minutesToday)}
           {business.running && ` · timer running for ${business.running.client}`}
         </p>
@@ -206,28 +217,35 @@ export function Doing(props: {
         return (
           <div
             key={timer.path}
-            class="flex items-center justify-between gap-3 border-t border-nt-divider pt-3"
+            data-running={timer.running ? 'true' : undefined}
+            class="flex items-center justify-between gap-3 border-t border-[var(--k-line)] pt-3"
           >
-            <div class="flex flex-col gap-0.5 min-w-0">
-              <span class="text-[11px] text-nt-muted truncate">{timer.name} today</span>
-              <span class={`text-[20px] tabular-nums ${timer.running ? 'text-nt-accent' : ''}`}>
+            <div class="flex min-w-0 flex-col gap-0.5">
+              <span class="truncate text-nt-meta text-[var(--k-mut)]">{timer.name} today</span>
+              <span class="flex items-center gap-2 text-nt-title tabular-nums text-[var(--k-fg)]">
+                {timer.running && (
+                  <span
+                    aria-hidden="true"
+                    class="inline-block size-2 shrink-0 rounded-full"
+                    style={{ background: 'var(--k-ok)' }}
+                  />
+                )}
                 {busyPath === timer.path ? 'Saving…' : formatWorked(seconds, timer.running)}
               </span>
             </div>
-            <button
-              type="button"
+            <Button
+              size="sm"
               onClick={() => props.onToggleTimer(timer.path)}
               disabled={busyPath !== null}
               aria-pressed={timer.running}
               title={timer.running ? `Clock out of ${timer.name}` : `Clock in to ${timer.name}`}
-              class="shrink-0 border border-nt-control px-3 py-1.5 text-[12px] hover:border-nt-accent hover:text-nt-accent disabled:opacity-50"
             >
-              {timer.running ? '■ stop' : '▶ start'}
-            </button>
+              {timer.running ? 'Stop' : 'Start'}
+            </Button>
           </div>
         );
       })}
-    </section>
+    </Card>
   );
 }
 
@@ -248,50 +266,43 @@ export function ComingUp(props: { today: TodaySummary; onOpenFile: (path: string
   const { events, milestone } = props.today;
   const { onOpenFile } = props;
   const upcoming = upcomingOf(props.today);
-  const when = 'shrink-0 w-[72px] text-[12px] text-nt-muted pt-0.5';
   return (
-    <section class="flex flex-col gap-3 [&>[data-kind=section-head]]:mb-0">
+    <Card as="section" class="flex flex-col gap-3 [&>[data-kind=section-head]]:mb-0">
       <SectionHead title="Coming up" />
       {events.length === 0 && !milestone ? (
-        <p class="text-[13px] text-nt-faint">Nothing in the next {EVENTS_HORIZON_DAYS} days.</p>
+        <EmptyLine>Nothing in the next {EVENTS_HORIZON_DAYS} days.</EmptyLine>
       ) : (
-        <ul class="flex flex-col gap-[10px] text-[14px]">
+        <ul class="m-0 -mx-2 flex list-none flex-col gap-0.5 p-0">
           {upcoming.map((item) =>
             item.kind === 'event' ? (
               <li
                 key={`${item.event.path}:${item.event.name}:${item.event.date}`}
-                class="flex gap-[14px] min-w-0"
+                class="flex min-w-0"
               >
-                <span class={when}>{whenLabel(item.daysUntil)}</span>
-                <button
-                  type="button"
-                  class={linkButton}
+                <Row
+                  title={
+                    item.event.type === 'birthday'
+                      ? `${item.event.name}'s birthday`
+                      : item.event.name
+                  }
+                  right={whenLabel(item.daysUntil)}
                   onClick={() => onOpenFile(item.event.path)}
-                  title={`${item.event.name} — ${item.event.date}`}
-                >
-                  {item.event.type === 'birthday'
-                    ? `${item.event.name}'s birthday`
-                    : item.event.name}
-                </button>
+                />
               </li>
             ) : (
-              <li key={`milestone:${item.milestone.path}`} class="flex gap-[14px] min-w-0">
-                <span class={when}>{whenLabel(item.daysUntil)}</span>
-                <button
-                  type="button"
-                  class={linkButton}
+              <li key={`milestone:${item.milestone.path}`} class="flex min-w-0">
+                <Row
+                  title={`◆ ${item.milestone.name}`}
+                  meta={`${item.milestone.open} open`}
+                  right={whenLabel(item.daysUntil)}
                   onClick={() => onOpenFile(item.milestone.path)}
-                  title={`Milestone due ${item.milestone.dueDate}`}
-                >
-                  ◆ {item.milestone.name}
-                  <span class="text-[12px] text-nt-muted"> · {item.milestone.open} open</span>
-                </button>
+                />
               </li>
             ),
           )}
         </ul>
       )}
-    </section>
+    </Card>
   );
 }
 
@@ -304,64 +315,59 @@ export function Trackers(props: {
   const { busyPath } = props;
   if (habits.length === 0) return null;
   return (
-    <section class="flex flex-col gap-3 [&>[data-kind=section-head]]:mb-0">
+    <Card as="section" class="flex flex-col gap-3 [&>[data-kind=section-head]]:mb-0">
       <SectionHead title="Trackers" />
-      <ul aria-label="Trackers" class="flex flex-col border-t border-nt-divider">
+      <ul aria-label="Trackers" class="m-0 -mx-2 flex list-none flex-col gap-0.5 p-0">
         {habits.map((habit) => {
           const reached = habit.week.filter(Boolean).length;
           return (
-            <li
-              key={habit.path}
-              class="flex items-center gap-[10px] py-[10px] border-b border-nt-rule"
-            >
-              {/* The console's habit files have no undo, so a tick stays for the day. */}
-              <button
-                type="button"
-                onClick={() => props.onCheckIn(habit.path)}
-                disabled={habit.checkedToday || busyPath !== null}
-                aria-pressed={habit.checkedToday}
-                aria-label={
-                  habit.checkedToday
-                    ? `${habit.name} is done for today`
-                    : `Check in ${habit.name} for today`
+            <li key={habit.path} class="flex min-w-0">
+              <Row
+                title={<span title={habit.name}>{habit.name}</span>}
+                right={
+                  <>
+                    {habit.atRisk && <Chip kind="warn">at risk</Chip>}
+                    <span
+                      role="img"
+                      aria-label={`${reached} of the last ${HABIT_WEEK_DAYS} days`}
+                      title={`${reached} of the last ${HABIT_WEEK_DAYS} days`}
+                      class="flex gap-[3px]"
+                    >
+                      {habit.week.map((done, index) => (
+                        <span
+                          // The strip is positional — the oldest day on the left, today on the right.
+                          key={index}
+                          class="h-3 w-1.5 rounded-full"
+                          style={{ background: done ? 'var(--k-data-3)' : 'var(--k-data-0)' }}
+                        />
+                      ))}
+                    </span>
+                    <span class="w-[36px] text-right">
+                      {busyPath === habit.path ? '…' : `${habit.streak}d`}
+                    </span>
+                    {/* The console's habit files have no undo, so a tick stays for the day. */}
+                    <button
+                      type="button"
+                      onClick={() => props.onCheckIn(habit.path)}
+                      disabled={habit.checkedToday || busyPath !== null}
+                      aria-pressed={habit.checkedToday}
+                      aria-label={
+                        habit.checkedToday
+                          ? `${habit.name} is done for today`
+                          : `Check in ${habit.name} for today`
+                      }
+                      title={habit.checkedToday ? 'Done for today' : 'Mark today'}
+                      class="size-[18px] shrink-0 cursor-pointer rounded-full border border-[var(--k-line2)] disabled:cursor-default"
+                      style={{ background: habit.checkedToday ? 'var(--k-ok)' : 'transparent' }}
+                    />
+                  </>
                 }
-                title={habit.checkedToday ? 'Done for today' : 'Mark today'}
-                class={`w-[18px] h-[18px] shrink-0 border disabled:cursor-default ${
-                  habit.checkedToday
-                    ? 'border-nt-accent bg-nt-accent'
-                    : 'border-nt-icon hover:border-nt-accent'
-                }`}
               />
-              <span class="flex-1 min-w-0 text-[13px] truncate" title={habit.name}>
-                {habit.name}
-              </span>
-              {habit.atRisk && (
-                <span class="shrink-0 text-[11px] text-nt-prod" title="Check in to keep the streak">
-                  at risk
-                </span>
-              )}
-              <span
-                role="img"
-                aria-label={`${reached} of the last ${HABIT_WEEK_DAYS} days`}
-                title={`${reached} of the last ${HABIT_WEEK_DAYS} days`}
-                class="flex gap-[3px]"
-              >
-                {habit.week.map((done, index) => (
-                  <span
-                    // The strip is positional — the oldest day on the left, today on the right.
-                    key={index}
-                    class={`w-[6px] h-[12px] ${done ? 'bg-nt-done' : 'bg-nt-missed'}`}
-                  />
-                ))}
-              </span>
-              <span class="w-[44px] shrink-0 text-right text-[11px] text-nt-muted tabular-nums">
-                {busyPath === habit.path ? '…' : `${habit.streak}d`}
-              </span>
             </li>
           );
         })}
       </ul>
-    </section>
+    </Card>
   );
 }
 
@@ -370,27 +376,24 @@ export function Resurface(props: { today: TodaySummary; onOpenIdea: (title: stri
   const { resurface } = props.today;
   if (resurface.length === 0) return null;
   return (
-    <section class="flex flex-col gap-3 [&>[data-kind=section-head]]:mb-0">
+    <Card as="section" class="flex flex-col gap-3 [&>[data-kind=section-head]]:mb-0">
       <SectionHead title="Resurface" />
-      <ul aria-label="Resurface" class="flex flex-col border-t border-nt-divider">
+      <ul aria-label="Resurface" class="m-0 -mx-2 flex list-none flex-col gap-0.5 p-0">
         {resurface.map((idea) => (
           <li
             key={idea.path}
-            class="flex items-center gap-[10px] py-[10px] border-b border-nt-rule min-w-0"
+            class="flex min-w-0"
+            title={`${idea.status} since ${idea.lastActivity}`}
           >
-            <button
-              type="button"
-              class={`flex-1 ${linkButton}`}
+            <Row
+              title={idea.title}
+              right={idea.lastActivity}
               onClick={() => props.onOpenIdea(idea.title)}
-              title={`${idea.status} since ${idea.lastActivity}`}
-            >
-              {idea.title}
-            </button>
-            <span class="shrink-0 text-[11px] text-nt-muted tabular-nums">{idea.lastActivity}</span>
+            />
           </li>
         ))}
       </ul>
-    </section>
+    </Card>
   );
 }
 
