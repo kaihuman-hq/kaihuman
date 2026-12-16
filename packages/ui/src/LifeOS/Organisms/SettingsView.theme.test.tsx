@@ -20,7 +20,7 @@ const setup = (theme?: 'nexus' | 'light' | 'amethyst') => {
       host,
     ),
   );
-  const buttons = () => [...host.querySelectorAll('button[aria-pressed]')] as HTMLButtonElement[];
+  const buttons = () => [...host.querySelectorAll('[role="radio"]')] as HTMLButtonElement[];
   return { onConfigChange, buttons };
 };
 
@@ -30,18 +30,18 @@ describe('SettingsView theme picker', () => {
     expect(buttons().map((b) => b.textContent?.trim())).toEqual(['Light', 'Dark', 'System']);
   });
 
-  it('marks Dark pressed for a legacy amethyst config', () => {
+  it('marks Dark checked for a legacy amethyst config', () => {
     const { buttons } = setup('amethyst');
-    expect(buttons().map((b) => b.getAttribute('aria-pressed'))).toEqual([
+    expect(buttons().map((b) => b.getAttribute('aria-checked'))).toEqual([
       'false',
       'true',
       'false',
     ]);
   });
 
-  it('marks System pressed when theme is unset', () => {
+  it('marks System checked when theme is unset', () => {
     const { buttons } = setup(undefined);
-    expect(buttons()[2]?.getAttribute('aria-pressed')).toBe('true');
+    expect(buttons()[2]?.getAttribute('aria-checked')).toBe('true');
   });
 
   it('System clears the theme', () => {

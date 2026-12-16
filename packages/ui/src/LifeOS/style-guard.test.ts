@@ -55,6 +55,10 @@ const CLEAN: { path: string; patterns: PatternName[] }[] = [
     patterns: ['tiny', 'caps', 'tracking', 'upper', 'lime', 'hue', 'hex'],
   },
   {
+    path: 'Organisms/SettingsView.tsx',
+    patterns: ['tiny', 'caps', 'tracking', 'upper', 'lime', 'hue', 'hex'],
+  },
+  {
     path: 'Organisms/LogView.tsx',
     patterns: ['tiny', 'caps', 'tracking', 'upper', 'lime', 'hue', 'hex'],
   },
