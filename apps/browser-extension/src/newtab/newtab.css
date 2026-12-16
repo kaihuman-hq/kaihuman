@@ -9,7 +9,6 @@
   --color-nt-muted: var(--k-mut);
   --color-nt-faint: var(--k-mut);
   --color-nt-icon: var(--k-mut);
-  --color-nt-control: var(--k-line2);
   --color-nt-divider: var(--k-line);
   --color-nt-rule: var(--k-line);
   --color-nt-missed: var(--k-paper2);
@@ -20,5 +19,4 @@
   --color-nt-primary: var(--k-lime);
   --color-nt-mark: var(--k-mark);
   --color-nt-prod: var(--k-bad);
-  --color-nt-int: var(--k-warn);
 }

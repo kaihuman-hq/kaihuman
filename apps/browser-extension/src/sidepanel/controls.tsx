@@ -1,6 +1,7 @@
 import type { StreamOp } from '@kaihuman/formats';
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
+import { buttonClass, fieldClass } from '../components/atoms.js';
 import { send } from '../palette/port.js';
 
 /** Edits go through the worker, which queues and retries them; a failure surfaces as its banner. */
@@ -17,14 +18,17 @@ export const splitLabels = (text: string) =>
     .map((label) => label.trim())
     .filter((label) => label !== '');
 
-export const primary =
-  'shrink-0 bg-nt-primary px-3 py-1 text-[12px] font-bold text-black hover:bg-nt-accent disabled:opacity-40 disabled:hover:bg-nt-primary';
-export const quiet =
-  'shrink-0 border border-nt-control px-2 py-0.5 text-[12px] text-nt-fg hover:border-nt-muted disabled:opacity-40';
-export const field =
-  'min-w-0 border border-nt-control bg-nt-bg px-2 py-1 text-[12px] text-nt-fg placeholder:text-nt-faint focus:border-nt-pin';
+// The panel's controls are the shared atoms' look, as class strings for the many call sites.
+export const primary = buttonClass('primary', 'sm');
+export const quiet = buttonClass('secondary', 'sm');
+export const field = fieldClass;
+export const dangerButton = buttonClass('danger', 'sm');
 export const iconButton =
-  'flex h-6 w-6 shrink-0 items-center justify-center text-[13px] text-nt-faint hover:text-nt-fg disabled:opacity-30 disabled:hover:text-nt-faint';
+  'inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent text-nt-meta text-[var(--k-mut)] hover:bg-[var(--k-paper2)] hover:text-[var(--k-fg)] disabled:cursor-default disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-[var(--k-acc)]';
+/** One row of a list: the same pill-cornered hover surface as the atoms' Row, for rows with actions. */
+export const rowShell =
+  'min-w-0 rounded-[14px] px-4 py-3 hover:bg-[var(--k-paper2)] focus-within:bg-[var(--k-paper2)]';
+export const listClass = 'm-0 flex list-none flex-col gap-0.5 p-0';
 
 /** A stream picked from a row of choices; long names are cut and shown whole on hover. */
 export function Choice({
@@ -47,10 +51,10 @@ export function Choice({
       aria-pressed={selected}
       disabled={disabled}
       onClick={onClick}
-      class={`max-w-[11rem] truncate border px-2 py-0.5 text-[12px] disabled:opacity-40 ${
+      class={`h-7 max-w-[11rem] cursor-pointer truncate rounded-full border-0 px-3 text-nt-chip disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-[var(--k-acc)] ${
         selected
-          ? 'border-nt-accent text-nt-accent'
-          : 'border-nt-control text-nt-muted hover:border-nt-muted hover:text-nt-fg'
+          ? 'bg-[var(--k-acc-sub)] text-[var(--k-acc-text)]'
+          : 'bg-[var(--k-pane)] text-[var(--k-fg2)] hover:bg-[var(--k-paper2)]'
       }`}
     >
       {children}
@@ -142,14 +146,11 @@ export function Heading({
   children?: ComponentChildren;
 }) {
   return (
-    <div class="flex items-center gap-2 pb-1">
-      <h2 class="flex min-w-0 flex-1 items-baseline gap-2 text-[12px] font-bold text-nt-fg">
+    <div class="flex items-center gap-2 px-4 pb-1">
+      <h2 class="m-0 flex min-w-0 flex-1 items-baseline gap-2 text-nt-headline text-nt-fg">
         <span class="truncate">{title}</span>
         {count !== undefined && (
-          <span
-            data-count
-            class={`tabular-nums font-normal ${count > 0 ? 'text-nt-accent' : 'text-nt-faint'}`}
-          >
+          <span data-count class="text-nt-meta tabular-nums text-nt-muted">
             {count}
           </span>
         )}

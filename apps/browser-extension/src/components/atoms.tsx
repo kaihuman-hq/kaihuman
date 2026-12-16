@@ -137,6 +137,14 @@ type ButtonProps = JSX.ButtonHTMLAttributes<HTMLButtonElement> & {
   size?: 'md' | 'sm';
 };
 
+/** Class string of a Button, for the few places that need the look on a non-button or a submit. */
+export const buttonClass = (kind: keyof typeof BTN_KIND = 'secondary', size: 'md' | 'sm' = 'md') =>
+  join(
+    'inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full border text-nt-ui whitespace-nowrap disabled:cursor-default disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-[var(--k-acc)]',
+    size === 'md' ? 'h-10 px-[18px]' : 'h-8 px-3',
+    BTN_KIND[kind],
+  );
+
 export function Button({
   kind = 'secondary',
   size = 'md',
@@ -150,12 +158,7 @@ export function Button({
       {...rest}
       data-kind={kind}
       data-size={size}
-      class={join(
-        'inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full border text-nt-ui whitespace-nowrap disabled:cursor-default disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-[var(--k-acc)]',
-        size === 'md' ? 'h-10 px-[18px]' : 'h-8 px-3',
-        BTN_KIND[kind],
-        typeof cls === 'string' ? cls : undefined,
-      )}
+      class={join(buttonClass(kind, size), typeof cls === 'string' ? cls : undefined)}
     >
       {children}
     </button>

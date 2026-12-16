@@ -5,8 +5,24 @@ import type { InboxRow } from '../background/work/inbox.js';
 import type { WorkItemStatus } from '../background/work/types.js';
 import { send } from '../palette/port.js';
 import { age } from './age.js';
-import { Choice, errorText, Heading, iconButton, NewStreamInput } from './controls.js';
-import { chipClass, chipsOf, Rail, StatusChips, type Tone, toneOf } from './StatusChips.js';
+import {
+  Choice,
+  errorText,
+  Heading,
+  iconButton,
+  listClass,
+  NewStreamInput,
+  rowShell,
+} from './controls.js';
+import {
+  chipsOf,
+  LabelChip,
+  StatusChips,
+  StatusDot,
+  type Tone,
+  ToneChip,
+  toneOf,
+} from './StatusChips.js';
 import { fileAsSuggested, suggestionName, useSuggestion } from './useSuggestion.js';
 
 const REASONS: Record<string, readonly [label: string, tone: Tone]> = {
@@ -115,8 +131,8 @@ function PinMenu({ row, file, onDone }: { row: InboxRow; file: StreamsFile; onDo
     void pin(streamId, [{ op: 'addStream', streamId, name, at: new Date().toISOString() }]);
   };
   return (
-    <div class="flex flex-col gap-1.5 border-t border-nt-rule pt-2">
-      <span class="text-[11px] text-nt-muted">Pin to a stream</span>
+    <div class="flex flex-col gap-1.5 pt-2">
+      <span class="text-nt-meta text-nt-muted">Pin to a stream</span>
       {naming ? (
         <NewStreamInput
           submit="Add and pin"
@@ -133,7 +149,9 @@ function PinMenu({ row, file, onDone }: { row: InboxRow; file: StreamsFile; onDo
           <Choice onClick={() => setNaming(true)}>+ New stream</Choice>
         </div>
       )}
-      {error && <p class="text-[12px] text-nt-prod [overflow-wrap:anywhere]">{error}</p>}
+      {error && (
+        <p class="m-0 text-nt-meta text-[var(--k-bad)] [overflow-wrap:anywhere]">{error}</p>
+      )}
     </div>
   );
 }
@@ -176,40 +194,41 @@ function Row({
     reasons.map(([, t]) => t),
   );
   return (
-    <li class="group flex gap-2.5 py-2">
-      <Rail tone={tone} />
+    <li data-kind="row" class={`group flex gap-2.5 ${rowShell}`}>
+      <span class="pt-[7px]">
+        <StatusDot tone={tone} />
+      </span>
       <div class="flex min-w-0 flex-1 flex-col gap-1">
         <div class="flex items-start gap-1">
           <button
             type="button"
             title={row.title}
-            class="min-w-0 flex-1 text-left text-[13px] leading-[18px] line-clamp-2 [overflow-wrap:anywhere] hover:text-nt-accent"
+            data-clamp="2"
+            class="min-w-0 flex-1 cursor-pointer border-0 bg-transparent p-0 text-left text-nt-row text-nt-fg line-clamp-2 [overflow-wrap:anywhere] hover:text-nt-accent focus-visible:outline-2 focus-visible:outline-[var(--k-acc)]"
             onClick={open}
           >
             {row.title}
           </button>
-          <span class="shrink-0 pt-px text-[11px] text-nt-faint">
+          <span class="shrink-0 pt-px text-nt-time tabular-nums text-nt-muted">
             {age(Date.parse(row.updatedAt))}
           </span>
         </div>
         {tldrs?.[row.key] && (
-          <p class="text-[11px] leading-4 text-nt-muted line-clamp-2 [overflow-wrap:anywhere]">
+          <p class="m-0 text-nt-body text-[var(--k-fg2)] line-clamp-2 [overflow-wrap:anywhere]">
             {tldrs[row.key]}
           </p>
         )}
         <div class="flex items-center gap-1">
           <div class="flex min-w-0 flex-1 flex-wrap items-center gap-1">
-            <span class="min-w-0 max-w-full truncate text-[11px] text-nt-muted" title={ref}>
+            <span class="min-w-0 max-w-full truncate text-nt-meta text-nt-muted" title={ref}>
               {ref}
             </span>
             {chips.map(([label, t]) => (
-              <span key={label} class={chipClass(t)}>
-                {label}
-              </span>
+              <ToneChip key={label} label={label} tone={t} />
             ))}
             {labels?.[row.key] && (
-              <span class={chipClass('plain')} data-label>
-                {labels[row.key]}
+              <span data-label class="inline-flex min-w-0">
+                <LabelChip name={labels[row.key] as string} />
               </span>
             )}
             <StatusChips status={row.status} unread={unread} />
@@ -247,7 +266,7 @@ function Row({
                 ? "Suggested by Chrome's on-device model"
                 : 'Most items from this repository are in this stream')
             }
-            class="flex min-w-0 max-w-full items-baseline gap-1.5 self-start text-left text-[11px] text-nt-muted hover:text-nt-accent"
+            class="flex min-w-0 max-w-full items-baseline gap-1.5 self-start text-left text-nt-meta text-nt-muted hover:text-nt-accent focus-visible:outline-2 focus-visible:outline-[var(--k-acc)]"
             onClick={() => {
               setPinError(undefined);
               fileAsSuggested(suggestion, row).catch((failure) => setPinError(errorText(failure)));
@@ -265,11 +284,15 @@ function Row({
             {suggestion.reason && <span class="truncate text-nt-faint">{suggestion.reason}</span>}
           </button>
         )}
-        {pinError && <p class="text-[12px] text-nt-prod [overflow-wrap:anywhere]">{pinError}</p>}
+        {pinError && (
+          <p class="m-0 text-nt-meta text-[var(--k-bad)] [overflow-wrap:anywhere]">{pinError}</p>
+        )}
         {menu && file && !readOnly && (
           <PinMenu row={row} file={file} onDone={() => setMenu(false)} />
         )}
-        {failed && <p class="text-[12px] text-nt-prod">Could not dismiss. Try again.</p>}
+        {failed && (
+          <p class="m-0 text-nt-meta text-[var(--k-bad)]">Could not dismiss. Try again.</p>
+        )}
       </div>
     </li>
   );
@@ -314,7 +337,7 @@ function Section({
     <section class="flex flex-col" data-section={title}>
       <Heading title={title} count={shown.length} />
       {shown.length > 0 && (
-        <ul class="flex flex-col divide-y divide-nt-rule">
+        <ul class={listClass}>
           {shown.map((row) => (
             <Row
               key={row.key}

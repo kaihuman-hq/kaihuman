@@ -9,6 +9,7 @@ import {
 } from '@kaihuman/formats';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { WorkUi } from '../background/work/types.js';
+import { errorClass } from '../components/atoms.js';
 import { send } from '../palette/port.js';
 import { Choice, errorText, field, primary, splitLabels } from './controls.js';
 import { useSuggestion } from './useSuggestion.js';
@@ -57,19 +58,21 @@ const hostOf = (url: string) => {
   }
 };
 
-const box = 'flex flex-col gap-2.5 border border-nt-divider bg-nt-row-hover p-3';
+const box =
+  'flex flex-col gap-3 rounded-[20px] border border-[var(--k-edge)] bg-[var(--k-card)] p-4 shadow-[var(--k-shadow-card)]';
 
 /** The page being looked at, clamped so a long title never pushes the controls off screen. */
 function Page({ title, url }: { title: string; url: string }) {
   return (
     <div class="flex min-w-0 flex-col gap-0.5">
       <p
-        class="text-[13px] font-bold leading-[18px] line-clamp-2 [overflow-wrap:anywhere]"
+        class="m-0 text-nt-row text-nt-fg line-clamp-2 [overflow-wrap:anywhere]"
+        data-clamp="2"
         title={title}
       >
         {title}
       </p>
-      <p class="truncate text-[11px] text-nt-muted" title={url}>
+      <p class="m-0 truncate text-nt-meta text-nt-muted" title={url}>
         {hostOf(url)}
       </p>
     </div>
@@ -109,7 +112,7 @@ function TabCard({ tab, file, ui, readOnly }: CardProps & { tab: TabInfo }) {
 
   if (!tab.url || !pinnable) {
     return (
-      <section class={`${box} text-[12px] text-nt-muted`}>This page cannot be pinned.</section>
+      <section class={`${box} text-nt-meta text-nt-muted`}>This page cannot be pinned.</section>
     );
   }
   const url = tab.url;
@@ -136,7 +139,7 @@ function TabCard({ tab, file, ui, readOnly }: CardProps & { tab: TabInfo }) {
       <section class={box} aria-label="This tab">
         <Page title={title} url={url} />
         <div class="flex items-center gap-2">
-          <p class="flex min-w-0 flex-1 items-baseline gap-1.5 text-[12px] text-nt-muted">
+          <p class="m-0 flex min-w-0 flex-1 items-baseline gap-1.5 text-nt-meta text-nt-muted">
             <span class="shrink-0">{isDone ? 'Done in ' : 'In '}</span>
             <span class={`truncate ${isDone ? 'text-nt-done' : 'text-nt-fg'}`} title={stream.name}>
               {stream.name}
@@ -159,7 +162,7 @@ function TabCard({ tab, file, ui, readOnly }: CardProps & { tab: TabInfo }) {
         </div>
         {others.length > 0 && (
           <div class="flex flex-wrap items-center gap-1">
-            <span class="pr-1 text-[11px] text-nt-muted">Move to</span>
+            <span class="pr-1 text-nt-meta text-nt-muted">Move to</span>
             {others.map((candidate) => (
               <Choice
                 key={candidate.id}
@@ -174,7 +177,7 @@ function TabCard({ tab, file, ui, readOnly }: CardProps & { tab: TabInfo }) {
             ))}
           </div>
         )}
-        {error && <p class="text-[12px] text-nt-prod [overflow-wrap:anywhere]">{error}</p>}
+        {error && <p class={errorClass}>{error}</p>}
       </section>
     );
   }
@@ -239,9 +242,9 @@ function TabCard({ tab, file, ui, readOnly }: CardProps & { tab: TabInfo }) {
     >
       <Page title={title} url={url} />
       <div class="flex flex-col gap-1.5">
-        <p class="flex items-baseline gap-2 text-[11px] text-nt-muted">
+        <p class="m-0 flex items-baseline gap-2 text-nt-meta text-nt-muted">
           <span>Pin to</span>
-          {suggestion === undefined && candidate && <span class="text-nt-faint">Suggesting…</span>}
+          {suggestion === undefined && candidate && <span>Suggesting…</span>}
           {showsSuggestion && (
             <span
               class="text-nt-accent"
@@ -255,7 +258,7 @@ function TabCard({ tab, file, ui, readOnly }: CardProps & { tab: TabInfo }) {
             </span>
           )}
           {showsSuggestion && suggestion.reason && (
-            <span class="min-w-0 truncate text-nt-faint">{suggestion.reason}</span>
+            <span class="min-w-0 truncate">{suggestion.reason}</span>
           )}
         </p>
         <div class="flex flex-wrap gap-1">
@@ -309,7 +312,7 @@ function TabCard({ tab, file, ui, readOnly }: CardProps & { tab: TabInfo }) {
           Pin
         </button>
       </div>
-      {error && <p class="text-[12px] text-nt-prod [overflow-wrap:anywhere]">{error}</p>}
+      {error && <p class={errorClass}>{error}</p>}
     </form>
   );
 }
