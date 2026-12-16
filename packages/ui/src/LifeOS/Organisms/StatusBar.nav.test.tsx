@@ -101,4 +101,12 @@ describe('StatusBar sidebar', () => {
     const walker = document.createTreeWalker(host, NodeFilter.SHOW_TEXT);
     while (walker.nextNode()) expect(walker.currentNode.textContent?.trim()).not.toBe('~');
   });
+
+  it('keeps the closed menu float out of reach', () => {
+    setup();
+    act(() => render(<StatusBar menuItems={[{ label: 'Files' }]} />, host));
+    const float = host.querySelector('[data-menu-float]');
+    expect(float?.getAttribute('aria-hidden')).toBe('true');
+    expect(float?.hasAttribute('inert')).toBe(true);
+  });
 });

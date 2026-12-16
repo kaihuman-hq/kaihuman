@@ -726,6 +726,9 @@ export const StatusBar = ({
             'hidden md:block fixed left-[256px] top-3 bottom-3 w-[min(360px,calc(100vw-280px))] z-[1001] rounded-[14px] bg-[var(--k-dock)] border border-[var(--k-edge)] shadow-[var(--k-lift-2)] p-2 transition-opacity duration-200 overflow-y-auto',
             expanded ? 'opacity-100 delay-100' : 'opacity-0 pointer-events-none',
           )}
+          data-menu-float
+          aria-hidden={!expanded}
+          inert={!expanded}
         >
           {expandedMode === 'MENU' && (
             <div className="flex flex-col gap-1">
