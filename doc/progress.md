@@ -1,5 +1,15 @@
 # Progress
 
+## 2026-12-16 — Extension layout polish
+
+- Inter is fixed in the new tab and side panel (no fallback font for body text).
+- Type roles: one scale for display, title, body, label and caption; no text under 12 px.
+- Local atoms in `apps/browser-extension/src`: buttons, chips, cards and rows built on the brand tokens instead of per-screen classes.
+- New tab uses a 7 / 5 grid (main column and side column).
+- Chips are neutral; one lime per view, on the true primary action.
+- Popup and side panel render on the same atoms.
+- Blanket CSS overrides removed; styles come from the brand tokens only.
+
 ## 2026-12-16 — Desktop palette (Tauri app) removed
 
 - `apps/desktop-palette` is gone: the desktop palette is magic-palette with the kaihuman plugin and `kh` (`doc/palette-guide.md`).
