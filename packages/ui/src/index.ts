@@ -5,7 +5,7 @@ export * from './components/Input';
 // `Button` stays the legacy Cascivo wrapper until screens migrate; the atom is AtomButton.
 export { Button as AtomButton, IconButton } from './LifeOS/Atoms/Button';
 export { Card, CardHeader } from './LifeOS/Atoms/Card';
-export { Chip } from './LifeOS/Atoms/Chip';
+export { Chip, hueOf } from './LifeOS/Atoms/Chip';
 export { EmptyState } from './LifeOS/Atoms/EmptyState';
 export { Field, Select, Textarea } from './LifeOS/Atoms/Field';
 export { Kbd } from './LifeOS/Atoms/Kbd';

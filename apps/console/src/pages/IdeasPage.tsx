@@ -10,8 +10,8 @@ import {
   parseIdea,
   setIdeaStatus,
 } from '@kaihuman/formats';
-import { StatusBar } from '@kaihuman/ui';
-import { AlertTriangle, ArrowLeft, ExternalLink, Plus } from 'lucide-preact';
+import { AtomButton, Card, Chip, Field, hueOf, PageHeader, Select, StatusBar } from '@kaihuman/ui';
+import { AlertTriangle, ExternalLink, Plus } from 'lucide-preact';
 import type { ComponentChildren } from 'preact';
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { route } from 'preact-router';
@@ -29,28 +29,17 @@ import {
   matchIdeaCards,
   relativeTime,
   sortIdeaCards,
-  statusColor,
+  statusHue,
   toIdeaCard,
   visibleIdeaCards,
   weekShade,
 } from '../lib/ideas-overview';
 import './ideas.css';
 
-const tint = (status: IdeaStatus, percent: number) =>
-  `color-mix(in oklch, ${statusColor(status)} ${percent}%, transparent)`;
-
-const inputClass =
-  'bg-[var(--los-bg)] border border-[var(--los-border)] px-2 py-1.5 text-xs font-mono outline-none focus:border-[var(--los-accent)] transition-colors min-w-0';
-const buttonClass =
-  'px-3 py-1.5 border border-[var(--los-border)] text-xs font-mono hover:border-[var(--los-accent)] disabled:opacity-50 disabled:cursor-not-allowed';
-
 const StatusBadge = ({ status }: { status: IdeaStatus }) => (
-  <span
-    class="px-1.5 py-0.5 text-k-chip font-bold"
-    style={{ color: statusColor(status), background: tint(status, 15) }}
-  >
+  <Chip kind="label" hue={statusHue(status)}>
     {status}
-  </span>
+  </Chip>
 );
 
 const ActivityStrip = ({ card, now }: { card: IdeaCard; now: Date }) => {
@@ -71,7 +60,7 @@ const ActivityStrip = ({ card, now }: { card: IdeaCard; now: Date }) => {
           />
         ))}
       </span>
-      <span class={`text-k-chip ${idle ? 'italic text-[var(--los-muted)]' : ''}`}>
+      <span class={`text-k-meta ${idle ? 'italic text-[var(--k-mut)]' : 'text-[var(--k-fg2)]'}`}>
         {activitySummary(card.activity, now)}
       </span>
     </div>
@@ -79,22 +68,12 @@ const ActivityStrip = ({ card, now }: { card: IdeaCard; now: Date }) => {
 };
 
 const Legend = () => (
-  <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-k-chip text-[var(--los-muted)]">
-    <span class="flex items-center gap-2 flex-wrap">
-      {IDEA_STATUSES.map((status) => (
-        <span key={status} class="flex items-center gap-1">
-          <span class="inline-block w-2.5 h-2.5" style={{ background: statusColor(status) }} />
-          {status}
-        </span>
-      ))}
-    </span>
-    <span class="flex items-center gap-1">
-      activity / week: less
-      {[0, 1, 2, 3, 4].map((shade) => (
-        <span key={shade} class="idea-week" data-shade={shade} />
-      ))}
-      more
-    </span>
+  <div class="flex items-center gap-1 text-k-meta text-[var(--k-mut)]">
+    activity / week: less
+    {[0, 1, 2, 3, 4].map((shade) => (
+      <span key={shade} class="idea-week" data-shade={shade} />
+    ))}
+    more
   </div>
 );
 
@@ -133,19 +112,19 @@ const IdeaDetails = ({ card, path, onSaved }: DetailsProps) => {
     .join('/');
 
   return (
-    <div class="flex flex-col gap-4 pt-3 border-t border-[var(--los-border)] text-xs">
+    <div class="flex flex-col gap-4 border-t border-[var(--k-line2)] pt-3 text-k-body">
       {idea.summary && <p class="whitespace-pre-wrap leading-relaxed">{idea.summary}</p>}
 
       <section class="flex flex-col gap-1">
-        <h3 class="text-k-chip text-[var(--los-muted)]">Log</h3>
+        <h3 class="text-k-row text-[var(--k-fg)]">Log</h3>
         {idea.log.length === 0 ? (
-          <p class="italic text-[var(--los-muted)]">No log entries yet.</p>
+          <p class="italic text-[var(--k-mut)]">No log entries yet.</p>
         ) : (
           <ul class="flex flex-col gap-1">
             {idea.log.slice(0, 5).map((entry) => (
               <li key={`${entry.at}-${entry.text}`} class="flex gap-2">
-                <span class="shrink-0 text-[var(--los-muted)]">{entry.at}</span>
-                <span class="shrink-0 text-[var(--los-accent)]">{entry.author}</span>
+                <span class="shrink-0 text-[var(--k-mut)]">{entry.at}</span>
+                <span class="shrink-0 text-[var(--k-acc-text)]">{entry.author}</span>
                 <span class="min-w-0 break-words">{entry.text}</span>
               </li>
             ))}
@@ -154,9 +133,9 @@ const IdeaDetails = ({ card, path, onSaved }: DetailsProps) => {
       </section>
 
       <section class="flex flex-col gap-1">
-        <h3 class="text-k-chip text-[var(--los-muted)]">Open challenges</h3>
+        <h3 class="text-k-row text-[var(--k-fg)]">Open challenges</h3>
         {openChallenges.length === 0 ? (
-          <p class="italic text-[var(--los-muted)]">None.</p>
+          <p class="italic text-[var(--k-mut)]">None.</p>
         ) : (
           <ul class="flex flex-col gap-1 list-disc pl-4">
             {openChallenges.map((c) => (
@@ -168,7 +147,7 @@ const IdeaDetails = ({ card, path, onSaved }: DetailsProps) => {
 
       <div class="grid gap-2 md:grid-cols-3">
         <form
-          class="flex gap-1"
+          class="flex gap-2"
           onSubmit={(e) => {
             e.preventDefault();
             run(
@@ -177,19 +156,19 @@ const IdeaDetails = ({ card, path, onSaved }: DetailsProps) => {
             );
           }}
         >
-          <input
-            class={`${inputClass} flex-1`}
+          <Field
+            class="min-w-0 flex-1"
             placeholder="Add a log entry"
             aria-label="Log entry"
             value={log}
             onInput={(e) => setLog(e.currentTarget.value)}
           />
-          <button type="submit" class={buttonClass} disabled={busy || !log.trim()}>
+          <AtomButton type="submit" disabled={busy || !log.trim()}>
             Log
-          </button>
+          </AtomButton>
         </form>
         <form
-          class="flex gap-1"
+          class="flex gap-2"
           onSubmit={(e) => {
             e.preventDefault();
             run(
@@ -198,19 +177,19 @@ const IdeaDetails = ({ card, path, onSaved }: DetailsProps) => {
             );
           }}
         >
-          <input
-            class={`${inputClass} flex-1`}
+          <Field
+            class="min-w-0 flex-1"
             placeholder="Add a challenge"
             aria-label="Challenge"
             value={challenge}
             onInput={(e) => setChallenge(e.currentTarget.value)}
           />
-          <button type="submit" class={buttonClass} disabled={busy || !challenge.trim()}>
+          <AtomButton type="submit" disabled={busy || !challenge.trim()}>
             Add
-          </button>
+          </AtomButton>
         </form>
         <form
-          class="flex gap-1"
+          class="flex gap-2"
           onSubmit={(e) => {
             e.preventDefault();
             run(
@@ -219,8 +198,8 @@ const IdeaDetails = ({ card, path, onSaved }: DetailsProps) => {
             );
           }}
         >
-          <select
-            class={inputClass}
+          <Select
+            class="w-auto"
             aria-label="New status"
             value={status}
             onChange={(e) => setStatus(e.currentTarget.value as IdeaStatus)}
@@ -230,21 +209,21 @@ const IdeaDetails = ({ card, path, onSaved }: DetailsProps) => {
                 {s}
               </option>
             ))}
-          </select>
-          <input
-            class={`${inputClass} flex-1`}
+          </Select>
+          <Field
+            class="min-w-0 flex-1"
             placeholder="Reason (optional)"
             aria-label="Reason"
             value={reason}
             onInput={(e) => setReason(e.currentTarget.value)}
           />
-          <button type="submit" class={buttonClass} disabled={busy || status === idea.status}>
+          <AtomButton type="submit" disabled={busy || status === idea.status}>
             Set
-          </button>
+          </AtomButton>
         </form>
       </div>
 
-      {error && <p class="text-[var(--idea-status-dropped)]">{error}</p>}
+      {error && <p class="text-[var(--k-bad)]">{error}</p>}
 
       <a
         href={`/files/${filePath}`}
@@ -252,7 +231,7 @@ const IdeaDetails = ({ card, path, onSaved }: DetailsProps) => {
           e.preventDefault();
           route(`/files/${filePath}`);
         }}
-        class="self-start flex items-center gap-1 text-[var(--los-muted)] hover:text-[var(--los-accent)]"
+        class="flex items-center gap-1 self-start text-[var(--k-fg2)] hover:text-[var(--k-fg)]"
       >
         <ExternalLink size={12} /> Open file
       </a>
@@ -274,30 +253,29 @@ const IdeaCardView = ({ card, path, now, expanded, onToggle, onSaved }: CardProp
   const last = idea.log[0];
   const lastAt = last ? ideaLogEntryTime(last.at) : null;
   return (
-    <article
-      class={`flex flex-col gap-2 p-3 border border-[var(--los-border)] border-l-4 bg-[var(--los-bg)] min-w-0 ${
+    <Card
+      as="section"
+      class={`min-w-0 gap-2 p-4 ${
         expanded ? 'sm:col-span-2 xl:col-span-3' : ''
       } ${isOpenStatus(idea.status) ? '' : 'opacity-75'}`}
-      style={{ borderLeftColor: statusColor(idea.status) }}
     >
       <button
         type="button"
         onClick={onToggle}
         aria-expanded={expanded}
-        class="flex flex-col gap-2 text-left min-w-0"
+        class="flex min-w-0 flex-col gap-2 text-left"
       >
         <div class="flex items-center gap-2 flex-wrap">
           <StatusBadge status={idea.status} />
           <span
-            class="idea-level px-1.5 py-0.5 text-k-chip"
-            data-level={activity.total === 0 ? 'none' : activity.level}
             title="Activity: hot ≤ 7 d, warm ≤ 30 d, cool ≤ 90 d, dormant older or never"
+            data-level={activity.total === 0 ? 'none' : activity.level}
           >
-            {activity.total === 0 ? 'no activity' : activity.level}
+            <Chip>{activity.total === 0 ? 'no activity' : activity.level}</Chip>
           </span>
           {card.openChallenges > 0 && (
             <span
-              class="flex items-center gap-1 text-k-chip text-[var(--idea-status-parked)]"
+              class="flex items-center gap-1 text-k-meta text-[var(--k-warn)]"
               title="Open challenges"
             >
               <AlertTriangle size={11} /> {card.openChallenges}
@@ -305,39 +283,35 @@ const IdeaCardView = ({ card, path, now, expanded, onToggle, onSaved }: CardProp
           )}
         </div>
         <div class="min-w-0">
-          <h2 class="text-sm font-bold leading-snug break-words">{idea.title}</h2>
-          <span class="text-k-chip font-mono text-[var(--los-muted)] break-all">{card.slug}</span>
+          <h2 class="text-k-row break-words text-[var(--k-fg)]">{idea.title}</h2>
+          <span class="break-all text-k-meta text-[var(--k-mut)]">{card.slug}</span>
         </div>
         {(idea.product || idea.tags.length > 0) && (
-          <div class="flex flex-wrap gap-1 text-k-chip">
-            {idea.product && (
-              <span class="px-1.5 py-0.5 border border-[var(--los-border)]">{idea.product}</span>
-            )}
+          <div class="flex flex-wrap gap-1">
+            {idea.product && <Chip kind="neutral">{idea.product}</Chip>}
             {idea.tags.map((tag) => (
-              <span key={tag} class="px-1.5 py-0.5 text-[var(--los-muted)]">
-                #{tag}
-              </span>
+              <Chip key={tag} kind="label" hue={hueOf(tag)}>
+                {tag}
+              </Chip>
             ))}
           </div>
         )}
         {idea.summary && !expanded && (
-          <p class="text-xs leading-relaxed line-clamp-3 text-[var(--los-fg)] opacity-90">
-            {idea.summary}
-          </p>
+          <p class="line-clamp-3 text-k-body text-[var(--k-fg2)]">{idea.summary}</p>
         )}
         {last && (
-          <p class="text-k-meta text-[var(--los-muted)] line-clamp-2">
-            <span class="text-[var(--los-accent)]">{last.author}</span>
+          <p class="line-clamp-2 text-k-meta text-[var(--k-mut)]">
+            <span class="text-[var(--k-acc-text)]">{last.author}</span>
             {' · '}
             {lastAt === null ? last.at : relativeTime(lastAt, now)}
             {' · '}
-            <span class="text-[var(--los-fg)]">{last.text}</span>
+            <span class="text-[var(--k-fg2)]">{last.text}</span>
           </p>
         )}
         <ActivityStrip card={card} now={now} />
       </button>
       {expanded && <IdeaDetails card={card} path={path} onSaved={onSaved} />}
-    </article>
+    </Card>
   );
 };
 
@@ -446,20 +420,20 @@ export const IdeasPage = () => {
 
   let body: ComponentChildren;
   if (!repo) {
-    body = <p class="text-xs text-[var(--los-muted)]">Select a repository in the app first.</p>;
+    body = <p class="text-k-body text-[var(--k-mut)]">Select a repository in the app first.</p>;
   } else if (treeLoading || (loadingFiles && cards.length === 0)) {
-    body = <p class="text-xs text-[var(--los-muted)] animate-pulse">Loading ideas…</p>;
+    body = <p class="text-k-body text-[var(--k-mut)] animate-pulse">Loading ideas…</p>;
   } else if (githubFileStore.error.value && tree.length === 0) {
     body = (
-      <p class="text-xs text-[var(--idea-status-dropped)]">
+      <p class="text-k-body text-[var(--k-bad)]">
         Could not load the repository: {githubFileStore.error.value}
       </p>
     );
   } else if (items.length === 0) {
     body = (
-      <div class="max-w-lg flex flex-col gap-3 text-xs leading-relaxed">
-        <p class="text-sm font-bold">No ideas yet</p>
-        <p class="text-[var(--los-muted)]">
+      <div class="flex max-w-[720px] flex-col gap-3 text-k-body">
+        <p class="text-k-headline text-[var(--k-fg)]">No ideas yet</p>
+        <p class="text-[var(--k-fg2)]">
           Each idea is one file in <code>.kh/ideas/</code>. Capture one with the{' '}
           <button type="button" class="underline" onClick={() => route('/quick-idea')}>
             quick idea page
@@ -482,20 +456,17 @@ export const IdeasPage = () => {
                 type="button"
                 aria-pressed={active}
                 onClick={() => setStatus(active ? null : s)}
-                class={`flex items-center gap-1.5 px-2 py-1 text-k-meta border ${
+                class={`rounded-full focus-visible:outline-2 focus-visible:outline-[var(--k-acc)] ${
                   closed && !showClosed && !active ? 'opacity-60' : ''
                 }`}
-                style={{
-                  borderColor: active ? statusColor(s) : tint(s, 45),
-                  background: active ? tint(s, 25) : 'transparent',
-                  color: statusColor(s),
-                }}
               >
-                {s} <span class="font-bold">{counts[s]}</span>
+                <Chip kind={active ? 'selected' : 'label'} hue={statusHue(s)}>
+                  {s} {counts[s]}
+                </Chip>
               </button>
             );
           })}
-          <label class="flex items-center gap-1.5 text-k-meta text-[var(--los-muted)] ml-1">
+          <label class="flex items-center gap-1.5 ml-1 text-k-meta text-[var(--k-mut)]">
             <input
               type="checkbox"
               checked={showClosed}
@@ -505,17 +476,17 @@ export const IdeasPage = () => {
           </label>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-          <input
+          <Field
             type="search"
-            class={`${inputClass} flex-1 min-w-[12rem]`}
+            class="min-w-[12rem] flex-1"
             placeholder="Filter by words in slug, title, product, tags"
             aria-label="Filter ideas"
             value={query}
             onInput={(e) => setQuery(e.currentTarget.value)}
           />
           {products.length > 0 && (
-            <select
-              class={inputClass}
+            <Select
+              class="w-auto"
               aria-label="Product"
               value={product}
               onChange={(e) => setProduct(e.currentTarget.value)}
@@ -526,10 +497,10 @@ export const IdeasPage = () => {
                   {p}
                 </option>
               ))}
-            </select>
+            </Select>
           )}
-          <select
-            class={inputClass}
+          <Select
+            class="w-auto"
             aria-label="Sort"
             value={sort}
             onChange={(e) => setSort(e.currentTarget.value as IdeaSort)}
@@ -539,16 +510,16 @@ export const IdeasPage = () => {
                 sort: {s}
               </option>
             ))}
-          </select>
+          </Select>
         </div>
         <Legend />
         {loadErrors.length > 0 && (
-          <p class="text-k-meta text-[var(--idea-status-dropped)]">
+          <p class="text-k-meta text-[var(--k-bad)]">
             Could not read {loadErrors.length} file(s): {loadErrors.join('; ')}
           </p>
         )}
         {shown.length === 0 ? (
-          <p class="text-xs text-[var(--los-muted)]">
+          <p class="text-k-body text-[var(--k-mut)]">
             No ideas match.{' '}
             {closedCount > 0 && !showClosed && !status && 'Closed ideas are hidden.'}
           </p>
@@ -576,58 +547,47 @@ export const IdeasPage = () => {
 
   return (
     <>
-      <div class="h-[calc(100vh-2rem)] w-screen flex flex-col text-[var(--los-fg)] font-mono">
-        <div class="h-14 border-b border-[var(--los-border)] flex items-center gap-4 px-4 sm:px-6 shrink-0">
-          <button
-            type="button"
-            onClick={() => route('/')}
-            class="flex items-center gap-1.5 text-[var(--los-muted)] hover:text-[var(--los-fg)] transition-colors"
-          >
-            <ArrowLeft size={14} />
-            <span class="text-xs font-mono">BACK</span>
-          </button>
-          <div class="h-4 w-px bg-[var(--los-border)]" />
-          <span class="text-sm font-mono font-bold text-[var(--los-accent)]">IDEAS</span>
-          <span class="hidden sm:inline text-k-chip font-mono text-[var(--los-muted)] opacity-60">
-            .kh/ideas/
-          </span>
-          <button
-            type="button"
-            onClick={() => route('/quick-idea')}
-            class="ml-auto flex items-center gap-1 px-2 py-1 border border-[var(--los-border)] text-xs hover:border-[var(--los-accent)]"
-          >
-            <Plus size={12} /> New idea
-          </button>
-        </div>
-        <div class="flex-1 overflow-y-auto p-4 sm:p-6">
-          {skills === 'missing' && (
-            <div class="mb-4 flex flex-col gap-1 text-xs text-[var(--los-muted)]">
-              <p>
-                Agents can't see the kh-ideas skill in this repo yet.{' '}
-                <button
-                  type="button"
-                  class="underline disabled:opacity-50"
-                  disabled={settingUp}
-                  onClick={setUpSkills}
-                >
-                  {settingUp ? 'Setting up…' : 'Set up agent skills'}
-                </button>{' '}
-                to add it, with <code>.kh/</code>, the kb commands and a kaihuman section in
-                CLAUDE.md / AGENTS.md, in one commit.
-              </p>
-              {setupError && (
-                <p class="text-[var(--idea-status-dropped)]">
-                  Set-up failed, nothing was written: {setupError}
+      <div class="flex h-full w-full flex-col text-[var(--k-fg)]">
+        <div class="flex-1 overflow-y-auto px-4 pt-4 pb-6 md:px-6 md:pt-6 min-[1280px]:px-10 min-[1280px]:pt-10">
+          <div class="max-w-[1280px]">
+            <PageHeader
+              title="Ideas"
+              eyebrow=".kh/ideas/"
+              actions={
+                <AtomButton kind="secondary" onClick={() => route('/quick-idea')}>
+                  <Plus size={14} /> New idea
+                </AtomButton>
+              }
+            />
+            {skills === 'missing' && (
+              <div class="mb-4 flex max-w-[720px] flex-col gap-1 text-k-body text-[var(--k-mut)]">
+                <p>
+                  Agents can't see the kh-ideas skill in this repo yet.{' '}
+                  <button
+                    type="button"
+                    class="underline disabled:opacity-50"
+                    disabled={settingUp}
+                    onClick={setUpSkills}
+                  >
+                    {settingUp ? 'Setting up…' : 'Set up agent skills'}
+                  </button>{' '}
+                  to add it, with <code>.kh/</code>, the kb commands and a kaihuman section in
+                  CLAUDE.md / AGENTS.md, in one commit.
                 </p>
-              )}
-            </div>
-          )}
-          {skills === 'updated' && (
-            <p class="mb-4 text-xs text-[var(--los-muted)]">
-              Agent skills and the kaihuman section of CLAUDE.md / AGENTS.md were updated.
-            </p>
-          )}
-          {body}
+                {setupError && (
+                  <p class="text-[var(--k-bad)]">
+                    Set-up failed, nothing was written: {setupError}
+                  </p>
+                )}
+              </div>
+            )}
+            {skills === 'updated' && (
+              <p class="mb-4 max-w-[720px] text-k-body text-[var(--k-mut)]">
+                Agent skills and the kaihuman section of CLAUDE.md / AGENTS.md were updated.
+              </p>
+            )}
+            {body}
+          </div>
         </div>
       </div>
       <StatusBar

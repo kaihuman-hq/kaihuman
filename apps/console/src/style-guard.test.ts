@@ -21,12 +21,17 @@ type PatternName = keyof typeof PATTERNS;
 
 // Paths are relative to this file's folder. Each path lists the patterns it must be free of.
 // Later tasks add 'upper' and 'lime' to the paths they clean up.
+const ALL: PatternName[] = ['tiny', 'caps', 'tracking', 'upper', 'lime', 'hue', 'hex'];
 const CLEAN: { path: string; patterns: PatternName[] }[] = [
   { path: '.', patterns: ['tiny', 'caps', 'tracking'] },
   {
     path: 'pages/TasksBoardPage.tsx',
-    patterns: ['tiny', 'caps', 'tracking', 'upper', 'lime', 'hue', 'hex'],
+    patterns: ALL,
   },
+  { path: 'pages/IdeasPage.tsx', patterns: ALL },
+  { path: 'pages/ideas.css', patterns: ALL },
+  { path: 'pages/ShortcutsPage.tsx', patterns: ALL },
+  { path: 'pages/CheatsheetPage.tsx', patterns: ALL },
 ];
 
 const GUARD_OK = '// guard-ok:';
