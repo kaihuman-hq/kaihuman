@@ -247,3 +247,14 @@ export function EmptyLine(p: { icon?: ComponentChildren; children: ComponentChil
     </p>
   );
 }
+
+/** One look for text inputs, textareas and selects, so forms in the popup do not each restyle them. */
+export const fieldClass =
+  'w-full min-w-0 rounded-[10px] border border-[var(--k-line2)] bg-[var(--k-pane)] px-3 py-2 text-nt-body text-[var(--k-fg)] placeholder:text-[var(--k-mut)] focus:border-[var(--k-acc)] focus:outline-none disabled:opacity-40';
+
+/** Form label: sentence case, never caps. */
+export const labelClass = 'block text-nt-meta text-[var(--k-fg2)] mb-1';
+
+/** An error line: neutral ground, bad-coloured text. */
+export const errorClass =
+  'text-nt-meta text-[var(--k-bad)] p-2 bg-[var(--k-paper2)] rounded-[10px] break-words';

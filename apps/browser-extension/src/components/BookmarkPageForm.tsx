@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
+import { Button, errorClass, fieldClass, labelClass } from './atoms';
 
 interface DraftDuplicate {
   kind: 'bookmark' | 'read-later' | 'stream';
@@ -125,14 +126,10 @@ export function BookmarkPageForm({ page, repo, onClose }: BookmarkPageFormProps)
   return (
     <div class="flex flex-col gap-3">
       <div class="flex items-center justify-between">
-        <h2 class="text-sm font-bold text-[var(--los-fg-dim)]">Bookmark this page</h2>
-        <button
-          type="button"
-          onClick={onClose}
-          class="text-[10px] text-[var(--los-fg-dim)] hover:text-[var(--los-fg)] uppercase tracking-wider"
-        >
+        <h2 class="m-0 text-nt-headline text-[var(--k-fg)]">Bookmark this page</h2>
+        <Button kind="ghost" size="sm" onClick={onClose}>
           Back
-        </button>
+        </Button>
       </div>
 
       <form
@@ -142,10 +139,7 @@ export function BookmarkPageForm({ page, repo, onClose }: BookmarkPageFormProps)
         }}
         class="flex flex-col gap-2"
       >
-        <label
-          class="block text-[10px] text-[var(--los-fg-dim)] uppercase tracking-wider font-bold"
-          for="bookmark-url"
-        >
+        <label class={labelClass} for="bookmark-url">
           URL
         </label>
         <input
@@ -153,15 +147,12 @@ export function BookmarkPageForm({ page, repo, onClose }: BookmarkPageFormProps)
           type="text"
           value={url}
           onInput={(e) => setUrl((e.target as HTMLInputElement).value)}
-          class="w-full bg-[var(--los-bg-hover)] border border-[var(--los-border)] rounded p-2 text-xs text-[var(--los-fg)] focus:border-[var(--los-accent)] focus:ring-1 focus:ring-[var(--los-accent)] focus:outline-none transition-colors"
+          class={fieldClass}
           placeholder="https://example.com"
           disabled={status === 'saving'}
         />
 
-        <label
-          class="block text-[10px] text-[var(--los-fg-dim)] uppercase tracking-wider font-bold"
-          for="bookmark-title"
-        >
+        <label class={labelClass} for="bookmark-title">
           Title
         </label>
         <input
@@ -172,15 +163,12 @@ export function BookmarkPageForm({ page, repo, onClose }: BookmarkPageFormProps)
             touched.current.title = true;
             setTitle((e.target as HTMLInputElement).value);
           }}
-          class="w-full bg-[var(--los-bg-hover)] border border-[var(--los-border)] rounded p-2 text-xs text-[var(--los-fg)] focus:border-[var(--los-accent)] focus:ring-1 focus:ring-[var(--los-accent)] focus:outline-none transition-colors"
+          class={fieldClass}
           placeholder="Defaults to the URL"
           disabled={status === 'saving'}
         />
 
-        <label
-          class="block text-[10px] text-[var(--los-fg-dim)] uppercase tracking-wider font-bold"
-          for="bookmark-tags"
-        >
+        <label class={labelClass} for="bookmark-tags">
           Tags (comma separated)
         </label>
         <input
@@ -191,7 +179,7 @@ export function BookmarkPageForm({ page, repo, onClose }: BookmarkPageFormProps)
             touched.current.tags = true;
             setTagsInput((e.target as HTMLInputElement).value);
           }}
-          class="w-full bg-[var(--los-bg-hover)] border border-[var(--los-border)] rounded p-2 text-xs text-[var(--los-fg)] focus:border-[var(--los-accent)] focus:ring-1 focus:ring-[var(--los-accent)] focus:outline-none transition-colors"
+          class={fieldClass}
           placeholder="e.g. dev, docs"
           disabled={status === 'saving'}
           // biome-ignore lint/a11y/noAutofocus: the user opened this view to fill it in, and tags are the field they came to add
@@ -199,63 +187,57 @@ export function BookmarkPageForm({ page, repo, onClose }: BookmarkPageFormProps)
         />
 
         {duplicate && (
-          <div class="flex items-center justify-between gap-2 text-[10px] p-2 rounded border text-[var(--los-fg-dim)] bg-[var(--los-bg-hover)] border-[var(--los-border)]">
+          <div class="flex items-center justify-between gap-2 text-nt-meta p-2 rounded-[10px] text-[var(--k-fg2)] bg-[var(--k-paper2)]">
             <span class="break-words min-w-0">
               {duplicate.exact ? 'Already saved' : 'Looks like'} in {KIND_LABEL[duplicate.kind]}:{' '}
               {duplicate.title || duplicate.url}
             </span>
-            <button
-              type="button"
+            <Button
+              kind="ghost"
+              size="sm"
               onClick={() => chrome.runtime.sendMessage({ type: 'OPEN_URL', url: duplicate.url })}
-              class="shrink-0 uppercase tracking-wider font-bold hover:text-[var(--los-fg)]"
             >
               Open existing
-            </button>
+            </Button>
           </div>
         )}
 
         {message && (
           <div
-            class={`text-[10px] p-2 rounded border break-words ${
+            class={
               status === 'error'
-                ? 'text-red-400 bg-red-950/30 border-red-900/50'
-                : 'text-[var(--los-fg-dim)] bg-[var(--los-bg-hover)] border-[var(--los-border)]'
-            }`}
+                ? errorClass
+                : 'text-nt-meta p-2 rounded-[10px] break-words text-[var(--k-fg2)] bg-[var(--k-paper2)]'
+            }
           >
             {message}
           </div>
         )}
 
         <div class="flex gap-2">
-          <button
+          <Button
             type="submit"
             disabled={status === 'saving' || !url.trim()}
-            class="flex-1 py-2 px-3 bg-[var(--k-lime)] text-[var(--k-ink)] hover:opacity-90 font-bold text-xs rounded transition-opacity disabled:opacity-50 disabled:cursor-not-allowed"
+            kind="primary"
+            class="flex-1"
           >
             {status === 'saving' ? 'Saving...' : status === 'success' ? 'Bookmarked!' : 'Save'}
-          </button>
-          <button
-            type="button"
+          </Button>
+          <Button
             onClick={() => save([])}
             disabled={status === 'saving' || !url.trim()}
-            class="py-2 px-3 bg-[var(--los-bg-hover)] hover:bg-[var(--los-border)] text-[var(--los-fg)] border border-[var(--los-border)] text-xs rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             title="Save without tags"
           >
             Skip tags
-          </button>
+          </Button>
         </div>
       </form>
 
-      <div class="pt-2 border-t border-[var(--los-border)] space-y-1">
-        <button
-          type="button"
-          onClick={importAll}
-          disabled={status === 'saving'}
-          class="w-full py-1.5 px-3 bg-[var(--los-bg-hover)] hover:bg-[var(--los-border)] text-[var(--los-fg-dim)] border border-[var(--los-border)] text-[11px] rounded transition-colors disabled:opacity-50"
-        >
+      <div class="pt-2 space-y-2">
+        <Button onClick={importAll} disabled={status === 'saving'} class="w-full">
           Import all browser bookmarks
-        </button>
-        <p class="text-[10px] text-[var(--los-fg-dim)] leading-relaxed">
+        </Button>
+        <p class="text-nt-meta text-[var(--k-mut)]">
           Copies this browser's bookmarks into {repo}, tagged by folder. Pages already saved are
           skipped, so running it twice is safe. Asks for access to your bookmarks the first time.
         </p>

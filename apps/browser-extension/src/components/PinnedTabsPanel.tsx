@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'preact/hooks';
 import { PINNED_TABS_PATH } from '../background/pinned-tabs';
+import { Button, Card, errorClass, fieldClass, SectionHead } from './atoms';
 
 interface GroupSummary {
   id: string;
@@ -143,35 +144,30 @@ export function PinnedTabsPanel({ repo }: PinnedTabsPanelProps) {
     });
 
   return (
-    <section class="space-y-2">
-      <div class="flex items-center justify-between gap-2">
-        <h2 class="text-sm font-bold text-[var(--los-fg-dim)] shrink-0">Pinned Tabs</h2>
-        <div class="flex items-center gap-1 min-w-0">
-          <span
-            class="text-[10px] text-[var(--los-fg-dim)] line-clamp-1 break-all px-2 py-0.5 bg-[var(--los-bg-hover)] rounded border border-[var(--los-border)]"
-            title={`${repo}/${PINNED_TABS_PATH}`}
-          >
-            {PINNED_TABS_PATH}
-          </span>
-          <button
-            type="button"
+    <Card as="section">
+      {/* The file path stays in the tooltip: it is where the groups live, not something to read. */}
+      <SectionHead
+        title="Pinned tabs"
+        meta={
+          <Button
+            kind={editMode ? 'primary' : 'ghost'}
+            size="sm"
             onClick={toggleEditMode}
             disabled={!!busy}
-            title={editMode ? 'Leave edit mode' : 'Rename, reorder or delete groups'}
-            class={`shrink-0 text-[10px] px-2 py-0.5 rounded border transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${
+            title={
               editMode
-                ? 'bg-[var(--los-accent)] text-[var(--k-on-acc)] border-[var(--los-accent)] font-bold'
-                : 'text-[var(--los-fg-dim)] hover:text-[var(--los-accent)] border-[var(--los-border)]'
-            }`}
+                ? 'Leave edit mode'
+                : `Rename, reorder or delete groups (${repo}/${PINNED_TABS_PATH})`
+            }
           >
             {editMode ? 'Done' : 'Edit'}
-          </button>
-        </div>
-      </div>
+          </Button>
+        }
+      />
 
-      <div class="space-y-1">
+      <div class="flex flex-col gap-0.5">
         {groups.length === 0 && !error && (
-          <p class="text-[10px] text-[var(--los-fg-dim)] px-1">
+          <p class="m-0 px-1 text-nt-meta text-[var(--k-mut)]">
             No tab groups yet — pin some tabs and save them below.
           </p>
         )}
@@ -181,12 +177,12 @@ export function PinnedTabsPanel({ repo }: PinnedTabsPanelProps) {
           return (
             <div
               key={group.id}
-              class={`p-2 rounded border ${
-                group.favorite ? 'bg-[var(--los-accent-dim)]' : 'bg-[var(--los-bg-hover)]'
-              } ${active ? 'border-[var(--los-accent)]' : 'border-[var(--los-border)]'}`}
+              class={`rounded-[14px] px-3 py-2 ${
+                group.favorite ? 'bg-[var(--k-paper2)]' : 'hover:bg-[var(--k-paper2)]'
+              }`}
             >
               {edit === 'rename' ? (
-                <div class="flex gap-1">
+                <div class="flex items-center gap-1">
                   <input
                     type="text"
                     value={draftName}
@@ -197,51 +193,40 @@ export function PinnedTabsPanel({ repo }: PinnedTabsPanelProps) {
                     }}
                     disabled={!!busy}
                     autofocus
-                    class="flex-1 min-w-0 bg-[var(--los-bg)] border border-[var(--los-accent)] rounded px-2 py-1 text-[10px] text-[var(--los-fg)] focus:outline-none"
+                    class={fieldClass}
                   />
-                  <button
-                    type="button"
+                  <Button
+                    size="sm"
                     onClick={() => rename(group)}
                     disabled={!!busy || !draftName.trim()}
-                    class="py-1 px-2 bg-[var(--k-lime)] text-[var(--k-ink)] font-bold text-[10px] rounded hover:opacity-90 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     {busy === `rename:${group.id}` ? '...' : 'Save'}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setEditing(null)}
-                    disabled={!!busy}
-                    class="py-1 px-2 text-[var(--los-fg-dim)] hover:text-[var(--los-fg)] text-[10px] transition-colors"
-                  >
+                  </Button>
+                  <Button kind="ghost" size="sm" onClick={() => setEditing(null)} disabled={!!busy}>
                     Cancel
-                  </button>
+                  </Button>
                 </div>
               ) : edit === 'delete' ? (
                 <div class="flex items-center justify-between gap-2">
-                  <span class="text-[10px] text-red-400 truncate min-w-0">
+                  <span class="min-w-0 truncate text-nt-body text-[var(--k-bad)]">
                     Delete {group.name}?
                   </span>
-                  <div class="flex gap-2 shrink-0">
-                    <button
-                      type="button"
-                      onClick={() => remove(group)}
-                      disabled={!!busy}
-                      class="text-[10px] text-red-400 hover:text-red-300 font-bold transition-colors disabled:opacity-50"
-                    >
+                  <div class="flex shrink-0 gap-1">
+                    <Button kind="danger" size="sm" onClick={() => remove(group)} disabled={!!busy}>
                       {busy === `delete:${group.id}` ? 'Deleting...' : 'Delete'}
-                    </button>
-                    <button
-                      type="button"
+                    </Button>
+                    <Button
+                      kind="ghost"
+                      size="sm"
                       onClick={() => setEditing(null)}
                       disabled={!!busy}
-                      class="text-[10px] text-[var(--los-fg-dim)] hover:text-[var(--los-fg)] transition-colors"
                     >
                       Cancel
-                    </button>
+                    </Button>
                   </div>
                 </div>
               ) : (
-                <div class="flex gap-2 min-h-[44px]">
+                <div class="flex min-h-[40px] items-center gap-2">
                   {/* Kept in the file's order here, where ↑/↓ arrange it; the start page puts
                       favourites first. */}
                   <button
@@ -255,90 +240,95 @@ export function PinnedTabsPanel({ repo }: PinnedTabsPanelProps) {
                         : `Add ${group.name} to favourites`
                     }
                     title={group.favorite ? 'Unfavourite' : 'Favourite'}
-                    class={`shrink-0 text-sm transition-colors disabled:opacity-50 ${
+                    class={`shrink-0 cursor-pointer border-0 bg-transparent p-0 text-nt-row transition-colors disabled:opacity-40 ${
                       group.favorite
-                        ? 'text-[var(--los-accent)] hover:text-[var(--los-fg)]'
-                        : 'text-[var(--los-fg-dim)] hover:text-[var(--los-accent)]'
+                        ? 'text-[var(--k-fg)]'
+                        : 'text-[var(--k-mut)] hover:text-[var(--k-fg)]'
                     }`}
                   >
                     {group.favorite ? '★' : '☆'}
                   </button>
-                  <div class="flex-1 min-w-0 flex flex-col justify-center">
+                  <div class="flex min-w-0 flex-1 flex-col justify-center">
                     <div
-                      class={`text-xs truncate ${
-                        group.favorite
-                          ? 'text-[var(--los-accent)] font-bold'
-                          : 'text-[var(--los-fg)]'
+                      data-group-name
+                      data-active={group.favorite}
+                      title={group.name}
+                      class={`truncate text-nt-row ${
+                        group.favorite ? 'font-semibold text-[var(--k-fg)]' : 'text-[var(--k-fg)]'
                       }`}
                     >
-                      {active && <span class="text-[var(--los-accent)]">● </span>}
+                      {active && <span class="text-[var(--k-ok)]">● </span>}
                       {group.name}
                     </div>
                     {editMode && (
-                      <span class="text-[10px] text-[var(--los-fg-dim)] truncate">
+                      <span class="truncate text-nt-meta text-[var(--k-mut)]">
                         {plural(group.tabCount)} · {formatCreatedAt(group.createdAt)}
                       </span>
                     )}
                   </div>
                   {editMode ? (
-                    <div class="flex gap-2 shrink-0 items-center">
-                      <button
-                        type="button"
+                    <div class="flex shrink-0 items-center gap-0.5">
+                      <Button
+                        kind="ghost"
+                        size="sm"
                         onClick={() => move(group, -1)}
                         disabled={!!busy || index === 0}
                         title="Move group up"
-                        class="text-[10px] text-[var(--los-fg-dim)] hover:text-[var(--los-accent)] transition-colors disabled:opacity-25 disabled:cursor-not-allowed"
+                        class="!px-2"
                       >
                         ↑
-                      </button>
-                      <button
-                        type="button"
+                      </Button>
+                      <Button
+                        kind="ghost"
+                        size="sm"
                         onClick={() => move(group, 1)}
                         disabled={!!busy || index === groups.length - 1}
                         title="Move group down"
-                        class="text-[10px] text-[var(--los-fg-dim)] hover:text-[var(--los-accent)] transition-colors disabled:opacity-25 disabled:cursor-not-allowed"
+                        class="!px-2"
                       >
                         ↓
-                      </button>
-                      <button
-                        type="button"
+                      </Button>
+                      <Button
+                        kind="ghost"
+                        size="sm"
                         onClick={() => startRename(group)}
                         disabled={!!busy}
                         title="Rename group"
-                        class="text-[10px] text-[var(--los-fg-dim)] hover:text-[var(--los-accent)] transition-colors disabled:opacity-50"
+                        class="!px-2"
                       >
                         Rename
-                      </button>
-                      <button
-                        type="button"
+                      </Button>
+                      <Button
+                        kind="ghost"
+                        size="sm"
                         onClick={() => setEditing({ id: group.id, mode: 'delete' })}
                         disabled={!!busy}
                         title="Delete group"
-                        class="text-[10px] text-[var(--los-fg-dim)] hover:text-red-400 transition-colors disabled:opacity-50"
+                        class="!px-2"
                       >
                         Delete
-                      </button>
+                      </Button>
                     </div>
                   ) : active ? (
-                    <button
-                      type="button"
+                    <Button
+                      size="sm"
                       onClick={() => update(group)}
                       disabled={!!busy}
                       title={`Save this window's pinned tabs into ${group.name}`}
-                      class="shrink-0 w-24 px-4 bg-[var(--k-lime)] text-[var(--k-ink)] font-bold text-xs rounded hover:opacity-90 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed"
+                      class="w-24"
                     >
                       {busy === `save:${group.id}` ? 'Saving...' : 'Update'}
-                    </button>
+                    </Button>
                   ) : (
-                    <button
-                      type="button"
+                    <Button
+                      size="sm"
                       onClick={() => load(group)}
                       disabled={!!busy}
                       title={`Pin the tabs of ${group.name} in this window`}
-                      class="shrink-0 w-24 px-4 bg-[var(--los-bg)] hover:bg-[var(--los-border)] text-[var(--los-fg)] border border-[var(--los-border)] font-bold text-xs rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                      class="w-24"
                     >
                       {busy === `load:${group.id}` ? 'Loading...' : 'Load'}
-                    </button>
+                    </Button>
                   )}
                 </div>
               )}
@@ -347,32 +337,25 @@ export function PinnedTabsPanel({ repo }: PinnedTabsPanelProps) {
         })}
       </div>
 
-      <div class="flex gap-1">
+      <div class="mt-3 flex items-center gap-1">
         <input
           type="text"
           value={newName}
           onInput={(e) => setNewName((e.target as HTMLInputElement).value)}
           placeholder="New group name..."
           disabled={!!busy}
-          class="flex-1 min-w-0 bg-[var(--los-bg-hover)] border border-[var(--los-border)] rounded px-2 py-1 text-[10px] text-[var(--los-fg)] focus:border-[var(--los-accent)] focus:outline-none"
+          class={fieldClass}
         />
-        <button
-          type="button"
-          onClick={saveAsNew}
-          disabled={!!busy || !newName.trim()}
-          class="py-1 px-2 bg-[var(--los-bg)] hover:bg-[var(--los-border)] text-[var(--los-fg)] border border-[var(--los-border)] text-[10px] rounded transition-colors shrink-0 disabled:opacity-50 disabled:cursor-not-allowed"
-        >
+        <Button size="sm" onClick={saveAsNew} disabled={!!busy || !newName.trim()}>
           {busy === 'save:new' ? 'Saving...' : 'Save current'}
-        </button>
+        </Button>
       </div>
 
       {error ? (
-        <div class="text-[10px] text-red-400 p-2 bg-red-950/30 rounded border border-red-900/50 break-words">
-          {error}
-        </div>
+        <div class={`mt-2 ${errorClass}`}>{error}</div>
       ) : (
-        message && <div class="text-[10px] text-[var(--los-success)]">{message}</div>
+        message && <div class="mt-2 text-nt-meta text-[var(--k-ok)]">{message}</div>
       )}
-    </section>
+    </Card>
   );
 }
