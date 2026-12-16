@@ -209,14 +209,6 @@
     "expect": "browser-extension-switching-the-active-repository"
   },
   {
-    "query": "how do I bind the palette to a keyboard shortcut in hyprland",
-    "expect": "desktop-palette-binding-the-global-hotkey-in-hyprland"
-  },
-  {
-    "query": "search files on my computer by contents",
-    "expect": "desktop-palette-searching-local-files-with-o"
-  },
-  {
     "query": "add a custom search engine to the palette",
     "expect": "command-palette-configuring-search-engines-assistants-and-li"
   },
@@ -227,26 +219,6 @@
   {
     "query": "convert 5 km to feet in the palette",
     "expect": "command-palette-converting-units-and-pixels"
-  },
-  {
-    "query": "braindump not synced to github when offline",
-    "expect": "desktop-palette-how-braindumps-are-saved-and-synced-to-githu"
-  },
-  {
-    "query": "run a command from commands.md in a terminal",
-    "expect": "desktop-palette-running-commands-from-commands-md-in-ghostty"
-  },
-  {
-    "query": "where are mode recents stored on desktop",
-    "expect": "desktop-palette-files-the-desktop-palette-stores"
-  },
-  {
-    "query": "how to build kaihuman-palette on fedora",
-    "expect": "desktop-palette-building-and-installing-the-desktop-palette"
-  },
-  {
-    "query": "open a new Claude Code session from the palette",
-    "expect": "desktop-palette-starting-a-claude-code-session-with-c"
   },
   {
     "query": "what does Tab do in the palette",

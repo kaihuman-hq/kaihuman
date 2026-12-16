@@ -29,8 +29,8 @@ const localDate = (date: Date) =>
   `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 
 /**
- * The files the palette can add to. The desktop's backend keeps the same suffixes
- * (`ENTRY_SUFFIXES` in apps/desktop-palette/src-tauri/src/entries.rs) and writes no other files.
+ * The files the palette can add to. The magic-palette plugin keeps the same suffixes
+ * (apps/palette-plugin/src/gh/paths.rs) and writes no other files.
  */
 export const ENTRY_KINDS: readonly EntryKind[] = [
   {

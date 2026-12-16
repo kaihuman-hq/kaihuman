@@ -9,7 +9,7 @@ You need these tools before the first install:
 
 - Node.js LTS. The root `package.json` declares `"engines": { "node": ">=18" }`; CI uses Node 22, and `apps/kb-mcp` needs Node 22 or later.
 - pnpm **12.4.1**, the version pinned in `"packageManager": "pnpm@12.4.1"`.
-- Rust (stable via rustup) for `apps/cli` and `apps/desktop-palette`.
+- Rust (stable via rustup) for `apps/cli`, `apps/kh` and `apps/palette-plugin`.
 - `git` on `$PATH`; the CLI uses it for repo sync.
 
 Install pnpm 12.4.1 yourself before `pnpm install`:
@@ -70,7 +70,6 @@ Tests run per package with `pnpm --filter <name> test`.
 | `@kaihuman/formats` | `vitest run` | |
 | `@kaihuman/kb-mcp` | `vitest run` | |
 | `@kaihuman/cli` | `cargo test` | Rust |
-| `desktop-palette` | `test:desktop` | `vite build && cargo test --manifest-path src-tauri/Cargo.toml` |
 | `@kaihuman/docspack` | `docspack eval` | retrieval hit rate, see below |
 
 Example:
@@ -112,17 +111,16 @@ pnpm --filter @kaihuman/core fix      # biome check --write --unsafe .
 | Web console | `pnpm --filter @kaihuman/app-console dev` | Vite on `http://localhost:4300` |
 | Browser extension | `cd apps/browser-extension && pnpm dev` | then **Load unpacked** `apps/browser-extension/dist` in `chrome://extensions` |
 | Terminal CLI | `cd apps/cli && cargo run` | TUI; `cargo run -- capture "…"`, `cargo run -- server` |
-| Desktop palette | `cd apps/desktop-palette && pnpm run build:desktop` | UI and both Rust binaries (`kaihuman-palette`, `kaihuman-palette-toggle`) |
 | kb-mcp | `pnpm --filter @kaihuman/kb-mcp build` then `start` | `node dist/index.js` |
 | Landing page | `pnpm --filter @kaihuman/landing-page-nextgen dev` | Astro on `localhost:4321` |
 | Storybook | `pnpm --filter @kaihuman/ui storybook` | port `6006` |
 
 The console imports `@kaihuman/ui` from its build, so run `pnpm --filter @kaihuman/ui build` once, or use `pnpm dev:console` to watch both. The console dev server runs on port `4300` (`server.port` in `apps/console/vite.config.ts`).
 
-## Rust toolchain for the CLI and desktop palette
+## Rust toolchain for the CLI
 <!-- docspack: tags=rust,cargo,rustfmt,clippy,rust-toolchain -->
 
-`apps/cli/rust-toolchain.toml` and `apps/desktop-palette/src-tauri/rust-toolchain.toml` both pin the toolchain:
+`apps/cli/rust-toolchain.toml` pins the toolchain:
 
 ```toml
 [toolchain]
@@ -131,16 +129,6 @@ components = ["rustfmt", "clippy"]
 ```
 
 The pin keeps `cargo fmt` output reproducible, because rustfmt output changes between releases. rustup installs the pinned version on first use.
-
-The desktop palette also needs system libraries for Tauri and layer-shell. On Fedora:
-
-```sh
-sudo dnf install webkit2gtk4.1-devel gtk3-devel gtk-layer-shell-devel libsoup3-devel \
-  librsvg2-devel openssl-devel dbus-devel
-sudo dnf group install c-development
-```
-
-`pnpm run build` in `apps/desktop-palette` builds only the UI; that is what the monorepo build runs. `build:desktop` builds the Rust binaries too.
 
 ## Building the experimental Zig capture app
 <!-- docspack: tags=zig,native-sdk,kh-capture-native -->

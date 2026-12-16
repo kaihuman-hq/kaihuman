@@ -2,7 +2,7 @@
  * What the palette's prefix modes ask the service worker for: the repository's prompt and command
  * files (`>p`, `>x`), DeepL translations (`>t`) and the user's GitHub repositories (`>r`).
  *
- * The desktop palette answers the same requests from Rust (apps/desktop-palette/src-tauri), so the
+ * The magic-palette plugin answers the same requests from Rust (apps/palette-plugin), so the
  * two stay in step: same files, same endpoints, same error messages.
  */
 import { classifyBusinessPath, isCaptureContextPath } from '@kaihuman/formats/business';

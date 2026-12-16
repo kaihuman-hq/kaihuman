@@ -1,5 +1,11 @@
 # Progress
 
+## 2026-12-16 — Desktop palette (Tauri app) removed
+
+- `apps/desktop-palette` is gone: the desktop palette is magic-palette with the kaihuman plugin and `kh` (`doc/palette-guide.md`).
+- `release-binaries.yml` ("Release CLI") builds only `cli-v*` tags; the `desktop-v*` job is removed. The root `Cargo.toml` no longer excludes the Tauri crate; the lockfile drops the app.
+- Docs: docspack page `51-desktop-palette.md` and its eval queries removed, other pages point at `apps/palette-plugin` instead; `doc/features.md` marks the Tauri section as removed; README, CLAUDE.md and code comments updated.
+
 ## 2026-12-16 — Console, extension and mobile take the kaihuman brand
 
 - `packages/ui/src/brand-tokens.css` brings in the `--k-*` tokens (graphite light/dark, lime on ink, blue accent). `--los-*` and the Cascivo brand layer (`cascivo.css`) now map onto them, so every component follows the theme: light, dark (`nexus`/`amethyst` are legacy names for dark), or the system setting on first run.

@@ -40,7 +40,7 @@ Each app has its own chunk of documentation. The "Doc" column names that chunk's
 | `apps/cli/scripts` | shell, wofi | `Super+K` Hyprland overlay that pipes a thought into `kaihuman capture` | Desktop quick capture |
 | `apps/kh-capture-native` | Zig, native-sdk (experimental) | Native quick-capture window that writes to `.kh/raw/` | Desktop quick capture |
 | `apps/browser-extension` | Preact, CRXJS, Vite | Popup, bookmarks mirror, pinned-tab groups, read later, start page, `Ctrl+Shift+K` palette | Browser extension |
-| `apps/desktop-palette` | Tauri (Rust) + Vite | The same command palette as a Wayland overlay, plus the braindump window | Desktop palette |
+| `apps/kh`, `apps/palette-plugin` | Rust | `kh`, the agent-first CLI, and the kaihuman plugin for the magic-palette desktop palette | kh CLI and magic-palette |
 | `apps/kb-mcp` | Node, MCP SDK | stdio MCP server over the `.kh/` knowledge base in a local clone | Knowledge base MCP server |
 | `apps/landing-page-nextgen` | Astro, Tailwind | The production landing page | Landing pages |
 | `apps/landing-page` | Astro, Tailwind | The older landing page, no longer deployed | Landing pages |
@@ -68,7 +68,7 @@ The GitHub repository is the single source of truth. Each app talks to it in its
 
 - **Web console:** reads the repository tree and files through the GitHub REST API (`githubService` in `packages/core`). Files are cached in IndexedDB (`life-os-db`, stores `files` and `trees`). Saves commit through the API against the file's last known `sha`.
 - **Browser extension:** calls the GitHub API from its service worker. It caches bookmarks and pinned-tab groups in `chrome.storage.local` and refreshes them at most once an hour, using `ETag`/`If-None-Match` so unchanged files cost a `304`.
-- **Desktop palette:** a Rust backend calls the GitHub API and caches files under `$XDG_CACHE_HOME/kaihuman/`.
+- **kh and the magic-palette plugin:** work on a git clone of the repository under `$XDG_DATA_HOME/kaihuman/repos/<owner>/<name>`, fetching before reads and pushing after writes.
 - **Terminal CLI:** keeps a shallow git clone of the active repository in its config directory (`repos/<owner>/<repo>`) and syncs it before file operations.
 - **kb-mcp:** reads a local clone on disk; it never calls GitHub.
 
@@ -96,7 +96,7 @@ Your content lives only in your GitHub repository. Each app keeps local copies a
 | Web console | IndexedDB `life-os-db` (`auth` store), mirrored in `localStorage` key `lifeos_gh_token` | IndexedDB `files` and `trees` stores |
 | Terminal CLI | `auth.json` in the CLI config directory | shallow clone under `repos/`, `spool/` |
 | Browser extension | `chrome.storage.local` | `chrome.storage.local` |
-| Desktop palette | the Secret Service (gnome-keyring, KeePassXC), never a file | `$XDG_CACHE_HOME/kaihuman/`, `$XDG_DATA_HOME/kaihuman/` |
+| kh and the magic-palette plugin | none of its own: `KAIHUMAN_GITHUB_TOKEN` or `gh auth token` | git clone under `$XDG_DATA_HOME/kaihuman/repos/` |
 
 Demo mode (`/demo`, or **View demo** on the login screen) uses seeded in-memory data and writes nothing to `localStorage` or IndexedDB. The extension and palette only send data to GitHub, plus DeepL for `>t` translations when you set a key. AI assistant links (`>a`) only build a URL.
 
@@ -112,7 +112,7 @@ All apps authenticate with a GitHub token. The web console is where the token is
 The other apps take the token from the console:
 
 - **CLI:** press `l`. The CLI starts a callback server on `127.0.0.1` and opens the console. The console POSTs the token, the repository and a random `state` back.
-- **Desktop palette:** `kaihuman-palette login` (or **Log in with the kaihuman console**) opens `app.kaihuman.com/auth/cli` and receives the token the same way.
+- **kh and the magic-palette plugin:** use the GitHub CLI's login (`gh auth login`) or `KAIHUMAN_GITHUB_TOKEN`.
 - **Browser extension:** while you are logged in, the console exposes the token on `document.body` as `data-kaihuman-auth` (`ExtensionAuthBridge`). The extension's content script reads it and sends an `AUTH_TOKEN_UPDATE` message to the service worker. Before that, the start page shows only **Open Console**.
 
 Logging out of the console sets `lifeos_logged_out` and deletes the stored token.

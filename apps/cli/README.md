@@ -112,6 +112,6 @@ When you press `l` to log in:
 1. Raise `version` in `Cargo.toml`.
 2. `pnpm run package` builds and writes `release/kaihuman-<version>-<os>-<arch>.tar.gz` for this
    machine.
-3. Push a tag `cli-v<version>`. The **Release CLI and Desktop Palette** workflow tests and builds
+3. Push a tag `cli-v<version>`. The **Release CLI** workflow tests and builds
    Linux x86_64/arm64 and macOS arm64/x86_64 tarballs and attaches them, with a `SHA256SUMS` file, to a GitHub release. It fails if the
    tag does not match `Cargo.toml`.

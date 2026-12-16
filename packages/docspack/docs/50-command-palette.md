@@ -1,6 +1,6 @@
 # Command palette
 
-The command palette is a keyboard launcher shared by the browser extension and the desktop app. It searches bookmarks, runs actions, searches the repository and the web, and switches into prefix modes such as `>p` prompts or `>k` conversions. The code lives in `packages/palette` (`@kaihuman/palette`), plain TypeScript with no UI framework, rendered in a shadow root. Each surface answers its requests through an `ActionPort`: the extension's service worker, or the Rust backend of `apps/desktop-palette`.
+The command palette is a keyboard launcher in the browser extension; the magic-palette plugin (`apps/palette-plugin`) offers the same modes on the desktop. It searches bookmarks, runs actions, searches the repository and the web, and switches into prefix modes such as `>p` prompts or `>k` conversions. The code lives in `packages/palette` (`@kaihuman/palette`), plain TypeScript with no UI framework, rendered in a shadow root. Each surface answers its requests through an `ActionPort`: the extension's service worker, or the Rust backend of `apps/desktop-palette`.
 
 ## Where the command palette code lives
 
@@ -25,7 +25,6 @@ Surfaces that use it:
 
 - `apps/browser-extension/src/content/index.ts`: the palette on any page (`Ctrl+Shift+K`).
 - `apps/browser-extension/src/newtab/StartPage.tsx`: the palette on the start page.
-- `apps/desktop-palette/src/main.ts`: the desktop overlay, with extra modes `>d`, `>c`, `>u`, `>o`.
 
 The settings format (`.kh/command-palette.settings.json`) lives in `packages/formats/src/palette-settings.ts`. Run the tests with `pnpm --filter @kaihuman/palette test` (Vitest).
 
@@ -356,7 +355,6 @@ export interface ActionPort {
 `PaletteProtocol` in `packages/palette/src/protocol.ts` maps each request `type` to its fields and response. Examples: `GET_BOOKMARKS`, `SEARCH_REPO`, `LIST_PROMPT_FILES`, `TRANSLATE`, `LIST_GITHUB_WORK`, `CAPTURE_KNOWLEDGE`, `GET_PALETTE_SETTINGS`, `LIST_BRAINDUMPS`, `SEARCH_LOCAL_FILES`.
 
 - The extension forwards requests to its service worker (`src/palette/port.ts`).
-- The desktop sends them to the Tauri command `palette_request`, answered in `apps/desktop-palette/src-tauri/src/requests.rs`.
 - A backend that cannot serve a request rejects it, and the palette shows the message in its status line.
 
 To add a mode: write a `PaletteMode` in `actions.ts`, add its requests to `PaletteProtocol`, handle them in each backend, and add the prefix to `BUILT_IN_PALETTE_PREFIXES` in `@kaihuman/formats`.

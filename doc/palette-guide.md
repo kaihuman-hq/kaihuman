@@ -1,8 +1,8 @@
 # Desktop palette with magic-palette and `kh`
 
 The desktop command palette is [magic-palette](https://github.com/boringdevtools/magic) plus a
-kaihuman plugin from this repository. It replaces the Tauri app `apps/desktop-palette`, which is
-deprecated (see [`palette-plugin-plan.md`](palette-plugin-plan.md) for the design and the parity
+kaihuman plugin from this repository. It replaced the Tauri app `apps/desktop-palette`, which was
+removed on 2026-12-16 (see [`palette-plugin-plan.md`](palette-plugin-plan.md) for the design and the parity
 checklist). The plugin and the agent CLI `kh` are one binary built from `apps/kh` and
 `apps/palette-plugin`; the plugin manifest is `plugins/kaihuman/` and the marketplace index is
 `palette-index.toml` at the repository root.

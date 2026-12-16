@@ -12,7 +12,7 @@ The `packages/` folder of the kaihuman monorepo holds the code shared between th
 | `@kaihuman/ui` | `packages/ui` | Preact components, dashboard layout, widgets, kanban board, wiki view | `apps/console` |
 | `@kaihuman/config` | `packages/config` | `tsconfig.base.json`, `biome.json`, `tailwind-preset.js` | root `biome.json`, `apps/console`, `packages/core`, `apps/browser-extension` |
 
-`packages/palette` (`@kaihuman/palette`) is the command palette engine shared by `apps/browser-extension` and `apps/desktop-palette`; it depends on `@kaihuman/formats`. `packages/docspack` holds these docs. `apps/kb-mcp` and the Rust apps use none of the shared packages.
+`packages/palette` (`@kaihuman/palette`) is the command palette engine used by `apps/browser-extension`; it depends on `@kaihuman/formats`. `packages/docspack` holds these docs. `apps/kb-mcp` and the Rust apps use none of the shared packages.
 
 Rule of thumb: put file-format logic that more than one app needs in `@kaihuman/formats`. Put browser-only state and GitHub access in `@kaihuman/core`, and Preact UI in `@kaihuman/ui`.
 

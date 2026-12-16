@@ -1,7 +1,7 @@
 /**
  * Keeps the extension on the same repository as the desktop palette, through Chrome native
- * messaging (`kaihuman-palette native-host install <extension id>`; the host is
- * apps/desktop-palette/src-tauri/src/native_host.rs).
+ * messaging (`kh native-host install <extension id>`; the host is
+ * apps/palette-plugin/src/native_host.rs).
  *
  * Each side records when its repository last changed, and the newer choice wins. Without the host
  * installed, `sendNativeMessage` fails and the extension keeps its own choice, as before.

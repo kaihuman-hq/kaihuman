@@ -59,7 +59,7 @@ without a code block is its text, whole. An entry with neither is skipped.
   then offers **Copy** (first, so a hasty ⏎ never runs anything), **Run in terminal** and **Run in
   the background**, with the finished command listed in full below them. The extension only copies.
   Implementation: `packages/formats/src/commands.ts` and `packages/palette/src/actions.ts`; running is
-  `apps/desktop-palette/src-tauri/src/commands.rs`.
+  `apps/palette-plugin/src/modes/commands.rs`.
 
 ## Running (desktop only)
 

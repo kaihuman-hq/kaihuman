@@ -42,7 +42,7 @@ Known gaps:
 The [releases page](https://github.com/kaihuman-hq/kaihuman/releases) has:
 
 - **CLI** (`cli-v…`): `kaihuman` for Linux x86_64 and macOS arm64.
-- **Desktop palette** (`desktop-v…`, deprecated): Linux x86_64, Wayland. Unpack it and run `./install.sh`. Its replacement is magic-palette with the kaihuman plugin and `kh`, logged in through the GitHub CLI `gh`: [`doc/palette-guide.md`](doc/palette-guide.md).
+- **Desktop palette**: magic-palette with the kaihuman plugin and `kh`, logged in through the GitHub CLI `gh`: [`doc/palette-guide.md`](doc/palette-guide.md). The old Tauri app (`desktop-v…` releases) was removed from the repository.
 - **Browser extension** (`extension-v…`): the Chrome Web Store zip.
 
 ## CLI — quick start
@@ -120,7 +120,7 @@ pnpm -r test              # run tests in every package that has them (turbo has 
 | `packages/core` | Shared business logic, GitHub service, Preact Signals stores |
 | `packages/ui` | Shared Preact UI components |
 | `packages/formats` | The widget file formats every app reads and writes (todos, action logs, events, prompts, commands, habits, time tracking, timezones, read later) |
-| `packages/palette` | The command palette shared by the browser extension and the desktop app |
+| `packages/palette` | The command palette UI used by the browser extension |
 | `packages/config` | Shared TypeScript / Biome / Tailwind config |
 | `packages/docspack` | `@kaihuman/docspack` — all of the above documented for AI agents with [docspack](https://docspack.dev) (`npx docspack ask "…"`) |
 
