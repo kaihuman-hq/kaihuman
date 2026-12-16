@@ -126,7 +126,7 @@ export const FolderSelector = ({
                   key={item.id}
                   onClick={() => handleItemClick(col, item, index)}
                   className={cn(
-                    'flex items-center justify-between p-2 cursor-pointer text-xs font-mono border-b border-[var(--los-border)]/20 transition-colors hover:bg-white/5',
+                    'flex items-center justify-between p-2 cursor-pointer text-xs font-mono border-b border-[var(--los-border)]/20 transition-colors hover:bg-[var(--k-paper2)]',
                     isActive
                       ? 'bg-[var(--los-accent)]/10 text-[var(--los-accent)]'
                       : 'text-[var(--los-muted)]',

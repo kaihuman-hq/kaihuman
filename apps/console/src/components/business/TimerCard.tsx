@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { route } from 'preact-router';
 import { useBusinessRepo } from '../../lib/business/use-business-repo';
 import { writeBusiness, writeErrorMessage } from '../../lib/business/write';
-import { PRIMARY_MD, SECONDARY_MD } from './buttons';
+import { SECONDARY_MD } from './buttons';
 import { Card } from './Card';
 import { INPUT } from './FormField';
 
@@ -101,7 +101,7 @@ export function TimerCard({ client }: { client?: Slug }) {
           <div class="mt-2 flex gap-2">
             <button
               type="button"
-              class={PRIMARY_MD}
+              class={SECONDARY_MD}
               onClick={() => route('/business/time/new?from=timer')}
             >
               Stop…
@@ -191,7 +191,7 @@ export function TimerCard({ client }: { client?: Slug }) {
             onInput={(e) => setNote((e.target as HTMLInputElement).value)}
           />
         </div>
-        <button type="submit" class={PRIMARY_MD} disabled={busy || !chosen}>
+        <button type="submit" class={SECONDARY_MD} disabled={busy || !chosen}>
           {busy ? 'Starting...' : 'Start'}
         </button>
       </form>

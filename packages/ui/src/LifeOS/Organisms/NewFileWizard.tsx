@@ -360,10 +360,10 @@ export const NewFileWizard = ({
         {/* Header */}
         <div className="h-14 border-b border-[var(--los-border)] flex items-center justify-between px-6 shrink-0">
           <div className="flex items-center gap-2">
-            <MonoHeader>NEW FILE</MonoHeader>
+            <MonoHeader>New file</MonoHeader>
             <span className="text-[var(--los-muted)]">/</span>
             <MonoText className="text-[var(--los-accent)]">
-              {step === 'TEMPLATE' ? 'SELECT TEMPLATE' : 'Review & Create'}
+              {step === 'TEMPLATE' ? 'Select template' : 'Review & Create'}
             </MonoText>
           </div>
           <button
@@ -440,13 +440,13 @@ export const NewFileWizard = ({
                   onClick={() => setStep('TEMPLATE')}
                   className="ml-auto text-xs text-[var(--los-muted)] hover:text-[var(--los-fg)] underline"
                 >
-                  CHANGE
+                  Change
                 </button>
               </div>
 
               <div className="space-y-4">
                 <div className="space-y-2">
-                  <MonoLabel>FILENAME</MonoLabel>
+                  <MonoLabel>Filename</MonoLabel>
                   <div className="flex items-center relative">
                     <input
                       type="text"
@@ -475,12 +475,12 @@ export const NewFileWizard = ({
 
                 <div className="space-y-2">
                   <div className="flex justify-between items-end">
-                    <MonoLabel>LOCATION</MonoLabel>
+                    <MonoLabel>Location</MonoLabel>
                     <div className="flex items-center gap-2">
                       <button
                         type="button"
                         onClick={() => setSelectedFolder('')}
-                        className="text-[10px] text-[var(--los-muted)] hover:text-[var(--los-accent)] uppercase border border-[var(--los-border)] px-1.5 py-0.5 rounded hover:bg-white/5 transition-colors"
+                        className="text-k-chip text-[var(--los-muted)] hover:text-[var(--los-accent)] border border-[var(--los-border)] px-1.5 py-0.5 rounded hover:bg-[var(--k-paper2)] transition-colors"
                       >
                         Select Root
                       </button>
@@ -498,7 +498,7 @@ export const NewFileWizard = ({
                     selectedPath={selectedFolder}
                     className="w-full"
                   />
-                  <p className="text-[10px] text-[var(--los-muted)]">
+                  <p className="text-k-chip text-[var(--los-muted)]">
                     Navigate through folders to select a destination. Initial view shows root
                     folders.
                   </p>
@@ -535,7 +535,7 @@ export const NewFileWizard = ({
                   {encryptFile && (
                     <div className="space-y-4 pl-6 animate-in slide-in-from-top-2 fade-in duration-200 border-l border-[var(--los-border)] ml-1">
                       <div className="space-y-2">
-                        <MonoLabel>PASSWORD</MonoLabel>
+                        <MonoLabel>Password</MonoLabel>
                         <input
                           type="password"
                           value={password}
@@ -552,11 +552,11 @@ export const NewFileWizard = ({
                           onChange={(e) => setRememberPassword(e.currentTarget.checked)}
                           className="accent-[var(--los-accent)] cursor-pointer"
                         />
-                        <span className="text-xs text-[var(--los-muted)] group-hover:text-[var(--los-fg)] transition-colors font-mono uppercase">
+                        <span className="text-xs text-[var(--los-muted)] group-hover:text-[var(--los-fg)] transition-colors font-mono">
                           Remember in Browser (Local Storage)
                         </span>
                       </label>
-                      <p className="text-[10px] text-[var(--los-muted)] leading-relaxed max-w-lg">
+                      <p className="text-k-chip text-[var(--los-muted)] leading-relaxed max-w-lg">
                         Encryption is performed using standard AES-GCM via the Web Crypto API. If
                         you lose your password, the data cannot be recovered. Unless "Remember in
                         Browser" is checked, the password will only be preserved for this session.
@@ -576,9 +576,9 @@ export const NewFileWizard = ({
               type="button"
               onClick={handleCreate}
               disabled={!filename || !!error || (encryptFile && !password)}
-              className="bg-[var(--los-accent)] text-black font-bold py-3 px-6 flex items-center justify-center gap-2 hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition-opacity w-full sm:w-auto"
+              className="bg-[var(--los-cta)] text-[var(--los-on-cta)] font-semibold py-3 px-6 flex items-center justify-center gap-2 hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition-opacity w-full sm:w-auto"
             >
-              <span>CREATE FILE</span>
+              <span>Create file</span>
               <ArrowRight size={16} />
             </button>
           </div>

@@ -5,7 +5,6 @@ import { route } from 'preact-router';
 export const KanbanBoardPage = () => (
   <>
     <KanbanBoard
-      onNavigateBack={() => route('/')}
       onAnalyticsClick={() => route('/analytics')}
       onCreateFile={async (path, content) => {
         await githubFileStore.createFile(path, content);

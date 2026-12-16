@@ -1,5 +1,5 @@
 import { authStore } from '@kaihuman/core';
-import { NotFound } from '@kaihuman/ui';
+import { NotFound, resolvedTheme } from '@kaihuman/ui';
 import { Route, Router, route } from 'preact-router';
 import { DemoBanner } from './components/DemoBanner';
 import { DueNotifierWatcher } from './components/DueNotifier';
@@ -85,14 +85,14 @@ const ProtectedRoute = ({ component: Component, ...props }: any) => {
 export const App = () => {
   return (
     <div
-      data-theme="dark"
-      class="life-os-root h-screen w-screen overflow-hidden bg-[var(--los-bg)] text-[var(--los-fg)] font-mono selection:bg-[var(--los-accent-dim)] selection:text-[var(--los-accent)] md:p-3 md:pl-[244px]"
+      data-theme={resolvedTheme.value}
+      class="life-os-root h-screen w-screen overflow-hidden bg-[var(--k-pane)] text-[var(--los-fg)] font-sans selection:bg-[var(--los-accent-dim)] selection:text-[var(--los-accent)] md:p-3 md:pl-[248px]"
     >
       <ExtensionAuthBridge />
       <DemoBanner />
       <DueNotifierWatcher />
       {/* One big rounded card beside the sidebar; pages render inside it. */}
-      <div class="kh-shell relative h-full w-full overflow-hidden md:rounded-[22px] md:bg-[var(--los-card)] md:shadow-[var(--k-lift-1)]">
+      <div class="kh-shell relative h-full w-full overflow-hidden bg-[var(--k-bg)] md:rounded-[20px]">
         <Router onChange={(e) => noticeAfterRoute(e.url)}>
           <Route path="/login" component={Login} />
           <Route path="/demo" component={DemoEntry} />

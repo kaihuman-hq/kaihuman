@@ -7,32 +7,41 @@ import {
   type TodoItem,
   type TodoStatus,
 } from '@kaihuman/formats';
-import { ArrowLeft, BarChart2 } from 'lucide-preact';
+import { ArrowLeft } from 'lucide-preact';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { cn } from '../../utils';
-import { MonoHeader, MonoLabel, MonoText } from '../Atoms/Typography';
+import { Button } from '../Atoms/Button';
+import { Card } from '../Atoms/Card';
+import { PageHeader, SectionHead } from '../Atoms/PageHeader';
+import { Segmented } from '../Atoms/Segmented';
+import { Stat } from '../Atoms/Stat';
+import { MonoText } from '../Atoms/Typography';
 import { DonutChart } from '../Charts/DonutChart';
 import { StackedBarChart, type StackedBarData } from '../Charts/StackedBarChart';
-import { ScopeToggle } from '../Molecules/ScopeToggle';
 import { usePersistedScope, withBusinessFiles } from '../scope-files';
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
+// Neutral ladder: done is the strongest ink, in progress and backlog step down the ring tokens.
 const STATUS_COLORS: Record<TodoStatus, string> = {
-  backlog: '#858595',
-  'in-progress': '#f0c040',
-  done: '#00f0ff',
-  rejected: '#f05050',
+  done: 'var(--k-fg)',
+  'in-progress': 'var(--k-ring-mid)',
+  backlog: 'var(--k-ring-lo)',
+  rejected: 'var(--k-line2)',
 };
 
-const CHART_COLORS = { accent: '#00f0ff', muted: '#858595', border: '#2a2a35', bg: '#0a0a0f' };
+const CHART_COLORS = {
+  accent: 'var(--k-fg)',
+  muted: 'var(--k-mut)',
+  border: 'var(--k-line2)',
+  bg: 'var(--k-card)',
+};
 
 type TimeFrame = 'ALL' | '4W' | '13W' | '52W';
 const TIME_FRAME_LABELS: Record<TimeFrame, string> = {
-  ALL: 'ALL',
-  '4W': '4 WEEKS',
-  '13W': 'QUARTER',
-  '52W': 'YEAR',
+  ALL: 'All',
+  '4W': '4 weeks',
+  '13W': 'Quarter',
+  '52W': 'Year',
 };
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -82,32 +91,22 @@ const useResizeObserver = (ref: { current: Element | null }) => {
   return dims;
 };
 
-// ─── StatCard ─────────────────────────────────────────────────────────────────
+// ─── Panels ───────────────────────────────────────────────────────────────────
 
 const StatCard = ({
   label,
   value,
-  color,
   sub,
 }: {
   label: string;
   value: string | number;
-  color?: string;
   sub?: string;
 }) => (
-  <div className="border border-[var(--los-border)] p-4 flex flex-col gap-1 min-w-0">
-    <MonoLabel className="text-[10px] text-[var(--los-muted)]">{label}</MonoLabel>
-    <span
-      className="text-2xl font-mono font-bold leading-none"
-      style={{ color: color ?? '#e0e0e8' }}
-    >
-      {value}
-    </span>
-    {sub && <MonoText className="text-[10px] text-[var(--los-muted)]">{sub}</MonoText>}
-  </div>
+  <Card class="min-w-0 gap-1">
+    <Stat hero value={String(value)} label={label} />
+    {sub && <p className="text-k-meta text-[var(--k-mut)]">{sub}</p>}
+  </Card>
 );
-
-// ─── SectionPanel ─────────────────────────────────────────────────────────────
 
 const SectionPanel = ({
   title,
@@ -118,12 +117,10 @@ const SectionPanel = ({
   children: any;
   className?: string;
 }) => (
-  <div className={cn('border border-[var(--los-border)] flex flex-col', className)}>
-    <div className="h-8 border-b border-[var(--los-border)] flex items-center px-4 shrink-0">
-      <MonoLabel className="text-[10px]">{title}</MonoLabel>
-    </div>
-    <div className="flex-1 p-4 min-h-0">{children}</div>
-  </div>
+  <Card class={className}>
+    <SectionHead title={title} />
+    <div className="min-h-0 flex-1">{children}</div>
+  </Card>
 );
 
 // ─── TodoAnalytics ────────────────────────────────────────────────────────────
@@ -408,8 +405,7 @@ export const TodoAnalytics = ({ onNavigateBack }: TodoAnalyticsProps) => {
                 y={height - 6}
                 textAnchor="middle"
                 fill={CHART_COLORS.muted}
-                fontSize="8"
-                fontFamily="monospace"
+                fontSize="12"
               >
                 {d.label}
               </text>
@@ -418,13 +414,11 @@ export const TodoAnalytics = ({ onNavigateBack }: TodoAnalyticsProps) => {
         </svg>
         {hovered !== null && velocityData[hovered] && (
           <div
-            className="absolute pointer-events-none bg-[#0a0a0f] border border-[#2a2a35] px-2 py-1.5 z-10 shadow-xl"
+            className="pointer-events-none absolute z-10 rounded-xl border border-[var(--k-edge)] bg-[var(--k-card)] px-3 py-2 shadow-[var(--k-lift-2)]"
             style={{ left: getX(hovered) + bw + 6, top: padding.top }}
           >
-            <p className="text-[10px] font-mono text-[#858595]">{velocityData[hovered].label}</p>
-            <p className="text-[10px] font-mono text-[#00f0ff]">
-              {velocityData[hovered].count} done
-            </p>
+            <p className="text-k-meta text-[var(--k-mut)]">{velocityData[hovered].label}</p>
+            <p className="text-k-meta text-[var(--k-fg)]">{velocityData[hovered].count} done</p>
           </div>
         )}
       </div>
@@ -434,88 +428,75 @@ export const TodoAnalytics = ({ onNavigateBack }: TodoAnalyticsProps) => {
   // ── Render ────────────────────────────────────────────────────────────────
 
   return (
-    <div className="h-[calc(100vh-3rem)] md:h-[calc(100vh-2rem)] w-screen flex flex-col bg-[var(--los-bg)] text-[var(--los-fg)] overflow-hidden">
-      {/* Header */}
-      <div className="h-14 border-b border-[var(--los-border)] flex items-center justify-between px-6 shrink-0">
-        <div className="flex items-center gap-4">
-          {onNavigateBack && (
-            <button
-              type="button"
-              onClick={onNavigateBack}
-              className="flex items-center gap-1.5 text-[var(--los-muted)] hover:text-[var(--los-fg)] transition-colors"
-            >
-              <ArrowLeft size={14} />
-              <MonoText className="text-xs">BACK</MonoText>
-            </button>
-          )}
-          <div className="h-4 w-px bg-[var(--los-border)]" />
-          <BarChart2 size={14} className="text-[var(--los-accent)]" />
-          <MonoHeader>TODO ANALYTICS</MonoHeader>
-          <MonoText className="text-[10px] text-[var(--los-muted)]">
-            {todoFilePaths.length} file{todoFilePaths.length !== 1 ? 's' : ''} · {allItems.length}{' '}
-            tasks
-          </MonoText>
-          <ScopeToggle value={scope} onChange={setScope} />
-        </div>
+    <div className="flex h-full w-full max-w-[1280px] flex-col overflow-hidden px-4 pt-4 md:px-6 md:pt-6 min-[1280px]:px-10 min-[1280px]:pt-10">
+      <PageHeader
+        title="Analytics"
+        eyebrow="Tasks"
+        actions={
+          onNavigateBack && (
+            <Button kind="ghost" onClick={onNavigateBack}>
+              <ArrowLeft size={16} />
+              Back
+            </Button>
+          )
+        }
+      />
 
-        {/* Time frame selector */}
-        <div className="flex items-center gap-1 border border-[var(--los-border)] p-0.5">
-          {(Object.keys(TIME_FRAME_LABELS) as TimeFrame[]).map((tf) => (
-            <button
-              key={tf}
-              type="button"
-              onClick={() => setTimeFrame(tf)}
-              className={cn(
-                'px-3 py-1 text-[10px] font-mono transition-colors',
-                timeFrame === tf
-                  ? 'bg-[var(--los-accent)] text-black font-bold'
-                  : 'text-[var(--los-muted)] hover:text-[var(--los-fg)]',
-              )}
-            >
-              {TIME_FRAME_LABELS[tf]}
-            </button>
-          ))}
-        </div>
+      <div className="mb-4 flex shrink-0 flex-wrap items-center gap-2">
+        <Segmented
+          label="Show"
+          value={scope}
+          onChange={setScope}
+          options={[
+            { value: 'all', label: 'All' },
+            { value: 'business', label: 'Business' },
+            { value: 'personal', label: 'Personal' },
+          ]}
+        />
+        <Segmented
+          label="Time frame"
+          value={timeFrame}
+          onChange={setTimeFrame}
+          options={(Object.keys(TIME_FRAME_LABELS) as TimeFrame[]).map((tf) => ({
+            value: tf,
+            label: TIME_FRAME_LABELS[tf],
+          }))}
+        />
+        <span className="text-k-meta text-[var(--k-mut)]">
+          {todoFilePaths.length} file{todoFilePaths.length !== 1 ? 's' : ''} · {allItems.length}{' '}
+          tasks
+        </span>
       </div>
 
       {/* Body */}
       {isLoading && todoFilePaths.length > 0 ? (
-        <div className="flex-1 flex items-center justify-center">
-          <MonoText className="text-[var(--los-muted)]">Loading todo files…</MonoText>
+        <div className="flex flex-1 items-center justify-center">
+          <MonoText className="text-[var(--k-mut)]">Loading todo files…</MonoText>
         </div>
       ) : todoFilePaths.length === 0 ? (
-        <div className="flex-1 flex items-center justify-center">
-          <MonoText className="text-[var(--los-muted)]">
+        <div className="flex flex-1 items-center justify-center">
+          <MonoText className="text-[var(--k-mut)]">
             No .todos.md files found in this repository.
           </MonoText>
         </div>
       ) : (
-        <div className="flex-1 overflow-y-auto p-6 space-y-4">
+        <div className="min-h-0 flex-1 space-y-4 overflow-y-auto pb-8">
           {/* ── Row 1: Stat Cards ── */}
-          <div className="grid grid-cols-5 gap-3">
-            <StatCard label="TOTAL TASKS" value={summaryStats.total} />
+          <div className="grid grid-cols-2 gap-4 md:grid-cols-5">
+            <StatCard label="Total tasks" value={summaryStats.total} />
+            <StatCard label="Backlog" value={summaryStats.byStatus.backlog} />
+            <StatCard label="In progress" value={summaryStats.byStatus['in-progress']} />
+            <StatCard label="Done" value={summaryStats.byStatus.done} />
             <StatCard
-              label="BACKLOG"
-              value={summaryStats.byStatus.backlog}
-              color={STATUS_COLORS.backlog}
-            />
-            <StatCard
-              label="IN PROGRESS"
-              value={summaryStats.byStatus['in-progress']}
-              color={STATUS_COLORS['in-progress']}
-            />
-            <StatCard label="DONE" value={summaryStats.byStatus.done} color={STATUS_COLORS.done} />
-            <StatCard
-              label="COMPLETION RATE"
+              label="Completion rate"
               value={summaryStats.completionRate !== null ? `${summaryStats.completionRate}%` : '—'}
-              color={STATUS_COLORS.done}
               sub="of closed tasks"
             />
           </div>
 
           {/* ── Row 2: Donut + Tags ── */}
-          <div className="grid grid-cols-2 gap-3">
-            <SectionPanel title="STATUS DISTRIBUTION">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <SectionPanel title="Status distribution">
               <div className="flex items-center gap-6">
                 <DonutChart
                   segments={[
@@ -545,44 +526,45 @@ export const TodoAnalytics = ({ onNavigateBack }: TodoAnalyticsProps) => {
                   centerValue={String(summaryStats.total)}
                   centerLabel="tasks"
                 />
-                <div className="flex flex-col gap-2">
+                <div className="flex min-w-0 flex-1 flex-col gap-2">
                   {(['backlog', 'in-progress', 'done', 'rejected'] as TodoStatus[]).map((s) => (
                     <div key={s} className="flex items-center gap-2">
-                      <div
-                        className="w-2 h-2 rounded-sm shrink-0"
+                      <span
+                        aria-hidden="true"
+                        className="size-2 shrink-0 rounded-full"
                         style={{ background: STATUS_COLORS[s] }}
                       />
-                      <MonoText className="text-xs">{STATUS_LABELS[s]}</MonoText>
-                      <MonoText className="text-xs text-[var(--los-muted)] ml-auto pl-4">
+                      <span className="text-k-body text-[var(--k-fg2)]">{STATUS_LABELS[s]}</span>
+                      <span className="ml-auto pl-4 text-k-body tabular-nums text-[var(--k-mut)]">
                         {summaryStats.byStatus[s]}
-                      </MonoText>
+                      </span>
                     </div>
                   ))}
                 </div>
               </div>
             </SectionPanel>
 
-            <SectionPanel title="TOP TAGS">
+            <SectionPanel title="Top tags">
               {tagCounts.length === 0 ? (
-                <MonoText className="text-xs text-[var(--los-muted)]">No tags found.</MonoText>
+                <p className="text-k-body text-[var(--k-mut)]">No tags found.</p>
               ) : (
                 <div className="space-y-1.5">
                   {(() => {
                     const maxCount = tagCounts[0]?.count ?? 1;
                     return tagCounts.map(({ tag, count }) => (
-                      <div key={tag} className="flex items-center gap-2">
-                        <MonoText className="text-[10px] text-[var(--los-muted)] w-24 truncate shrink-0">
+                      <div key={tag} className="flex items-center gap-3">
+                        <span className="w-24 shrink-0 truncate text-k-meta text-[var(--k-mut)]">
                           #{tag}
-                        </MonoText>
-                        <div className="flex-1 h-3 bg-[var(--los-border)] relative overflow-hidden">
+                        </span>
+                        <div className="relative h-2 flex-1 overflow-hidden rounded-full bg-[var(--k-pane)]">
                           <div
-                            className="h-full bg-[var(--los-accent)] opacity-70 transition-all"
+                            className="h-full rounded-full bg-[var(--k-ring-mid)] transition-all"
                             style={{ width: `${(count / maxCount) * 100}%` }}
                           />
                         </div>
-                        <MonoText className="text-[10px] text-[var(--los-muted)] w-6 text-right shrink-0">
+                        <span className="w-6 shrink-0 text-right text-k-meta tabular-nums text-[var(--k-mut)]">
                           {count}
-                        </MonoText>
+                        </span>
                       </div>
                     ));
                   })()}
@@ -592,17 +574,17 @@ export const TodoAnalytics = ({ onNavigateBack }: TodoAnalyticsProps) => {
           </div>
 
           {/* ── Row 3: Timeline (stacked bar) ── */}
-          <SectionPanel title="TODOS BY STATE ON TIMELINE" className="h-64">
+          <SectionPanel title="Todos by state on timeline" className="h-72">
             {timelineData.length === 0 ? (
-              <div className="flex items-center justify-center h-full">
-                <MonoText className="text-xs text-[var(--los-muted)]">
+              <div className="flex h-full items-center justify-center">
+                <p className="text-k-body text-[var(--k-mut)]">
                   {summaryStats.withTimestamp === 0
                     ? 'No creation dates available. Tasks added in legacy format lack timestamps.'
                     : 'No data for selected time frame.'}
-                </MonoText>
+                </p>
               </div>
             ) : (
-              <div className="w-full h-full" ref={timelineRef}>
+              <div className="h-full w-full" ref={timelineRef}>
                 <StackedBarChart
                   data={timelineData}
                   width={timelineDims.width}
@@ -615,64 +597,63 @@ export const TodoAnalytics = ({ onNavigateBack }: TodoAnalyticsProps) => {
 
           {/* Timeline legend */}
           {timelineData.length > 0 && (
-            <div className="flex items-center gap-4 px-1">
+            <div className="flex flex-wrap items-center gap-4 px-1">
               {(['backlog', 'in-progress', 'done', 'rejected'] as TodoStatus[]).map((s) => (
                 <div key={s} className="flex items-center gap-1.5">
-                  <div
-                    className="w-2.5 h-2.5 rounded-sm"
+                  <span
+                    aria-hidden="true"
+                    className="size-2 rounded-full"
                     style={{ background: STATUS_COLORS[s] }}
                   />
-                  <MonoText className="text-[10px] text-[var(--los-muted)]">
-                    {STATUS_LABELS[s]}
-                  </MonoText>
+                  <span className="text-k-meta text-[var(--k-mut)]">{STATUS_LABELS[s]}</span>
                 </div>
               ))}
-              <MonoText className="text-[9px] text-[var(--los-muted)] ml-auto">
+              <span className="ml-auto text-k-meta text-[var(--k-mut)]">
                 grouped by creation week · current status
-              </MonoText>
+              </span>
             </div>
           )}
 
           {/* ── Row 4: Velocity + Milestone Progress ── */}
-          <div className="grid grid-cols-2 gap-3">
-            <SectionPanel title="COMPLETION VELOCITY (DONE / WEEK)" className="h-52">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <SectionPanel title="Completion velocity (done per week)" className="h-60">
               {velocityData.length === 0 ? (
-                <div className="flex items-center justify-center h-full">
-                  <MonoText className="text-xs text-[var(--los-muted)]">
+                <div className="flex h-full items-center justify-center">
+                  <p className="text-k-body text-[var(--k-mut)]">
                     No completion data for this time frame.
-                  </MonoText>
+                  </p>
                 </div>
               ) : (
-                <div className="w-full h-full" ref={velocityRef}>
+                <div className="h-full w-full" ref={velocityRef}>
                   <VelocityChart />
                 </div>
               )}
             </SectionPanel>
 
-            <SectionPanel title="MILESTONE PROGRESS" className="h-52">
+            <SectionPanel title="Milestone progress" className="h-60">
               {milestoneProgress.length === 0 ? (
-                <div className="flex items-center justify-center h-full">
-                  <MonoText className="text-xs text-[var(--los-muted)]">No milestones.</MonoText>
+                <div className="flex h-full items-center justify-center">
+                  <p className="text-k-body text-[var(--k-mut)]">No milestones.</p>
                 </div>
               ) : (
-                <div className="space-y-3 overflow-y-auto max-h-full">
+                <div className="max-h-full space-y-3 overflow-y-auto">
                   {milestoneProgress.map(({ ms, byStatus, total, donePct }) => (
                     <div key={ms.id} className="space-y-1">
                       <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2 min-w-0">
-                          <MonoText className="text-xs truncate">!{ms.id}</MonoText>
+                        <div className="flex min-w-0 items-center gap-2">
+                          <span className="truncate text-k-body text-[var(--k-fg)]">!{ms.id}</span>
                           {ms.dueDate && (
-                            <MonoText className="text-[10px] text-[var(--los-muted)] shrink-0">
+                            <span className="shrink-0 text-k-meta text-[var(--k-mut)]">
                               {ms.dueDate}
-                            </MonoText>
+                            </span>
                           )}
                         </div>
-                        <MonoText className="text-[10px] text-[var(--los-muted)] shrink-0 pl-2">
+                        <span className="shrink-0 pl-2 text-k-meta tabular-nums text-[var(--k-mut)]">
                           {byStatus.done}/{total}
-                        </MonoText>
+                        </span>
                       </div>
                       {/* Stacked progress bar */}
-                      <div className="h-2 flex overflow-hidden bg-[var(--los-border)]">
+                      <div className="flex h-2 overflow-hidden rounded-full bg-[var(--k-pane)]">
                         {total > 0 &&
                           (['done', 'in-progress', 'backlog', 'rejected'] as TodoStatus[]).map(
                             (s) => {
@@ -691,13 +672,13 @@ export const TodoAnalytics = ({ onNavigateBack }: TodoAnalyticsProps) => {
                             },
                           )}
                       </div>
-                      <MonoText className="text-[9px] text-[var(--los-muted)]">
+                      <p className="text-k-meta text-[var(--k-mut)]">
                         {donePct}% done ·{' '}
                         {byStatus['in-progress'] > 0
                           ? `${byStatus['in-progress']} in progress · `
                           : ''}
                         {byStatus.backlog} backlog
-                      </MonoText>
+                      </p>
                     </div>
                   ))}
                 </div>

@@ -70,7 +70,7 @@ export const QuickNotePage = () => {
 
   return (
     <>
-      <div class="h-[calc(100vh-2rem)] w-screen flex flex-col bg-[var(--los-bg)] text-[var(--los-fg)] font-mono">
+      <div class="h-[calc(100vh-2rem)] w-screen flex flex-col text-[var(--los-fg)] font-mono">
         {/* Header */}
         <div class="h-14 border-b border-[var(--los-border)] flex items-center gap-4 px-6 shrink-0">
           <button
@@ -79,13 +79,11 @@ export const QuickNotePage = () => {
             class="flex items-center gap-1.5 text-[var(--los-muted)] hover:text-[var(--los-fg)] transition-colors"
           >
             <ArrowLeft size={14} />
-            <span class="text-xs font-mono">BACK</span>
+            <span class="text-xs font-mono">Back</span>
           </button>
           <div class="h-4 w-px bg-[var(--los-border)]" />
-          <span class="text-sm font-mono font-bold tracking-widest text-[var(--los-accent)]">
-            NOTE
-          </span>
-          <span class="text-[10px] font-mono text-[var(--los-muted)] opacity-60">{dumpPath}</span>
+          <span class="text-sm font-mono font-semibold text-[var(--los-accent)]">Note</span>
+          <span class="text-k-chip font-mono text-[var(--los-muted)] opacity-60">{dumpPath}</span>
         </div>
 
         {/* Body */}
@@ -95,10 +93,7 @@ export const QuickNotePage = () => {
           ) : (
             <form onSubmit={handleSubmit} class="w-full max-w-lg flex flex-col gap-4">
               <div class="flex flex-col gap-1.5">
-                <label
-                  for="quick-note-text"
-                  class="text-[10px] text-[var(--los-muted)] uppercase tracking-widest"
-                >
+                <label for="quick-note-text" class="text-k-chip text-[var(--los-muted)]">
                   Note
                 </label>
                 <textarea
@@ -116,7 +111,7 @@ export const QuickNotePage = () => {
                   rows={4}
                   class="bg-[var(--los-bg)] border border-[var(--los-border)] px-3 py-2 text-sm font-mono focus:border-[var(--los-accent)] outline-none transition-colors resize-none"
                 />
-                <span class="text-[9px] text-[var(--los-muted)] opacity-50">
+                <span class="text-k-chip text-[var(--los-muted)] opacity-50">
                   ⌘↵ or Ctrl+↵ to save
                 </span>
               </div>
@@ -125,9 +120,9 @@ export const QuickNotePage = () => {
                 <button
                   type="submit"
                   disabled={!text.trim() || saving}
-                  class="flex-1 py-2 bg-[var(--los-accent)] text-black text-xs font-mono font-bold hover:brightness-110 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                  class="flex-1 py-2 bg-[var(--los-cta)] text-[var(--los-on-cta)] text-xs font-mono font-semibold hover:brightness-110 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  {saving ? 'SAVING...' : 'SAVE NOTE'}
+                  {saving ? 'Saving...' : 'Save note'}
                 </button>
               </div>
 

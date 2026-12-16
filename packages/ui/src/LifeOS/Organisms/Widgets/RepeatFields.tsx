@@ -11,7 +11,7 @@ import {
 } from '../../Templates/repeatView';
 
 const FIELD =
-  'bg-[var(--los-bg)] border border-[var(--los-border)] text-[10px] font-mono px-1 py-0.5 outline-none focus:border-[var(--los-accent)] disabled:opacity-40';
+  'bg-[var(--los-bg)] border border-[var(--los-border)] text-k-chip font-mono px-1 py-0.5 outline-none focus:border-[var(--los-accent)] disabled:opacity-40';
 
 /** Recurrence picker; disabled until the todo has a due date. */
 export const RepeatFields = ({
@@ -50,7 +50,7 @@ export const RepeatFields = ({
       </select>
       {custom && !disabled && (
         <>
-          <span className="text-[10px] font-mono text-[var(--los-muted)]">Every</span>
+          <span className="text-k-chip font-mono text-[var(--los-muted)]">Every</span>
           <input
             type="number"
             aria-label="Repeat interval"
@@ -85,7 +85,7 @@ export const RepeatFields = ({
                     onChange({ ...value, weekdays: toggleWeekday(weekdays, day as Weekday) })
                   }
                   className={cn(
-                    'text-[9px] font-mono border px-1 py-0.5 uppercase',
+                    'text-k-chip font-mono border px-1 py-0.5',
                     weekdays.includes(day as Weekday)
                       ? 'border-[var(--los-accent)] text-[var(--los-accent)]'
                       : 'border-[var(--los-border)] text-[var(--los-muted)]',

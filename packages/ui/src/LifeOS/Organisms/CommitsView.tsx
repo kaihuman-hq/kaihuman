@@ -47,7 +47,7 @@ export const CommitsView = () => {
 
       <div className="flex-1 overflow-auto p-4">
         <div className="w-full text-left border-collapse">
-          <div className="grid grid-cols-[1fr_150px_180px_100px] gap-4 mb-2 px-4 py-2 border-b border-[var(--los-border)] text-[var(--los-muted)] font-mono text-sm uppercase tracking-wider sticky top-0 bg-[var(--los-bg)] z-10">
+          <div className="grid grid-cols-[1fr_150px_180px_100px] gap-4 mb-2 px-4 py-2 border-b border-[var(--los-border)] text-[var(--los-muted)] font-mono text-sm sticky top-0 bg-[var(--los-bg)] z-10">
             <div>Message</div>
             <div>Author</div>
             <div>Date</div>

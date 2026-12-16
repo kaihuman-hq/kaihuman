@@ -1,6 +1,6 @@
 /* Brand tokens, copied from brand/foundations/tokens.css. Dark selectors are narrowed to :root
    because .life-os-root carries data-theme=dark for Cascivo and must not flip the brand palette.
-   nexus and amethyst are legacy theme names that now resolve to the dark brand palette. */
+   nexus and amethyst are legacy stored names; theme.ts resolves them to data-theme=dark. */
 /* kaihuman tokens (mobile v6, graphite + lime). Mirrors tokens.json (the source); change both together. */
 :root {
   color-scheme: light;
@@ -122,5 +122,31 @@
     --k-merged: #c4a0ff;
     --k-lift-1: 0 1px 2px rgba(0, 0, 0, 0.4), 0 6px 18px rgba(0, 0, 0, 0.35);
     --k-lift-2: 0 2px 6px rgba(0, 0, 0, 0.4), 0 12px 32px rgba(0, 0, 0, 0.55);
+  }
+}
+
+/* derived: not in brand repo */
+:root {
+  --k-shadow-card: var(--k-lift-1);
+  --k-data-0: var(--k-paper2);
+  --k-data-1: var(--k-ring-lo);
+  --k-data-2: var(--k-ring-mid);
+  --k-data-3: var(--k-ring-hi);
+  --k-data-4: var(--k-fg);
+  --k-dot-s: 55%;
+  --k-dot-l: 52%;
+}
+:root[data-theme="dark"],
+:root[data-theme="nexus"],
+:root[data-theme="amethyst"] {
+  --k-shadow-card: none;
+  --k-dot-s: 50%;
+  --k-dot-l: 62%;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --k-shadow-card: none;
+    --k-dot-s: 50%;
+    --k-dot-l: 62%;
   }
 }

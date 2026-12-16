@@ -108,25 +108,25 @@ export const DataCollectionColumnManager = ({
       {/* Existing Columns List */}
       <div className="space-y-4">
         <MonoHeader className="text-sm border-b border-[var(--los-border)] pb-2 mb-4">
-          EXISTING COLUMNS
+          Existing columns
         </MonoHeader>
 
         <div className="space-y-2">
           {data.columns.map((col: ColumnDefinition) => (
             <div
               key={col.name}
-              className="flex items-center justify-between p-3 bg-[var(--los-bg)] border border-[var(--los-border)] rounded hover:bg-white/5 transition-colors"
+              className="flex items-center justify-between p-3 bg-[var(--los-bg)] border border-[var(--los-border)] rounded hover:bg-[var(--k-paper2)] transition-colors"
             >
               <div className="flex flex-col">
                 <div className="flex items-center gap-2">
-                  <MonoText className="text-[var(--los-fg)] font-bold">{col.name}</MonoText>
+                  <MonoText className="text-[var(--los-fg)] font-semibold">{col.name}</MonoText>
                   {col.unit && (
-                    <MonoText className="text-[var(--los-muted)] text-[10px]">
+                    <MonoText className="text-[var(--los-muted)] text-k-chip">
                       ({col.unit})
                     </MonoText>
                   )}
                 </div>
-                <MonoText className="text-[var(--los-muted)] text-[10px] font-mono">
+                <MonoText className="text-[var(--los-muted)] text-k-chip font-mono">
                   {col.type}
                 </MonoText>
               </div>
@@ -134,16 +134,16 @@ export const DataCollectionColumnManager = ({
                 <button
                   type="button"
                   onClick={() => handleEdit(col)}
-                  className="px-2 py-1 text-[10px] border border-[var(--los-border)] rounded hover:bg-[var(--los-fg)] hover:text-[var(--los-bg)] transition-colors"
+                  className="px-2 py-1 text-k-chip border border-[var(--los-border)] rounded hover:bg-[var(--los-fg)] hover:text-[var(--los-bg)] transition-colors"
                 >
-                  EDIT
+                  Edit
                 </button>
                 <button
                   type="button"
                   onClick={() => handleDelete(col.name)}
-                  className="px-2 py-1 text-[10px] border border-red-900/50 text-red-500 rounded hover:bg-red-900/20 transition-colors"
+                  className="px-2 py-1 text-k-chip border border-red-900/50 text-red-500 rounded hover:bg-red-900/20 transition-colors"
                 >
-                  DEL
+                  Delete
                 </button>
               </div>
             </div>
@@ -159,13 +159,13 @@ export const DataCollectionColumnManager = ({
       {/* Add/Edit Form */}
       <div className="space-y-4 bg-[var(--los-bg)] border border-[var(--los-border)] p-4 rounded relative">
         <MonoHeader className="text-sm mb-4">
-          {editingName ? 'EDIT COLUMN' : 'ADD NEW COLUMN'}
+          {editingName ? 'Edit column' : 'Add new column'}
         </MonoHeader>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="space-y-1">
-            <label htmlFor="col-name" className="text-[10px] text-[var(--los-muted)]">
-              NAME
+            <label htmlFor="col-name" className="text-k-chip text-[var(--los-muted)]">
+              Name
             </label>
             <input
               id="col-name"
@@ -177,8 +177,8 @@ export const DataCollectionColumnManager = ({
           </div>
 
           <div className="space-y-1">
-            <label htmlFor="col-type" className="text-[10px] text-[var(--los-muted)]">
-              TYPE
+            <label htmlFor="col-type" className="text-k-chip text-[var(--los-muted)]">
+              Type
             </label>
             <select
               id="col-type"
@@ -195,7 +195,7 @@ export const DataCollectionColumnManager = ({
           </div>
 
           <div className="space-y-1">
-            <label htmlFor="col-unit" className="text-[10px] text-[var(--los-muted)]">
+            <label htmlFor="col-unit" className="text-k-chip text-[var(--los-muted)]">
               UNIT (OPTIONAL)
             </label>
             <input
@@ -208,24 +208,24 @@ export const DataCollectionColumnManager = ({
           </div>
         </div>
 
-        {error && <div className="text-red-500 text-[10px] mt-2 font-mono">! {error}</div>}
+        {error && <div className="text-red-500 text-k-chip mt-2 font-mono">! {error}</div>}
 
         <div className="flex gap-2 mt-4 justify-end">
           {editingName && (
             <button
               type="button"
               onClick={resetForm}
-              className="px-4 py-2 text-xs border border-[var(--los-border)] rounded hover:bg-white/5 transition-colors"
+              className="px-4 py-2 text-xs border border-[var(--los-border)] rounded hover:bg-[var(--k-paper2)] transition-colors"
             >
-              CANCEL
+              Cancel
             </button>
           )}
           <button
             type="button"
             onClick={handleSave}
-            className="px-4 py-2 text-xs bg-[var(--los-fg)] text-[var(--los-bg)] font-bold rounded hover:opacity-90 transition-opacity"
+            className="px-4 py-2 text-xs bg-[var(--los-fg)] text-[var(--los-bg)] font-semibold rounded hover:opacity-90 transition-opacity"
           >
-            {editingName ? 'UPDATE COLUMN' : 'ADD COLUMN'}
+            {editingName ? 'Update column' : 'Add column'}
           </button>
         </div>
       </div>

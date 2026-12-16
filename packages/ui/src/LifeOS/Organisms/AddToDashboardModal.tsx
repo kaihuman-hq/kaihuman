@@ -31,7 +31,7 @@ export const AddToDashboardModal = ({
 
       <div className="relative w-full max-w-md bg-[var(--los-bg)] text-[var(--los-fg)] border border-[var(--los-accent)] shadow-2xl rounded-md overflow-hidden flex flex-col animate-in fade-in zoom-in-95 duration-200">
         <div className="flex items-center justify-between px-4 py-3 border-b border-[var(--los-border)]">
-          <MonoHeader className="text-sm">ADD TO DASHBOARD</MonoHeader>
+          <MonoHeader className="text-sm">Add to dashboard</MonoHeader>
           <button
             type="button"
             onClick={onClose}
@@ -57,7 +57,7 @@ export const AddToDashboardModal = ({
                   className={cn(
                     'w-full flex items-center justify-between p-3 text-left border rounded transition-all group',
                     isAdded
-                      ? 'bg-[var(--los-accent)] text-[var(--los-bg)] border-[var(--los-accent)] hover:opacity-80'
+                      ? 'bg-[var(--los-cta)] text-[var(--los-on-cta)] border-[var(--los-accent)] hover:opacity-80'
                       : 'border-[var(--los-border)] hover:bg-[var(--los-accent)] hover:text-[var(--los-bg)] hover:border-[var(--los-accent)]',
                   )}
                 >
@@ -72,10 +72,10 @@ export const AddToDashboardModal = ({
                       )}
                     />
                     <div className="flex flex-col">
-                      <span className="font-mono text-sm font-bold">{ws.name}</span>
+                      <span className="font-mono text-sm font-semibold">{ws.name}</span>
                       <span
                         className={cn(
-                          'font-mono text-[10px]',
+                          'font-mono text-k-chip',
                           isAdded ? 'opacity-90' : 'opacity-60',
                         )}
                       >

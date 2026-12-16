@@ -9,6 +9,20 @@
 - Chips are neutral; one lime per view (compose, the true primary action, the unread dot).
 - Popup and side panel render on the atoms.
 - Blanket control overrides in `brand.css` removed, so atoms and field classes set their own radius.
+## 2026-12-16 — Console layout polish
+
+- Inter only, bundled, weights 400 / 500 / 600. `font-mono` resolves to Inter; `font-code` keeps JetBrains Mono. Text floor 12 px (kbd 11.5 px). Sentence case in source strings; no `uppercase`, no `tracking-*`, no `.toUpperCase()` for display.
+- Theme picker: Light / Dark / System. Stored `nexus` and `amethyst` still load and mean Dark; the stored value changes only when the user picks. System follows the OS setting while the app is open.
+- Surface ladder (`brand-tokens.css`): L0 `--k-pane` sidebar, L1 `--k-bg` page (pages paint no ground of their own), L2 `--k-card` with a 1 px `--k-edge` and light `--k-lift-1`, L2 inset `--k-paper2`, fields on `--k-line2`, L3 float `--k-dock` with `--k-lift-2`. `--k-shadow-card` is derived.
+- Type scale keys in `tailwind-preset.js`: `text-k-display`, `-title`, `-headline`, `-row`, `-body`, `-ui`, `-meta`, `-time`, `-chip`, `-kbd`. Size, line height, tracking and weight live in one key.
+- Data ramp `--k-data-0` to `--k-data-4` (paper2, ring-lo, ring-mid, ring-hi, fg) for charts and heatmaps. Analytics lost its cyan, yellow and hex colours.
+- Atoms in `packages/ui/src/LifeOS/Atoms`: Button (primary lime, secondary, ghost, danger; 40 / 32 px pills), IconButton, Chip, Segmented, Field / Select / Textarea (40 px, radius 12), Kbd, Card / CardHeader, PageHeader / SectionHead, Row, Stat, EmptyState.
+- Lime only on the sidebar compose, one primary CTA per page, dialog or form, and the unread dot. No lime inside widget cards: timer Start / Stop is secondary.
+- Dashboard: 3 columns at 1440 px (`repeat(auto-fill, minmax(320px, 1fr))`, 152 px rows, dense, max 1280 px). Tile sizes S (1 × 1), M (1 × 2), L (2 × 2), XL (2 × 3), set by file kind in `Layouts/tile-layout.ts`; expand goes one size up. Tile header is `Card` + `CardHeader`.
+- One sidebar on every page, built from `navbar-items.ts` (`StatusBar`). The menu is a 360 px float (`--k-dock`) with `Row` items and sentence-case labels.
+- Boards, files, settings, ideas, shortcuts and business pages are on atoms, with `PageHeader` and content capped at 1280 px.
+- Style guards (`style-guard.test.ts`) keep tiny text, caps, tracking, `.toUpperCase()`, lime in widgets, hue classes and hex colours out of the cleaned paths.
+- Blanket overrides removed from `.life-os-root`: uppercase, tracking, the global pill button, the lime recolour of accent buttons, the `bg-white/N` remap, `.glass-*` and `.cyber-grid-bg`, and the scanline and glow on `TileFrame`. Markup that needed them now uses `--los-cta`, `--k-paper2` or the atoms.
 
 ## 2026-12-16 — Desktop palette (Tauri app) removed
 

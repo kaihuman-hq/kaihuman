@@ -6,6 +6,7 @@ import '@cascivo/themes/dark.css';
 import '../src/styles.css';
 import '../src/LifeOS/styles.css';
 import '../src/cascivo.css';
+import '../src/fonts.css';
 
 const preview: Preview = {
   parameters: {

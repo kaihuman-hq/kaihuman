@@ -24,7 +24,7 @@ export const TimezoneAddForm = ({ onAdd, onCancel }: TimezoneAddFormProps) => {
 
   return (
     <div className="flex flex-col h-full w-full max-w-md mx-auto">
-      <MonoHeader className="mb-4 text-center">ADD TIMEZONE</MonoHeader>
+      <MonoHeader className="mb-4 text-center">Add timezone</MonoHeader>
 
       <div className="relative mb-4">
         <div className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--los-muted)]">
@@ -60,21 +60,21 @@ export const TimezoneAddForm = ({ onAdd, onCancel }: TimezoneAddFormProps) => {
                 };
                 onAdd(newEntry);
               }}
-              className="w-full text-left p-3 border-b border-[var(--los-border)] last:border-0 hover:bg-white/5 transition-colors flex justify-between items-center group"
+              className="w-full text-left p-3 border-b border-[var(--los-border)] last:border-0 hover:bg-[var(--k-paper2)] transition-colors flex justify-between items-center group"
             >
               <div>
                 <MonoText className="text-xs">{tz.name}</MonoText>
-                <MonoText className="text-[10px] text-[var(--los-muted)] truncate max-w-[200px]">
+                <MonoText className="text-k-chip text-[var(--los-muted)] truncate max-w-[200px]">
                   {tz.cities.join(', ')}
                 </MonoText>
               </div>
               <div className="flex items-center gap-3">
-                <MonoText className="text-[10px] text-[var(--los-muted)] group-hover:text-[var(--los-fg)]">
+                <MonoText className="text-k-chip text-[var(--los-muted)] group-hover:text-[var(--los-fg)]">
                   {tz.offset}
                 </MonoText>
                 <Plus
                   size={14}
-                  className="opacity-0 group-hover:opacity-100 transition-opacity text-[var(--los-accent)]"
+                  className="opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 transition-opacity text-[var(--los-accent)]"
                 />
               </div>
             </button>
@@ -86,9 +86,9 @@ export const TimezoneAddForm = ({ onAdd, onCancel }: TimezoneAddFormProps) => {
         <button
           type="button"
           onClick={onCancel}
-          className="px-4 py-2 border border-[var(--los-border)] hover:bg-white/5 transition-colors text-xs font-mono"
+          className="px-4 py-2 border border-[var(--los-border)] hover:bg-[var(--k-paper2)] transition-colors text-xs font-mono"
         >
-          CANCEL
+          Cancel
         </button>
       </div>
     </div>

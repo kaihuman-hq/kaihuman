@@ -14,6 +14,7 @@ import {
 import { ExternalLink, MapPin, Pencil, Plane } from 'lucide-preact';
 import { useMemo } from 'preact/hooks';
 import { cn } from '../../../utils';
+import { Button } from '../../Atoms/Button';
 import { MonoHeader, MonoText } from '../../Atoms/Typography';
 import { CompactList, CompactWidgetLayout } from './CompactWidgetLayout';
 import { money, STEP_FIELDS, STEP_ICON, STEP_LABEL } from './TravelMeta';
@@ -60,11 +61,11 @@ export const TravelWidget = ({
 
   const body =
     trips.length === 0 ? (
-      <MonoText className="text-[var(--los-muted)] p-2">
-        No Trips Yet. Use ADD TRIP to create one.
+      <MonoText className="text-[var(--k-mut)] p-2">
+        No trips yet. Use Add trip to create one.
       </MonoText>
     ) : (
-      <div className="divide-y divide-[var(--los-border)]">
+      <div className="divide-y divide-[var(--k-edge)]">
         {trips.map((trip) => (
           <TripView key={trip.id} trip={trip} currency={doc.currency} onEdit={onEditTrip} />
         ))}
@@ -81,9 +82,8 @@ export const TravelWidget = ({
 
   return (
     <div className={cn('flex flex-col h-full w-full', className)}>
-      <div className="border-b border-[var(--los-border)] p-2 flex justify-between items-center bg-[var(--los-bg)]">
-        <MonoHeader className="text-xs text-[var(--los-muted)]">TRAVEL</MonoHeader>
-        <MonoText className="text-[10px] text-[var(--los-accent)]">
+      <div className="p-2 flex justify-end items-center">
+        <MonoText className="text-k-meta text-[var(--k-mut)]">
           {doc.trips.length} {doc.trips.length === 1 ? 'trip' : 'trips'} ·{' '}
           {money(totalCost(doc), doc.currency)}
         </MonoText>
@@ -98,12 +98,12 @@ const Overview = ({ doc, className }: { doc: TravelDoc; className?: string }) =>
     return (
       <div
         className={cn(
-          'flex flex-col h-full w-full justify-center items-center text-[var(--los-muted)]',
+          'flex flex-col h-full w-full justify-center items-center text-[var(--k-mut)]',
           className,
         )}
       >
         <Plane size={24} className="mb-2 opacity-50" />
-        <MonoText>No Trips Yet</MonoText>
+        <MonoText>No trips yet</MonoText>
       </div>
     );
   }
@@ -116,26 +116,24 @@ const Overview = ({ doc, className }: { doc: TravelDoc; className?: string }) =>
     <div className={cn('flex flex-col h-full w-full justify-between p-3', className)}>
       {next ? (
         <div className="min-w-0">
-          <MonoHeader className="text-lg font-bold text-[var(--los-fg)] truncate">
-            {next.title}
-          </MonoHeader>
-          <MonoText className="text-[10px] text-[var(--los-muted)] block">
+          <MonoHeader className="text-k-row text-[var(--k-fg)] truncate">{next.title}</MonoHeader>
+          <MonoText className="text-k-time tabular-nums text-[var(--k-mut)] block">
             {dateRange(next)}
           </MonoText>
-          <MonoText className="text-sm text-[var(--los-accent)] block mt-1">
+          <MonoText className="text-k-body text-[var(--k-fg2)] block mt-1">
             {countdown(next, today)}
           </MonoText>
-          <div className="flex gap-1.5 mt-2 text-[var(--los-muted)]">
+          <div className="flex gap-1.5 mt-2 text-[var(--k-mut)]">
             {stepTypes.map((type) => {
               const Icon = STEP_ICON[type];
-              return <Icon key={type} className="w-4 h-4" aria-label={STEP_LABEL[type]} />;
+              return <Icon key={type} size={16} strokeWidth={1.7} aria-label={STEP_LABEL[type]} />;
             })}
           </div>
         </div>
       ) : (
-        <MonoText className="text-[var(--los-muted)]">No upcoming trips</MonoText>
+        <MonoText className="text-[var(--k-mut)]">No upcoming trips</MonoText>
       )}
-      <MonoText className="text-[10px] text-[var(--los-muted)] uppercase tracking-widest">
+      <MonoText className="text-k-meta text-[var(--k-mut)]">
         {doc.trips.length} {doc.trips.length === 1 ? 'trip' : 'trips'} ·{' '}
         {money(totalCost(doc), doc.currency)}
       </MonoText>
@@ -144,8 +142,8 @@ const Overview = ({ doc, className }: { doc: TravelDoc; className?: string }) =>
 };
 
 export const linkClass =
-  'inline-flex items-center gap-1 text-[10px] font-mono text-[var(--los-accent)] hover:underline';
-const fieldLabelClass = 'text-[10px] text-[var(--los-muted)] uppercase';
+  'inline-flex items-center gap-1 text-k-meta text-[var(--k-acc-text)] hover:underline';
+const fieldLabelClass = 'text-k-meta text-[var(--k-mut)]';
 
 // User-typed URLs become links; anything but http(s) (e.g. javascript:) is not linked.
 export { safeHref };
@@ -154,7 +152,7 @@ export const Detail = ({ label, value }: { label: string; value?: string }) =>
   value ? (
     <div className="min-w-0">
       <span className={fieldLabelClass}>{label}</span>
-      <MonoText className="text-xs text-[var(--los-fg)] block break-words">{value}</MonoText>
+      <MonoText className="text-k-body text-[var(--k-fg)] block break-words">{value}</MonoText>
     </div>
   ) : null;
 
@@ -179,22 +177,17 @@ const TripView = ({
   <div className="py-2 px-2 flex flex-col gap-2">
     <div className="flex items-center gap-2">
       <div className="min-w-0 flex-1">
-        <MonoText className="font-bold text-[var(--los-fg)] block truncate">
+        <MonoText className="text-k-row text-[var(--k-fg)] block truncate">
           {trip.title || 'Untitled trip'}
         </MonoText>
-        <MonoText className="text-[10px] text-[var(--los-muted)] block">
+        <MonoText className="text-k-time tabular-nums text-[var(--k-mut)] block">
           {dateRange(trip)} · {money(tripCost(trip), currency)}
         </MonoText>
       </div>
       {onEdit && (
-        <button
-          type="button"
-          aria-label="Edit trip"
-          onClick={() => onEdit(trip.id)}
-          className="text-[10px] font-mono px-2 py-0.5 border border-[var(--los-border)] text-[var(--los-muted)] hover:text-[var(--los-fg)] inline-flex items-center gap-1"
-        >
-          <Pencil className="w-3 h-3" /> EDIT
-        </button>
+        <Button kind="ghost" size="sm" aria-label="Edit trip" onClick={() => onEdit(trip.id)}>
+          <Pencil size={16} strokeWidth={1.7} /> Edit
+        </Button>
       )}
     </div>
     <div className="grid grid-cols-2 gap-2">
@@ -214,12 +207,14 @@ const StepView = ({ step, currency }: { step: TravelStep; currency: string }) =>
   const maps = safeHref(mapsLink(step));
   const website = safeHref(step.website);
   return (
-    <div className="border border-[var(--los-border)] p-2 flex flex-col gap-1.5">
+    <div className="rounded-[14px] bg-[var(--k-pane)] p-3 flex flex-col gap-1.5">
       <div className="flex items-center gap-2">
-        <Icon className="w-4 h-4 text-[var(--los-accent)]" />
-        <MonoText className="text-xs font-bold flex-1">{STEP_LABEL[step.type]}</MonoText>
+        <Icon size={16} strokeWidth={1.7} className="text-[var(--k-fg2)]" />
+        <MonoText className="text-k-body text-[var(--k-fg)] flex-1">
+          {STEP_LABEL[step.type]}
+        </MonoText>
         {'cost' in step && (
-          <MonoText className="text-[10px] text-[var(--los-muted)]">
+          <MonoText className="text-k-meta text-[var(--k-mut)]">
             {money(step.cost, currency)}
           </MonoText>
         )}
@@ -235,12 +230,12 @@ const StepView = ({ step, currency }: { step: TravelStep; currency: string }) =>
         <div className="flex gap-3">
           {website && (
             <a href={website} target="_blank" rel="noopener noreferrer" className={linkClass}>
-              <ExternalLink className="w-3 h-3" /> Website
+              <ExternalLink size={16} strokeWidth={1.7} /> Website
             </a>
           )}
           {maps && (
             <a href={maps} target="_blank" rel="noopener noreferrer" className={linkClass}>
-              <MapPin className="w-3 h-3" /> Open in Maps
+              <MapPin size={16} strokeWidth={1.7} /> Open in Maps
             </a>
           )}
         </div>

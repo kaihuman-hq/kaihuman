@@ -67,7 +67,7 @@ export function ShareConsent({
         aria-describedby="share-consent-body"
         class="max-w-md w-full rounded border border-[var(--los-border)] bg-[var(--los-bg)] p-4 space-y-3 text-xs text-[var(--los-fg)]"
       >
-        <h2 id="share-consent-title" class="text-sm font-bold">
+        <h2 id="share-consent-title" class="text-sm font-semibold">
           Share documents by link
         </h2>
         <div id="share-consent-body" class="space-y-2">

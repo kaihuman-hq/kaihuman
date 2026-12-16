@@ -25,14 +25,11 @@ import {
   updateTodoText,
   withDate,
 } from '@kaihuman/formats';
-import { StatusBar } from '@kaihuman/ui';
+import { Card, Chip, IconButton, PageHeader, Segmented, StatusBar } from '@kaihuman/ui';
 import {
-  ArrowLeft,
-  ArrowUpDown,
   CalendarClock,
   CalendarDays,
   CheckSquare,
-  Clock,
   Hash,
   Inbox,
   List,
@@ -47,6 +44,8 @@ import { route } from 'preact-router';
 import { DueNotifyToggle } from '../components/DueNotifier';
 import { searchTaskRows } from './taskSearch';
 
+const MENU_ITEM = 'block w-full px-3 py-1.5 text-left text-k-body hover:bg-[var(--k-paper2)]';
+
 const URL_RE = /https?:\/\/[^\s]+/g;
 
 const withLinks = (text: string) => {
@@ -60,7 +59,7 @@ const withLinks = (text: string) => {
         href={m[0]}
         target="_blank"
         rel="noopener noreferrer"
-        class="underline text-[var(--los-accent)] break-all"
+        class="break-all text-[var(--k-acc-text)] underline"
       >
         {m[0]}
       </a>,
@@ -103,7 +102,7 @@ const EditText = ({
         else if (e.key === 'Escape') finish(false);
       }}
       onBlur={() => finish(true)}
-      class="flex-1 min-w-0 rounded bg-[var(--los-border)]/40 px-2 py-0.5 text-sm"
+      class="min-w-0 flex-1 rounded-lg bg-[var(--k-pane)] px-2 py-0.5 text-k-body"
     />
   );
 };
@@ -129,7 +128,7 @@ const DueMenu = ({
   now,
   onPick,
   children,
-  triggerClass = 'flex text-[var(--los-muted)] hover:text-[var(--los-fg)]',
+  triggerClass = 'flex size-8 items-center justify-center rounded-full text-[var(--k-fg2)] hover:bg-[var(--k-paper2)]',
 }: {
   label: string;
   now: number;
@@ -160,7 +159,7 @@ const DueMenu = ({
     el.style.left = `${left}px`;
     el.style.top = `${top}px`;
   }, [open]);
-  const itemClass = 'block w-full text-left px-3 py-1.5 hover:bg-[var(--los-border)]';
+  const itemClass = MENU_ITEM;
   return (
     <fieldset
       class="relative flex m-0 p-0 border-0 min-w-0"
@@ -190,7 +189,9 @@ const DueMenu = ({
           ref={menuRef}
           role="menu"
           aria-label="Reschedule"
-          class="fixed left-0 top-0 z-30 min-w-44 py-1 rounded border border-[var(--los-border)] bg-[var(--los-bg)] shadow-lg text-sm text-[var(--los-fg)]"
+          // Inline position: the menu is placed in viewport coordinates, outside any scroll parent.
+          style={{ position: 'fixed' }}
+          class="left-0 top-0 z-30 min-w-44 rounded-xl border border-[var(--k-edge)] bg-[var(--k-card)] py-1 text-k-body text-[var(--k-fg)] shadow-[var(--k-lift-2)]"
         >
           {QUICK_DUE_OPTIONS.map((o) => (
             <button
@@ -203,20 +204,15 @@ const DueMenu = ({
               {o.label}
             </button>
           ))}
-          <button
-            type="button"
-            role="menuitem"
-            class={`${itemClass} border-t border-[var(--los-border)]`}
-            onClick={() => pick(undefined)}
-          >
+          <button type="button" role="menuitem" class={itemClass} onClick={() => pick(undefined)}>
             No date
           </button>
-          <label class="flex items-center gap-2 px-3 py-1.5 border-t border-[var(--los-border)]">
-            <span class="text-xs text-[var(--los-muted)]">Pick date</span>
+          <label class="flex items-center gap-2 px-3 py-1.5">
+            <span class="text-k-meta text-[var(--k-mut)]">Pick date</span>
             <input
               type="date"
               aria-label="Custom due date"
-              class="flex-1 min-w-0 bg-transparent text-xs"
+              class="min-w-0 flex-1 bg-transparent text-k-meta"
               onChange={(e) => {
                 const v = (e.target as HTMLInputElement).value;
                 if (v) pick(v);
@@ -248,23 +244,21 @@ const NavRow = ({
     type="button"
     onClick={onClick}
     aria-current={active ? 'page' : undefined}
-    class={`w-full flex items-center gap-2 px-3 py-1.5 rounded text-sm text-left ${
+    class={`flex h-9 w-full items-center gap-2 rounded-full px-3 text-left text-k-ui ${
       active
-        ? 'bg-[var(--los-border)] text-[var(--los-fg)]'
-        : 'text-[var(--los-muted)] hover:text-[var(--los-fg)]'
+        ? 'bg-[var(--k-pane)] text-[var(--k-fg)]'
+        : 'text-[var(--k-fg2)] hover:bg-[var(--k-paper2)]'
     }`}
   >
     <span class="shrink-0 flex">{icon}</span>
     <span class="flex-1 truncate">{label}</span>
     {dot && <span class="w-2 h-2 rounded-full shrink-0" style={{ background: dot }} />}
-    {count ? <span class="text-xs opacity-70 tabular-nums">{count}</span> : null}
+    {count ? <span class="text-k-meta tabular-nums text-[var(--k-mut)]">{count}</span> : null}
   </button>
 );
 
 const SectionLabel = ({ children }: { children: ComponentChildren }) => (
-  <div class="px-3 pt-4 pb-1 text-[10px] font-mono uppercase tracking-wider text-[var(--los-muted)] opacity-70">
-    {children}
-  </div>
+  <div class="px-3 pb-1 pt-4 text-k-meta text-[var(--k-mut)]">{children}</div>
 );
 
 export const TasksBoardPage = () => {
@@ -386,7 +380,7 @@ export const TasksBoardPage = () => {
   const loading = paths.some((p) => openFiles[p]?.content === undefined);
 
   const sidebar = (
-    <nav class="flex flex-col h-full overflow-y-auto py-2" aria-label="Task lists">
+    <nav class="flex h-full flex-col overflow-y-auto" aria-label="Task lists">
       {(['today', 'week', 'inbox'] as const).map((id) => {
         const Icon = SMART_ICONS[id];
         return (
@@ -426,7 +420,7 @@ export const TasksBoardPage = () => {
           dot={tagColor(tag)}
         />
       ))}
-      <div class="mt-auto pt-4 border-t border-[var(--los-border)]">
+      <div class="mt-auto pt-4">
         <NavRow
           active={sameView(view, { kind: 'smart', id: 'completed' })}
           onClick={() => select({ kind: 'smart', id: 'completed' })}
@@ -439,200 +433,185 @@ export const TasksBoardPage = () => {
 
   return (
     <>
-      <div class="h-[calc(100vh-3rem)] md:h-[calc(100vh-2rem)] w-screen flex bg-[var(--los-bg)] text-[var(--los-fg)] overflow-hidden relative">
-        <aside class="hidden md:block w-[200px] shrink-0 border-r border-[var(--los-border)]">
-          {sidebar}
-        </aside>
-        {sidebarOpen && (
-          <div class="md:hidden absolute inset-0 z-20 flex">
-            <aside class="w-[220px] bg-[var(--los-bg)] border-r border-[var(--los-border)]">
-              {sidebar}
-            </aside>
-            <button
-              type="button"
-              aria-label="Close lists"
-              class="flex-1 bg-black/50"
-              onClick={() => setSidebarOpen(false)}
-            />
-          </div>
-        )}
-        <main class="flex-1 min-w-0 flex flex-col">
-          <header class="h-12 shrink-0 flex items-center gap-2 px-3 md:px-5 border-b border-[var(--los-border)]">
-            <button
-              type="button"
-              aria-label="Back"
-              onClick={() => route('/')}
-              class="hidden md:flex text-[var(--los-muted)] hover:text-[var(--los-fg)]"
-            >
-              <ArrowLeft size={16} />
-            </button>
-            <button
-              type="button"
-              aria-label="Show lists"
-              onClick={() => setSidebarOpen(true)}
-              class="md:hidden text-[var(--los-muted)] hover:text-[var(--los-fg)]"
-            >
-              <Menu size={18} />
-            </button>
-            <h1 class="flex-1 truncate text-lg font-semibold">{title}</h1>
-            <input
-              type="search"
-              value={query}
-              onInput={(e) => setQuery((e.target as HTMLInputElement).value)}
-              placeholder="Search all tasks"
-              aria-label="Search all tasks"
-              class="w-28 md:w-48 rounded bg-[var(--los-border)]/40 px-2 py-1 text-xs placeholder:text-[var(--los-muted)] outline-none focus:ring-1 focus:ring-[var(--los-accent)]"
-            />
-            <DueNotifyToggle />
-            <button
-              type="button"
-              onClick={() => setSort(sort === 'due' ? 'list' : 'due')}
-              title={sort === 'due' ? 'Sorted by due time' : 'Sorted by list'}
-              class="flex items-center gap-1 text-xs text-[var(--los-muted)] hover:text-[var(--los-fg)]"
-            >
-              <ArrowUpDown size={14} />
-              {sort === 'due' ? 'Due' : 'List'}
-            </button>
-            <div class="relative">
+      <div class="flex h-full w-full max-w-[1280px] flex-col overflow-hidden px-4 pt-4 text-[var(--k-fg)] md:px-6 md:pt-6 min-[1280px]:px-10 min-[1280px]:pt-10">
+        <PageHeader
+          title={title}
+          eyebrow="Tasks"
+          actions={
+            <>
+              <IconButton label="Show lists" class="md:hidden" onClick={() => setSidebarOpen(true)}>
+                <Menu size={18} />
+              </IconButton>
+              <input
+                type="search"
+                value={query}
+                onInput={(e) => setQuery((e.target as HTMLInputElement).value)}
+                placeholder="Search all tasks"
+                aria-label="Search all tasks"
+                class="h-9 w-28 rounded-full bg-[var(--k-pane)] px-3.5 text-k-ui text-[var(--k-fg)] outline-none placeholder:text-[var(--k-mut)] focus-visible:outline-2 focus-visible:outline-[var(--k-acc)] md:w-48"
+              />
+              <DueNotifyToggle />
+              <Segmented
+                label="Sort tasks"
+                value={sort}
+                onChange={setSort}
+                options={[
+                  { value: 'due', label: 'Due' },
+                  { value: 'list', label: 'List' },
+                ]}
+              />
+              <div class="relative">
+                <IconButton
+                  label="More"
+                  aria-expanded={menuOpen}
+                  onClick={() => setMenuOpen(!menuOpen)}
+                >
+                  <MoreHorizontal size={18} />
+                </IconButton>
+                {menuOpen && (
+                  <div class="absolute right-0 top-11 z-30 min-w-44 rounded-xl border border-[var(--k-edge)] bg-[var(--k-card)] py-1 text-k-body shadow-[var(--k-lift-2)]">
+                    {view.kind === 'list' && (
+                      <button
+                        type="button"
+                        class={MENU_ITEM}
+                        onClick={() => route(`/files/${encodeURIComponent(view.path)}`)}
+                      >
+                        Open list file
+                      </button>
+                    )}
+                    <button type="button" class={MENU_ITEM} onClick={() => route('/board')}>
+                      Kanban board
+                    </button>
+                    <button type="button" class={MENU_ITEM} onClick={() => route('/stream')}>
+                      Stream
+                    </button>
+                  </div>
+                )}
+              </div>
+            </>
+          }
+        />
+        <div class="relative flex min-h-0 flex-1 gap-6 pb-6">
+          <aside class="hidden w-[200px] shrink-0 md:block">{sidebar}</aside>
+          {sidebarOpen && (
+            <div class="absolute inset-0 z-20 flex md:hidden">
+              <aside class="w-[220px] rounded-[20px] border border-[var(--k-edge)] bg-[var(--k-card)] p-2">
+                {sidebar}
+              </aside>
               <button
                 type="button"
-                aria-label="More"
-                aria-expanded={menuOpen}
-                onClick={() => setMenuOpen(!menuOpen)}
-                class="flex text-[var(--los-muted)] hover:text-[var(--los-fg)]"
-              >
-                <MoreHorizontal size={18} />
-              </button>
-              {menuOpen && (
-                <div class="absolute right-0 top-7 z-30 min-w-40 py-1 rounded border border-[var(--los-border)] bg-[var(--los-bg)] shadow-lg text-sm">
-                  {view.kind === 'list' && (
-                    <button
-                      type="button"
-                      class="block w-full text-left px-3 py-1.5 hover:bg-[var(--los-border)]"
-                      onClick={() => route(`/files/${encodeURIComponent(view.path)}`)}
-                    >
-                      Open list file
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    class="block w-full text-left px-3 py-1.5 hover:bg-[var(--los-border)]"
-                    onClick={() => route('/board')}
-                  >
-                    Kanban board
-                  </button>
-                  <button
-                    type="button"
-                    class="block w-full text-left px-3 py-1.5 hover:bg-[var(--los-border)]"
-                    onClick={() => route('/stream')}
-                  >
-                    Stream
-                  </button>
-                </div>
-              )}
+                aria-label="Close lists"
+                class="flex-1 bg-black/50"
+                onClick={() => setSidebarOpen(false)}
+              />
             </div>
-          </header>
-          <div class="flex-1 overflow-y-auto px-3 md:px-5">
+          )}
+          <main class="min-w-0 flex-1 overflow-y-auto">
             {view.kind !== 'smart' || view.id !== 'completed' ? (
-              <form onSubmit={add} class="py-3 flex gap-2">
+              <form onSubmit={add} class="mb-4 flex gap-2">
                 <input
                   type="text"
                   value={draft}
                   onInput={(e) => setDraft((e.target as HTMLInputElement).value)}
                   placeholder={`Add task to "${targetName}"`}
                   aria-label={`Add task to ${targetName}`}
-                  class="flex-1 min-w-0 rounded bg-[var(--los-border)]/40 px-3 py-2 text-sm placeholder:text-[var(--los-muted)] outline-none focus:ring-1 focus:ring-[var(--los-accent)]"
+                  class="h-10 min-w-0 flex-1 rounded-full bg-[var(--k-pane)] px-4 text-k-body text-[var(--k-fg)] outline-none placeholder:text-[var(--k-mut)] focus-visible:outline-2 focus-visible:outline-[var(--k-acc)]"
                 />
                 <DueMenu
                   label="New task due date"
                   now={now}
                   onPick={(d) => setDraftDue(d ?? '')}
-                  triggerClass="flex items-center gap-1 shrink-0 rounded bg-[var(--los-border)]/40 px-2 py-2 text-xs"
+                  triggerClass="flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-[var(--k-pane)] px-3.5 text-k-ui text-[var(--k-fg2)] hover:bg-[var(--k-paper2)]"
                 >
-                  <CalendarClock size={14} />
+                  <CalendarClock size={16} />
                   {draftDue && <span>{draftDue}</span>}
                 </DueMenu>
               </form>
             ) : null}
             {loading && rows.length === 0 && (
-              <p class="py-6 text-center text-sm text-[var(--los-muted)]">Loading…</p>
+              <p class="py-6 text-center text-k-body text-[var(--k-mut)]">Loading…</p>
             )}
             {!loading && rows.length === 0 && (
-              <p class="py-6 text-center text-sm text-[var(--los-muted)]">No tasks</p>
+              <p class="py-6 text-center text-k-body text-[var(--k-mut)]">No tasks</p>
             )}
-            <ul class="divide-y divide-[var(--los-border)]">
-              {rows.map(({ item, list }) => {
-                const done = item.status === 'done';
-                const overdue = dueStatus(item, now) === 'overdue';
-                const due = taskDueLabel(item, now);
-                const rowKey = `${list.path}:${item.id}`;
-                return (
-                  <li
-                    key={rowKey}
-                    // biome-ignore lint/a11y/noNoninteractiveTabindex: the row takes Enter/F2 to edit its text
-                    tabIndex={0}
-                    onKeyDown={(e) => {
-                      if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === 'F2')) {
-                        e.preventDefault();
-                        setEditing(rowKey);
-                      }
-                    }}
-                    class="flex items-center gap-3 py-2 min-w-0"
-                  >
-                    <input
-                      type="checkbox"
-                      checked={done}
-                      aria-label={done ? `Reopen ${item.text}` : `Complete ${item.text}`}
-                      onChange={() => toggle(list.path, item.id, done)}
-                      class="shrink-0 w-4 h-4 accent-[var(--los-accent)] cursor-pointer"
-                    />
-                    {editing === rowKey ? (
-                      <EditText
-                        value={item.text}
-                        onSave={(text) => saveText(list.path, item.id, text)}
-                        onCancel={() => setEditing(undefined)}
-                      />
-                    ) : (
-                      // biome-ignore lint/a11y/useKeyWithClickEvents lint/a11y/noStaticElementInteractions: keyboard edit lives on the row (Enter/F2)
-                      <span
-                        class={`flex-1 min-w-0 truncate text-sm cursor-text ${done ? 'line-through text-[var(--los-muted)]' : ''}`}
-                        onClick={(e) => {
-                          if (!(e.target as HTMLElement).closest('a')) setEditing(rowKey);
+            {rows.length > 0 && (
+              <Card as="section" class="p-2">
+                <ul class="flex flex-col">
+                  {rows.map(({ item, list }) => {
+                    const done = item.status === 'done';
+                    const overdue = dueStatus(item, now) === 'overdue';
+                    const due = taskDueLabel(item, now);
+                    const rowKey = `${list.path}:${item.id}`;
+                    return (
+                      <li
+                        key={rowKey}
+                        // biome-ignore lint/a11y/noNoninteractiveTabindex: the row takes Enter/F2 to edit its text
+                        tabIndex={0}
+                        onKeyDown={(e) => {
+                          if (
+                            e.target === e.currentTarget &&
+                            (e.key === 'Enter' || e.key === 'F2')
+                          ) {
+                            e.preventDefault();
+                            setEditing(rowKey);
+                          }
                         }}
+                        class="flex min-w-0 items-center gap-3 rounded-xl px-3 py-2.5 hover:bg-[var(--k-paper2)]"
                       >
-                        {withLinks(item.text)}
-                      </span>
-                    )}
-                    <span class="shrink-0 flex items-center gap-1.5 text-xs text-[var(--los-muted)]">
-                      <span class="max-w-24 truncate">{list.name}</span>
-                      {item.repeat && <Repeat size={12} aria-label="Repeats" />}
-                      {due && (
-                        <>
-                          <Clock size={12} class={overdue ? 'text-red-500' : ''} />
+                        <input
+                          type="checkbox"
+                          checked={done}
+                          aria-label={done ? `Reopen ${item.text}` : `Complete ${item.text}`}
+                          onChange={() => toggle(list.path, item.id, done)}
+                          class="size-4 shrink-0 cursor-pointer accent-[var(--k-acc)]"
+                        />
+                        {editing === rowKey ? (
+                          <EditText
+                            value={item.text}
+                            onSave={(text) => saveText(list.path, item.id, text)}
+                            onCancel={() => setEditing(undefined)}
+                          />
+                        ) : (
+                          // biome-ignore lint/a11y/useKeyWithClickEvents lint/a11y/noStaticElementInteractions: keyboard edit lives on the row (Enter/F2)
                           <span
-                            data-overdue={overdue || undefined}
-                            class={overdue ? 'text-red-500' : 'text-sky-400'}
+                            data-row-title
+                            class={`min-w-0 flex-1 cursor-text truncate text-k-row ${done ? 'text-[var(--k-mut)] line-through' : 'text-[var(--k-fg)]'}`}
+                            onClick={(e) => {
+                              if (!(e.target as HTMLElement).closest('a')) setEditing(rowKey);
+                            }}
                           >
-                            {due}
+                            {withLinks(item.text)}
                           </span>
-                        </>
-                      )}
-                    </span>
-                    {!done && (
-                      <DueMenu
-                        label={`Reschedule ${item.text}`}
-                        now={now}
-                        onPick={(date) => reschedule(list.path, item.id, date)}
-                      >
-                        <CalendarClock size={14} />
-                      </DueMenu>
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        </main>
+                        )}
+                        <span class="flex shrink-0 items-center gap-2 text-k-meta text-[var(--k-mut)]">
+                          <span class="max-w-24 truncate">{list.name}</span>
+                          {item.repeat && <Repeat size={14} aria-label="Repeats" />}
+                          {due &&
+                            (overdue ? (
+                              <span data-overdue>
+                                <Chip kind="warn">{due}</Chip>
+                              </span>
+                            ) : (
+                              <span class="tabular-nums">{due}</span>
+                            ))}
+                        </span>
+                        {!done && (
+                          <DueMenu
+                            label={`Reschedule ${item.text}`}
+                            now={now}
+                            onPick={(date) => reschedule(list.path, item.id, date)}
+                          >
+                            <CalendarClock size={16} />
+                          </DueMenu>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </Card>
+            )}
+          </main>
+        </div>
       </div>
       <StatusBar
         mode="BOARD"

@@ -1,46 +1,45 @@
-import { StatusBar } from '@kaihuman/ui';
-import { ArrowLeft, BookOpen } from 'lucide-preact';
+import { AtomButton, Kbd, PageHeader, Segmented, StatusBar } from '@kaihuman/ui';
 import { useState } from 'preact/hooks';
 import { route } from 'preact-router';
 import { KB_SKILL_VERSION } from '../lib/kb-skills';
 
-// ─── Tiny presentational helpers (match the console's mono/token styling) ──────
+// ─── Tiny presentational helpers ───────────────────────────────────────────────
 
 const Code = ({ children }: { children: string }) => (
-  <span class="inline font-mono bg-[var(--los-accent)]/10 text-[var(--los-accent)] px-1 py-0.5 text-[11px] rounded">
+  <span class="inline rounded bg-[var(--k-pane)] px-1 py-0.5 text-k-meta text-[var(--k-fg)]">
     {children}
   </span>
 );
 
 const Section = ({ title, children }: { title: string; children: preact.ComponentChildren }) => (
   <div class="flex flex-col gap-2">
-    <h3 class="text-[10px] font-mono text-[var(--los-muted)] uppercase tracking-widest">{title}</h3>
-    <div class="flex flex-col gap-2 text-xs font-mono text-[var(--los-fg)] leading-relaxed">
-      {children}
-    </div>
+    <h3 class="text-k-row text-[var(--k-fg)]">{title}</h3>
+    <div class="flex flex-col gap-2 text-k-body text-[var(--k-fg)]">{children}</div>
   </div>
 );
 
 const Step = ({ n, children }: { n: number; children: preact.ComponentChildren }) => (
   <div class="flex gap-3 items-start">
-    <span class="shrink-0 w-5 h-5 rounded-full border border-[var(--los-accent)]/40 text-[var(--los-accent)] text-[10px] font-mono font-bold flex items-center justify-center">
+    <span class="flex size-5 shrink-0 items-center justify-center rounded-full bg-[var(--k-pane)] text-k-meta text-[var(--k-fg2)]">
       {n}
     </span>
-    <span class="text-xs font-mono text-[var(--los-fg)] leading-relaxed">{children}</span>
+    <span class="text-k-body text-[var(--k-fg)]">{children}</span>
   </div>
 );
 
 const KeyRow = ({ keys, label }: { keys: string; label: string }) => (
-  <div class="flex items-center gap-3 py-1 border-b border-[var(--los-border)]/50">
-    <span class="shrink-0 min-w-[7rem] font-mono text-[11px] text-[var(--los-accent)]">{keys}</span>
-    <span class="text-[11px] text-[var(--los-fg-dim)]">{label}</span>
+  <div class="flex items-center gap-3 border-b border-[var(--k-line2)] py-2">
+    <span class="min-w-[7rem] shrink-0">
+      <Kbd>{keys}</Kbd>
+    </span>
+    <span class="text-k-body text-[var(--k-fg2)]">{label}</span>
   </div>
 );
 
 const CmdRow = ({ cmd, label }: { cmd: string; label: string }) => (
-  <div class="flex flex-col gap-0.5 py-1.5 border-b border-[var(--los-border)]/50">
-    <span class="font-mono text-[11px] text-[var(--los-accent)]">{cmd}</span>
-    <span class="text-[11px] text-[var(--los-fg-dim)] leading-relaxed">{label}</span>
+  <div class="flex flex-col gap-0.5 border-b border-[var(--k-line2)] py-2">
+    <span class="text-k-row text-[var(--k-fg)]">{cmd}</span>
+    <span class="text-k-body text-[var(--k-fg2)]">{label}</span>
   </div>
 );
 
@@ -59,7 +58,7 @@ type TabId = (typeof TABS)[number]['id'];
 
 const KnowledgeTab = () => (
   <div class="flex flex-col gap-6">
-    <p class="text-xs font-mono text-[var(--los-fg-dim)] leading-relaxed">
+    <p class="text-k-body text-[var(--k-fg2)]">
       The knowledge base lives in <Code>.kh/</Code> in your active repo. You capture freely; Claude
       Code compiles. Two invariants keep it trustworthy: <b>raw captures are immutable</b> and{' '}
       <b>the wiki is derived</b> — so a bad compile is always recoverable from git.
@@ -119,28 +118,18 @@ const KnowledgeTab = () => (
     </Section>
 
     <div class="flex flex-wrap gap-2 pt-2">
-      <button
-        type="button"
-        onClick={() => route('/knowledge')}
-        class="px-3 py-1.5 bg-[var(--los-accent)] text-black font-bold text-xs rounded hover:opacity-90"
-      >
-        Open Knowledge Base →
-      </button>
-      <button
-        type="button"
-        onClick={() => route('/wiki')}
-        class="px-3 py-1.5 border border-[var(--los-border)] text-[var(--los-fg)] text-xs rounded hover:border-[var(--los-accent)]"
-      >
-        Browse Wiki →
-      </button>
+      <AtomButton kind="primary" onClick={() => route('/knowledge')}>
+        Open Knowledge Base
+      </AtomButton>
+      <AtomButton onClick={() => route('/wiki')}>Browse Wiki</AtomButton>
     </div>
-    <p class="text-[10px] text-[var(--los-muted)]">KB skills v{KB_SKILL_VERSION}</p>
+    <p class="text-k-meta text-[var(--k-mut)]">KB skills v{KB_SKILL_VERSION}</p>
   </div>
 );
 
 const CaptureTab = () => (
   <div class="flex flex-col gap-6">
-    <p class="text-xs font-mono text-[var(--los-fg-dim)] leading-relaxed">
+    <p class="text-k-body text-[var(--k-fg2)]">
       Capture happens wherever you already are. Everything below writes to the same knowledge inbox
       (<Code>.kh/raw/</Code>) and is picked up by <Code>/kb-ingest</Code>.
     </p>
@@ -176,20 +165,16 @@ const CaptureTab = () => (
         Add <Code>/quick-knowledge</Code> (and the other quick pages) to your phone's home screen
         for instant capture.
       </p>
-      <button
-        type="button"
-        onClick={() => route('/shortcuts')}
-        class="self-start px-3 py-1.5 border border-[var(--los-border)] text-[var(--los-fg)] text-xs rounded hover:border-[var(--los-accent)]"
-      >
-        Set up shortcuts →
-      </button>
+      <AtomButton class="self-start" onClick={() => route('/shortcuts')}>
+        Set up shortcuts
+      </AtomButton>
     </Section>
   </div>
 );
 
 const CliTab = () => (
   <div class="flex flex-col gap-6">
-    <p class="text-xs font-mono text-[var(--los-fg-dim)] leading-relaxed">
+    <p class="text-k-body text-[var(--k-fg2)]">
       Key bindings for the terminal app (<Code>cargo run</Code> in <Code>apps/cli</Code>).
     </p>
     <Section title="Main menu">
@@ -212,7 +197,7 @@ const CliTab = () => (
 
 const CommandsTab = () => (
   <div class="flex flex-col gap-6">
-    <p class="text-xs font-mono text-[var(--los-fg-dim)] leading-relaxed">
+    <p class="text-k-body text-[var(--k-fg2)]">
       Claude Code slash commands scaffolded into your repo under <Code>.claude/commands/</Code>.
     </p>
     <Section title="Knowledge base">
@@ -255,45 +240,18 @@ export const CheatsheetPage = () => {
 
   return (
     <>
-      <div class="h-[calc(100vh-2rem)] w-screen flex flex-col bg-[var(--los-bg)] text-[var(--los-fg)] font-mono overflow-hidden">
-        {/* Header */}
-        <div class="h-14 border-b border-[var(--los-border)] flex items-center gap-4 px-6 shrink-0">
-          <button
-            type="button"
-            onClick={() => route('/')}
-            class="flex items-center gap-1.5 text-[var(--los-muted)] hover:text-[var(--los-fg)] transition-colors"
-          >
-            <ArrowLeft size={14} />
-            <span class="text-xs font-mono">BACK</span>
-          </button>
-          <div class="h-4 w-px bg-[var(--los-border)]" />
-          <BookOpen size={13} class="text-[var(--los-accent)]" />
-          <span class="text-sm font-mono font-bold tracking-widest text-[var(--los-accent)]">
-            CHEATSHEET
-          </span>
-        </div>
-
-        {/* Tabs */}
-        <nav class="flex gap-2 px-6 py-3 border-b border-[var(--los-border)] shrink-0 overflow-x-auto">
-          {TABS.map((t) => (
-            <button
-              key={t.id}
-              type="button"
-              onClick={() => setTab(t.id)}
-              class={`px-3 py-1 rounded border text-xs whitespace-nowrap transition-colors ${
-                tab === t.id
-                  ? 'border-[var(--los-accent)] text-[var(--los-accent)]'
-                  : 'border-[var(--los-border)] text-[var(--los-fg-dim)] hover:border-[var(--los-accent)]'
-              }`}
-            >
-              {t.label}
-            </button>
-          ))}
-        </nav>
-
-        {/* Body */}
-        <div class="flex-1 overflow-y-auto">
-          <div class="max-w-2xl mx-auto px-6 py-8">
+      <div class="flex h-full w-full flex-col text-[var(--k-fg)]">
+        <div class="flex-1 overflow-y-auto px-4 pt-4 pb-6 md:px-6 md:pt-6 min-[1280px]:px-10 min-[1280px]:pt-10">
+          <div class="max-w-[720px]">
+            <PageHeader title="Cheatsheet" eyebrow="Reference" />
+            <div class="mb-6 max-w-full overflow-x-auto">
+              <Segmented
+                label="Cheatsheet section"
+                value={tab}
+                onChange={setTab}
+                options={TABS.map((t) => ({ value: t.id, label: t.label }))}
+              />
+            </div>
             {tab === 'knowledge' && <KnowledgeTab />}
             {tab === 'capture' && <CaptureTab />}
             {tab === 'cli' && <CliTab />}
