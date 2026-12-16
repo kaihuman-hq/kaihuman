@@ -1647,10 +1647,7 @@ abbreviations: undefined
               ) : (
                 // LEGACY SINGLE GRID LAYOUT OR DASHBOARD
                 <div
-                  className={cn(
-                    'absolute top-0 left-0 right-0 bottom-14 md:bottom-0 overflow-y-auto overflow-x-hidden',
-                    'block',
-                  )}
+                  className="absolute top-0 left-0 right-0 bottom-14 md:bottom-0 overflow-y-auto overflow-x-hidden block"
                   key="matrix"
                 >
                   {layoutStore.remoteConfig.value && !showFiles ? (
@@ -1671,7 +1668,7 @@ abbreviations: undefined
                                 (
                                   <div
                                     className={cn(
-                                      'w-full max-w-[1280px] px-4 pt-4 md:px-6 min-[1280px]:px-10 min-[1280px]:pt-10',
+                                      'w-full max-w-[1280px] px-4 pt-4 md:px-6 md:pt-6 min-[1280px]:px-10 min-[1280px]:pt-10',
                                       'pb-[calc(32px+var(--kh-banner-h,0px))]',
                                     )}
                                   >
@@ -3363,15 +3360,17 @@ const TileContentStructure = ({
       // biome-ignore lint/a11y/noStaticElementInteractions: context menu container
       // biome-ignore lint/a11y/useKeyWithClickEvents: context menu container
       <div
-        className="fixed z-[9999] bg-[#1a1a1f] border border-[var(--los-border)] shadow-xl rounded flex flex-col min-w-[120px] py-1 animate-in fade-in zoom-in-95 duration-100 text-white"
+        className="fixed z-[9999] bg-[var(--k-dock)] border border-[var(--k-edge)] shadow-[var(--k-lift-2)] rounded-[14px] flex flex-col min-w-[120px] py-1 animate-in fade-in zoom-in-95 duration-100 text-[var(--k-fg)]"
         style={{ top: activeMenu.y, left: activeMenu.x }}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="px-3 py-1 text-k-meta text-white/60 max-w-[240px] truncate">{path}</div>
+        <div className="px-3 py-1 text-k-meta text-[var(--k-fg2)] max-w-[240px] truncate">
+          {path}
+        </div>
         {/* biome-ignore lint/a11y/noStaticElementInteractions: context menu item */}
         {/* biome-ignore lint/a11y/useKeyWithClickEvents: context menu item */}
         <div
-          className="px-3 py-2 hover:bg-white/5 flex items-center gap-2 cursor-pointer text-xs"
+          className="px-3 py-2 hover:bg-[var(--k-edge)] flex items-center gap-2 cursor-pointer text-xs"
           onClick={(e) => {
             e.stopPropagation();
             setActiveMenu(null);
@@ -3389,7 +3388,7 @@ const TileContentStructure = ({
         {/* biome-ignore lint/a11y/noStaticElementInteractions: context menu item */}
         {/* biome-ignore lint/a11y/useKeyWithClickEvents: context menu item */}
         <div
-          className="px-3 py-2 hover:bg-white/5 flex items-center gap-2 cursor-pointer text-xs"
+          className="px-3 py-2 hover:bg-[var(--k-edge)] flex items-center gap-2 cursor-pointer text-xs"
           onClick={(e) => {
             e.stopPropagation();
             setActiveMenu(null);
@@ -3402,7 +3401,7 @@ const TileContentStructure = ({
           // biome-ignore lint/a11y/noStaticElementInteractions: context menu item
           // biome-ignore lint/a11y/useKeyWithClickEvents: context menu item
           <div
-            className="px-3 py-2 hover:bg-white/5 flex items-center gap-2 cursor-pointer text-xs"
+            className="px-3 py-2 hover:bg-[var(--k-edge)] flex items-center gap-2 cursor-pointer text-xs"
             onClick={(e) => {
               e.stopPropagation();
               setActiveMenu(null);
@@ -3410,13 +3409,13 @@ const TileContentStructure = ({
             }}
           >
             <FileText size={12} />{' '}
-            {isQuickNote(String(tile.id)) ? 'Remove Quick Note' : 'Add Quick Note'}
+            {isQuickNote(String(tile.id)) ? 'Remove quick note' : 'Add quick note'}
           </div>
         )}
         {/* biome-ignore lint/a11y/noStaticElementInteractions: context menu item */}
         {/* biome-ignore lint/a11y/useKeyWithClickEvents: context menu item */}
         <div
-          className="px-3 py-2 hover:bg-white/5 flex items-center gap-2 cursor-pointer text-xs text-red-400 hover:text-red-300"
+          className="px-3 py-2 hover:bg-[var(--k-edge)] flex items-center gap-2 cursor-pointer text-xs text-[var(--k-bad)]"
           onClick={(e) => {
             e.stopPropagation();
             setActiveMenu(null);

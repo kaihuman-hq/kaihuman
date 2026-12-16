@@ -4,12 +4,8 @@ const S: TileSpan = { cols: 1, rows: 1 };
 const M: TileSpan = { cols: 1, rows: 2 };
 const L: TileSpan = { cols: 2, rows: 2 };
 const XL: TileSpan = { cols: 2, rows: 3 };
-const NEXT = new Map<TileSpan, TileSpan>([
-  [S, M],
-  [M, L],
-  [L, XL],
-  [XL, XL],
-]);
+const grow = (span: TileSpan): TileSpan =>
+  span.rows === 1 ? M : span.rows === 2 ? (span.cols === 1 ? L : XL) : XL;
 
 // Kinds are the middle suffix of `name.<kind>.<ext>`.
 const SMALL = new Set(['board-overview', 'countdown', 'stat']);
@@ -37,5 +33,5 @@ export function tileTitle(path: string): { title: string; subtitle: string; kind
 
 export function tileSpan(kind: string, expanded: boolean): TileSpan {
   const base = SMALL.has(kind) ? S : LARGE.has(kind) ? L : M;
-  return expanded ? (NEXT.get(base) as TileSpan) : base;
+  return expanded ? grow(base) : base;
 }
