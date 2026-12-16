@@ -1200,7 +1200,7 @@ abbreviations: undefined
     if (activeTileId !== null && !isMillerMode) return ['root', 'focus', `tile_${activeTileId}`];
 
     if (isMillerMode && fileSystem) {
-      const path: string[] = ['~'];
+      const path: string[] = [];
       fileSystem.columns.forEach((col) => {
         if (col.activeId) {
           const activeItem = col.items.find((i) => i.id === col.activeId);
