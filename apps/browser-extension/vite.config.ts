@@ -1,7 +1,7 @@
-import { defineConfig } from 'vite'
-import preact from '@preact/preset-vite'
-import { crx } from '@crxjs/vite-plugin'
-import manifest from './manifest'
+import { crx } from '@crxjs/vite-plugin';
+import preact from '@preact/preset-vite';
+import { defineConfig } from 'vite';
+import manifest from './manifest';
 
 // https://vite.dev/config/
 export default defineConfig({
@@ -13,4 +13,4 @@ export default defineConfig({
       port: 5173,
     },
   },
-})
+});

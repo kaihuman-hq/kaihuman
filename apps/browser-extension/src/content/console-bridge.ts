@@ -15,7 +15,7 @@ function extractToken() {
       if (reposRaw) {
         try {
           repos = JSON.parse(reposRaw);
-        } catch (e) {}
+        } catch {}
       }
       chrome.runtime.sendMessage({ type: 'AUTH_TOKEN_UPDATE', token, repo, repos });
       // Notify the console that we successfully onboarded
