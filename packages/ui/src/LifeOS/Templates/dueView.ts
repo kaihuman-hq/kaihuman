@@ -14,14 +14,9 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
 export interface DueBadgeView {
   label: string;
   status: DueStatus;
-  className: string;
+  /** `warn` marks the item as needing attention; the label text stays neutral. */
+  kind: 'warn' | 'neutral';
 }
-
-const BADGE_CLASS: Record<DueStatus, string> = {
-  overdue: 'text-red-500 border-red-500/40',
-  today: 'text-amber-400 border-amber-400/40',
-  upcoming: 'text-[var(--los-muted)] border-[var(--los-border)]',
-};
 
 /** Short date such as "Nov 10" or "Nov 10 14:00"; the stored value is already validated. */
 const shortDate = (item: Pick<TodoItem, 'dueDate' | 'dueTime'>): string => {
@@ -35,5 +30,5 @@ export const dueBadge = (item: TodoItem, now = Date.now()): DueBadgeView | undef
   const status = dueStatus(item, now);
   if (!status) return undefined;
   const label = status === 'overdue' ? 'Overdue' : status === 'today' ? 'Today' : shortDate(item);
-  return { label, status, className: BADGE_CLASS[status] };
+  return { label, status, kind: status === 'upcoming' ? 'neutral' : 'warn' };
 };

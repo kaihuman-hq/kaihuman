@@ -6,7 +6,6 @@ export const StreamsBoardPage = () => (
   <>
     <KanbanBoard
       view="streams"
-      onNavigateBack={() => route('/')}
       onAnalyticsClick={() => route('/analytics')}
       onCreateFile={async (path, content) => {
         await githubFileStore.createFile(path, content);

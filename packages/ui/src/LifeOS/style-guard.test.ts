@@ -58,6 +58,17 @@ const CLEAN: { path: string; patterns: PatternName[] }[] = [
     path: 'Organisms/LogView.tsx',
     patterns: ['tiny', 'caps', 'tracking', 'upper', 'lime', 'hue', 'hex'],
   },
+  ...[
+    'KanbanBoard.tsx',
+    'StreamsBoard.tsx',
+    'TodoAnalytics.tsx',
+    'TodoMarks.tsx',
+    'ActionLogView.tsx',
+    'dueView.ts',
+  ].map((f) => ({
+    path: `Templates/${f}`,
+    patterns: ['tiny', 'caps', 'tracking', 'upper', 'lime', 'hue', 'hex'] as PatternName[],
+  })),
 ];
 
 const GUARD_OK = '// guard-ok:';

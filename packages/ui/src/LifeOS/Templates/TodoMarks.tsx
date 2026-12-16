@@ -11,20 +11,17 @@ import { Palette } from 'lucide-preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { cn } from '../../utils';
 
-const PRIORITY_UI: Record<TodoPriority, { glyph: string; className: string }> = {
-  high: { glyph: '!', className: 'text-amber-400' },
-  'super-high': { glyph: '!!', className: 'text-orange-500' },
-  'ultra-high': { glyph: '!!!', className: 'text-red-500' },
+const PRIORITY_GLYPH: Record<TodoPriority, string> = {
+  high: '!',
+  'super-high': '!!',
+  'ultra-high': '!!!',
 };
 
-export const priorityMark = (
-  p: TodoPriority | undefined,
-): { glyph: string; className: string; title: string } => {
+export const priorityMark = (p: TodoPriority | undefined): { glyph: string; title: string } => {
   const next = cyclePriority(p);
   const hint = `click: ${next ? PRIORITY_LABELS[next].toLowerCase() : 'clear'}`;
-  if (!p)
-    return { glyph: '!', className: 'text-[var(--los-muted)]', title: `Set priority (${hint})` };
-  return { ...PRIORITY_UI[p], title: `${PRIORITY_LABELS[p]} priority (${hint})` };
+  if (!p) return { glyph: '!', title: `Set priority (${hint})` };
+  return { glyph: PRIORITY_GLYPH[p], title: `${PRIORITY_LABELS[p]} priority (${hint})` };
 };
 
 export const fileColorHex = (data: Pick<TodoData, 'color'>): string | undefined =>
@@ -48,12 +45,13 @@ export const PriorityBadge = ({
         e.stopPropagation();
         onCycle();
       }}
+      data-priority={priority ?? 'none'}
       className={cn(
-        'shrink-0 min-w-[1.25rem] text-k-chip font-mono font-bold leading-none hover:opacity-80 transition-opacity',
-        m.className,
-        !priority && 'opacity-30 group-hover:opacity-70 group-focus-within:opacity-70',
+        'inline-flex h-[22px] shrink-0 items-center gap-1.5 rounded-full px-2 text-k-chip bg-[var(--k-pane)] text-[var(--k-fg2)] hover:bg-[var(--k-paper2)] transition-colors',
+        !priority && 'opacity-40 group-hover:opacity-100 group-focus-within:opacity-100',
       )}
     >
+      {priority && <span aria-hidden="true" className="size-1.5 rounded-full bg-[var(--k-warn)]" />}
       {m.glyph}
     </button>
   );
@@ -97,22 +95,22 @@ export const FileColorPicker = ({
         className={cn(
           'flex items-center justify-center rounded-full transition-colors',
           color
-            ? 'w-3 h-3 border border-[var(--los-border)] hover:border-[var(--los-fg)]'
-            : 'w-4 h-4 text-[var(--los-muted)] hover:text-[var(--los-fg)]',
+            ? 'w-3 h-3 border border-[var(--k-line2)] hover:border-[var(--k-fg)]'
+            : 'w-4 h-4 text-[var(--k-mut)] hover:text-[var(--k-fg)]',
         )}
       >
         {!color && <Palette size={12} aria-hidden="true" />}
       </button>
       {open && (
-        <div className="absolute top-full left-0 mt-1 z-50 grid grid-cols-6 gap-1 p-1.5 bg-[var(--los-bg)] border border-[var(--los-border)] shadow-lg">
+        <div className="absolute top-full left-0 mt-1 z-50 grid grid-cols-6 gap-1 p-1.5 bg-[var(--k-card)] border border-[var(--k-edge)] rounded-xl shadow-[var(--k-lift-2)]">
           <button
             type="button"
             title="No color"
             aria-label="No color"
             onClick={() => pick(undefined)}
             className={cn(
-              'w-4 h-4 rounded-full border border-[var(--los-border)] text-k-chip leading-none text-[var(--los-muted)]',
-              !color && 'ring-1 ring-[var(--los-fg)]',
+              'w-4 h-4 rounded-full border border-[var(--k-line2)] text-k-chip leading-none text-[var(--k-mut)]',
+              !color && 'ring-1 ring-[var(--k-fg)]',
             )}
           >
             ×
@@ -125,7 +123,7 @@ export const FileColorPicker = ({
               aria-label={c}
               onClick={() => pick(c)}
               style={{ backgroundColor: TODO_COLOR_HEX[c] }}
-              className={cn('w-4 h-4 rounded-full', color === c && 'ring-1 ring-[var(--los-fg)]')}
+              className={cn('w-4 h-4 rounded-full', color === c && 'ring-1 ring-[var(--k-fg)]')}
             />
           ))}
         </div>

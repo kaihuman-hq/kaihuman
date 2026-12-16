@@ -12,9 +12,9 @@ import {
 import { CheckCircle2, Circle, PlayCircle, XCircle } from 'lucide-preact';
 import { useRef, useState } from 'preact/hooks';
 import { cn } from '../../utils';
-import { MonoText } from '../Atoms/Typography';
+import { Card } from '../Atoms/Card';
 import { fileLabel } from '../scope-files';
-import { FileColorPicker, fileColorHex, PriorityBadge } from './TodoMarks';
+import { FileColorPicker, PriorityBadge } from './TodoMarks';
 
 export {
   actionsFor,
@@ -25,38 +25,12 @@ export {
   streamItems,
 } from '@kaihuman/formats';
 
-const STATUS_UI: Record<
-  TodoStatus,
-  { icon: typeof Circle; text: string; border: string; tint: string; title: string }
-> = {
-  backlog: {
-    icon: Circle,
-    text: 'text-[var(--los-muted)]',
-    border: 'border-l-[var(--los-muted)]/50',
-    tint: '',
-    title: 'Backlog',
-  },
-  'in-progress': {
-    icon: PlayCircle,
-    text: 'text-yellow-400',
-    border: 'border-l-yellow-400',
-    tint: 'bg-yellow-400/5',
-    title: 'In progress',
-  },
-  done: {
-    icon: CheckCircle2,
-    text: 'text-[var(--los-accent)]',
-    border: 'border-l-[var(--los-accent)]',
-    tint: '',
-    title: 'Done',
-  },
-  rejected: {
-    icon: XCircle,
-    text: 'text-red-500',
-    border: 'border-l-red-500',
-    tint: '',
-    title: 'Rejected',
-  },
+// Status reads from the icon and its label; only in progress gets the warn colour.
+const STATUS_UI: Record<TodoStatus, { icon: typeof Circle; text: string; title: string }> = {
+  backlog: { icon: Circle, text: 'text-[var(--k-mut)]', title: 'Backlog' },
+  'in-progress': { icon: PlayCircle, text: 'text-[var(--k-warn)]', title: 'In progress' },
+  done: { icon: CheckCircle2, text: 'text-[var(--k-acc-text)]', title: 'Done' },
+  rejected: { icon: XCircle, text: 'text-[var(--k-mut)]', title: 'Rejected' },
 };
 
 export interface StreamsBoardProps {
@@ -94,11 +68,8 @@ const StreamTile = ({
   };
 
   return (
-    <section
-      style={fileColorHex(file.data) ? { borderColor: fileColorHex(file.data) } : undefined}
-      className="h-[40vh] min-h-[260px] flex flex-col border border-[var(--los-border)] min-w-0"
-    >
-      <header className="h-9 flex items-center justify-between gap-2 px-3 border-b border-[var(--los-border)] shrink-0">
+    <Card as="section" class="h-[40vh] min-h-[260px] min-w-0 gap-0 p-0">
+      <header className="flex h-12 shrink-0 items-center justify-between gap-2 px-4">
         <FileColorPicker
           color={file.data.color}
           label={fileLabel(file.path)}
@@ -109,11 +80,11 @@ const StreamTile = ({
           onClick={() => onOpenFile?.(file.path)}
           disabled={!onOpenFile}
           title={file.path}
-          className="flex-1 min-w-0 truncate text-left text-k-meta font-mono font-bold hover:text-[var(--los-accent)] transition-colors"
+          className="min-w-0 flex-1 truncate text-left text-k-row text-[var(--k-fg)] hover:text-[var(--k-acc-text)] transition-colors"
         >
           {fileLabel(file.path)}
         </button>
-        <MonoText className="text-k-chip text-[var(--los-muted)] shrink-0">{rows.length}</MonoText>
+        <span className="shrink-0 text-k-meta tabular-nums text-[var(--k-mut)]">{rows.length}</span>
       </header>
       {mode === 'active' && (
         <input
@@ -129,10 +100,10 @@ const StreamTile = ({
             onAddItem(file.path, text);
             setDraft('');
           }}
-          className="shrink-0 bg-transparent border-b border-[var(--los-border)] px-3 py-1.5 text-xs font-mono outline-none focus:border-[var(--los-accent)] placeholder:text-[var(--los-muted)]"
+          className="mx-4 mb-2 h-9 shrink-0 rounded-full bg-[var(--k-pane)] px-3.5 text-k-body text-[var(--k-fg)] outline-none placeholder:text-[var(--k-mut)] focus-visible:outline-2 focus-visible:outline-[var(--k-acc)]"
         />
       )}
-      <ul className="flex-1 overflow-y-auto min-h-0">
+      <ul className="min-h-0 flex-1 overflow-y-auto px-2 pb-2">
         {rows.map(({ item, index }) => {
           const ui = STATUS_UI[item.status];
           const Icon = ui.icon;
@@ -159,21 +130,24 @@ const StreamTile = ({
               }}
               onDragEnd={endDrag}
               className={cn(
-                'group relative flex items-start gap-2 px-3 py-1.5 border-l-2 cursor-grab',
-                ui.border,
-                ui.tint,
+                'group relative flex cursor-grab items-start gap-2 rounded-xl px-2 py-1.5 hover:bg-[var(--k-paper2)]',
                 showLine &&
                   (dragFrom !== null && dragFrom < index
-                    ? 'border-b-2 border-b-[var(--los-accent)]'
-                    : 'border-t-2 border-t-[var(--los-accent)]'),
+                    ? 'border-b-2 border-b-[var(--k-acc)]'
+                    : 'border-t-2 border-t-[var(--k-acc)]'),
               )}
             >
-              <Icon size={11} className={cn('mt-0.5 shrink-0', ui.text)} aria-label={ui.title} />
+              <Icon size={14} className={cn('mt-1 shrink-0', ui.text)} aria-label={ui.title} />
               <PriorityBadge
                 priority={item.priority}
                 onCycle={() => onCyclePriority(file.path, index)}
               />
-              <MonoText className="flex-1 min-w-0 text-xs break-words">{item.text}</MonoText>
+              <p
+                data-row-title
+                className="min-w-0 flex-1 break-words text-k-body text-[var(--k-fg)]"
+              >
+                {item.text}
+              </p>
               <div className="hidden group-hover:flex group-focus-within:flex items-center gap-1 shrink-0">
                 {actionsFor(item.status).map((s) => {
                   const A = STATUS_UI[s];
@@ -196,10 +170,10 @@ const StreamTile = ({
           );
         })}
         {rows.length === 0 && (
-          <li className="px-3 py-3 text-k-chip font-mono text-[var(--los-muted)]">Nothing here</li>
+          <li className="px-2 py-3 text-k-meta text-[var(--k-mut)]">Nothing here</li>
         )}
       </ul>
-    </section>
+    </Card>
   );
 };
 
@@ -222,8 +196,8 @@ export const StreamsBoard = ({
     };
   }
   return (
-    <div className="flex-1 overflow-y-auto p-3">
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+    <div className="flex-1 overflow-y-auto pb-8">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {keepOrder(sortStreams(files, sort, mode, searchQuery), frozen.current.order).map(
           (file) => (
             <StreamTile

@@ -1,5 +1,12 @@
 # Progress
 
+## 2026-12-16 — Boards, streams, tasks, analytics and action log on brand atoms
+
+- Kanban, Streams, Tasks, Analytics and Action log use `PageHeader` (sentence-case title, "Tasks" or "Logs" eyebrow), content capped at 1280 px and aligned to the header edge. The header BACK button is gone; Analytics and Action log keep a ghost `Back` for their sub view.
+- Toolbars: `Segmented` for view, scope, sort, time frame and stream state; one wrapping row of 36 px pills and selects, no caps strings. Column headers carry the count, an add icon and "Last 2 weeks" / "All time".
+- Kanban cards are `Card` radius 20. Tags are label `Chip`s with a hue dot, priority is a neutral chip with a warn dot, overdue and today are warn chips (`dueBadge` returns `kind` instead of a colour class). The file name and the hover actions share one cell, so the name is no longer truncated to "pr...".
+- Analytics charts use `--k-fg`, `--k-ring-mid`, `--k-ring-lo` (rejected `--k-line2`); the cyan, yellow and dark hex values are gone. Tasks page test hooks: `data-row-title`, inline `position: fixed` on the due menu.
+
 ## 2026-12-16 — Sentence case menu labels, sidebar chevrons
 
 - Menu and navbar labels use sentence case: New file, Quick note, Action log, Knowledge base, Save order, Cancel reorder, Edit layout. The mobile sheet exclusion list matches the new "Quick note" label.
