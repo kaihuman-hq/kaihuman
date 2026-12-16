@@ -463,7 +463,7 @@ const ColumnsTab = ({
               <th className="text-left py-1.5 px-2 text-[var(--k-mut)]">Key</th>
               <th className="text-left py-1.5 px-2 text-[var(--k-mut)]">Title</th>
               <th className="text-left py-1.5 px-2 text-[var(--k-mut)]">Unit</th>
-              <th className="text-right py-1.5 px-2 text-[var(--k-mut)]">Yearly Target</th>
+              <th className="text-right py-1.5 px-2 text-[var(--k-mut)]">Yearly target</th>
               <th className="text-center py-1.5 px-2 text-[var(--k-mut)]">↑ Better</th>
               <th className="py-1.5 px-2" />
             </tr>
@@ -496,10 +496,10 @@ const ColumnsTab = ({
       )}
 
       <div className="space-y-3 border border-[var(--k-edge)] p-4">
-        <div className="text-k-chip text-[var(--k-mut)]">Add Column</div>
+        <div className="text-k-chip text-[var(--k-mut)]">Add column</div>
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <div className="text-k-chip text-[var(--k-mut)] mb-1">KEY *</div>
+            <div className="text-k-chip text-[var(--k-mut)] mb-1">Key *</div>
             <input
               type="text"
               value={key}

@@ -340,7 +340,7 @@ export const ActionLogWidget = ({ content, mode, onChange }: ActionLogWidgetProp
               <MonoLabel className="text-k-meta block mb-2">Per year</MonoLabel>
               <div className="flex flex-col gap-1.5">
                 {report.byYear.map(([year, count]) => (
-                  <div key={year} className="flex items-center gap-3 text-k-meta ">
+                  <div key={year} className="flex items-center gap-3 text-k-meta">
                     <span className="text-[var(--k-mut)] w-12 shrink-0">{year}</span>
                     <div className="flex-1 h-2 rounded-full bg-[var(--k-paper2)] relative overflow-hidden">
                       <div
@@ -361,7 +361,7 @@ export const ActionLogWidget = ({ content, mode, onChange }: ActionLogWidgetProp
               <MonoLabel className="text-k-meta block mb-2">Per month (last 12)</MonoLabel>
               <div className="flex flex-col gap-1.5">
                 {report.byMonth.map(([month, count]) => (
-                  <div key={month} className="flex items-center gap-3 text-k-meta ">
+                  <div key={month} className="flex items-center gap-3 text-k-meta">
                     <span className="text-[var(--k-mut)] w-16 shrink-0">{month}</span>
                     <div className="flex-1 h-2 rounded-full bg-[var(--k-paper2)] relative overflow-hidden">
                       <div
@@ -385,7 +385,7 @@ export const ActionLogWidget = ({ content, mode, onChange }: ActionLogWidgetProp
                   const parts = weekKey.split('-W');
                   const label = `W${parseInt(parts[1] ?? '0', 10)}/${parts[0] ?? ''}`;
                   return (
-                    <div key={weekKey} className="flex items-center gap-3 text-k-meta ">
+                    <div key={weekKey} className="flex items-center gap-3 text-k-meta">
                       <span className="text-[var(--k-mut)] w-16 shrink-0">{label}</span>
                       <div className="flex-1 h-2 rounded-full bg-[var(--k-paper2)] relative overflow-hidden">
                         <div

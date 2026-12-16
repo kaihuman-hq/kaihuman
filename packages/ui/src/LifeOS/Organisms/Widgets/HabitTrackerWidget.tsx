@@ -235,47 +235,57 @@ export const HabitTrackerWidget = ({ content, mode, onChange }: HabitTrackerWidg
 
   return (
     <div className={cn('flex flex-col w-full gap-4', mode === 'SMALL' ? 'h-full' : 'min-h-full')}>
-      {/* Activity Graph */}
-      <div className="flex flex-col overflow-x-auto pb-2 min-h-0 shrink-0 custom-scrollbar">
-        <div className="flex flex-col gap-1 mx-auto">
-          <div className="flex text-k-meta text-[var(--k-mut)] h-4 relative">
-            {monthLabels.map((l) => (
-              <div key={l.index} className="absolute" style={{ left: `${l.index * 14}px` }}>
-                {l.label}
-              </div>
-            ))}
-          </div>
+      {/* Body scrolls in a small tile so the check-in footer below stays visible. */}
+      <div
+        className={cn(
+          'flex flex-col gap-4 flex-1',
+          mode === 'SMALL' && 'min-h-0 overflow-y-auto custom-scrollbar',
+        )}
+      >
+        {/* Activity Graph */}
+        <div className="flex flex-col overflow-x-auto pb-2 min-h-0 shrink-0 custom-scrollbar">
+          <div className="flex flex-col gap-1 mx-auto">
+            <div className="flex text-k-meta text-[var(--k-mut)] h-4 relative">
+              {monthLabels.map((l) => (
+                <div key={l.index} className="absolute" style={{ left: `${l.index * 14}px` }}>
+                  {l.label}
+                </div>
+              ))}
+            </div>
 
-          <div className="flex gap-[2px]">
-            {matrix.map((week) => (
-              <div
-                key={toLocDate((week[0] as { date: Date }).date)}
-                className="flex flex-col gap-[2px]"
-              >
-                {week.map((day) => (
-                  <div
-                    key={toLocDate(day.date)}
-                    title={`${day.date.toDateString()}${day.status ? ' (Done)' : ''}`}
-                    className={cn('w-3 h-3', cell(day))}
-                  />
-                ))}
-              </div>
-            ))}
+            <div className="flex gap-[2px]">
+              {matrix.map((week) => (
+                <div
+                  key={toLocDate((week[0] as { date: Date }).date)}
+                  className="flex flex-col gap-[2px]"
+                >
+                  {week.map((day) => (
+                    <div
+                      key={toLocDate(day.date)}
+                      title={`${day.date.toDateString()}${day.status ? ' (Done)' : ''}`}
+                      className={cn('w-3 h-3', cell(day))}
+                    />
+                  ))}
+                </div>
+              ))}
+            </div>
           </div>
         </div>
-      </div>
 
-      <div className="flex items-center justify-center gap-6 flex-wrap">
-        <Stat value={String(stats.currentStreak)} label="days" />
-        <Stat value={String(stats.weekStreak)} label="weeks" />
-        <Stat value={String(stats.totalCount)} label="total" />
-      </div>
+        <div className="flex items-center justify-center gap-6 flex-wrap">
+          <Stat value={String(stats.currentStreak)} label="days" />
+          <Stat value={String(stats.weekStreak)} label="weeks" />
+          <Stat value={String(stats.totalCount)} label="total" />
+        </div>
 
-      <div className="mt-auto pt-2 text-k-meta text-[var(--k-mut)]">{streakText}</div>
+        <div className="mt-auto pt-2 text-k-meta text-[var(--k-mut)]">{streakText}</div>
+      </div>
 
       <div
         className={cn(
-          'flex gap-2 flex-wrap pt-4',
+          'flex gap-2 flex-wrap shrink-0',
+          mode === 'SMALL' && 'pt-2',
+          mode !== 'SMALL' && 'pt-4',
           mode === 'FOCUS' && 'p-4 border-t border-[var(--k-line2)]',
         )}
       >

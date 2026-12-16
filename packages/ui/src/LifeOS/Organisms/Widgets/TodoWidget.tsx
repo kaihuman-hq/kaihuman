@@ -383,7 +383,7 @@ const MilestonePicker = ({
         )}
         title="Assign milestone"
       >
-        {current ? `!${current.id}` : '+ MS'}
+        {current ? `!${current.id}` : '+ Milestone'}
       </button>
       {open && (
         // biome-ignore lint/a11y/noStaticElementInteractions: dropdown dismiss on mouse leave
@@ -522,12 +522,15 @@ const MilestoneManager = ({
                   </>
                 ) : (
                   <>
-                    <span
-                      className={cn(
-                        'text-k-chip shrink-0',
-                        overdue ? 'text-[var(--k-bad)]' : 'text-[var(--k-mut)]',
+                    <span className="inline-flex items-center gap-1 text-k-chip shrink-0 text-[var(--k-mut)]">
+                      {overdue && (
+                        <span
+                          role="img"
+                          aria-label="Overdue"
+                          data-overdue
+                          className="size-2 rounded-full bg-[var(--k-warn)]"
+                        />
                       )}
-                    >
                       {m.dueDate ?? '—'}
                     </span>
                     <button
@@ -746,7 +749,7 @@ export const TodoWidget = ({
     return (
       <div className={cn('flex items-stretch h-full w-full', className)}>
         <div className="flex flex-col items-center justify-center flex-1 p-2 gap-1">
-          <MonoHeader className="text-4xl font-bold leading-none">{activeCount}</MonoHeader>
+          <MonoHeader className="text-k-display leading-none">{activeCount}</MonoHeader>
           <MonoText className="text-k-chip text-[var(--k-mut)]">Open tasks</MonoText>
         </div>
         {onOpenAdd && (
@@ -783,7 +786,7 @@ export const TodoWidget = ({
                   e.stopPropagation();
                   onOpenAdd();
                 }}
-                className="text-[var(--k-fg2)] hover:bg-[var(--k-fg2)] hover:text-black rounded-sm p-0.5 transition-colors"
+                className="text-[var(--k-fg2)] hover:bg-[var(--k-fg2)] hover:text-[var(--k-bg)] rounded-sm p-0.5 transition-colors"
               >
                 <Plus size={12} />
               </button>

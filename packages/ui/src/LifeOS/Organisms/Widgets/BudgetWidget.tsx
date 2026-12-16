@@ -141,7 +141,7 @@ export const BudgetWidget = ({ content, mode, onChange }: BudgetWidgetProps) => 
 
     return (
       <div className="flex flex-col items-center justify-center h-full w-full p-2 gap-1 text-center">
-        <Stat hero value={balance.toFixed(0)} label="Balance" />
+        <Stat hero bad={balance < 0} value={balance.toFixed(0)} label="Balance" />
       </div>
     );
   }
@@ -155,9 +155,13 @@ export const BudgetWidget = ({ content, mode, onChange }: BudgetWidgetProps) => 
     return (
       <CompactWidgetLayout>
         <CompactHero className="flex-1 justify-center">
-          <MonoLabel className="text-k-meta text-[var(--k-mut)] mb-2">Total balance</MonoLabel>
           <div className="mb-4">
-            <Stat hero value={totalBalance.toFixed(2)} label="Remaining" />
+            <Stat
+              hero
+              bad={totalBalance < 0}
+              value={totalBalance.toFixed(2)}
+              label="Total balance"
+            />
           </div>
 
           {/* Visual Progress Bar placeholder - roughly 70% opacity bar */}

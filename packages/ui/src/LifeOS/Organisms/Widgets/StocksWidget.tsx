@@ -176,7 +176,7 @@ const ForecastChart = ({ historical, forecast, width, height, period }: Forecast
               x={toX(i)}
               y={height - 6}
               textAnchor="middle"
-              fill={isForecast ? 'var(--k-mut)' : 'var(--k-mut)'}
+              fill="var(--k-mut)"
               fontSize="8"
               fontFamily="monospace"
               opacity={isForecast ? 0.8 : 1}
@@ -598,7 +598,7 @@ const OverviewTable = ({ points, period }: { points: PeriodPoint[]; period: Stoc
             {pageRows.map((row) => (
               <tr
                 key={row.chronIdx}
-                className="border-b border-[var(--k-edge)]/50 hover:bg-white/5"
+                className="border-b border-[var(--k-edge)]/50 hover:bg-[var(--k-paper2)]"
               >
                 <td className="px-3 py-1.5">
                   <span className="text-[var(--k-mut)]">{seq(row.chronIdx)}</span>
@@ -661,7 +661,7 @@ const OverviewTable = ({ points, period }: { points: PeriodPoint[]; period: Stoc
   );
 };
 
-// ─── Add entry Form ───────────────────────────────────────────────────────────
+// ─── Add Entry Form ───────────────────────────────────────────────────────────
 
 const AddForm = ({ onAdd }: { onAdd: (value: number, invest: number, date: Date) => void }) => {
   const today = new Date().toISOString().slice(0, 10);
