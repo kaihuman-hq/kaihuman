@@ -182,6 +182,10 @@ it finds, pointing at the `kh` binary and allowing only the id you give. A manif
 Manifests under the older name `com.lifosy.palette` are moved and keep their extensions. Reload
 the extension afterwards.
 
+The same host opens terminals for the extension's Slack terminal actions (`RUN_IN_TERMINAL`): on
+Linux `$TERMINAL` if set, else the first of x-terminal-emulator, gnome-terminal, konsole,
+xfce4-terminal, kitty, alacritty, wezterm, ghostty, foot or xterm; on macOS Terminal.app.
+
 ## `kh` in short
 
 `kh` is the agent-first CLI over a kaihuman repository: its git clone (default), the GitHub API
