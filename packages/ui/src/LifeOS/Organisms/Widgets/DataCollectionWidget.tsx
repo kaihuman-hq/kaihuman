@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'preact/hooks';
 import { cn } from '../../../utils';
-import { MonoHeader, MonoText } from '../../Atoms/Typography';
+import { Segmented } from '../../Atoms/Segmented';
+import { MonoText } from '../../Atoms/Typography';
 import { DataCollectionChart, DataCollectionDeltaChart } from './DataCollectionChart';
 import { parseDataCollection } from './DataCollectionLogic';
 
@@ -59,12 +60,12 @@ export const DataCollectionWidget = ({
     return (
       <div
         className={cn(
-          'flex flex-col items-center justify-center h-full text-[var(--los-muted)] p-4 text-center',
+          'flex flex-col items-center justify-center h-full text-[var(--k-mut)] p-4 text-center',
           className,
         )}
       >
-        <MonoText>Invalid Data Structure</MonoText>
-        <MonoText className="text-xs mt-2">No columns defined.</MonoText>
+        <MonoText>Invalid data structure</MonoText>
+        <MonoText className="text-k-meta mt-2">No columns defined.</MonoText>
       </div>
     );
   }
@@ -73,57 +74,39 @@ export const DataCollectionWidget = ({
     <div className={cn('flex-1 flex flex-col h-full w-full min-h-0', className)}>
       {/* FILTER + VIEW SWITCHER (FOCUS MODE ONLY) */}
       {mode === 'FOCUS' && (
-        <div className="flex items-center px-4 py-2 gap-2 border-b border-[var(--los-border)] overflow-x-auto scrollbar-hide">
-          {/* View toggle */}
-          <FilterButton
-            label="CHART"
-            active={chartView === 'chart'}
-            onClick={() => setChartView('chart')}
-          />
-          <FilterButton
-            label="DELTA"
-            active={chartView === 'delta'}
-            onClick={() => setChartView('delta')}
+        <div className="flex items-center px-4 py-2 gap-2 overflow-x-auto scrollbar-hide">
+          <Segmented<'chart' | 'delta'>
+            label="Chart view"
+            value={chartView}
+            onChange={setChartView}
+            options={[
+              { value: 'chart', label: 'Chart' },
+              { value: 'delta', label: 'Delta' },
+            ]}
           />
 
           <div className="flex-1" />
 
           {/* Time filter (only meaningful for chart view) */}
-          <FilterButton
-            label="ALL"
-            active={filterMode === 'ALL'}
-            onClick={() => setFilterMode('ALL')}
-          />
-          <FilterButton
-            label="YTD"
-            active={filterMode === 'YTD'}
-            onClick={() => setFilterMode('YTD')}
-          />
-          <FilterButton
-            label="LAST YEAR"
-            active={filterMode === 'LAST_YEAR'}
-            onClick={() => setFilterMode('LAST_YEAR')}
-          />
-          <FilterButton
-            label="LAST 6M"
-            active={filterMode === 'LAST_6_MONTHS'}
-            onClick={() => setFilterMode('LAST_6_MONTHS')}
-          />
-          <FilterButton
-            label="LAST 12M"
-            active={filterMode === 'LAST_12_MONTHS'}
-            onClick={() => setFilterMode('LAST_12_MONTHS')}
+          <Segmented<TimeFilterMode>
+            label="Time range"
+            value={filterMode}
+            onChange={setFilterMode}
+            options={[
+              { value: 'ALL', label: 'All' },
+              { value: 'YTD', label: 'YTD' },
+              { value: 'LAST_YEAR', label: 'Last year' },
+              { value: 'LAST_6_MONTHS', label: 'Last 6m' },
+              { value: 'LAST_12_MONTHS', label: 'Last 12m' },
+            ]}
           />
         </div>
       )}
 
       {/* Internal Header only for Small mode */}
       {(mode === 'SMALL' || mode === 'MOBILE_EXPANDED') && (
-        <div className="flex justify-between items-center mb-2 px-1 pt-1 shrink-0">
-          <MonoHeader className="text-sm">DATA</MonoHeader>
-          <MonoText className="text-[10px] text-[var(--los-muted)]">
-            {data.rows.length} ROWS
-          </MonoText>
+        <div className="flex justify-end items-center mb-2 px-1 pt-1 shrink-0">
+          <MonoText className="text-k-meta text-[var(--k-mut)]">{data.rows.length} rows</MonoText>
         </div>
       )}
 
@@ -142,36 +125,13 @@ export const DataCollectionWidget = ({
 
       {/* Footer Stats for Focus Mode? */}
       {mode === 'FOCUS' && (
-        <div className="h-12 border-t border-[var(--los-border)] flex items-center justify-between px-4 shrink-0">
-          <MonoText className="text-xs text-[var(--los-muted)]">
-            Entries: <span className="text-[var(--los-fg)]">{filteredRows.length}</span> /{' '}
-            <span className="text-[var(--los-muted)]">{data.rows.length}</span>
+        <div className="h-12 flex items-center justify-between px-4 shrink-0">
+          <MonoText className="text-k-meta text-[var(--k-mut)]">
+            Entries: <span className="text-[var(--k-fg)]">{filteredRows.length}</span> /{' '}
+            <span className="text-[var(--k-mut)]">{data.rows.length}</span>
           </MonoText>
         </div>
       )}
     </div>
   );
 };
-
-const FilterButton = ({
-  label,
-  active,
-  onClick,
-}: {
-  label: string;
-  active: boolean;
-  onClick: () => void;
-}) => (
-  <button
-    type="button"
-    onClick={onClick}
-    className={cn(
-      'px-2 py-1 text-[10px] font-mono rounded-sm transition-colors border',
-      active
-        ? 'bg-[var(--los-fg)] text-[var(--los-bg)] border-[var(--los-fg)]'
-        : 'bg-transparent text-[var(--los-muted)] border-transparent hover:text-[var(--los-fg)] hover:border-[var(--los-border)]',
-    )}
-  >
-    {label}
-  </button>
-);

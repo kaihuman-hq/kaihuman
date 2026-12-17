@@ -61,7 +61,7 @@ export function KBCommandsModal({ isOpen, onClose }: KBCommandsModalProps) {
 
       <div class="relative w-full max-w-2xl bg-[var(--los-bg)] border border-[var(--los-accent)] shadow-2xl rounded-md overflow-hidden flex flex-col max-h-[75vh]">
         <div class="flex items-center justify-between px-4 py-3 border-b border-[var(--los-border)] shrink-0">
-          <span class="text-sm font-bold text-[var(--los-fg)] font-mono">
+          <span class="text-sm font-semibold text-[var(--los-fg)] font-mono">
             Knowledge Base Commands
           </span>
           <button
@@ -75,7 +75,7 @@ export function KBCommandsModal({ isOpen, onClose }: KBCommandsModalProps) {
 
         <div class="overflow-y-auto flex-1 p-4 flex flex-col gap-5">
           <div class="text-xs text-[var(--los-fg-dim)] font-mono leading-relaxed">
-            <p class="font-bold text-[var(--los-fg)] mb-1">General flow</p>
+            <p class="font-semibold text-[var(--los-fg)] mb-1">General flow</p>
             <ol class="list-decimal list-inside space-y-1">
               <li>
                 Sources land in <code class="text-[var(--los-accent)]">.kh/raw/</code> via the
@@ -112,9 +112,11 @@ export function KBCommandsModal({ isOpen, onClose }: KBCommandsModalProps) {
                 key={cmd.name}
                 class="p-3 border border-[var(--los-border)] rounded bg-[var(--los-bg-hover)]"
               >
-                <p class="text-xs font-bold text-[var(--los-accent)] font-mono mb-1">{cmd.name}</p>
+                <p class="text-xs font-semibold text-[var(--los-accent)] font-mono mb-1">
+                  {cmd.name}
+                </p>
                 <p class="text-xs text-[var(--los-fg)] font-mono mb-1">{cmd.description}</p>
-                <p class="text-[11px] text-[var(--los-fg-dim)] font-mono">{cmd.detail}</p>
+                <p class="text-k-meta text-[var(--los-fg-dim)] font-mono">{cmd.detail}</p>
               </div>
             ))}
           </div>

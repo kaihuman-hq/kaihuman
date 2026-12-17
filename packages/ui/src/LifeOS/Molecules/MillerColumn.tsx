@@ -4,6 +4,7 @@ import {
   Folder,
   MoreVertical,
   Move,
+  Plus,
   Search as SearchIcon,
   Trash,
   X,
@@ -11,8 +12,26 @@ import {
 import { createPortal } from 'preact/compat';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { cn } from '../../utils';
-import { MonoText } from '../Atoms/Typography';
+import { Button, IconButton } from '../Atoms/Button';
+import { Card, CardHeader } from '../Atoms/Card';
+import { PageHeader } from '../Atoms/PageHeader';
 import type { TileDef } from '../Layouts/MainApp';
+
+const MENU_ITEM =
+  'flex cursor-pointer items-center gap-2 rounded-[10px] px-3 py-2 text-k-ui transition-colors hover:bg-[var(--k-paper2)]';
+
+// The column is the folder's contents, so its title is the folder the items live in.
+const folderTitle = (items: TileDef[]) => {
+  const first = items[0]?.id.toString() ?? '';
+  const dir = first.slice(0, Math.max(first.lastIndexOf('/'), 0));
+  return dir.split('/').pop() || 'Files';
+};
+
+const kindLabel = (tile: TileDef) => {
+  if (tile.type === 'FOLDER') return 'Folder';
+  const ext = tile.extension?.replace('.', '').toLowerCase();
+  return ext ? `${ext} file` : 'File';
+};
 
 export interface MillerColumnProps {
   items: TileDef[];
@@ -42,7 +61,6 @@ export const MillerColumn = ({
   isQuickNote,
 }: MillerColumnProps) => {
   const [activeMenu, setActiveMenu] = useState<{ id: string; x: number; y: number } | null>(null);
-  const [hoveredTileId, setHoveredTileId] = useState<string | null>(null);
 
   // Search State
   const [showSearch, setShowSearch] = useState(false);
@@ -99,14 +117,14 @@ export const MillerColumn = ({
       // biome-ignore lint/a11y/noStaticElementInteractions: context menu container
       // biome-ignore lint/a11y/useKeyWithClickEvents: context menu container
       <div
-        className="fixed z-[9999] bg-[#1a1a1f] border border-[var(--los-border)] shadow-xl rounded flex flex-col min-w-[120px] py-1 animate-in fade-in zoom-in-95 duration-100 text-white"
+        className="fixed z-[9999] flex min-w-[140px] flex-col rounded-[14px] border border-[var(--k-edge)] bg-[var(--k-card)] p-1 text-[var(--k-fg)] shadow-[var(--k-lift-2)]"
         style={{ top: activeMenu.y, left: activeMenu.x }}
         onClick={(e) => e.stopPropagation()}
       >
         {/* biome-ignore lint/a11y/noStaticElementInteractions: menu item */}
         {/* biome-ignore lint/a11y/useKeyWithClickEvents: menu item */}
         <div
-          className="px-3 py-2 hover:bg-white/10 flex items-center gap-2 cursor-pointer text-xs transition-colors"
+          className={MENU_ITEM}
           onClick={(e) => {
             e.stopPropagation();
             setActiveMenu(null);
@@ -131,7 +149,7 @@ export const MillerColumn = ({
             {/* biome-ignore lint/a11y/noStaticElementInteractions: menu item */}
             {/* biome-ignore lint/a11y/useKeyWithClickEvents: menu item */}
             <div
-              className="px-3 py-2 hover:bg-white/10 flex items-center gap-2 cursor-pointer text-xs transition-colors"
+              className={MENU_ITEM}
               onClick={(e) => {
                 e.stopPropagation();
                 setActiveMenu(null);
@@ -144,7 +162,7 @@ export const MillerColumn = ({
               // biome-ignore lint/a11y/noStaticElementInteractions: menu item
               // biome-ignore lint/a11y/useKeyWithClickEvents: menu item
               <div
-                className="px-3 py-2 hover:bg-white/10 flex items-center gap-2 cursor-pointer text-xs transition-colors"
+                className={MENU_ITEM}
                 onClick={(e) => {
                   e.stopPropagation();
                   setActiveMenu(null);
@@ -152,13 +170,13 @@ export const MillerColumn = ({
                 }}
               >
                 <FileText size={12} />{' '}
-                {isQuickNote(tile.id.toString()) ? 'Remove Quick Note' : 'Add Quick Note'}
+                {isQuickNote(tile.id.toString()) ? 'Remove quick note' : 'Add quick note'}
               </div>
             )}
             {/* biome-ignore lint/a11y/noStaticElementInteractions: menu item */}
             {/* biome-ignore lint/a11y/useKeyWithClickEvents: menu item */}
             <div
-              className="px-3 py-2 hover:bg-red-500/20 flex items-center gap-2 cursor-pointer text-xs text-red-400 hover:text-red-300 transition-colors"
+              className={cn(MENU_ITEM, 'text-[var(--k-bad)]')}
               onClick={(e) => {
                 e.stopPropagation();
                 setActiveMenu(null);
@@ -184,200 +202,101 @@ export const MillerColumn = ({
     setActiveMenu({ id, x: rect.left, y: rect.bottom + 5 });
   };
 
+  const searchBar = showSearch && (
+    <div className="absolute top-4 left-1/2 z-50 w-full max-w-sm -translate-x-1/2 px-4">
+      <div className="flex items-center gap-2 rounded-full border border-[var(--k-line2)] bg-[var(--k-card)] px-4 py-2 shadow-[var(--k-lift-2)]">
+        <SearchIcon size={16} className="text-[var(--k-mut)]" />
+        <input
+          ref={searchInputRef}
+          type="text"
+          value={searchQuery}
+          onInput={(e) => setSearchQuery(e.currentTarget.value)}
+          placeholder="Filter files"
+          aria-label="Filter files"
+          className="flex-1 border-none bg-transparent text-k-ui text-[var(--k-fg)] outline-none placeholder:text-[var(--k-mut)]"
+        />
+        <IconButton
+          label="Clear filter"
+          size={28}
+          onClick={() => {
+            setSearchQuery('');
+            setShowSearch(false);
+          }}
+        >
+          <X size={16} />
+        </IconButton>
+      </div>
+    </div>
+  );
+
   if (variant === 'GRID') {
     return (
-      <div className="flex flex-col flex-1 h-full min-w-0 w-full relative">
-        {/* Search Bar - conditionally shown */}
-        {showSearch && (
-          <div className="absolute top-4 left-1/2 -translate-x-1/2 z-50 w-full max-w-sm px-4 animate-in slide-in-from-top-2 fade-in duration-200">
-            <div className="bg-[var(--los-bg)] border border-[var(--los-accent)] shadow-[0_0_15px_rgba(var(--los-accent-rgb),0.2)] rounded-full flex items-center px-4 py-2 gap-2">
-              <SearchIcon size={16} className="text-[var(--los-accent)]" />
-              <input
-                ref={searchInputRef}
-                type="text"
-                value={searchQuery}
-                onInput={(e) => setSearchQuery(e.currentTarget.value)}
-                placeholder="Filter..."
-                className="bg-transparent border-none outline-none text-sm text-[var(--los-fg)] flex-1 placeholder:text-[var(--los-muted)]"
-              />
-              <button
-                type="button"
-                onClick={() => {
-                  setSearchQuery('');
-                  setShowSearch(false);
-                }}
-                className="hover:text-[var(--los-accent)]"
-              >
-                <X size={16} />
-              </button>
-            </div>
-          </div>
-        )}
-
-        <div
-          className={cn(
-            'grid gap-px bg-[var(--los-bg)] overflow-y-auto overflow-x-hidden flex-1',
-            'content-start justify-center',
-            'animate-in fade-in slide-in-from-right-4 duration-300',
-          )}
-          style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 300px))' }}
-        >
-          {filteredItems.map((tile) => {
-            const isHovered = hoveredTileId === tile.id.toString();
-            const isMenuOpen = activeMenu?.id === tile.id.toString();
-            const showMenu = isHovered || isMenuOpen;
-
-            // Extract extension for display
-            const ext = tile.extension
-              ? tile.extension.replace('.', '').toUpperCase()
-              : tile.type === 'FOLDER'
-                ? 'DIR'
-                : 'FILE';
-
-            return (
-              // biome-ignore lint/a11y/noStaticElementInteractions: grid tile click handler
-              // biome-ignore lint/a11y/useKeyWithClickEvents: grid tile click handler
-              <div
-                key={tile.id}
-                onClick={() => onItemClick(tile)}
-                onMouseEnter={() => setHoveredTileId(tile.id.toString())}
-                onMouseLeave={() => setHoveredTileId(null)}
-                className={cn(
-                  'ring-1 ring-inset ring-[var(--los-border)] transition-colors group relative cursor-pointer w-full pb-[100%] aspect-square flex items-center justify-center',
-                  isHovered
-                    ? 'bg-white/10'
-                    : tile.type === 'FOLDER'
-                      ? 'bg-[var(--los-accent)]/5'
-                      : 'bg-[var(--los-bg)]',
-                )}
-                title={tile.id.toString()} // Show full path on hover tooltip
-              >
-                <div className="absolute inset-0 overflow-hidden p-6 flex flex-col items-center justify-center text-center">
-                  {/* Icon (Large) */}
-                  <div className="mb-4 text-[var(--los-muted)] group-hover:text-[var(--los-accent)] transition-colors">
-                    {tile.type === 'FOLDER' ? <Folder size={32} /> : <FileText size={32} />}
-                  </div>
-
-                  {/* Title (Big & Focused) */}
-                  <MonoText
-                    className={cn(
-                      'text-sm sm:text-base font-bold truncate w-full px-2 flex justify-center',
-                      'text-[var(--los-fg)] group-hover:text-[var(--los-accent)] transition-colors',
-                    )}
-                    // title={tile.title} // handled by parent div now
+      <div className="relative flex h-full w-full min-w-0 flex-1 flex-col">
+        {searchBar}
+        <div className="flex-1 overflow-y-auto overflow-x-hidden">
+          <div className="w-full max-w-[1280px] px-4 pt-4 pb-[calc(32px+var(--kh-banner-h,0px))] md:px-6 md:pt-6 min-[1280px]:px-10 min-[1280px]:pt-10">
+            <PageHeader
+              title={folderTitle(items)}
+              actions={
+                <Button kind="secondary" onClick={() => onNewFileClick?.()}>
+                  <Plus size={16} /> New file
+                </Button>
+              }
+            />
+            <div className="grid content-start gap-4 [grid-template-columns:repeat(auto-fill,minmax(320px,1fr))] [grid-auto-rows:152px]">
+              {filteredItems.map((tile) => {
+                const id = tile.id.toString();
+                const Icon = tile.type === 'FOLDER' ? Folder : FileText;
+                return (
+                  <Card
+                    key={tile.id}
+                    role="button"
+                    tabIndex={0}
+                    data-kind={tile.type === 'FOLDER' ? 'folder' : 'file'}
+                    title={id}
+                    class="cursor-pointer"
+                    onClick={() => onItemClick(tile)}
+                    onKeyDown={(e: KeyboardEvent) => {
+                      if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) {
+                        e.preventDefault();
+                        onItemClick(tile);
+                      }
+                    }}
+                    onContextMenu={(e: MouseEvent) => {
+                      e.preventDefault();
+                      setActiveMenu({ id, x: e.clientX, y: e.clientY });
+                    }}
                   >
-                    {(() => {
-                      if (!tile.title) return null;
-                      const lastSlashIdx = tile.title.lastIndexOf('/');
-                      const dirPart =
-                        lastSlashIdx !== -1 ? tile.title.slice(0, lastSlashIdx + 1) : '';
-                      const baseWithExt =
-                        lastSlashIdx !== -1 ? tile.title.slice(lastSlashIdx + 1) : tile.title;
-
-                      const firstDotIdx = baseWithExt.indexOf('.');
-                      const namePart =
-                        firstDotIdx !== -1 ? baseWithExt.slice(0, firstDotIdx) : baseWithExt;
-                      const extPart = firstDotIdx !== -1 ? baseWithExt.slice(firstDotIdx) : '';
-
-                      return (
-                        <span className="truncate">
-                          {dirPart && (
-                            <span className="text-[var(--los-muted)] font-normal">{dirPart}</span>
-                          )}
-                          <span className="text-[var(--los-fg)] group-hover:text-[var(--los-accent)]">
-                            {namePart}
-                          </span>
-                          {extPart && (
-                            <span className="text-[var(--los-muted)] font-normal">{extPart}</span>
-                          )}
-                        </span>
-                      );
-                    })()}
-                  </MonoText>
-
-                  {/* Menu Trigger (Top Right) */}
-                  {showMenu && (
-                    <div className="absolute top-2 right-2 z-[100] animate-in fade-in duration-200">
-                      {/* biome-ignore lint/a11y/noStaticElementInteractions: menu trigger */}
-                      {/* biome-ignore lint/a11y/useKeyWithClickEvents: menu trigger */}
-                      <div
-                        onClick={(e) => handleMenuTrigger(e, tile.id.toString())}
-                        className={cn(
-                          'p-1.5 rounded-md cursor-pointer transition-all duration-200 relative',
-                          'bg-black/60 backdrop-blur-md shadow-sm border border-white/20',
-                          'text-white hover:bg-[var(--los-accent)] hover:border-[var(--los-accent)] hover:scale-110',
-                          isMenuOpen &&
-                            'bg-[var(--los-accent)] border-[var(--los-accent)] opacity-100',
-                        )}
-                        title="File Options"
-                      >
-                        <MoreVertical size={16} />
-                      </div>
+                    <CardHeader
+                      title={tile.title.split('/').pop() || tile.title}
+                      subtitle={kindLabel(tile)}
+                      actions={
+                        <IconButton
+                          label="File options"
+                          size={28}
+                          onClick={(e: MouseEvent) => handleMenuTrigger(e, id)}
+                        >
+                          <MoreVertical size={16} />
+                        </IconButton>
+                      }
+                    />
+                    <div className="mt-auto text-[var(--k-mut)]">
+                      <Icon size={24} aria-hidden="true" />
                     </div>
-                  )}
-
-                  {/* Info Overlay (Bottom) */}
-                  {isHovered && (
-                    <div className="absolute bottom-2 text-center w-full animate-in fade-in duration-200 pointer-events-none">
-                      <MonoText className="text-[10px] text-[var(--los-muted)] tracking-wider bg-black/50 px-2 py-0.5 rounded-full inline-block">
-                        {ext}
-                      </MonoText>
-                    </div>
-                  )}
-                </div>
-              </div>
-            );
-          })}
-          {filteredItems.length === 0 && (
-            <div className="col-span-full h-32 flex flex-col items-center justify-center text-[var(--los-muted)] gap-2">
-              <MonoText>No items found.</MonoText>
-              {searchQuery && (
-                <button
-                  type="button"
-                  onClick={() => setSearchQuery('')}
-                  className="text-xs underline hover:text-[var(--los-fg)]"
-                >
-                  Clear Search
-                </button>
-              )}
+                  </Card>
+                );
+              })}
             </div>
-          )}
-
-          {/* Add New File Tile */}
-          {/* biome-ignore lint/a11y/noStaticElementInteractions: new file tile click handler */}
-          {/* biome-ignore lint/a11y/useKeyWithClickEvents: new file tile click handler */}
-          <div
-            onClick={(e) => {
-              e.stopPropagation();
-              onNewFileClick?.();
-            }}
-            className={cn(
-              'ring-1 ring-inset ring-[var(--los-border)] transition-colors group relative cursor-pointer w-full pb-[100%] aspect-square flex items-center justify-center',
-              'bg-[var(--los-bg)] hover:bg-white/5 border-dashed border-2 border-[var(--los-border)] hover:border-[var(--los-accent)]',
+            {filteredItems.length === 0 && (
+              <div className="flex h-32 flex-col items-center justify-center gap-2 text-k-body text-[var(--k-mut)]">
+                <span>No items found.</span>
+                {searchQuery && (
+                  <Button kind="ghost" size="sm" onClick={() => setSearchQuery('')}>
+                    Clear search
+                  </Button>
+                )}
+              </div>
             )}
-            title="Create New File"
-          >
-            <div className="absolute inset-0 overflow-hidden p-6 flex flex-col items-center justify-center text-center">
-              <div className="text-[var(--los-muted)] group-hover:text-[var(--los-accent)] transition-colors">
-                {/* Plus Icon logic inline or imported */}
-                {/* biome-ignore lint/a11y/noSvgWithoutTitle: decorative icon */}
-                <svg
-                  width="64"
-                  height="64"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <path d="M12 5v14M5 12h14" />
-                </svg>
-              </div>
-              <MonoText className="text-[var(--los-muted)] group-hover:text-[var(--los-accent)] mt-4 font-bold">
-                NEW FILE
-              </MonoText>
-            </div>
           </div>
         </div>
         {renderContextMenu()}
@@ -385,126 +304,57 @@ export const MillerColumn = ({
     );
   }
 
-  // LIST view - unchanged logic but uses filteredItems?
-  // User req was: "This view the shortcut ctrl+f must open a search input... within the current folder".
-  // Assuming list view also benefits from filtering? "Make sure this is only affecting the files view!"
-  // This layout IS the files view.
   return (
     <>
-      {/* Search Bar for List View too? */}
-      {showSearch && (
-        <div className="absolute top-4 left-16 z-50 w-64 px-4 animate-in slide-in-from-left-2 fade-in duration-200">
-          <div className="bg-[var(--los-bg)] border border-[var(--los-accent)] shadow-xl rounded-full flex items-center px-4 py-2 gap-2">
-            <SearchIcon size={14} className="text-[var(--los-accent)]" />
-            <input
-              ref={searchInputRef}
-              type="text"
-              value={searchQuery}
-              onInput={(e) => setSearchQuery(e.currentTarget.value)}
-              placeholder="Filter..."
-              className="bg-transparent border-none outline-none text-xs text-[var(--los-fg)] flex-1 placeholder:text-[var(--los-muted)] min-w-0"
-            />
-            <button
-              type="button"
-              onClick={() => {
-                setSearchQuery('');
-                setShowSearch(false);
+      <div className="flex h-full w-16 shrink-0 flex-col overflow-y-auto border-r border-[var(--k-edge)] p-2 md:w-48 lg:w-64">
+        {filteredItems.map((tile) => {
+          const active = activeId === tile.id;
+          const Icon = tile.type === 'FOLDER' ? Folder : FileText;
+          return (
+            // biome-ignore lint/a11y/useSemanticElements: row holds a nested menu button
+            <div
+              key={tile.id}
+              role="button"
+              tabIndex={0}
+              aria-current={active ? 'true' : undefined}
+              onClick={() => onItemClick(tile)}
+              onKeyDown={(e) => {
+                if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) {
+                  e.preventDefault();
+                  onItemClick(tile);
+                }
               }}
-              className="hover:text-[var(--los-accent)]"
-            >
-              <X size={14} />
-            </button>
-          </div>
-        </div>
-      )}
-
-      <div className="w-16 md:w-48 lg:w-64 border-r border-[var(--los-border)] h-full overflow-y-auto shrink-0 flex flex-col bg-[var(--los-bg)] animate-in fade-in slide-in-from-left-4 duration-300 relative">
-        {filteredItems.map((tile) => (
-          // biome-ignore lint/a11y/noStaticElementInteractions: list item click handler
-          // biome-ignore lint/a11y/useKeyWithClickEvents: list item click handler
-          <div
-            key={tile.id}
-            onClick={() => onItemClick(tile)}
-            className={cn(
-              'p-3 border-b border-[var(--los-border)] cursor-pointer transition-all group flex items-center justify-between gap-2 relative',
-              activeId === tile.id
-                ? 'bg-[var(--los-accent-dim)] border-l-2 border-l-[var(--los-accent)]'
-                : 'hover:bg-white/5 border-l-2 border-l-transparent',
-            )}
-          >
-            <div className="flex items-center gap-2 overflow-hidden flex-1">
-              {tile.type === 'FOLDER' ? (
-                <Folder
-                  size={14}
-                  className={cn(
-                    activeId === tile.id ? 'text-[var(--los-accent)]' : 'text-[var(--los-muted)]',
-                  )}
-                />
-              ) : (
-                <FileText size={14} className="text-[var(--los-muted)]" />
+              className={cn(
+                'group flex cursor-pointer items-center justify-between gap-2 rounded-[14px] px-3 py-2 transition-colors hover:bg-[var(--k-paper2)]',
+                active && 'bg-[var(--k-paper2)]',
               )}
-
-              <MonoText
-                className={cn(
-                  'text-xs truncate hidden md:flex',
-                  activeId === tile.id
-                    ? 'text-[var(--los-fg)] font-bold'
-                    : 'text-[var(--los-muted)] group-hover:text-[var(--los-fg)]',
+            >
+              <span className="flex min-w-0 flex-1 items-center gap-2">
+                <Icon size={16} className="shrink-0 text-[var(--k-mut)]" aria-hidden="true" />
+                <span
+                  className={cn(
+                    'hidden truncate text-k-row md:inline',
+                    active ? 'text-[var(--k-fg)]' : 'text-[var(--k-fg2)]',
+                  )}
+                >
+                  {tile.title}
+                </span>
+              </span>
+              <IconButton
+                label="File options"
+                size={28}
+                class={cn(
+                  !active &&
+                    activeMenu?.id !== tile.id &&
+                    'opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100',
                 )}
+                onClick={(e: MouseEvent) => handleMenuTrigger(e, tile.id.toString())}
               >
-                {(() => {
-                  if (!tile.title) return null;
-                  const lastSlashIdx = tile.title.lastIndexOf('/');
-                  const dirPart = lastSlashIdx !== -1 ? tile.title.slice(0, lastSlashIdx + 1) : '';
-                  const baseWithExt =
-                    lastSlashIdx !== -1 ? tile.title.slice(lastSlashIdx + 1) : tile.title;
-
-                  const firstDotIdx = baseWithExt.indexOf('.');
-                  const namePart =
-                    firstDotIdx !== -1 ? baseWithExt.slice(0, firstDotIdx) : baseWithExt;
-                  const extPart = firstDotIdx !== -1 ? baseWithExt.slice(firstDotIdx) : '';
-
-                  return (
-                    <span className="truncate">
-                      {dirPart && (
-                        <span className="text-[var(--los-muted)] opacity-70">{dirPart}</span>
-                      )}
-                      <span
-                        className={cn(
-                          'font-bold',
-                          activeId === tile.id
-                            ? 'text-[var(--los-fg)]'
-                            : 'text-[var(--los-fg)] opacity-90',
-                        )}
-                      >
-                        {namePart}
-                      </span>
-                      {extPart && (
-                        <span className="text-[var(--los-muted)] opacity-70">{extPart}</span>
-                      )}
-                    </span>
-                  );
-                })()}
-              </MonoText>
+                <MoreVertical size={14} />
+              </IconButton>
             </div>
-
-            <div className="relative shrink-0">
-              {/* biome-ignore lint/a11y/noStaticElementInteractions: menu trigger */}
-              {/* biome-ignore lint/a11y/useKeyWithClickEvents: menu trigger */}
-              <div
-                onClick={(e) => handleMenuTrigger(e, tile.id.toString())}
-                className={cn(
-                  'p-1 rounded cursor-pointer hover:bg-white/10',
-                  activeId === tile.id || activeMenu?.id === tile.id
-                    ? 'text-[var(--los-fg)]'
-                    : 'text-[var(--los-muted)] opacity-0 group-hover:opacity-100 transition-opacity',
-                )}
-              >
-                <MoreVertical size={12} />
-              </div>
-            </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
       {renderContextMenu()}
     </>

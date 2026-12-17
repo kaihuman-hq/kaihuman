@@ -2,6 +2,7 @@ import { newItemId } from '@kaihuman/formats';
 import { useEffect, useState } from 'preact/hooks';
 import type { TabProposal, TidyTab } from '../background/ai/tidy';
 import { send } from '../palette/port';
+import { Button, errorClass, SectionHead } from './atoms';
 
 interface Loaded {
   tabs: TidyTab[];
@@ -10,9 +11,6 @@ interface Loaded {
 }
 
 const plural = (count: number) => `${count} tab${count === 1 ? '' : 's'}`;
-
-const button =
-  'py-1 px-2 border border-[var(--los-border)] text-[10px] rounded transition-colors hover:border-[var(--los-accent)] hover:text-[var(--los-accent)] disabled:opacity-50 disabled:cursor-not-allowed';
 
 /**
  * The popup's "Tidy open tabs": one proposed group at a time. Every action is the user's own
@@ -92,27 +90,27 @@ export function TidyTabs({ onClose }: { onClose: () => void }) {
 
   return (
     <section class="space-y-3">
-      <div class="flex items-center justify-between">
-        <h2 class="text-sm font-bold text-[var(--los-fg-dim)]">Tidy open tabs</h2>
-        <button type="button" onClick={onClose} class={button}>
-          Back
-        </button>
-      </div>
+      <SectionHead
+        title="Tidy open tabs"
+        meta={
+          <Button kind="ghost" size="sm" onClick={onClose}>
+            Back
+          </Button>
+        }
+      />
 
-      {!loaded && !error && (
-        <p class="text-[10px] text-[var(--los-fg-dim)]">Looking at your tabs…</p>
-      )}
+      {!loaded && !error && <p class="text-nt-meta text-[var(--k-mut)]">Looking at your tabs…</p>}
 
       {loaded && proposal && (
         <div class="space-y-2">
-          <p class="text-[10px] text-[var(--los-fg-dim)]">
+          <p class="text-nt-meta text-[var(--k-mut)]">
             Group {index + 1} of {loaded.proposals.length}
           </p>
-          <div class="p-2 rounded border border-[var(--los-border)] bg-[var(--los-bg-hover)] space-y-1">
-            <div class="text-xs font-bold text-[var(--los-accent)] truncate">{proposal.name}</div>
+          <div class="p-3 rounded-[14px] bg-[var(--k-paper2)] space-y-1">
+            <div class="text-nt-row text-[var(--k-fg)] truncate">{proposal.name}</div>
             <ul class="space-y-0.5">
               {tabs.map((tab) => (
-                <li key={tab.id} class="text-[10px] truncate" title={tab.url}>
+                <li key={tab.id} class="text-nt-body text-[var(--k-fg2)] truncate" title={tab.url}>
                   {tab.title}
                 </li>
               ))}
@@ -121,58 +119,52 @@ export function TidyTabs({ onClose }: { onClose: () => void }) {
 
           {choosingStream ? (
             <div class="space-y-1">
-              <p class="text-[10px] text-[var(--los-fg-dim)]">Pin all to which stream?</p>
+              <p class="text-nt-meta text-[var(--k-mut)]">Pin all to which stream?</p>
               {loaded.streams.length === 0 && (
-                <p class="text-[10px] text-[var(--los-fg-dim)]">There are no streams yet.</p>
+                <p class="text-nt-meta text-[var(--k-mut)]">There are no streams yet.</p>
               )}
               <div class="flex flex-wrap gap-1">
                 {loaded.streams.map((stream) => (
-                  <button
+                  <Button
                     key={stream.id}
-                    type="button"
+                    size="sm"
                     disabled={busy}
                     onClick={() => pinToStream(stream.id, stream.name)}
-                    class={button}
                   >
                     {stream.name}
-                  </button>
+                  </Button>
                 ))}
-                <button
-                  type="button"
+                <Button
+                  size="sm"
+                  kind="ghost"
                   disabled={busy}
                   onClick={() => setChoosingStream(false)}
-                  class={button}
                 >
                   Cancel
-                </button>
+                </Button>
               </div>
             </div>
           ) : (
             <div class="flex flex-wrap gap-1">
-              <button type="button" disabled={busy} onClick={saveGroup} class={button}>
+              <Button size="sm" disabled={busy} onClick={saveGroup}>
                 Save as pinned-tab group
-              </button>
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => setChoosingStream(true)}
-                class={button}
-              >
+              </Button>
+              <Button size="sm" disabled={busy} onClick={() => setChoosingStream(true)}>
                 Pin all to stream…
-              </button>
-              <button type="button" disabled={busy} onClick={closeTabs} class={button}>
+              </Button>
+              <Button size="sm" disabled={busy} onClick={closeTabs}>
                 Close these tabs
-              </button>
-              <button type="button" disabled={busy} onClick={next} class={button}>
+              </Button>
+              <Button size="sm" kind="ghost" disabled={busy} onClick={next}>
                 Skip
-              </button>
+              </Button>
             </div>
           )}
         </div>
       )}
 
       {loaded && !proposal && (
-        <p class="text-[10px] text-[var(--los-fg-dim)]">
+        <p class="text-nt-meta text-[var(--k-mut)]">
           {loaded.proposals.length === 0
             ? 'Nothing to tidy: no tabs belong together yet.'
             : 'That was the last group.'}
@@ -180,11 +172,9 @@ export function TidyTabs({ onClose }: { onClose: () => void }) {
       )}
 
       {error ? (
-        <div class="text-[10px] text-red-400 p-2 bg-red-950/30 rounded border border-red-900/50 break-words">
-          {error}
-        </div>
+        <div class={errorClass}>{error}</div>
       ) : (
-        message && <div class="text-[10px] text-[var(--los-success)]">{message}</div>
+        message && <div class="text-nt-meta text-[var(--k-ok)]">{message}</div>
       )}
     </section>
   );

@@ -105,7 +105,7 @@ describe('TravelWidget small tile', () => {
     act(() => {
       render(<TravelWidget content="" mode="SMALL" />, host);
     });
-    expect(host.textContent).toContain('No Trips Yet');
+    expect(host.textContent).toContain('No trips yet');
   });
 });
 
@@ -153,7 +153,7 @@ describe('TravelEditForm', () => {
       select.dispatchEvent(new Event('change', { bubbles: true }));
     });
     act(() => byLabel<HTMLButtonElement>('Add step').click());
-    clickText('SAVE');
+    clickText('Save');
 
     const oslo = saved(onChange).trips.find((t) => t.id === 't2');
     expect(oslo?.steps.map((s) => s.type)).toEqual(['hotel', 'flight']);
@@ -163,7 +163,7 @@ describe('TravelEditForm', () => {
   it('stores an emptied cost as 0, not NaN', () => {
     const { onChange } = mountEdit(withTrips(), 't1');
     typeInto(byLabel<HTMLInputElement>('Step cost', 0), '');
-    clickText('SAVE');
+    clickText('Save');
 
     const step = saved(onChange).trips[0]?.steps.find((s) => s.id === 's1');
     expect(step).toMatchObject({ cost: 0 });
@@ -176,7 +176,7 @@ describe('TravelEditForm', () => {
     expect(byLabel<HTMLInputElement>('Step cost', 0).value).toBe('');
     typeInto(byLabel<HTMLInputElement>('Step cost', 0), '12.5');
     expect(byLabel<HTMLInputElement>('Step cost', 0).value).toBe('12.5');
-    clickText('SAVE');
+    clickText('Save');
     expect(saved(onChange).trips[0]?.steps[0]).toMatchObject({ cost: 12.5 });
   });
 
@@ -186,7 +186,7 @@ describe('TravelEditForm', () => {
     typeInto(byLabel<HTMLInputElement>('Custom field key'), 'Gate');
     typeInto(byLabel<HTMLInputElement>('Custom field value'), 'B12');
     act(() => byLabel<HTMLButtonElement>('Delete step', 0).click());
-    clickText('SAVE');
+    clickText('Save');
 
     const rome = saved(onChange).trips[0];
     expect(rome?.custom).toEqual([{ key: 'Gate', value: 'B12' }]);
@@ -199,7 +199,7 @@ describe('TravelEditForm', () => {
     act(() => byLabel<HTMLButtonElement>('Add step custom field', 0).click());
     typeInto(byLabel<HTMLInputElement>('Step custom field key'), 'Room');
     typeInto(byLabel<HTMLInputElement>('Step custom field value'), '101');
-    clickText('SAVE');
+    clickText('Save');
 
     const step = saved(onChange).trips[0]?.steps.find((s) => s.id === 's1');
     expect(step).toMatchObject({ address: 'Via Roma 1', custom: [{ key: 'Room', value: '101' }] });
@@ -208,7 +208,7 @@ describe('TravelEditForm', () => {
   it('reorders steps', () => {
     const { onChange } = mountEdit(withTrips(), 't1');
     act(() => byLabel<HTMLButtonElement>('Move step down', 0).click());
-    clickText('SAVE');
+    clickText('Save');
     expect(saved(onChange).trips[0]?.steps.map((s) => s.id)).toEqual(['s2', 's1']);
   });
 
@@ -235,21 +235,21 @@ describe('TravelEditForm', () => {
         host,
       );
     });
-    clickText('SAVE');
+    clickText('Save');
     expect(saved(onChange).trips.map((t) => t.title)).toEqual(['Roma', 'Oslo', 'Bergen']);
   });
 
   it('shows a message for a trip that is not in the file', () => {
     const { onDone } = mountEdit(withTrips(), 'missing');
     expect(host.textContent).toContain('Trip not found');
-    clickText('BACK');
+    clickText('Back');
     expect(onDone).toHaveBeenCalled();
   });
 
   it('discards edits on cancel', () => {
     const { onChange, onDone } = mountEdit(withTrips(), 't1');
     typeInto(byLabel<HTMLInputElement>('Trip title'), 'Changed');
-    clickText('CANCEL');
+    clickText('Cancel');
     expect(onChange).not.toHaveBeenCalled();
     expect(onDone).toHaveBeenCalled();
   });

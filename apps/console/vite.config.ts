@@ -21,6 +21,7 @@ export default defineConfig({
         skipWaiting: true,
         importScripts: ['notification-sw.js'],
         clientsClaim: true,
+        globPatterns: ['**/*.{js,css,html,woff2}'],
         cleanupOutdatedCaches: true,
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024, // 4MB
         // Serve cached index.html for all navigation requests so that iOS PWA

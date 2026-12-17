@@ -28,12 +28,12 @@ export const EventAddForm = ({ onAdd, onCancel }: EventAddFormProps) => {
 
   return (
     <div className="w-full text-[var(--los-fg)] p-4">
-      <MonoHeader className="text-xl mb-6 text-[var(--los-accent)]">ADD EVENT</MonoHeader>
+      <MonoHeader className="text-xl mb-6 text-[var(--los-accent)]">Add event</MonoHeader>
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-4 max-w-md">
         {/* Type Selection */}
         <div className="flex flex-col gap-1">
-          <label for="event-type" className="text-[10px] text-[var(--los-muted)] uppercase">
+          <label for="event-type" className="text-k-chip text-[var(--los-muted)]">
             Type
           </label>
           <div className="flex bg-[var(--los-border)] rounded-sm p-0.5 w-fit">
@@ -47,7 +47,7 @@ export const EventAddForm = ({ onAdd, onCancel }: EventAddFormProps) => {
                   : 'text-[var(--los-muted)] hover:text-[var(--los-fg)]',
               )}
             >
-              GENERAL
+              General
             </button>
             <button
               type="button"
@@ -59,14 +59,14 @@ export const EventAddForm = ({ onAdd, onCancel }: EventAddFormProps) => {
                   : 'text-[var(--los-muted)] hover:text-[var(--los-fg)]',
               )}
             >
-              BIRTHDAY
+              Birthday
             </button>
           </div>
         </div>
 
         {/* Name Input */}
         <div className="flex flex-col gap-1">
-          <label for="event-name" className="text-[10px] text-[var(--los-muted)] uppercase">
+          <label for="event-name" className="text-k-chip text-[var(--los-muted)]">
             Event Name
           </label>
           <input
@@ -82,7 +82,7 @@ export const EventAddForm = ({ onAdd, onCancel }: EventAddFormProps) => {
         {/* Dates */}
         <div className="grid grid-cols-2 gap-4">
           <div className="flex flex-col gap-1">
-            <label for="event-start-date" className="text-[10px] text-[var(--los-muted)] uppercase">
+            <label for="event-start-date" className="text-k-chip text-[var(--los-muted)]">
               Start Date
             </label>
             <input
@@ -96,7 +96,7 @@ export const EventAddForm = ({ onAdd, onCancel }: EventAddFormProps) => {
 
           {type !== 'birthday' && (
             <div className="flex flex-col gap-1">
-              <label for="event-end-date" className="text-[10px] text-[var(--los-muted)] uppercase">
+              <label for="event-end-date" className="text-k-chip text-[var(--los-muted)]">
                 End Date
               </label>
               <input
@@ -115,16 +115,16 @@ export const EventAddForm = ({ onAdd, onCancel }: EventAddFormProps) => {
           <button
             type="button"
             onClick={onCancel}
-            className="flex-1 py-2 border border-[var(--los-border)] text-xs font-mono text-[var(--los-muted)] hover:bg-white/5 transition-colors"
+            className="flex-1 py-2 border border-[var(--los-border)] text-xs font-mono text-[var(--los-muted)] hover:bg-[var(--k-paper2)] transition-colors"
           >
-            CANCEL
+            Cancel
           </button>
           <button
             type="submit"
             disabled={!name}
-            className="flex-1 py-2 bg-[var(--los-accent)] text-black text-xs font-mono font-bold hover:brightness-110 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex-1 py-2 bg-[var(--los-cta)] text-[var(--los-on-cta)] text-xs font-mono font-semibold hover:brightness-110 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            SAVE EVENT
+            Save event
           </button>
         </div>
       </form>

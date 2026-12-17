@@ -60,13 +60,13 @@ export const StackedNavigation = ({
           <button
             type="button"
             onClick={handleBack}
-            className="p-2 -ml-2 rounded-full hover:bg-white/10 active:bg-white/20 transition-colors"
+            className="p-2 -ml-2 rounded-full hover:bg-[var(--k-paper2)] active:bg-[var(--k-line2)] transition-colors"
           >
             <ArrowLeft size={18} className="text-[var(--los-fg)]" />
           </button>
         )}
         <div className="flex flex-col">
-          <span className="text-xs text-[var(--los-muted)] uppercase tracking-wider">
+          <span className="text-xs text-[var(--los-muted)]">
             {activeColumnIndex === 0
               ? 'Home'
               : fileSystem.columns[activeColumnIndex - 1]?.items.find(

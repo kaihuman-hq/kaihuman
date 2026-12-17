@@ -41,7 +41,7 @@ export const FileViewer = (props: FileViewerProps) => {
         <button
           type="button"
           onClick={() => setShowSource((v) => !v)}
-          className="px-2 py-0.5 text-[10px] font-mono text-[var(--los-muted)] hover:text-[var(--los-fg)]"
+          className="px-2 py-0.5 text-k-chip font-mono text-[var(--los-muted)] hover:text-[var(--los-fg)]"
         >
           {showSource ? 'View sheet' : 'View source'}
         </button>

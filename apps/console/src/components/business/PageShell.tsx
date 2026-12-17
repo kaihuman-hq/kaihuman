@@ -1,4 +1,4 @@
-import { StatusBar } from '@kaihuman/ui';
+import { PageHeader, StatusBar } from '@kaihuman/ui';
 import type { ComponentChildren } from 'preact';
 import { route } from 'preact-router';
 import { enableErrorMessage } from '../../lib/business/enable-form';
@@ -8,7 +8,7 @@ import type { BusinessState } from '../../lib/business/use-business-repo';
 import { BusinessNav, type BusinessSection } from './BusinessNav';
 import { EnableCallout } from './EnableCallout';
 
-const note = 'p-6 text-[var(--los-muted)] text-sm font-mono';
+const note = 'py-6 text-k-body text-[var(--k-mut)]';
 
 /** Page frame and the non-ready states shared by the business pages. */
 export function PageShell(props: {
@@ -21,16 +21,16 @@ export function PageShell(props: {
   const { state } = props;
   return (
     <>
-      <div class="h-[calc(100vh-2rem)] overflow-y-auto p-4 pb-24 font-mono text-[var(--los-fg)]">
-        <div class="max-w-5xl mx-auto space-y-4">
-          <h1 class="text-base font-bold">{props.title}</h1>
+      <div class="h-[calc(100vh-2rem)] overflow-y-auto px-6 py-8 pb-24 text-[var(--k-fg)]">
+        <div class="max-w-[1280px] mx-auto space-y-6">
+          <PageHeader title={props.title} />
           {props.section && state.status === 'ready' && <BusinessNav current={props.section} />}
           {businessNotice.value && (
-            <output class="flex flex-wrap items-start gap-2 border border-[var(--los-accent)] rounded p-2 text-xs">
+            <output class="flex flex-wrap items-start gap-2 rounded-[20px] border border-[var(--k-line2)] bg-[var(--k-card)] px-4 py-2 text-k-meta">
               <p class="min-w-0 flex-1 break-words">{businessNotice.value.text}</p>
               <button
                 type="button"
-                class="text-[var(--los-accent)] hover:underline"
+                class="text-[var(--k-acc-text)] hover:underline"
                 onClick={() => {
                   businessNotice.value = null;
                 }}
@@ -45,12 +45,12 @@ export function PageShell(props: {
           )}
           {state.status === 'disabled' && <EnableCallout />}
           {state.status === 'error' && (
-            <p role="alert" class="text-xs text-[var(--los-warning)]">
+            <p role="alert" class="text-k-meta text-[var(--k-warn)]">
               {state.message}
             </p>
           )}
           {state.status === 'ready' && state.repo.private !== true && (
-            <p role="alert" class="text-xs text-[var(--los-warning)]">
+            <p role="alert" class="text-k-meta text-[var(--k-warn)]">
               {enableErrorMessage(new PublicRepoError(state.repo.full_name))}
             </p>
           )}

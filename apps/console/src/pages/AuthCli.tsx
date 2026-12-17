@@ -14,7 +14,7 @@ export function AuthCli() {
     return (
       <div class={SHELL}>
         <div class="max-w-md space-y-8 rounded-lg border border-nexus-border bg-nexus-panel p-10 shadow-2xl text-center">
-          <h2 class="text-2xl font-bold text-white">kaihuman CLI</h2>
+          <h2 class="text-2xl font-semibold text-white">kaihuman CLI</h2>
           <p class="text-nexus-muted">
             Sign in to connect your terminal to your continuous improvement system.
           </p>
@@ -30,7 +30,7 @@ export function AuthCli() {
     return (
       <div class={SHELL}>
         <div class="max-w-md space-y-4 p-10 text-center text-red-500">
-          <h2 class="text-2xl font-bold">Error</h2>
+          <h2 class="text-2xl font-semibold">Error</h2>
           <p>{error}</p>
           <Button onClick={() => window.close()} label="Close Window" />
         </div>
@@ -64,12 +64,12 @@ export function AuthCli() {
       <div class="max-w-md space-y-4 p-10 text-center">
         {sent ? (
           <>
-            <h2 class="text-2xl font-bold text-white">Signed in</h2>
+            <h2 class="text-2xl font-semibold text-white">Signed in</h2>
             <p class="text-nexus-muted">Go back to your terminal.</p>
           </>
         ) : (
           <>
-            <h2 class="text-2xl font-bold text-white">Sign in to the CLI?</h2>
+            <h2 class="text-2xl font-semibold text-white">Sign in to the CLI?</h2>
             <p class="text-nexus-muted">
               A program on this computer (port {request.port}) asks to sign in
               {login ? ` as @${login}` : ''}. Only continue if you just ran `kaihuman login`.

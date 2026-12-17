@@ -1,6 +1,7 @@
 import { useMemo } from 'preact/hooks';
 import { cn } from '../../../utils';
-import { MonoHeader, MonoLabel, MonoText } from '../../Atoms/Typography';
+import { Stat } from '../../Atoms/Stat';
+import { MonoLabel, MonoText } from '../../Atoms/Typography';
 import { BudgetAddForm } from './BudgetAddForm';
 import {
   type BudgetTransaction,
@@ -49,31 +50,31 @@ export const BudgetWidget = ({ content, mode, onChange }: BudgetWidgetProps) => 
         mode === 'SMALL' || mode === 'MOBILE_EXPANDED' ? 'h-full overflow-y-auto' : 'min-h-full',
       )}
     >
-      <div className="flex justify-between items-center mb-4 border-b border-[var(--los-border)] pb-2">
-        <MonoLabel>Total Balance</MonoLabel>
-        <MonoText className={totalBalance >= 0 ? 'text-green-500' : 'text-red-500'}>
+      <div className="flex justify-between items-center mb-4 pb-2">
+        <MonoLabel>Total balance</MonoLabel>
+        <MonoText className="text-k-row tabular-nums text-[var(--k-fg)]">
           {totalBalance.toFixed(2)}
         </MonoText>
       </div>
       {categoryStats.map((stat) => (
         <div key={stat.id} className="flex flex-col gap-1 w-full">
           <div className="flex justify-between items-end">
-            <MonoLabel className="text-[10px] truncate max-w-[70%]">{stat.label}</MonoLabel>
-            <MonoText className="text-[10px]">{stat.value.toFixed(2)}</MonoText>
+            <MonoLabel className="text-k-meta truncate max-w-[70%]">{stat.label}</MonoLabel>
+            <MonoText className="text-k-body tabular-nums">{stat.value.toFixed(2)}</MonoText>
           </div>
-          <div className="h-2 w-full bg-[var(--los-border)] rounded-full overflow-hidden">
+          <div className="h-2 w-full bg-[var(--k-paper2)] rounded-full overflow-hidden">
             <div
               className="h-full rounded-full transition-all duration-500"
               style={{
                 width: `${Math.max(0, (stat.value / maxCategoryValue) * 100)}%`,
-                backgroundColor: stat.color || 'var(--los-accent)',
+                backgroundColor: 'var(--k-fg2)',
               }}
             />
           </div>
         </div>
       ))}
       {categoryStats.length === 0 && (
-        <div className="flex items-center justify-center h-full text-[var(--los-muted)] text-xs">
+        <div className="flex items-center justify-center h-full text-[var(--k-mut)] text-k-body">
           No data available
         </div>
       )}
@@ -90,27 +91,27 @@ export const BudgetWidget = ({ content, mode, onChange }: BudgetWidgetProps) => 
       {accountStats.map((stat) => (
         <div key={stat.id} className="flex flex-col gap-1 w-full">
           <div className="flex justify-between items-end">
-            <MonoLabel className="text-[10px] truncate max-w-[70%]">{stat.label}</MonoLabel>
-            <MonoText className="text-[10px]">{stat.value.toFixed(2)}</MonoText>
+            <MonoLabel className="text-k-meta truncate max-w-[70%]">{stat.label}</MonoLabel>
+            <MonoText className="text-k-body tabular-nums">{stat.value.toFixed(2)}</MonoText>
           </div>
           {/* Account bars might be negative if we tracked expenses as negative, or just simple volume. 
               The logic currently sums them.
               Refinement: Visualization of negative values center-aligned? 
               For now keeping simple left-aligned bar but handling negative values (Bug 1.22)
           */}
-          <div className="h-2 w-full bg-[var(--los-border)] rounded-full overflow-hidden flex">
+          <div className="h-2 w-full bg-[var(--k-paper2)] rounded-full overflow-hidden flex">
             {/* If we wanted center alignment we would need a different layout. 
                  Current Request: "render it the same way as bars, but with a red bar instead of white... Use the positive value for the width" 
              */}
             <div
-              className={`h-full rounded-full transition-all duration-500 ${stat.value < 0 ? 'bg-red-500' : 'bg-[var(--los-fg)]'}`}
+              className={`h-full rounded-full transition-all duration-500 ${stat.value < 0 ? 'bg-[var(--k-bad)]' : 'bg-[var(--k-fg2)]'}`}
               style={{ width: `${Math.max(0, (Math.abs(stat.value) / maxAccountValue) * 100)}%` }}
             />
           </div>
         </div>
       ))}
       {accountStats.length === 0 && (
-        <div className="flex items-center justify-center h-full text-[var(--los-muted)] text-xs">
+        <div className="flex items-center justify-center h-full text-[var(--k-mut)] text-k-body">
           No data available
         </div>
       )}
@@ -140,17 +141,7 @@ export const BudgetWidget = ({ content, mode, onChange }: BudgetWidgetProps) => 
 
     return (
       <div className="flex flex-col items-center justify-center h-full w-full p-2 gap-1 text-center">
-        <MonoHeader
-          className={cn(
-            'text-2xl font-bold leading-none',
-            balance >= 0 ? 'text-[var(--los-fg)]' : 'text-red-500',
-          )}
-        >
-          {balance.toFixed(0)}
-        </MonoHeader>
-        <MonoText className="text-[10px] text-[var(--los-muted)] uppercase tracking-wider">
-          BALANCE
-        </MonoText>
+        <Stat hero bad={balance < 0} value={balance.toFixed(0)} label="Balance" />
       </div>
     );
   }
@@ -164,29 +155,26 @@ export const BudgetWidget = ({ content, mode, onChange }: BudgetWidgetProps) => 
     return (
       <CompactWidgetLayout>
         <CompactHero className="flex-1 justify-center">
-          <MonoLabel className="text-xs text-[var(--los-muted)] uppercase mb-2">
-            Total Balance
-          </MonoLabel>
-          <MonoHeader
-            className={cn(
-              'text-5xl font-bold mb-4',
-              totalBalance >= 0 ? 'text-green-500' : 'text-red-500',
-            )}
-          >
-            {totalBalance.toFixed(2)}
-          </MonoHeader>
+          <div className="mb-4">
+            <Stat
+              hero
+              bad={totalBalance < 0}
+              value={totalBalance.toFixed(2)}
+              label="Total balance"
+            />
+          </div>
 
           {/* Visual Progress Bar placeholder - roughly 70% opacity bar */}
-          <div className="w-full max-w-[200px] h-2 bg-[var(--los-border)] rounded-full overflow-hidden mt-2">
-            <div className="h-full bg-green-500 w-[60%]" />
+          <div className="w-full max-w-[200px] h-2 bg-[var(--k-paper2)] rounded-full overflow-hidden mt-2">
+            <div className="h-full bg-[var(--k-fg2)] w-[60%]" />
           </div>
-          <MonoText className="text-[10px] text-[var(--los-muted)] mt-2">
+          <MonoText className="text-k-meta text-[var(--k-mut)] mt-2">
             60% of budget remaining
           </MonoText>
         </CompactHero>
 
-        <div className="border-t border-[var(--los-border)] pt-4 pb-2">
-          <div className="flex justify-between text-[10px] text-[var(--los-muted)] mb-2 uppercase">
+        <div className="pt-4 pb-2">
+          <div className="flex justify-between text-k-meta text-[var(--k-mut)] mb-2">
             <span>Top Spending</span>
             <span>Amount</span>
           </div>
@@ -194,10 +182,10 @@ export const BudgetWidget = ({ content, mode, onChange }: BudgetWidgetProps) => 
             {topCategories.map((cat) => (
               <div key={cat.id} className="flex justify-between items-center">
                 <div className="flex items-center gap-2">
-                  <div className="w-2 h-2 rounded-full" style={{ backgroundColor: cat.color }} />
-                  <MonoText className="text-sm">{cat.label}</MonoText>
+                  <div className="size-2 rounded-full bg-[var(--k-fg2)]" />
+                  <MonoText className="text-k-body">{cat.label}</MonoText>
                 </div>
-                <MonoText>{cat.value.toFixed(2)}</MonoText>
+                <MonoText className="tabular-nums">{cat.value.toFixed(2)}</MonoText>
               </div>
             ))}
           </div>

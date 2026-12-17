@@ -19,7 +19,8 @@
     },
     "./styles.css": "./src/styles.css",
     "./LifeOS/styles.css": "./src/LifeOS/styles.css",
-    "./cascivo.css": "./src/cascivo.css"
+    "./cascivo.css": "./src/cascivo.css",
+    "./fonts.css": "./src/fonts.css"
   },
   "scripts": {
     "lint": "biome check src/ vite.config.ts .storybook/",

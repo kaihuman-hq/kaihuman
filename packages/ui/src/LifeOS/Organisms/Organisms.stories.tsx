@@ -32,7 +32,7 @@ export const StatusBarComponent: StoryObj = {
           gitHash: 'f6eaefc',
           full: 'v0.1.1-f6eaefc',
         }}
-        menuItems={[{ label: 'New File' }, { label: 'Search' }, { label: 'Settings' }]}
+        menuItems={[{ label: 'New file' }, { label: 'Search' }, { label: 'Settings' }]}
       />
     </div>
   ),

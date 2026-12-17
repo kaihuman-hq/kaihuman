@@ -2,7 +2,18 @@ export * from '@kaihuman/formats';
 export * from './components/Button';
 export * from './components/editor/Editor';
 export * from './components/Input';
+// `Button` stays the legacy Cascivo wrapper until screens migrate; the atom is AtomButton.
+export { Button as AtomButton, IconButton } from './LifeOS/Atoms/Button';
+export { Card, CardHeader } from './LifeOS/Atoms/Card';
+export { Chip, hueOf } from './LifeOS/Atoms/Chip';
+export { EmptyState } from './LifeOS/Atoms/EmptyState';
+export { Field, Select, Textarea } from './LifeOS/Atoms/Field';
+export { Kbd } from './LifeOS/Atoms/Kbd';
 export * from './LifeOS/Atoms/Logo';
+export { PageHeader, SectionHead } from './LifeOS/Atoms/PageHeader';
+export { Row } from './LifeOS/Atoms/Row';
+export { Segmented } from './LifeOS/Atoms/Segmented';
+export { Stat } from './LifeOS/Atoms/Stat';
 export * from './LifeOS/Charts/DonutChart';
 export * from './LifeOS/Charts/StackedBarChart';
 // LifeOS Exports
@@ -24,5 +35,6 @@ export * from './LifeOS/Templates/KanbanBoard';
 export * from './LifeOS/Templates/Login';
 export * from './LifeOS/Templates/StreamsBoard';
 export * from './LifeOS/Templates/TodoAnalytics';
+export * from './LifeOS/theme';
 export * from './LifeOS/types';
 export * from './utils';

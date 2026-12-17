@@ -40,6 +40,7 @@ import {
 } from 'lucide-preact';
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { cn } from '../../../utils';
+import { Chip, hueOf } from '../../Atoms/Chip';
 import { MonoHeader, MonoText } from '../../Atoms/Typography';
 import { dueBadge } from '../../Templates/dueView';
 import { CompactList, CompactWidgetLayout } from './CompactWidgetLayout';
@@ -89,10 +90,10 @@ const EMPTY_VIEW: Record<TodoView, string> = {
 // ─── Status Icons ─────────────────────────────────────────────────────────────
 
 const STATUS_ICON: Record<TodoStatus, { icon: any; className: string }> = {
-  backlog: { icon: Circle, className: 'text-[var(--los-muted)]' },
-  'in-progress': { icon: PlayCircle, className: 'text-yellow-400' },
-  done: { icon: CheckCircle2, className: 'text-[var(--los-accent)]' },
-  rejected: { icon: XCircle, className: 'text-red-500' },
+  backlog: { icon: Circle, className: 'text-[var(--k-mut)]' },
+  'in-progress': { icon: PlayCircle, className: 'text-[var(--k-fg)]' },
+  done: { icon: CheckCircle2, className: 'text-[var(--k-fg2)]' },
+  rejected: { icon: XCircle, className: 'text-[var(--k-mut)]' },
 };
 
 const ALL_STATUSES: TodoStatus[] = ['backlog', 'in-progress', 'done', 'rejected'];
@@ -147,7 +148,7 @@ const StatusBadge = ({
       {open && (
         // biome-ignore lint/a11y/noStaticElementInteractions: dropdown dismiss on mouse leave
         <div
-          className="absolute left-0 top-full mt-1 z-50 bg-[var(--los-bg)] border border-[var(--los-border)] shadow-xl min-w-[140px] flex flex-col"
+          className="absolute left-0 top-full mt-1 z-50 bg-[var(--k-card)] border border-[var(--k-line)] shadow-xl min-w-[140px] flex flex-col"
           onMouseLeave={() => setOpen(false)}
         >
           {ALL_STATUSES.map((s) => {
@@ -162,8 +163,8 @@ const StatusBadge = ({
                   setOpen(false);
                 }}
                 className={cn(
-                  'flex items-center gap-2 px-3 py-2 text-xs font-mono hover:bg-white/5 transition-colors text-left',
-                  s === status ? 'text-[var(--los-accent)]' : 'text-[var(--los-fg)]',
+                  'flex items-center gap-2 px-3 py-2 text-xs hover:bg-[var(--k-paper2)] transition-colors text-left',
+                  s === status ? 'text-[var(--k-fg2)]' : 'text-[var(--k-fg)]',
                 )}
               >
                 <SIcon size={12} className={sCls} />
@@ -194,15 +195,13 @@ const AnimatingTodoItem = ({ text, status }: { text: string; status: TodoStatus 
   return (
     <div
       className={cn(
-        'border-b border-[var(--los-border)] px-1 py-2 transition-all duration-500',
+        'border-b border-[var(--k-line)] px-1 py-2 transition-all duration-500',
         phase === 'exit' ? 'opacity-0 translate-x-6' : 'opacity-100 translate-x-0',
       )}
     >
       <div className="flex items-start gap-2">
         <Icon size={12} className={cn(iconClass, 'mt-0.5 shrink-0')} />
-        <MonoText className="text-xs break-words leading-relaxed opacity-40 line-through">
-          {text}
-        </MonoText>
+        <MonoText className="text-k-row break-words opacity-40 line-through">{text}</MonoText>
       </div>
     </div>
   );
@@ -256,14 +255,14 @@ const PromptSection = ({
           setOpen((v) => !v);
         }}
         className={cn(
-          'flex items-center gap-1 text-[10px] font-mono transition-colors',
+          'flex items-center gap-1 text-k-chip transition-colors',
           hasPrompt
-            ? 'text-[var(--los-accent)] hover:opacity-80'
-            : 'text-[var(--los-muted)] hover:text-[var(--los-fg)]',
+            ? 'text-[var(--k-fg2)] hover:opacity-80'
+            : 'text-[var(--k-mut)] hover:text-[var(--k-fg)]',
         )}
       >
         <FileText size={10} />
-        {hasPrompt ? 'PROMPT' : 'ADD PROMPT'}
+        {hasPrompt ? 'Prompt' : 'Add prompt'}
         {open ? <ChevronDown size={10} /> : <ChevronRight size={10} />}
       </button>
 
@@ -271,20 +270,20 @@ const PromptSection = ({
         // biome-ignore lint/a11y/useKeyWithClickEvents: stop propagation wrapper
         // biome-ignore lint/a11y/noStaticElementInteractions: stop propagation wrapper
         <div
-          className="mt-2 pl-3 border-l border-[var(--los-border)] space-y-2"
+          className="mt-2 pl-3 border-l border-[var(--k-line)] space-y-2"
           onClick={(e) => e.stopPropagation()}
         >
           {editing ? (
             <>
               <textarea
-                className="w-full bg-transparent border border-[var(--los-border)] focus:border-[var(--los-accent)] text-xs font-mono p-2 outline-none resize-y min-h-[80px] text-[var(--los-fg)]"
+                className="w-full bg-transparent border border-[var(--k-line)] focus:border-[var(--k-fg2)] text-xs p-2 outline-none resize-y min-h-[80px] text-[var(--k-fg)]"
                 value={text}
                 onInput={(e) => setText(e.currentTarget.value)}
                 placeholder="Write the AI prompt here..."
               />
               <input
                 type="text"
-                className="w-full bg-transparent border-b border-[var(--los-border)] focus:border-[var(--los-accent)] text-[10px] font-mono py-1 outline-none text-[var(--los-muted)]"
+                className="w-full bg-transparent border-b border-[var(--k-line)] focus:border-[var(--k-fg2)] text-k-chip py-1 outline-none text-[var(--k-mut)]"
                 value={ref}
                 onInput={(e) => setRef(e.currentTarget.value)}
                 placeholder="ref: path/to/prompts.md (optional)"
@@ -293,9 +292,9 @@ const PromptSection = ({
                 <button
                   type="button"
                   onClick={handleSave}
-                  className="text-[10px] font-mono px-2 py-0.5 bg-[var(--los-accent)] text-black hover:opacity-90"
+                  className="text-k-chip px-2 py-0.5 bg-[var(--k-fg)] text-[var(--k-bg)] hover:opacity-90"
                 >
-                  SAVE
+                  Save
                 </button>
                 <button
                   type="button"
@@ -303,24 +302,24 @@ const PromptSection = ({
                     e.stopPropagation();
                     setEditing(false);
                   }}
-                  className="text-[10px] font-mono px-2 py-0.5 border border-[var(--los-border)] text-[var(--los-muted)] hover:text-[var(--los-fg)]"
+                  className="text-k-chip px-2 py-0.5 border border-[var(--k-line)] text-[var(--k-mut)] hover:text-[var(--k-fg)]"
                 >
-                  CANCEL
+                  Cancel
                 </button>
               </div>
             </>
           ) : (
             <>
               {(item.prompt?.lines ?? []).map((line) => (
-                <p key={line} className="text-xs text-[var(--los-fg)] leading-relaxed">
+                <p key={line} className="text-xs text-[var(--k-fg)] leading-relaxed">
                   {line}
                 </p>
               ))}
               {item.prompt?.refFile && (
-                <p className="text-[10px] text-[var(--los-muted)]">ref: {item.prompt.refFile}</p>
+                <p className="text-k-chip text-[var(--k-mut)]">ref: {item.prompt.refFile}</p>
               )}
               {!hasPrompt && (
-                <p className="text-[10px] text-[var(--los-muted)] italic">No prompt yet.</p>
+                <p className="text-k-chip text-[var(--k-mut)] italic">No prompt yet.</p>
               )}
               <div className="flex gap-2 pt-1">
                 <button
@@ -331,18 +330,18 @@ const PromptSection = ({
                     setText((item.prompt?.lines ?? []).join('\n'));
                     setRef(item.prompt?.refFile ?? '');
                   }}
-                  className="text-[10px] font-mono text-[var(--los-muted)] hover:text-[var(--los-fg)] border-b border-transparent hover:border-[var(--los-muted)]"
+                  className="text-k-chip text-[var(--k-mut)] hover:text-[var(--k-fg)] border-b border-transparent hover:border-[var(--k-mut)]"
                 >
-                  EDIT
+                  Edit
                 </button>
                 {hasPrompt && (
                   <button
                     type="button"
                     onClick={handleCopy}
-                    className="flex items-center gap-1 text-[10px] font-mono text-[var(--los-muted)] hover:text-[var(--los-fg)]"
+                    className="flex items-center gap-1 text-k-chip text-[var(--k-mut)] hover:text-[var(--k-fg)]"
                   >
                     {copied ? <Check size={10} /> : <Copy size={10} />}
-                    {copied ? 'COPIED' : 'COPY'}
+                    {copied ? 'Copied' : 'Copy'}
                   </button>
                 )}
               </div>
@@ -377,19 +376,19 @@ const MilestonePicker = ({
           setOpen((v) => !v);
         }}
         className={cn(
-          'text-[9px] font-mono border px-1 py-0.5 transition-colors',
+          'text-k-chip border px-1 py-0.5 transition-colors',
           current
-            ? 'text-[var(--los-accent)] border-[var(--los-accent)]/30 hover:border-[var(--los-accent)]'
-            : 'text-[var(--los-muted)] border-[var(--los-border)] hover:border-[var(--los-accent)] hover:text-[var(--los-accent)]',
+            ? 'text-[var(--k-fg2)] border-[var(--k-fg2)] hover:border-[var(--k-fg2)]'
+            : 'text-[var(--k-mut)] border-[var(--k-line)] hover:border-[var(--k-fg2)] hover:text-[var(--k-fg2)]',
         )}
         title="Assign milestone"
       >
-        {current ? `!${current.id}` : '+ MS'}
+        {current ? `!${current.id}` : '+ Milestone'}
       </button>
       {open && (
         // biome-ignore lint/a11y/noStaticElementInteractions: dropdown dismiss on mouse leave
         <div
-          className="absolute right-0 top-full mt-1 z-50 bg-[var(--los-bg)] border border-[var(--los-border)] shadow-xl min-w-[160px] flex flex-col"
+          className="absolute right-0 top-full mt-1 z-50 bg-[var(--k-card)] border border-[var(--k-line)] shadow-xl min-w-[160px] flex flex-col"
           onMouseLeave={() => setOpen(false)}
         >
           <button
@@ -401,8 +400,8 @@ const MilestonePicker = ({
               setOpen(false);
             }}
             className={cn(
-              'flex items-center px-3 py-2 text-xs font-mono hover:bg-white/5 transition-colors text-left',
-              !milestoneId ? 'text-[var(--los-accent)]' : 'text-[var(--los-muted)]',
+              'flex items-center px-3 py-2 text-xs hover:bg-[var(--k-paper2)] transition-colors text-left',
+              !milestoneId ? 'text-[var(--k-fg2)]' : 'text-[var(--k-mut)]',
             )}
           >
             — none —
@@ -417,12 +416,12 @@ const MilestonePicker = ({
                 setOpen(false);
               }}
               className={cn(
-                'flex flex-col px-3 py-2 text-xs font-mono hover:bg-white/5 transition-colors text-left',
-                m.id === milestoneId ? 'text-[var(--los-accent)]' : 'text-[var(--los-fg)]',
+                'flex flex-col px-3 py-2 text-xs hover:bg-[var(--k-paper2)] transition-colors text-left',
+                m.id === milestoneId ? 'text-[var(--k-fg2)]' : 'text-[var(--k-fg)]',
               )}
             >
               <span>!{m.id}</span>
-              {m.dueDate && <span className="text-[9px] text-[var(--los-muted)]">{m.dueDate}</span>}
+              {m.dueDate && <span className="text-k-chip text-[var(--k-mut)]">{m.dueDate}</span>}
             </button>
           ))}
         </div>
@@ -481,54 +480,57 @@ const MilestoneManager = ({
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="flex items-center gap-1 text-[10px] font-mono text-[var(--los-muted)] hover:text-[var(--los-fg)] transition-colors"
+        className="flex items-center gap-1 text-k-chip text-[var(--k-mut)] hover:text-[var(--k-fg)] transition-colors"
       >
         {open ? <ChevronDown size={10} /> : <ChevronRight size={10} />}
-        MILESTONES{milestones.length > 0 ? ` (${milestones.length})` : ''}
+        Milestones{milestones.length > 0 ? ` (${milestones.length})` : ''}
       </button>
 
       {open && (
-        <div className="mt-2 space-y-1.5 pl-2 border-l border-[var(--los-border)]">
+        <div className="mt-2 space-y-1.5 pl-2 border-l border-[var(--k-line)]">
           {milestones.map((m) => {
             const overdue = m.dueDate && m.dueDate < today;
             return (
               <div
                 key={m.id}
-                className="flex items-center gap-2 py-1 border border-[var(--los-border)] px-2 text-xs font-mono"
+                className="flex items-center gap-2 py-1 border border-[var(--k-line)] px-2 text-xs "
               >
-                <span className="text-[var(--los-accent)] shrink-0 text-[10px]">!{m.id}</span>
-                <span className="flex-1 min-w-0 truncate text-[var(--los-fg)]">{m.name}</span>
+                <span className="text-[var(--k-fg2)] shrink-0 text-k-chip">!{m.id}</span>
+                <span className="flex-1 min-w-0 truncate text-[var(--k-fg)]">{m.name}</span>
                 {editingId === m.id ? (
                   <>
                     <input
                       type="date"
                       value={editDate}
                       onChange={(e) => setEditDate(e.currentTarget.value)}
-                      className="bg-transparent border-b border-[var(--los-accent)] text-[10px] outline-none text-[var(--los-fg)] w-28"
+                      className="bg-transparent border-b border-[var(--k-fg2)] text-k-chip outline-none text-[var(--k-fg)] w-28"
                     />
                     <button
                       type="button"
                       onClick={() => handleUpdateDate(m.id)}
-                      className="text-[var(--los-accent)] hover:opacity-80 shrink-0"
+                      className="text-[var(--k-fg2)] hover:opacity-80 shrink-0"
                     >
                       <Check size={12} />
                     </button>
                     <button
                       type="button"
                       onClick={() => setEditingId(null)}
-                      className="text-[var(--los-muted)] hover:text-[var(--los-fg)] shrink-0"
+                      className="text-[var(--k-mut)] hover:text-[var(--k-fg)] shrink-0"
                     >
                       <X size={12} />
                     </button>
                   </>
                 ) : (
                   <>
-                    <span
-                      className={cn(
-                        'text-[10px] shrink-0',
-                        overdue ? 'text-red-400' : 'text-[var(--los-muted)]',
+                    <span className="inline-flex items-center gap-1 text-k-chip shrink-0 text-[var(--k-mut)]">
+                      {overdue && (
+                        <span
+                          role="img"
+                          aria-label="Overdue"
+                          data-overdue
+                          className="size-2 rounded-full bg-[var(--k-warn)]"
+                        />
                       )}
-                    >
                       {m.dueDate ?? '—'}
                     </span>
                     <button
@@ -537,7 +539,7 @@ const MilestoneManager = ({
                         setEditingId(m.id);
                         setEditDate(m.dueDate ?? '');
                       }}
-                      className="text-[var(--los-muted)] hover:text-[var(--los-fg)] shrink-0"
+                      className="text-[var(--k-mut)] hover:text-[var(--k-fg)] shrink-0"
                       title="Edit due date"
                     >
                       <Edit2 size={10} />
@@ -545,7 +547,7 @@ const MilestoneManager = ({
                     <button
                       type="button"
                       onClick={() => handleDelete(m.id)}
-                      className="text-red-500/50 hover:text-red-500 shrink-0"
+                      className="text-[var(--k-mut)] hover:text-[var(--k-bad)] shrink-0"
                       title="Delete milestone"
                     >
                       <Trash2 size={10} />
@@ -564,19 +566,19 @@ const MilestoneManager = ({
               onInput={(e) => setNewName(e.currentTarget.value)}
               onKeyDown={(e) => e.key === 'Enter' && handleAdd()}
               placeholder="Name"
-              className="flex-1 min-w-0 bg-transparent border-b border-[var(--los-border)] focus:border-[var(--los-accent)] text-[10px] font-mono outline-none text-[var(--los-fg)] placeholder-[var(--los-muted)] py-0.5"
+              className="flex-1 min-w-0 bg-transparent border-b border-[var(--k-line)] focus:border-[var(--k-fg2)] text-k-chip outline-none text-[var(--k-fg)] placeholder-[var(--k-mut)] py-0.5"
             />
             <input
               type="date"
               value={newDate}
               onChange={(e) => setNewDate(e.currentTarget.value)}
-              className="bg-transparent border-b border-[var(--los-border)] focus:border-[var(--los-accent)] text-[10px] font-mono outline-none text-[var(--los-fg)] w-28 py-0.5"
+              className="bg-transparent border-b border-[var(--k-line)] focus:border-[var(--k-fg2)] text-k-chip outline-none text-[var(--k-fg)] w-28 py-0.5"
             />
             <button
               type="button"
               onClick={handleAdd}
               disabled={!newName.trim()}
-              className="text-[var(--los-accent)] hover:opacity-80 disabled:opacity-30 shrink-0"
+              className="text-[var(--k-fg2)] hover:opacity-80 disabled:opacity-30 shrink-0"
               title="Add milestone"
             >
               <Plus size={12} />
@@ -611,9 +613,13 @@ const DueMarks = ({
   const open = item.status === 'backlog' || item.status === 'in-progress';
   const picker = onSetDue && open;
   if (!badge && !(item.repeat && item.dueDate) && !picker) return null;
-  const badgeEl = badge && (
-    <span className={cn('text-[9px] font-mono border px-1', badge.className)}>{badge.label}</span>
-  );
+  const badgeEl =
+    badge &&
+    (badge.status === 'overdue' ? (
+      <Chip kind="warn">{badge.label}</Chip>
+    ) : (
+      <span className="text-k-time tabular-nums text-[var(--k-mut)]">{badge.label}</span>
+    ));
   return (
     <span className={cn('inline-flex items-center gap-1 shrink-0', className)}>
       {picker ? (
@@ -743,10 +749,8 @@ export const TodoWidget = ({
     return (
       <div className={cn('flex items-stretch h-full w-full', className)}>
         <div className="flex flex-col items-center justify-center flex-1 p-2 gap-1">
-          <MonoHeader className="text-4xl font-bold leading-none">{activeCount}</MonoHeader>
-          <MonoText className="text-[10px] text-[var(--los-muted)] uppercase tracking-wider">
-            OPEN TASKS
-          </MonoText>
+          <MonoHeader className="text-k-display leading-none">{activeCount}</MonoHeader>
+          <MonoText className="text-k-chip text-[var(--k-mut)]">Open tasks</MonoText>
         </div>
         {onOpenAdd && (
           <button
@@ -755,7 +759,7 @@ export const TodoWidget = ({
               e.stopPropagation();
               onOpenAdd();
             }}
-            className="flex items-center justify-center w-10 shrink-0 border-l border-[var(--los-border)] text-[var(--los-muted)] hover:text-[var(--los-accent)] hover:bg-[var(--los-accent-dim)] transition-colors font-mono text-lg leading-none"
+            className="flex items-center justify-center w-10 shrink-0 border-l border-[var(--k-line)] text-[var(--k-mut)] hover:text-[var(--k-fg2)] hover:bg-[var(--k-paper2)] transition-colors text-lg leading-none"
             title="Add task"
           >
             +
@@ -774,7 +778,7 @@ export const TodoWidget = ({
       <CompactWidgetLayout>
         <div className="flex justify-between items-center shrink-0">
           <div className="flex items-center gap-2">
-            <MonoHeader className="text-xs text-[var(--los-muted)]">TOP PRIORITIES</MonoHeader>
+            <MonoHeader className="text-xs text-[var(--k-mut)]">Top priorities</MonoHeader>
             {onOpenAdd && (
               <button
                 type="button"
@@ -782,17 +786,17 @@ export const TodoWidget = ({
                   e.stopPropagation();
                   onOpenAdd();
                 }}
-                className="text-[var(--los-accent)] hover:bg-[var(--los-accent)] hover:text-black rounded-sm p-0.5 transition-colors"
+                className="text-[var(--k-fg2)] hover:bg-[var(--k-fg2)] hover:text-[var(--k-bg)] rounded-sm p-0.5 transition-colors"
               >
                 <Plus size={12} />
               </button>
             )}
           </div>
-          <MonoText className="text-[10px] text-[var(--los-accent)]">{activeCount} ACTIVE</MonoText>
+          <MonoText className="text-k-chip text-[var(--k-fg2)]">{activeCount} active</MonoText>
         </div>
         <CompactList>
           {topItems.length === 0 ? (
-            <div className="flex items-center justify-center h-full text-[var(--los-muted)]">
+            <div className="flex items-center justify-center h-full text-[var(--k-mut)]">
               No active tasks
             </div>
           ) : (
@@ -802,7 +806,7 @@ export const TodoWidget = ({
                 return (
                   <div
                     key={item.id}
-                    className="flex items-start gap-2 py-2 border-b border-[var(--los-border)] last:border-0 px-1"
+                    className="flex items-start gap-2 py-2 border-b border-[var(--k-line)] last:border-0 px-1"
                   >
                     <StatusBadge
                       status={item.status}
@@ -826,7 +830,7 @@ export const TodoWidget = ({
     return (
       <div
         className={cn(
-          'flex flex-col h-full w-full justify-center items-center text-[var(--los-muted)]',
+          'flex flex-col h-full w-full justify-center items-center text-[var(--k-mut)]',
           className,
         )}
       >
@@ -856,7 +860,7 @@ export const TodoWidget = ({
     return (
       <div
         key={item.id}
-        className="group border-b border-[var(--los-border)] last:border-0 px-1 py-2 hover:bg-white/5 transition-colors"
+        className="group border-b border-[var(--k-line)] last:border-0 rounded-[14px] px-2 py-2.5 hover:bg-[var(--k-paper2)] transition-colors"
       >
         <div className="flex items-start gap-2">
           {isFocus ? (
@@ -873,7 +877,7 @@ export const TodoWidget = ({
             <div className="flex items-start justify-between gap-2">
               <MonoText
                 className={cn(
-                  'text-xs break-words leading-relaxed',
+                  'text-k-row break-words',
                   dimmed ? 'opacity-40 line-through' : 'opacity-100',
                 )}
               >
@@ -887,8 +891,8 @@ export const TodoWidget = ({
                 />
               ) : (
                 item.milestoneId && (
-                  <span className="shrink-0 text-[9px] font-mono text-[var(--los-accent)] border border-[var(--los-accent)]/30 px-1 py-0.5 rounded-sm opacity-70">
-                    !{item.milestoneId}
+                  <span className="shrink-0">
+                    <Chip>!{item.milestoneId}</Chip>
                   </span>
                 )
               )}
@@ -905,12 +909,9 @@ export const TodoWidget = ({
             {item.tags.length > 0 && (
               <div className="flex flex-wrap gap-1 mt-1">
                 {item.tags.map((tag) => (
-                  <span
-                    key={tag}
-                    className="text-[9px] font-mono text-[var(--los-muted)] opacity-70"
-                  >
+                  <Chip key={tag} kind="label" hue={hueOf(tag)}>
                     #{tag}
-                  </span>
+                  </Chip>
                 ))}
               </div>
             )}
@@ -933,18 +934,17 @@ export const TodoWidget = ({
     <div className={cn('flex items-stretch w-full', isFocus ? 'min-h-full' : 'h-full', className)}>
       <div className="flex flex-col flex-1 min-w-0 overflow-hidden">
         {/* Header */}
-        <div className="flex justify-between items-center mb-2 shrink-0 px-1">
-          <MonoHeader className="text-sm">TASKS</MonoHeader>
+        <div className="flex justify-end items-center mb-3 shrink-0 gap-3">
           <div className="flex items-center gap-3">
             {data.isLegacyFormat && (
               <button
                 type="button"
                 onClick={handleMigrate}
-                className="flex items-center gap-1 text-[10px] font-mono text-yellow-400 hover:text-yellow-300 border border-yellow-400/30 px-2 py-0.5 hover:bg-yellow-400/10 transition-colors"
+                className="flex items-center gap-1 text-k-chip rounded-full bg-[var(--k-warn-bg)] px-2.5 py-0.5 text-[var(--k-fg)]"
                 title="This file uses the old format. Click to migrate."
               >
                 <AlertTriangle size={10} />
-                MIGRATE
+                Migrate
               </button>
             )}
             {isFocus && (
@@ -952,20 +952,18 @@ export const TodoWidget = ({
                 type="button"
                 onClick={() => setShowAllInFocus((v) => !v)}
                 className={cn(
-                  'flex items-center gap-1 text-[10px] font-mono border px-2 py-0.5 transition-colors',
+                  'flex items-center gap-1 text-k-chip h-6 rounded-full border px-2.5 transition-colors',
                   showAllInFocus
-                    ? 'border-[var(--los-accent)] text-[var(--los-accent)] bg-[var(--los-accent)]/5'
-                    : 'border-[var(--los-border)] text-[var(--los-muted)] hover:border-[var(--los-fg)] hover:text-[var(--los-fg)]',
+                    ? 'border-[var(--k-fg2)] text-[var(--k-fg2)] bg-[var(--k-pane)]'
+                    : 'border-[var(--k-line)] text-[var(--k-mut)] hover:border-[var(--k-fg)] hover:text-[var(--k-fg)]',
                 )}
                 title={showAllInFocus ? 'Showing all items' : 'Showing open + recent completed'}
               >
                 <Eye size={10} />
-                {showAllInFocus ? 'ALL' : 'RECENT'}
+                {showAllInFocus ? 'All' : 'Recent'}
               </button>
             )}
-            <MonoText className="text-[10px] text-[var(--los-muted)]">
-              {activeCount} ACTIVE
-            </MonoText>
+            <MonoText className="text-k-meta text-[var(--k-mut)]">{activeCount} active</MonoText>
             {onOpenBoard && (
               <button
                 type="button"
@@ -973,11 +971,11 @@ export const TodoWidget = ({
                   e.stopPropagation();
                   onOpenBoard();
                 }}
-                className="text-[var(--los-muted)] hover:text-[var(--los-accent)] transition-colors"
+                className="text-[var(--k-mut)] hover:text-[var(--k-fg2)] transition-colors"
                 title="Open Tasks board"
                 aria-label="Open Tasks board"
               >
-                <ArrowUpRight size={12} />
+                <ArrowUpRight size={16} strokeWidth={1.7} />
               </button>
             )}
           </div>
@@ -1000,10 +998,10 @@ export const TodoWidget = ({
                 setView(v);
               }}
               className={cn(
-                'text-[9px] font-mono uppercase px-1.5 py-0.5 border transition-colors',
+                'text-k-meta h-7 rounded-full px-3 transition-colors',
                 view === v
-                  ? 'border-[var(--los-accent)] text-[var(--los-accent)] bg-[var(--los-accent)]/5'
-                  : 'border-[var(--los-border)] text-[var(--los-muted)] hover:border-[var(--los-fg)] hover:text-[var(--los-fg)]',
+                  ? 'bg-[var(--k-fg)] text-[var(--k-bg)]'
+                  : 'bg-[var(--k-pane)] text-[var(--k-fg2)] hover:bg-[var(--k-paper2)]',
               )}
             >
               {TODO_VIEW_LABELS[v]}
@@ -1011,7 +1009,7 @@ export const TodoWidget = ({
                 <span
                   className={cn(
                     'ml-1',
-                    v === 'today' && hasOverdue ? 'text-red-500' : 'opacity-70',
+                    v === 'today' && hasOverdue ? 'font-semibold' : 'opacity-70',
                   )}
                 >
                   {viewCounts[v]}
@@ -1033,13 +1031,13 @@ export const TodoWidget = ({
               type="button"
               onClick={() => setActiveTag(null)}
               className={cn(
-                'text-[10px] font-mono px-2 py-0.5 border transition-colors',
+                'text-k-chip h-6 rounded-full px-2.5 border transition-colors',
                 !activeTag
-                  ? 'border-[var(--los-accent)] text-[var(--los-accent)] bg-[var(--los-accent)]/5'
-                  : 'border-[var(--los-border)] text-[var(--los-muted)] hover:border-[var(--los-fg)] hover:text-[var(--los-fg)]',
+                  ? 'border-[var(--k-fg2)] text-[var(--k-fg2)] bg-[var(--k-pane)]'
+                  : 'border-[var(--k-line)] text-[var(--k-mut)] hover:border-[var(--k-fg)] hover:text-[var(--k-fg)]',
               )}
             >
-              ALL
+              All
             </button>
             {allTags.map((tag) => (
               <button
@@ -1047,10 +1045,10 @@ export const TodoWidget = ({
                 type="button"
                 onClick={() => setActiveTag(activeTag === tag ? null : tag)}
                 className={cn(
-                  'text-[10px] font-mono px-2 py-0.5 border transition-colors',
+                  'text-k-chip h-6 rounded-full px-2.5 border transition-colors',
                   activeTag === tag
-                    ? 'border-[var(--los-accent)] text-[var(--los-accent)] bg-[var(--los-accent)]/5'
-                    : 'border-[var(--los-border)] text-[var(--los-muted)] hover:border-[var(--los-fg)] hover:text-[var(--los-fg)]',
+                    ? 'border-[var(--k-fg2)] text-[var(--k-fg2)] bg-[var(--k-pane)]'
+                    : 'border-[var(--k-line)] text-[var(--k-mut)] hover:border-[var(--k-fg)] hover:text-[var(--k-fg)]',
                 )}
               >
                 #{tag}
@@ -1062,25 +1060,25 @@ export const TodoWidget = ({
         {/* Task List */}
         <div
           className={cn(
-            'flex-1 min-h-0 border-t border-[var(--los-border)]',
-            isFocus ? 'overflow-visible' : 'overflow-y-auto',
+            'flex-1 min-h-0 w-full',
+            isFocus
+              ? 'overflow-visible'
+              : 'overflow-y-auto [mask-image:linear-gradient(to_bottom,black_calc(100%-24px),transparent)]',
           )}
         >
           {view === 'all' ? (
             displayData.items.map(renderItem)
           ) : sections.length === 0 ? (
             <div className="py-6 text-center">
-              <MonoText className="text-[10px] text-[var(--los-muted)]">
-                {EMPTY_VIEW[view]}
-              </MonoText>
+              <MonoText className="text-k-chip text-[var(--k-mut)]">{EMPTY_VIEW[view]}</MonoText>
             </div>
           ) : (
             sections.map((section) => (
               <section key={section.key} aria-label={section.label}>
                 <div
                   className={cn(
-                    'flex justify-between px-1 pt-2 pb-1 text-[9px] font-mono uppercase tracking-wider border-b border-[var(--los-border)]',
-                    section.overdue ? 'text-red-500' : 'text-[var(--los-muted)]',
+                    'flex justify-between px-1 pt-2 pb-1 text-k-chip border-b border-[var(--k-line)]',
+                    section.overdue ? 'text-[var(--k-fg)]' : 'text-[var(--k-mut)]',
                   )}
                 >
                   <span>{section.label}</span>
@@ -1100,19 +1098,19 @@ export const TodoWidget = ({
           {/* Hidden items notice */}
           {view === 'all' && !isFocus && hiddenCount > 0 && (
             <div className="text-center py-2">
-              <MonoText className="text-[10px] text-[var(--los-muted)]">
+              <MonoText className="text-k-meta text-[var(--k-mut)]">
                 + {hiddenCount} completed
               </MonoText>
             </div>
           )}
           {view === 'all' && isFocus && !showAllInFocus && hiddenCount > 0 && (
             <div className="text-center py-2">
-              <MonoText className="text-[10px] text-[var(--los-muted)]">
+              <MonoText className="text-k-meta text-[var(--k-mut)]">
                 + {hiddenCount} older than 2h —{' '}
                 <button
                   type="button"
                   onClick={() => setShowAllInFocus(true)}
-                  className="underline hover:text-[var(--los-fg)] transition-colors"
+                  className="underline hover:text-[var(--k-fg)] transition-colors"
                 >
                   show all
                 </button>
@@ -1128,7 +1126,7 @@ export const TodoWidget = ({
             e.stopPropagation();
             onOpenAdd();
           }}
-          className="flex items-center justify-center w-10 shrink-0 border-l border-[var(--los-border)] text-[var(--los-muted)] hover:text-[var(--los-accent)] hover:bg-[var(--los-accent-dim)] transition-colors font-mono text-lg leading-none"
+          className="flex items-center justify-center w-10 shrink-0 border-l border-[var(--k-line)] text-[var(--k-mut)] hover:text-[var(--k-fg2)] hover:bg-[var(--k-paper2)] transition-colors text-lg leading-none"
           title="Add task"
         >
           +

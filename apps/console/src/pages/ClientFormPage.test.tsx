@@ -13,7 +13,10 @@ vi.mock('../lib/business/write', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../lib/business/write')>()),
   writeBusiness: writes.writeBusiness,
 }));
-vi.mock('@kaihuman/ui', () => ({ StatusBar: () => <div data-testid="status-bar" /> }));
+vi.mock('@kaihuman/ui', async (importActual) => ({
+  ...(await importActual<typeof import('@kaihuman/ui')>()),
+  StatusBar: () => <div data-testid="status-bar" />,
+}));
 vi.mock('preact-router', () => router);
 
 const { ClientFormPage } = await import('./ClientFormPage');

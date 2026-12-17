@@ -8,8 +8,10 @@ import './lib/register-mergers';
 // Cascivo's @layer cascivo.component appears first and Tailwind's Preflight
 // (@layer base) overrides the editor's padding/layout.
 import './index.css';
+import '@kaihuman/ui/fonts.css';
 import '@cascivo/editor/styles.css';
 import '@cascivo/charts/styles.css';
+import '@cascivo/themes/light.css';
 import '@cascivo/themes/dark.css';
 
 // Pulls remote changes and retries unsynced edits on focus, reconnect and a timer.

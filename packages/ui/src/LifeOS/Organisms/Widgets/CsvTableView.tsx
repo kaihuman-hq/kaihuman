@@ -49,54 +49,52 @@ export const CsvTableView = ({ content, data }: CsvTableViewProps) => {
   };
 
   return (
-    <div className="flex flex-col w-full h-full overflow-hidden bg-[var(--los-bg)]">
+    <div className="flex flex-col w-full h-full overflow-hidden bg-[var(--k-pane)]">
       {/* Toolbar */}
-      <div className="flex items-center justify-between p-2 border-b border-[var(--los-border)]">
-        <MonoLabel className="text-xs">{sortedRows.length} rows</MonoLabel>
+      <div className="flex items-center justify-between p-2 border-b border-[var(--k-edge)]">
+        <MonoLabel className="text-k-meta">{sortedRows.length} rows</MonoLabel>
         <button
           type="button"
           onClick={() => setShowFilters(!showFilters)}
           className={cn(
-            'p-1 rounded hover:bg-[var(--los-border)] transition-colors',
-            showFilters ? 'text-[var(--los-accent)]' : 'text-[var(--los-muted)]',
+            'p-1 rounded hover:bg-[var(--k-edge)] transition-colors',
+            showFilters ? 'text-[var(--k-fg2)]' : 'text-[var(--k-mut)]',
           )}
           title="Toggle Filters"
         >
-          <Filter size={14} />
+          <Filter size={16} strokeWidth={1.7} />
         </button>
       </div>
 
       {/* Table Container */}
       <div className="flex-1 overflow-auto custom-scrollbar">
         <table className="w-full text-left border-collapse">
-          <thead className="sticky top-0 bg-[var(--los-bg)] z-10 shadow-sm">
+          <thead className="sticky top-0 bg-[var(--k-pane)] z-10 shadow-sm">
             <tr>
               {headers.map((header, i) => (
                 <th
                   key={`h-${i}-${header}`}
-                  className="p-2 border-b border-[var(--los-border)] min-w-[100px]"
+                  className="p-2 border-b border-[var(--k-edge)] min-w-[100px]"
                 >
                   <div className="flex flex-col gap-2">
                     <button
                       type="button"
-                      className="flex items-center gap-2 hover:text-[var(--los-accent)] w-full text-left group"
+                      className="flex items-center gap-2 hover:text-[var(--k-fg)] w-full text-left group"
                       onClick={() => handleSort(i)}
                     >
-                      <MonoLabel className="text-xs font-bold truncate uppercase">
-                        {header}
-                      </MonoLabel>
+                      <MonoLabel className="text-k-meta truncate">{header}</MonoLabel>
                       <span
                         className={cn(
                           'opacity-0 transition-opacity',
                           sortConfig?.key === i
-                            ? 'opacity-100 text-[var(--los-accent)]'
+                            ? 'opacity-100 text-[var(--k-fg2)]'
                             : 'group-hover:opacity-50',
                         )}
                       >
                         {sortConfig?.key === i && sortConfig.direction === 'desc' ? (
-                          <ArrowDown size={12} />
+                          <ArrowDown size={16} strokeWidth={1.7} />
                         ) : (
-                          <ArrowUp size={12} />
+                          <ArrowUp size={16} strokeWidth={1.7} />
                         )}
                       </span>
                     </button>
@@ -105,7 +103,7 @@ export const CsvTableView = ({ content, data }: CsvTableViewProps) => {
                       <input
                         type="text"
                         placeholder={`Filter ${header}...`}
-                        className="w-full bg-[var(--los-bg)] border border-[var(--los-border)] rounded px-1 py-0.5 text-[10px] text-[var(--los-fg)] focus:outline-none focus:border-[var(--los-accent)]"
+                        className="w-full bg-[var(--k-pane)] border border-[var(--k-edge)] rounded-[14px] px-2 py-1 text-k-meta text-[var(--k-fg)] focus:outline-none focus:border-[var(--k-acc)]"
                         value={filters[i] || ''}
                         onInput={(e) => handleFilterChange(i, e.currentTarget.value)}
                         onClick={(e) => e.stopPropagation()}
@@ -127,11 +125,11 @@ export const CsvTableView = ({ content, data }: CsvTableViewProps) => {
                     key={rowIdx}
                     onClick={() => hasComplex && setExpandedRow(isExpanded ? null : row)}
                     className={cn(
-                      'transition-colors border-b border-[var(--los-border)]/50 last:border-0',
+                      'transition-colors border-b border-[var(--k-edge)]/50 last:border-0',
                       hasComplex
-                        ? 'cursor-pointer hover:bg-[var(--los-accent)]/5'
-                        : 'hover:bg-[var(--los-border)]/10',
-                      isExpanded && 'bg-[var(--los-accent)]/5',
+                        ? 'cursor-pointer hover:bg-[var(--k-paper2)]'
+                        : 'hover:bg-[var(--k-paper2)]',
+                      isExpanded && 'bg-[var(--k-paper2)]',
                     )}
                   >
                     {headers.map((header, cIndex) => {
@@ -144,7 +142,7 @@ export const CsvTableView = ({ content, data }: CsvTableViewProps) => {
                           title={isComplex(val) ? JSON.stringify(val) : display}
                         >
                           <MonoText
-                            className={cn('text-xs', isComplex(val) && 'text-[var(--los-accent)]')}
+                            className={cn('text-k-body', isComplex(val) && 'text-[var(--k-fg2)]')}
                           >
                             {display}
                           </MonoText>
@@ -158,17 +156,17 @@ export const CsvTableView = ({ content, data }: CsvTableViewProps) => {
                       key={`${rowIdx}-expanded`}
                     >
                       <td colSpan={headers.length} className="p-0">
-                        <div className="p-3 border-b border-[var(--los-border)] bg-[var(--los-bg)]">
+                        <div className="p-3 border-b border-[var(--k-edge)] bg-[var(--k-pane)]">
                           <div className="flex flex-col gap-2">
                             {headers.map((header, cIndex) => {
                               const val = row[cIndex];
                               if (!isComplex(val)) return null;
                               return (
                                 <div key={header}>
-                                  <MonoLabel className="text-[10px] uppercase text-[var(--los-muted)] mb-1 block">
+                                  <MonoLabel className="text-k-meta text-[var(--k-mut)] mb-1 block">
                                     {header}
                                   </MonoLabel>
-                                  <pre className="text-xs font-mono text-[var(--los-fg)] whitespace-pre-wrap break-all bg-[var(--los-border)]/10 p-2 rounded">
+                                  <pre className="text-k-body text-[var(--k-fg)] whitespace-pre-wrap break-all bg-[var(--k-paper2)] p-3 rounded-[14px]">
                                     {JSON.stringify(val, null, 2)}
                                   </pre>
                                 </div>
@@ -184,7 +182,7 @@ export const CsvTableView = ({ content, data }: CsvTableViewProps) => {
             })}
             {pagedRows.length === 0 && (
               <tr>
-                <td colSpan={headers.length} className="p-8 text-center text-[var(--los-muted)]">
+                <td colSpan={headers.length} className="p-8 text-center text-[var(--k-mut)]">
                   <MonoText>No data found</MonoText>
                 </td>
               </tr>
@@ -195,25 +193,25 @@ export const CsvTableView = ({ content, data }: CsvTableViewProps) => {
 
       {/* Pagination */}
       {totalPages > 1 && (
-        <div className="flex items-center justify-between px-3 py-2 border-t border-[var(--los-border)] shrink-0">
+        <div className="flex items-center justify-between px-3 py-2 border-t border-[var(--k-edge)] shrink-0">
           <button
             type="button"
             onClick={() => setPage((p) => Math.max(0, p - 1))}
             disabled={safePage === 0}
-            className="p-1 text-[var(--los-muted)] hover:text-[var(--los-fg)] disabled:opacity-30 transition-colors"
+            className="p-1 text-[var(--k-mut)] hover:text-[var(--k-fg)] disabled:opacity-30 transition-colors"
           >
-            <ChevronLeft size={14} />
+            <ChevronLeft size={16} strokeWidth={1.7} />
           </button>
-          <MonoText className="text-[10px] text-[var(--los-muted)]">
+          <MonoText className="text-k-meta text-[var(--k-mut)] tabular-nums">
             {safePage + 1} / {totalPages} ({sortedRows.length} rows)
           </MonoText>
           <button
             type="button"
             onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
             disabled={safePage >= totalPages - 1}
-            className="p-1 text-[var(--los-muted)] hover:text-[var(--los-fg)] disabled:opacity-30 transition-colors"
+            className="p-1 text-[var(--k-mut)] hover:text-[var(--k-fg)] disabled:opacity-30 transition-colors"
           >
-            <ChevronRight size={14} />
+            <ChevronRight size={16} strokeWidth={1.7} />
           </button>
         </div>
       )}

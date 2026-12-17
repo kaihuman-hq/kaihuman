@@ -46,6 +46,9 @@ import type { ComponentChildren } from 'preact';
 import { createPortal, memo } from 'preact/compat';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { cn } from '../../utils';
+import { IconButton } from '../Atoms/Button';
+import { Card, CardHeader } from '../Atoms/Card';
+import { PageHeader } from '../Atoms/PageHeader';
 import { MonoHeader, MonoText } from '../Atoms/Typography';
 import { EncryptedTileWrapper } from '../Molecules/EncryptedTileWrapper';
 import { MillerColumn } from '../Molecules/MillerColumn';
@@ -103,6 +106,7 @@ import { VacationWidget } from '../Organisms/Widgets/VacationWidget';
 import { AIPanel } from '../Templates/AIPanel';
 import type { DashboardConfig, DashboardEntry } from '../types';
 import { MainGrid } from './MainGrid';
+import { tileSpan, tileTitle } from './tile-layout';
 
 const logger = new Logger('MainApp');
 
@@ -211,6 +215,7 @@ const parseUrlState = () => {
 
 import { StackedNavigation } from '../Molecules/StackedNavigation';
 import { defaultNavbar, NAVBAR_ITEMS } from '../navbar-items';
+import { applyTheme } from '../theme';
 import type { NavItemId } from '../types';
 
 // Helper hook for mobile detection
@@ -231,6 +236,30 @@ const useIsMobile = () => {
     };
   }, []);
   return isMobile;
+};
+
+/** The URL a UI state maps to; the URL sync effect and the sidebar both read it. */
+const urlFor = (state: {
+  showNewFileWizard: boolean;
+  showDumpMode: boolean;
+  activeTileId: unknown;
+  showFiles: boolean;
+}): string => {
+  const { showNewFileWizard, showDumpMode, activeTileId, showFiles } = state;
+  // Wizard opened from dump mode: encode both flags in the URL so the
+  // URL→State round-trip keeps dump mode alive and returns here on close.
+  if (showNewFileWizard && showDumpMode) return '/new/save';
+  if (showNewFileWizard) return '/files/new';
+  if (showDumpMode) return '/new';
+  if (activeTileId && typeof activeTileId === 'string') {
+    // Split by slash and encode each segment to preserve structure
+    return `/files/${activeTileId
+      .split('/')
+      .map((segment) => encodeURIComponent(segment))
+      .join('/')}`;
+  }
+  if (showFiles) return '/files';
+  return '/';
 };
 
 export const MainApp = ({
@@ -290,48 +319,20 @@ export const MainApp = ({
   }, [props.currentRepository?.name]);
 
   // THEME MANAGEMENT
+  // Config is the source of truth once loaded; before that the cached key avoids a flash.
   useEffect(() => {
-    // 1. Determine effective theme
-    // Priority: Config Prop -> LocalStorage -> Default 'nexus'
-    // Actually, config prop IS the source of truth if available.
-    // Dashboard.tsx loads config. If config has theme, we use it.
-
-    // First run follows the system setting; nexus and amethyst are legacy names for the dark brand palette.
-    let themeToUse: 'nexus' | 'light' | 'amethyst' =
-      typeof window !== 'undefined' && window.matchMedia?.('(prefers-color-scheme: light)').matches
-        ? 'light'
-        : 'nexus';
-
-    if (config?.theme) {
-      themeToUse = config.theme;
-    } else {
-      // Fallback to localStorage if not in config (e.g. first load before config patch)
-      // or if config is not yet loaded? config is usually loaded by Dashboard before MainApp.
-      try {
-        const stored = localStorage.getItem('lifeos-theme');
-        if (stored === 'light' || stored === 'amethyst' || stored === 'nexus') {
-          themeToUse = stored;
-        }
-      } catch (_e) {
-        // Ignore
-      }
+    if (config) {
+      applyTheme(config.theme);
+      return;
     }
-
-    // 2. Apply Theme
-    if (typeof document !== 'undefined') {
-      document.documentElement.setAttribute('data-theme', themeToUse);
-      // Also set on body for safety, or just root (html) as per styles.css [data-theme] selector which usually applies to children if on root.
-      // My styles.css uses [data-theme="..."] which matches any element with that attribute.
-      // If I put it on html, variables cascade.
-    }
-
-    // 3. Persist to LocalStorage (Cache)
+    let cached: string | null = null;
     try {
-      localStorage.setItem('lifeos-theme', themeToUse);
+      cached = localStorage.getItem('lifeos-theme');
     } catch (_e) {
       // Ignore
     }
-  }, [config?.theme]);
+    applyTheme(cached);
+  }, [config?.theme, config]);
 
   // --- STORE ACCESSORS ---
   const activeTileId = layoutStore.activeTileId.value;
@@ -512,6 +513,7 @@ abbreviations: undefined
   const [hoverNav, setHoverNav] = useState<'prev' | 'next' | null>(null);
 
   // ROUTING LOGIC (Feature 3.10.1)
+  const routeUrl = urlFor({ showNewFileWizard, showDumpMode, activeTileId, showFiles });
   // Sync State -> URL
   const isInitialMount = useRef(true);
   useEffect(() => {
@@ -521,33 +523,13 @@ abbreviations: undefined
       return;
     }
 
-    let url = '/';
-    if (showNewFileWizard && showDumpMode) {
-      // Wizard opened from dump mode: encode both flags in the URL so the
-      // URL→State round-trip keeps dump mode alive and returns here on close.
-      url = '/new/save';
-    } else if (showNewFileWizard) {
-      url = '/files/new';
-    } else if (showDumpMode) {
-      url = '/new';
-    } else if (activeTileId && typeof activeTileId === 'string') {
-      // Split by slash and encode each segment to preserve structure
-      const cleanPath = activeTileId
-        .split('/')
-        .map((segment) => encodeURIComponent(segment))
-        .join('/');
-      url = `/files/${cleanPath}`;
-    } else if (showFiles) {
-      url = '/files';
-    } else {
-      url = '/';
-    }
+    const url = routeUrl;
 
     if (window.location.pathname !== url) {
       logger.info(`[MainApp] Syncing State -> URL: ${url}`, { from: window.location.pathname });
       window.history.pushState({}, '', url);
     }
-  }, [activeTileId, showFiles, showNewFileWizard, showDumpMode]);
+  }, [routeUrl]);
 
   // Sync URL -> State (Popstate) & Resolve Path (Deep Liking)
   // We need to resolve against fileSystem to know if it's a folder or file
@@ -1223,7 +1205,7 @@ abbreviations: undefined
     if (activeTileId !== null && !isMillerMode) return ['root', 'focus', `tile_${activeTileId}`];
 
     if (isMillerMode && fileSystem) {
-      const path: string[] = ['~'];
+      const path: string[] = [];
       fileSystem.columns.forEach((col) => {
         if (col.activeId) {
           const activeItem = col.items.find((i) => i.id === col.activeId);
@@ -1232,7 +1214,7 @@ abbreviations: undefined
       });
       return path;
     }
-    return ['~'];
+    return [];
   }, [activeTileId, isMillerMode, fileSystem]);
 
   const activeTile = finalActiveTile;
@@ -1326,9 +1308,9 @@ abbreviations: undefined
     }
   };
 
-  const getResponsiveGridClass = (_count: number) => {
-    return 'grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4';
-  };
+  const dashboardName =
+    layoutStore.remoteConfig.value?.dashboards.find((d) => d.id === currentDashboardId)?.name ||
+    'Dashboard';
 
   // Search State
   // const [showSearch, setShowSearch] = useState(false); // REMOVED local state
@@ -1430,22 +1412,22 @@ abbreviations: undefined
 
   return (
     <div
-      className="h-screen w-full max-w-[100vw] bg-[var(--los-bg)] overflow-hidden relative"
+      className="h-screen w-full max-w-[100vw] overflow-hidden relative"
       onTouchStart={onTouchStart}
       onTouchMove={onTouchMove}
       onTouchEnd={onTouchEnd}
     >
       {showCommits && (
-        <div className="fixed inset-0 z-50 bg-[var(--los-bg)] animate-in fade-in zoom-in-95 duration-200 flex flex-col">
+        <div className="fixed inset-0 z-50 bg-[var(--k-bg)] animate-in fade-in zoom-in-95 duration-200 flex flex-col">
           <div className="flex items-center justify-between p-4 border-b border-[var(--los-border)]">
             <div className="flex items-center gap-2">
               <GitCommit className="text-[var(--los-accent)]" size={20} />
-              <MonoHeader>REPOSITORY HISTORY</MonoHeader>
+              <MonoHeader>Repository history</MonoHeader>
             </div>
             <button
               type="button"
               onClick={() => setShowCommits(false)}
-              className="p-2 hover:bg-white/10 rounded-sm"
+              className="p-2 hover:bg-[var(--k-paper2)] rounded-sm"
             >
               <X size={20} />
             </button>
@@ -1457,7 +1439,7 @@ abbreviations: undefined
       )}
 
       {showGraph && (
-        <div className="fixed inset-0 z-50 bg-[var(--los-bg)] animate-in fade-in zoom-in-95 duration-200 flex flex-col">
+        <div className="fixed inset-0 z-50 bg-[var(--k-bg)] animate-in fade-in zoom-in-95 duration-200 flex flex-col">
           <div className="absolute top-4 right-4 z-50">
             <button
               type="button"
@@ -1481,7 +1463,7 @@ abbreviations: undefined
 
       {/* Wiki View Overlay */}
       {showWiki && (
-        <div className="fixed inset-0 z-50 bg-[var(--los-bg)] animate-in fade-in zoom-in-95 duration-200 flex flex-col">
+        <div className="fixed inset-0 z-50 bg-[var(--k-bg)] animate-in fade-in zoom-in-95 duration-200 flex flex-col">
           <WikiView rootPath={layoutStore.activeWikiRoot.value || ''} />
           <div className="absolute top-3 right-4 z-50">
             <button
@@ -1507,6 +1489,7 @@ abbreviations: undefined
           config={layoutStore.remoteConfig.value}
           onConfigChange={onConfigChange}
           onClose={() => setShowSettings(false)}
+          version={props.version}
           onSetupNotifications={(() => {
             const repo = githubProfileStore.currentRepo.value;
             if (!repo) return undefined;
@@ -1670,12 +1653,7 @@ abbreviations: undefined
               ) : (
                 // LEGACY SINGLE GRID LAYOUT OR DASHBOARD
                 <div
-                  className={cn(
-                    'absolute top-0 left-0 right-0 bottom-14 md:bottom-0 overflow-y-auto overflow-x-hidden',
-                    !layoutStore.remoteConfig.value || showFiles
-                      ? 'block'
-                      : getResponsiveGridClass(displayTiles.length),
-                  )}
+                  className="absolute top-0 left-0 right-0 bottom-14 md:bottom-0 overflow-y-auto overflow-x-hidden block"
                   key="matrix"
                 >
                   {layoutStore.remoteConfig.value && !showFiles ? (
@@ -1696,30 +1674,32 @@ abbreviations: undefined
                                 (
                                   <div
                                     className={cn(
-                                      'grid gap-3 md:gap-4 content-start w-full p-4 md:p-6',
-                                      'max-w-screen-2xl mx-auto', // Center content
-                                      getResponsiveGridClass(displayTiles.length),
+                                      'w-full max-w-[1280px] px-4 pt-4 md:px-6 md:pt-6 min-[1280px]:px-10 min-[1280px]:pt-10',
+                                      'pb-[calc(32px+var(--kh-banner-h,0px))]',
                                     )}
                                   >
-                                    {displayTiles.map((tile) => (
-                                      <SortableTileItem
-                                        key={tile.id}
-                                        tile={tile}
-                                        renderTileContent={renderTileContent}
-                                        setActiveTileId={setActiveTileId}
-                                        handleDragStart={handleDragStartLogic}
-                                        handleDragSave={handleDragSave}
-                                        dragEnabled={dragEnabled}
-                                        isExpanded={expandedTiles.has(String(tile.id))}
-                                        onToggleSize={() => toggleTileSize(tile.id)}
-                                        onDeleteFile={onDeleteFile}
-                                        onRenameFile={onRenameFile}
-                                        onRequestMove={(path: string) => setFileToMove(path)}
-                                        isMobile={isMobile}
-                                        onToggleQuickNote={handleToggleQuickNote}
-                                        isQuickNote={isQuickNote}
-                                      />
-                                    ))}
+                                    <PageHeader title={dashboardName} />
+                                    <div className="grid content-start gap-4 [grid-auto-flow:dense] md:[grid-template-columns:repeat(auto-fill,minmax(320px,1fr))] md:[grid-auto-rows:152px]">
+                                      {displayTiles.map((tile) => (
+                                        <SortableTileItem
+                                          key={tile.id}
+                                          tile={tile}
+                                          renderTileContent={renderTileContent}
+                                          setActiveTileId={setActiveTileId}
+                                          handleDragStart={handleDragStartLogic}
+                                          handleDragSave={handleDragSave}
+                                          dragEnabled={dragEnabled}
+                                          isExpanded={expandedTiles.has(String(tile.id))}
+                                          onToggleSize={() => toggleTileSize(tile.id)}
+                                          onDeleteFile={onDeleteFile}
+                                          onRenameFile={onRenameFile}
+                                          onRequestMove={(path: string) => setFileToMove(path)}
+                                          isMobile={isMobile}
+                                          onToggleQuickNote={handleToggleQuickNote}
+                                          isQuickNote={isQuickNote}
+                                        />
+                                      ))}
+                                    </div>
                                   </div>
                                 ) as any
                               }
@@ -1728,7 +1708,7 @@ abbreviations: undefined
                             <DragOverlay dropAnimation={dropAnimation}>
                               {
                                 (activeId ? (
-                                  <div className="bg-[var(--los-bg)] ring-2 ring-[var(--los-accent)] opacity-90 scale-95 w-full h-full pb-[100%]">
+                                  <div className="bg-[var(--los-bg)] ring-2 ring-[var(--los-accent)] opacity-90 scale-95 relative w-full h-full min-h-[152px]">
                                     <TileContentStructure
                                       tile={displayTiles.find((t) => t.id === activeId) as TileDef}
                                       renderTileContent={renderTileContent}
@@ -1750,7 +1730,7 @@ abbreviations: undefined
                       <div
                         key={tile.id}
                         onClick={() => setActiveTileId(tile.id)}
-                        className="bg-[var(--los-pane)] rounded-[22px] overflow-hidden shadow-[var(--k-lift-1)] hover:shadow-[var(--k-lift-2)] transition-shadow group relative cursor-pointer w-full pb-[100%]"
+                        className="rounded-[20px] group relative cursor-pointer w-full min-h-[152px]"
                       >
                         <TileContentStructure
                           tile={tile}
@@ -1922,20 +1902,20 @@ abbreviations: undefined
 
       {/* Dump Mode Overlay */}
       {showDumpMode && (
-        <div className="fixed inset-0 z-50 bg-[var(--los-bg)] animate-in fade-in zoom-in-95 duration-200 flex flex-col">
+        <div className="fixed inset-0 z-50 bg-[var(--k-bg)] animate-in fade-in zoom-in-95 duration-200 flex flex-col">
           <div className="flex items-center justify-between p-4 border-b border-[var(--los-border)]">
             <div className="flex items-center gap-2">
               <FileText className="text-[var(--los-accent)]" size={20} />
-              <MonoHeader>QUICK DUMP</MonoHeader>
+              <MonoHeader>Quick dump</MonoHeader>
             </div>
             <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={() => handleDumpSave(dumpContent)}
                 disabled={!dumpContent.trim()}
-                className="px-3 py-1.5 bg-[var(--los-accent)] text-black text-xs font-mono font-bold hover:brightness-110 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+                className="px-3 py-1.5 bg-[var(--los-cta)] text-[var(--los-on-cta)] text-xs font-mono font-semibold hover:brightness-110 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
               >
-                SAVE
+                Save
               </button>
               <button
                 type="button"
@@ -1943,7 +1923,7 @@ abbreviations: undefined
                   setShowDumpMode(false);
                   window.history.pushState({}, '', '/');
                 }}
-                className="p-2 hover:bg-white/10 rounded-sm"
+                className="p-2 hover:bg-[var(--k-paper2)] rounded-sm"
               >
                 <X size={20} />
               </button>
@@ -2042,6 +2022,7 @@ abbreviations: undefined
       {/* Sticky Status Bar */}
       {!zenMode && (
         <StatusBar
+          currentPath={routeUrl}
           mode={
             activeTileId !== null ? 'FOCUS' : showFiles ? 'FILES' : dragEnabled ? 'DND' : 'NORMAL'
           }
@@ -2106,8 +2087,8 @@ abbreviations: undefined
           menuItems={
             dragEnabled
               ? [
-                  { label: 'Save Order', onClick: handleDragSave },
-                  { label: 'Cancel Reorder', onClick: handleDragCancel },
+                  { label: 'Save order', onClick: handleDragSave },
+                  { label: 'Cancel reorder', onClick: handleDragCancel },
                 ]
               : [
                   ...(layoutStore.remoteConfig.value
@@ -2131,8 +2112,8 @@ abbreviations: undefined
                       if (showDumpMode) setShowDumpMode(false);
                     },
                   },
-                  { label: 'New File', onClick: () => setShowNewFileWizard(true) },
-                  { label: 'Quick Note', onClick: handleQuickNote },
+                  { label: 'New file', onClick: () => setShowNewFileWizard(true) },
+                  { label: 'Quick note', onClick: handleQuickNote },
                   {
                     label: 'Search',
                     // Fix 1.21: Add Search to Magic Menu (works on mobile)
@@ -2141,9 +2122,9 @@ abbreviations: undefined
                   ...(onShortcutsClick ? [{ label: 'Shortcuts', onClick: onShortcutsClick }] : []),
                   ...(onBoardClick ? [{ label: 'Stream', onClick: onBoardClick }] : []),
                   ...(onTasksClick ? [{ label: 'Tasks', onClick: onTasksClick }] : []),
-                  ...(onActionLogClick ? [{ label: 'Action Log', onClick: onActionLogClick }] : []),
+                  ...(onActionLogClick ? [{ label: 'Action log', onClick: onActionLogClick }] : []),
                   ...(onKnowledgeClick
-                    ? [{ label: 'Knowledge Base', onClick: onKnowledgeClick }]
+                    ? [{ label: 'Knowledge base', onClick: onKnowledgeClick }]
                     : []),
                   ...(onIdeasClick ? [{ label: 'Ideas', onClick: onIdeasClick }] : []),
                   ...(onBusinessClick ? [{ label: 'Business', onClick: onBusinessClick }] : []),
@@ -2176,7 +2157,7 @@ abbreviations: undefined
                     },
                   },
                   ...(layoutStore.remoteConfig.value && !showFiles && activeTileId === null
-                    ? [{ label: 'Edit Layout', onClick: handleDragStartLogic }]
+                    ? [{ label: 'Edit layout', onClick: handleDragStartLogic }]
                     : []),
                 ]
           }
@@ -2474,7 +2455,7 @@ export const FocusedTileInternal = ({
                   setShowHistory(!showHistory);
                 }}
                 className={cn(
-                  'flex items-center gap-2 group px-2 py-1 hover:bg-white/10 rounded-sm transition-colors',
+                  'flex items-center gap-2 group px-2 py-1 hover:bg-[var(--k-paper2)] rounded-sm transition-colors',
                   showHistory
                     ? 'text-[var(--los-accent)]'
                     : zenMode
@@ -2497,7 +2478,7 @@ export const FocusedTileInternal = ({
                     onAddToDashboard(String(tile.id));
                   }}
                   className={cn(
-                    'flex items-center gap-2 group px-2 py-1 hover:bg-white/10 rounded-sm transition-colors',
+                    'flex items-center gap-2 group px-2 py-1 hover:bg-[var(--k-paper2)] rounded-sm transition-colors',
                     zenMode ? 'text-[var(--los-accent)]' : 'text-[var(--los-muted)]',
                   )}
                   title="Add to Dashboard"
@@ -2521,7 +2502,7 @@ export const FocusedTileInternal = ({
                   onToggleZenMode?.();
                 }}
                 className={cn(
-                  'flex items-center gap-2 group px-2 py-1 hover:bg-white/10 rounded-sm transition-colors',
+                  'flex items-center gap-2 group px-2 py-1 hover:bg-[var(--k-paper2)] rounded-sm transition-colors',
                   zenMode ? 'text-[var(--los-accent)]' : 'text-[var(--los-muted)]',
                 )}
                 title="Toggle Zen Mode (Ctrl+Shift+Z)"
@@ -2564,7 +2545,7 @@ export const FocusedTileInternal = ({
                   setShowHistory(!showHistory);
                 }}
                 className={cn(
-                  'flex items-center gap-2 group px-2 py-1 hover:bg-white/10 rounded-sm transition-colors',
+                  'flex items-center gap-2 group px-2 py-1 hover:bg-[var(--k-paper2)] rounded-sm transition-colors',
                   showHistory
                     ? 'text-[var(--los-accent)]'
                     : zenMode
@@ -2573,8 +2554,8 @@ export const FocusedTileInternal = ({
                 )}
                 title="Toggle History"
               >
-                <span className="text-[10px] hidden md:inline">
-                  {showHistory ? 'HISTORY ON' : 'HISTORY'}
+                <span className="text-k-chip hidden md:inline">
+                  {showHistory ? 'History on' : 'History'}
                 </span>
                 <History
                   size={14}
@@ -2590,12 +2571,12 @@ export const FocusedTileInternal = ({
                     onAddToDashboard(String(tile.id));
                   }}
                   className={cn(
-                    'flex items-center gap-2 group px-2 py-1 hover:bg-white/10 rounded-sm transition-colors',
+                    'flex items-center gap-2 group px-2 py-1 hover:bg-[var(--k-paper2)] rounded-sm transition-colors',
                     zenMode ? 'text-[var(--los-accent)]' : 'text-[var(--los-muted)]',
                   )}
                   title="Add to Dashboard"
                 >
-                  <span className="text-[10px] hidden md:inline">[+ DASHBOARD]</span>
+                  <span className="text-k-chip hidden md:inline">[+ DASHBOARD]</span>
                   {/* Fix 1.23: "Add to Dashboard" icon ambiguity */}
                   <Plus
                     size={14}
@@ -2615,15 +2596,15 @@ export const FocusedTileInternal = ({
                   onToggleZenMode?.();
                 }}
                 className={cn(
-                  'flex items-center gap-2 group px-2 py-1 hover:bg-white/10 rounded-sm transition-colors',
+                  'flex items-center gap-2 group px-2 py-1 hover:bg-[var(--k-paper2)] rounded-sm transition-colors',
                   zenMode ? 'text-[var(--los-accent)]' : 'text-[var(--los-muted)]',
                 )}
                 title="Toggle Zen Mode (Ctrl+Shift+Z)"
               >
                 {zenMode ? (
-                  <span className="text-[10px] hidden md:inline">EXIT ZEN</span>
+                  <span className="text-k-chip hidden md:inline">Exit zen</span>
                 ) : (
-                  <span className="text-[10px] hidden md:inline">ZEN MODE</span>
+                  <span className="text-k-chip hidden md:inline">Zen mode</span>
                 )}
                 <div
                   className={cn(
@@ -2644,7 +2625,7 @@ export const FocusedTileInternal = ({
                 className="flex items-center gap-2 group px-2 py-1 hover:bg-red-500/10 rounded-sm transition-colors"
                 title="Close Tile"
               >
-                <span className="text-[10px] text-[var(--los-muted)] group-hover:text-red-500 hidden md:inline">
+                <span className="text-k-chip text-[var(--los-muted)] group-hover:text-red-500 hidden md:inline">
                   [CLOSE]
                 </span>
                 <div className="w-2 h-2 rounded-full border border-[var(--los-muted)] group-hover:border-red-500 group-hover:bg-red-500 transition-colors" />
@@ -2661,13 +2642,13 @@ export const FocusedTileInternal = ({
                   type="button"
                   onClick={() => setViewMode('WIDGET')}
                   className={cn(
-                    'px-3 py-1.5 text-[10px] font-mono transition-colors rounded-sm whitespace-nowrap flex-1 md:flex-none text-center',
+                    'px-3 py-1.5 text-k-chip font-mono transition-colors rounded-sm whitespace-nowrap flex-1 md:flex-none text-center',
                     viewMode === 'WIDGET' || viewMode === 'EDIT'
                       ? 'bg-[var(--los-bg)] text-[var(--los-fg)]'
                       : 'text-[var(--los-muted)] hover:text-[var(--los-fg)]',
                   )}
                 >
-                  WIDGET
+                  Widget
                 </button>
 
                 {isTimeTracking && (
@@ -2675,13 +2656,13 @@ export const FocusedTileInternal = ({
                     type="button"
                     onClick={() => setViewMode('CHARTS')}
                     className={cn(
-                      'px-3 py-1.5 text-[10px] font-mono transition-colors rounded-sm whitespace-nowrap flex-1 md:flex-none text-center',
+                      'px-3 py-1.5 text-k-chip font-mono transition-colors rounded-sm whitespace-nowrap flex-1 md:flex-none text-center',
                       viewMode === 'CHARTS'
                         ? 'bg-[var(--los-bg)] text-[var(--los-fg)]'
                         : 'text-[var(--los-muted)] hover:text-[var(--los-fg)]',
                     )}
                   >
-                    CHARTS
+                    Charts
                   </button>
                 )}
 
@@ -2690,13 +2671,13 @@ export const FocusedTileInternal = ({
                     type="button"
                     onClick={() => setViewMode('ADD')}
                     className={cn(
-                      'px-3 py-1.5 text-[10px] font-mono transition-colors rounded-sm whitespace-nowrap flex-1 md:flex-none text-center',
+                      'px-3 py-1.5 text-k-chip font-mono transition-colors rounded-sm whitespace-nowrap flex-1 md:flex-none text-center',
                       viewMode === 'ADD'
                         ? 'bg-[var(--los-bg)] text-[var(--los-fg)]'
                         : 'text-[var(--los-muted)] hover:text-[var(--los-fg)]',
                     )}
                   >
-                    ADD BOOKMARK
+                    Add bookmark
                   </button>
                 )}
 
@@ -2705,13 +2686,13 @@ export const FocusedTileInternal = ({
                     type="button"
                     onClick={() => setViewMode('ADD')}
                     className={cn(
-                      'px-3 py-1.5 text-[10px] font-mono transition-colors rounded-sm whitespace-nowrap flex-1 md:flex-none text-center',
+                      'px-3 py-1.5 text-k-chip font-mono transition-colors rounded-sm whitespace-nowrap flex-1 md:flex-none text-center',
                       viewMode === 'ADD'
                         ? 'bg-[var(--los-bg)] text-[var(--los-fg)]'
                         : 'text-[var(--los-muted)] hover:text-[var(--los-fg)]',
                     )}
                   >
-                    ADD TRIP
+                    Add trip
                   </button>
                 )}
 
@@ -2720,13 +2701,13 @@ export const FocusedTileInternal = ({
                     type="button"
                     onClick={() => setViewMode('ADD')}
                     className={cn(
-                      'px-3 py-1.5 text-[10px] font-mono transition-colors rounded-sm whitespace-nowrap flex-1 md:flex-none text-center',
+                      'px-3 py-1.5 text-k-chip font-mono transition-colors rounded-sm whitespace-nowrap flex-1 md:flex-none text-center',
                       viewMode === 'ADD'
                         ? 'bg-[var(--los-bg)] text-[var(--los-fg)]'
                         : 'text-[var(--los-muted)] hover:text-[var(--los-fg)]',
                     )}
                   >
-                    ADD DESTINATION
+                    Add destination
                   </button>
                 )}
 
@@ -2735,21 +2716,21 @@ export const FocusedTileInternal = ({
                     type="button"
                     onClick={() => setViewMode('ADD')}
                     className={cn(
-                      'px-3 py-1.5 text-[10px] font-mono transition-colors rounded-sm whitespace-nowrap flex-1 md:flex-none text-center',
+                      'px-3 py-1.5 text-k-chip font-mono transition-colors rounded-sm whitespace-nowrap flex-1 md:flex-none text-center',
                       viewMode === 'ADD'
                         ? 'bg-[var(--los-bg)] text-[var(--los-fg)]'
                         : 'text-[var(--los-muted)] hover:text-[var(--los-fg)]',
                     )}
                   >
                     {isEvents
-                      ? 'ADD EVENT'
+                      ? 'Add event'
                       : isTodos
-                        ? 'ADD TASK'
+                        ? 'Add task'
                         : isTimezones
-                          ? 'ADD TIMEZONE'
+                          ? 'Add timezone'
                           : isActionLog
-                            ? 'ADD ACTION'
-                            : 'ADD ENTRY'}
+                            ? 'Add action'
+                            : 'Add entry'}
                   </button>
                 )}
 
@@ -2758,13 +2739,13 @@ export const FocusedTileInternal = ({
                     type="button"
                     onClick={() => setViewMode('ADD')}
                     className={cn(
-                      'px-3 py-1.5 text-[10px] font-mono transition-colors rounded-sm whitespace-nowrap flex-1 md:flex-none text-center',
+                      'px-3 py-1.5 text-k-chip font-mono transition-colors rounded-sm whitespace-nowrap flex-1 md:flex-none text-center',
                       viewMode === 'ADD'
                         ? 'bg-[var(--los-bg)] text-[var(--los-fg)]'
                         : 'text-[var(--los-muted)] hover:text-[var(--los-fg)]',
                     )}
                   >
-                    ADD ACTION
+                    Add action
                   </button>
                 )}
 
@@ -2773,13 +2754,13 @@ export const FocusedTileInternal = ({
                     type="button"
                     onClick={() => setViewMode('ADD')}
                     className={cn(
-                      'px-3 py-1.5 text-[10px] font-mono transition-colors rounded-sm whitespace-nowrap flex-1 md:flex-none text-center',
+                      'px-3 py-1.5 text-k-chip font-mono transition-colors rounded-sm whitespace-nowrap flex-1 md:flex-none text-center',
                       viewMode === 'ADD'
                         ? 'bg-[var(--los-bg)] text-[var(--los-fg)]'
                         : 'text-[var(--los-muted)] hover:text-[var(--los-fg)]',
                     )}
                   >
-                    ADD PROMPT
+                    Add prompt
                   </button>
                 )}
 
@@ -2788,13 +2769,13 @@ export const FocusedTileInternal = ({
                     type="button"
                     onClick={() => setViewMode('ADD')}
                     className={cn(
-                      'px-3 py-1.5 text-[10px] font-mono transition-colors rounded-sm whitespace-nowrap flex-1 md:flex-none text-center',
+                      'px-3 py-1.5 text-k-chip font-mono transition-colors rounded-sm whitespace-nowrap flex-1 md:flex-none text-center',
                       viewMode === 'ADD'
                         ? 'bg-[var(--los-bg)] text-[var(--los-fg)]'
                         : 'text-[var(--los-muted)] hover:text-[var(--los-fg)]',
                     )}
                   >
-                    ADD COMMAND
+                    Add command
                   </button>
                 )}
 
@@ -2803,13 +2784,13 @@ export const FocusedTileInternal = ({
                     type="button"
                     onClick={() => setViewMode('ADD')}
                     className={cn(
-                      'px-3 py-1.5 text-[10px] font-mono transition-colors rounded-sm whitespace-nowrap flex-1 md:flex-none text-center',
+                      'px-3 py-1.5 text-k-chip font-mono transition-colors rounded-sm whitespace-nowrap flex-1 md:flex-none text-center',
                       viewMode === 'ADD'
                         ? 'bg-[var(--los-bg)] text-[var(--los-fg)]'
                         : 'text-[var(--los-muted)] hover:text-[var(--los-fg)]',
                     )}
                   >
-                    ADD ENTRY
+                    Add entry
                   </button>
                 )}
 
@@ -2819,25 +2800,25 @@ export const FocusedTileInternal = ({
                       type="button"
                       onClick={() => setViewMode('ACCOUNTS')}
                       className={cn(
-                        'px-3 py-1.5 text-[10px] font-mono transition-colors rounded-sm whitespace-nowrap flex-1 md:flex-none text-center',
+                        'px-3 py-1.5 text-k-chip font-mono transition-colors rounded-sm whitespace-nowrap flex-1 md:flex-none text-center',
                         viewMode === 'ACCOUNTS'
                           ? 'bg-[var(--los-bg)] text-[var(--los-fg)]'
                           : 'text-[var(--los-muted)] hover:text-[var(--los-fg)]',
                       )}
                     >
-                      ACCOUNTS
+                      Accounts
                     </button>
                     <button
                       type="button"
                       onClick={() => setViewMode('ADD')}
                       className={cn(
-                        'px-3 py-1.5 text-[10px] font-mono transition-colors rounded-sm whitespace-nowrap flex-1 md:flex-none text-center',
+                        'px-3 py-1.5 text-k-chip font-mono transition-colors rounded-sm whitespace-nowrap flex-1 md:flex-none text-center',
                         viewMode === 'ADD'
                           ? 'bg-[var(--los-bg)] text-[var(--los-fg)]'
                           : 'text-[var(--los-muted)] hover:text-[var(--los-fg)]',
                       )}
                     >
-                      ADD TRANSACTION
+                      Add transaction
                     </button>
                   </>
                 )}
@@ -2847,13 +2828,13 @@ export const FocusedTileInternal = ({
                     type="button"
                     onClick={() => setViewMode('TABLE')}
                     className={cn(
-                      'px-3 py-1.5 text-[10px] font-mono transition-colors rounded-sm whitespace-nowrap flex-1 md:flex-none text-center',
+                      'px-3 py-1.5 text-k-chip font-mono transition-colors rounded-sm whitespace-nowrap flex-1 md:flex-none text-center',
                       viewMode === 'TABLE'
                         ? 'bg-[var(--los-bg)] text-[var(--los-fg)]'
                         : 'text-[var(--los-muted)] hover:text-[var(--los-fg)]',
                     )}
                   >
-                    TABLE
+                    Table
                   </button>
                 )}
 
@@ -2862,13 +2843,13 @@ export const FocusedTileInternal = ({
                     type="button"
                     onClick={() => setViewMode('COLUMNS')}
                     className={cn(
-                      'px-3 py-1.5 text-[10px] font-mono transition-colors rounded-sm whitespace-nowrap flex-1 md:flex-none text-center',
+                      'px-3 py-1.5 text-k-chip font-mono transition-colors rounded-sm whitespace-nowrap flex-1 md:flex-none text-center',
                       viewMode === 'COLUMNS'
                         ? 'bg-[var(--los-bg)] text-[var(--los-fg)]'
                         : 'text-[var(--los-muted)] hover:text-[var(--los-fg)]',
                     )}
                   >
-                    COLUMNS
+                    Columns
                   </button>
                 )}
 
@@ -2877,13 +2858,13 @@ export const FocusedTileInternal = ({
                     type="button"
                     onClick={() => setViewMode('FEEDS')}
                     className={cn(
-                      'px-3 py-1.5 text-[10px] font-mono transition-colors rounded-sm whitespace-nowrap flex-1 md:flex-none text-center',
+                      'px-3 py-1.5 text-k-chip font-mono transition-colors rounded-sm whitespace-nowrap flex-1 md:flex-none text-center',
                       viewMode === 'FEEDS'
                         ? 'bg-[var(--los-bg)] text-[var(--los-fg)]'
                         : 'text-[var(--los-muted)] hover:text-[var(--los-fg)]',
                     )}
                   >
-                    MANAGE FEEDS
+                    Manage feeds
                   </button>
                 )}
 
@@ -2892,13 +2873,13 @@ export const FocusedTileInternal = ({
                     type="button"
                     onClick={() => setViewMode('ARCHIVE')}
                     className={cn(
-                      'px-3 py-1.5 text-[10px] font-mono transition-colors rounded-sm whitespace-nowrap flex-1 md:flex-none text-center',
+                      'px-3 py-1.5 text-k-chip font-mono transition-colors rounded-sm whitespace-nowrap flex-1 md:flex-none text-center',
                       viewMode === 'ARCHIVE'
                         ? 'bg-[var(--los-bg)] text-[var(--los-fg)]'
                         : 'text-[var(--los-muted)] hover:text-[var(--los-fg)]',
                     )}
                   >
-                    ARCHIVE
+                    Archive
                   </button>
                 )}
 
@@ -2906,13 +2887,13 @@ export const FocusedTileInternal = ({
                   type="button"
                   onClick={() => setViewMode('CODE')}
                   className={cn(
-                    'px-3 py-1.5 text-[10px] font-mono transition-colors rounded-sm whitespace-nowrap flex-1 md:flex-none text-center',
+                    'px-3 py-1.5 text-k-chip font-mono transition-colors rounded-sm whitespace-nowrap flex-1 md:flex-none text-center',
                     viewMode === 'CODE'
                       ? 'bg-[var(--los-bg)] text-[var(--los-fg)]'
                       : 'text-[var(--los-muted)] hover:text-[var(--los-fg)]',
                   )}
                 >
-                  CODE
+                  Code
                 </button>
               </div>
             )}
@@ -3354,6 +3335,8 @@ const TileContentStructure = ({
   isQuickNote?: (path: string) => boolean;
 }) => {
   const [activeMenu, setActiveMenu] = useState<{ id: string; x: number; y: number } | null>(null);
+  const path = String(tile.id);
+  const heading = tileTitle(path);
 
   useEffect(() => {
     const handleClick = () => setActiveMenu(null);
@@ -3384,14 +3367,17 @@ const TileContentStructure = ({
       // biome-ignore lint/a11y/noStaticElementInteractions: context menu container
       // biome-ignore lint/a11y/useKeyWithClickEvents: context menu container
       <div
-        className="fixed z-[9999] bg-[#1a1a1f] border border-[var(--los-border)] shadow-xl rounded flex flex-col min-w-[120px] py-1 animate-in fade-in zoom-in-95 duration-100 text-white"
+        className="fixed z-[9999] bg-[var(--k-dock)] border border-[var(--k-edge)] shadow-[var(--k-lift-2)] rounded-[14px] flex flex-col min-w-[120px] py-1 animate-in fade-in zoom-in-95 duration-100 text-[var(--k-fg)]"
         style={{ top: activeMenu.y, left: activeMenu.x }}
         onClick={(e) => e.stopPropagation()}
       >
+        <div className="px-3 py-1 text-k-meta text-[var(--k-fg2)] max-w-[240px] truncate">
+          {path}
+        </div>
         {/* biome-ignore lint/a11y/noStaticElementInteractions: context menu item */}
         {/* biome-ignore lint/a11y/useKeyWithClickEvents: context menu item */}
         <div
-          className="px-3 py-2 hover:bg-white/5 flex items-center gap-2 cursor-pointer text-xs"
+          className="px-3 py-2 hover:bg-[var(--k-edge)] flex items-center gap-2 cursor-pointer text-xs"
           onClick={(e) => {
             e.stopPropagation();
             setActiveMenu(null);
@@ -3409,7 +3395,7 @@ const TileContentStructure = ({
         {/* biome-ignore lint/a11y/noStaticElementInteractions: context menu item */}
         {/* biome-ignore lint/a11y/useKeyWithClickEvents: context menu item */}
         <div
-          className="px-3 py-2 hover:bg-white/5 flex items-center gap-2 cursor-pointer text-xs"
+          className="px-3 py-2 hover:bg-[var(--k-edge)] flex items-center gap-2 cursor-pointer text-xs"
           onClick={(e) => {
             e.stopPropagation();
             setActiveMenu(null);
@@ -3422,7 +3408,7 @@ const TileContentStructure = ({
           // biome-ignore lint/a11y/noStaticElementInteractions: context menu item
           // biome-ignore lint/a11y/useKeyWithClickEvents: context menu item
           <div
-            className="px-3 py-2 hover:bg-white/5 flex items-center gap-2 cursor-pointer text-xs"
+            className="px-3 py-2 hover:bg-[var(--k-edge)] flex items-center gap-2 cursor-pointer text-xs"
             onClick={(e) => {
               e.stopPropagation();
               setActiveMenu(null);
@@ -3430,13 +3416,13 @@ const TileContentStructure = ({
             }}
           >
             <FileText size={12} />{' '}
-            {isQuickNote(String(tile.id)) ? 'Remove Quick Note' : 'Add Quick Note'}
+            {isQuickNote(String(tile.id)) ? 'Remove quick note' : 'Add quick note'}
           </div>
         )}
         {/* biome-ignore lint/a11y/noStaticElementInteractions: context menu item */}
         {/* biome-ignore lint/a11y/useKeyWithClickEvents: context menu item */}
         <div
-          className="px-3 py-2 hover:bg-white/5 flex items-center gap-2 cursor-pointer text-xs text-red-400 hover:text-red-300"
+          className="px-3 py-2 hover:bg-[var(--k-edge)] flex items-center gap-2 cursor-pointer text-xs text-[var(--k-bad)]"
           onClick={(e) => {
             e.stopPropagation();
             setActiveMenu(null);
@@ -3451,71 +3437,49 @@ const TileContentStructure = ({
   };
 
   return (
-    <div className="absolute inset-0 overflow-hidden p-4 flex flex-col pointer-events-none">
-      <div className="flex justify-between items-start shrink-0 mb-2 pointer-events-auto">
-        <MonoText className="text-xs opacity-50 group-hover:opacity-100 transition-opacity flex-1 mr-2 flex truncate">
-          {(() => {
-            if (!tile.title) return null;
-            const lastSlashIdx = tile.title.lastIndexOf('/');
-            const dirPart = lastSlashIdx !== -1 ? tile.title.slice(0, lastSlashIdx + 1) : '';
-            const baseWithExt =
-              lastSlashIdx !== -1 ? tile.title.slice(lastSlashIdx + 1) : tile.title;
+    <Card class="h-full min-h-[152px]">
+      <CardHeader
+        title={heading.title}
+        subtitle={heading.subtitle}
+        tooltip={path}
+        actions={
+          <>
+            {onToggleSize && (
+              <IconButton
+                size={28}
+                label={isExpanded ? 'Collapse' : 'Expand'}
+                onClick={(e: Event) => {
+                  e.stopPropagation();
+                  onToggleSize();
+                }}
+              >
+                {isExpanded ? (
+                  <Minimize2 size={16} strokeWidth={1.7} />
+                ) : (
+                  <Maximize2 size={16} strokeWidth={1.7} />
+                )}
+              </IconButton>
+            )}
+            {tile.type === 'FILE' && onDeleteFile && (
+              <IconButton
+                size={28}
+                label="More"
+                onClick={handleMenuTrigger}
+                class={activeMenu ? 'bg-[var(--k-paper2)] text-[var(--k-fg)]' : undefined}
+              >
+                <MoreVertical size={16} strokeWidth={1.7} />
+              </IconButton>
+            )}
+          </>
+        }
+      />
 
-            const firstDotIdx = baseWithExt.indexOf('.');
-            const namePart = firstDotIdx !== -1 ? baseWithExt.slice(0, firstDotIdx) : baseWithExt;
-            const extPart = firstDotIdx !== -1 ? baseWithExt.slice(firstDotIdx) : '';
-
-            return (
-              <span className="truncate">
-                {dirPart && <span className="text-[var(--los-muted)]">{dirPart}</span>}
-                <span className="text-[var(--los-fg)] font-bold">{namePart}</span>
-                {extPart && <span className="text-[var(--los-muted)]">{extPart}</span>}
-              </span>
-            );
-          })()}
-        </MonoText>{' '}
-        <div className="flex items-center gap-2">
-          {onToggleSize && (
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                onToggleSize();
-              }}
-              className="text-[var(--los-muted)] hover:text-[var(--los-accent)] transition-colors p-1"
-              title={isExpanded ? 'Collapse' : 'Expand'}
-            >
-              {isExpanded ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
-            </button>
-          )}
-
-          {tile.type === 'FILE' && onDeleteFile && (
-            <button
-              type="button"
-              onClick={handleMenuTrigger}
-              className={cn(
-                'p-1 rounded cursor-pointer transition-colors',
-                activeMenu ? 'text-white bg-white/10' : 'text-[var(--los-muted)] hover:text-white',
-              )}
-            >
-              <MoreVertical size={14} />
-            </button>
-          )}
-
-          {tile.type === 'FOLDER' ? (
-            <div className="w-2 h-2 border border-[var(--los-muted)] rotate-45 shrink-0" />
-          ) : (
-            <div className="w-2 h-2 rounded-full border border-[var(--los-border)] group-hover:bg-[var(--los-accent)] transition-colors shrink-0" />
-          )}
-        </div>
-      </div>
-
-      <div className="flex-1 overflow-y-auto min-h-0 w-full pointer-events-auto">
+      <div className="flex-1 overflow-y-auto min-h-0 w-full">
         {renderTileContent(tile, 'SMALL')}
       </div>
 
       {renderContextMenu()}
-    </div>
+    </Card>
   );
 };
 
@@ -3547,6 +3511,7 @@ const SortableTileItem = ({
     zIndex: isDragging ? 999 : 'auto',
   };
 
+  const span = tileSpan(tileTitle(String(tile.id)).kind, !!isExpanded);
   const [pressing, setPressing] = useState(false);
 
   const lastUpTime = useRef(0);
@@ -3597,14 +3562,18 @@ const SortableTileItem = ({
         if (!dragEnabled) setActiveTileId(tile.id);
       }}
       className={cn(
-        'bg-[var(--los-pane)] rounded-[22px] overflow-hidden shadow-[var(--k-lift-1)] hover:shadow-[var(--k-lift-2)] transition-shadow group relative cursor-pointer w-full',
-        !isExpanded && (isMobile ? 'h-44 pb-0' : 'pb-[100%]'), // Mobile: Compact Fixed Height (h-44), Desktop: Square
-        isExpanded && 'min-h-[60dvh] md:min-h-auto md:h-auto md:row-span-2 md:col-span-2 pb-0', // Mobile: Compact Expanded (60dvh > width), Desktop: 2x2 grid
+        'rounded-[20px] group relative cursor-pointer w-full min-w-0',
+        isMobile
+          ? isExpanded
+            ? 'min-h-[60dvh]'
+            : 'h-44'
+          : 'md:[grid-column:span_var(--tile-cols)] md:[grid-row:span_var(--tile-rows)]',
         dragEnabled && 'touch-none cursor-move ring-[var(--los-accent)] ring-2 opacity-90 scale-95',
       )}
       style={{
         ...style,
-        paddingBottom: isExpanded || isMobile ? '0' : undefined,
+        '--tile-cols': span.cols,
+        '--tile-rows': span.rows,
       }}
     >
       <TileContentStructure

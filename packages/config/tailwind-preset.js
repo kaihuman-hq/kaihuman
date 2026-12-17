@@ -27,6 +27,19 @@ module.exports = {
           ink: 'var(--k-ink)',
         },
       },
+      // Type roles (round-2 section 4.1): size, line, tracking and weight in one key.
+      fontSize: {
+        'k-display': ['34px', { lineHeight: '40px', letterSpacing: '-0.6px', fontWeight: '600' }],
+        'k-title': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'k-headline': ['17px', { lineHeight: '23px', fontWeight: '600' }],
+        'k-row': ['15px', { lineHeight: '20px', letterSpacing: '-0.1px', fontWeight: '500' }],
+        'k-body': ['14px', { lineHeight: '20px', fontWeight: '400' }],
+        'k-ui': ['14px', { lineHeight: '20px', fontWeight: '500' }],
+        'k-meta': ['13px', { lineHeight: '18px', fontWeight: '400' }],
+        'k-time': ['12.5px', { lineHeight: '16px', fontWeight: '400' }],
+        'k-chip': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+        'k-kbd': ['11.5px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
       fontFamily: {
         sans: ['Inter', 'sans-serif'],
         // Inter only (brand); the code editor sets its own monospace.

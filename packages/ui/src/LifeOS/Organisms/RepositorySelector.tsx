@@ -21,18 +21,14 @@ export const RepositorySelector = ({
   const visibleRepos = repositories.slice(0, visibleCount);
 
   return (
-    <div className="h-screen w-full flex flex-col items-center justify-center bg-[#0d0d0d] text-[#e0e0e0] p-4 font-mono animate-in fade-in duration-500 overflow-y-auto">
+    <div className="h-screen w-full flex flex-col items-center justify-center bg-[var(--k-bg)] text-[var(--k-fg)] p-4 font-mono animate-in fade-in duration-500 overflow-y-auto">
       <div className="max-w-xl w-full flex flex-col items-center py-12">
-        <div className="border border-[#333] rounded-full px-6 py-2 mb-8 bg-[#111]">
-          <span className="text-sm tracking-[0.2em] font-bold text-[var(--los-accent)]">
-            WELCOME TO LIFE OS
-          </span>
+        <div className="border border-[var(--k-line2)] rounded-full px-6 py-2 mb-8 bg-[var(--k-card)]">
+          <span className="text-sm font-semibold text-[var(--los-accent)]">Welcome to Life OS</span>
         </div>
 
-        <h1 className="text-4xl mb-2 font-bold uppercase tracking-tight text-center">
-          Select Repository
-        </h1>
-        <p className="text-[#666] mb-12 text-center text-sm max-w-lg">
+        <h1 className="text-4xl mb-2 font-semibold text-center">Select Repository</h1>
+        <p className="text-[var(--k-mut)] mb-12 text-center text-sm max-w-lg">
           Choose a GitHub repository to mount as your file system. This will act as the root of your
           kaihuman instance.
         </p>
@@ -46,17 +42,17 @@ export const RepositorySelector = ({
                 key={r.id}
                 type="button"
                 onClick={() => onSelect(r)}
-                className="flex flex-col items-start p-6 border border-[#333] bg-[#111] hover:bg-[#1a1a1a] hover:border-[#666] transition-all cursor-pointer group text-left w-full rounded-sm relative overflow-hidden"
+                className="flex flex-col items-start p-6 border border-[var(--k-line2)] bg-[var(--k-card)] hover:bg-[var(--k-pane)] hover:border-[var(--k-mut)] transition-all cursor-pointer group text-left w-full rounded-sm relative overflow-hidden"
               >
                 <div className="flex justify-between w-full items-start relative z-10">
-                  <span className="text-lg font-bold group-hover:translate-x-1 transition-transform">
+                  <span className="text-lg font-semibold group-hover:translate-x-1 transition-transform">
                     {r.name}
                   </span>
-                  <span className="text-[10px] text-[#444] font-mono border border-[#333] px-1 rounded uppercase group-hover:border-[#666] transition-colors">
-                    REPO
+                  <span className="text-k-chip text-[var(--k-mut)] font-mono border border-[var(--k-line2)] px-1 rounded group-hover:border-[var(--k-mut)] transition-colors">
+                    Repo
                   </span>
                 </div>
-                <span className="text-xs text-[#444] font-mono relative z-10 truncate w-full mt-1">
+                <span className="text-xs text-[var(--k-mut)] font-mono relative z-10 truncate w-full mt-1">
                   {r.full_name}
                 </span>
 
@@ -69,9 +65,9 @@ export const RepositorySelector = ({
               <button
                 type="button"
                 onClick={() => setVisibleCount((prev) => prev + 6)}
-                className="mt-4 py-3 border border-dashed border-[#444] text-[#666] hover:text-[var(--los-fg)] hover:border-[var(--los-fg)] transition-colors uppercase text-xs tracking-widest w-full"
+                className="mt-4 py-3 border border-dashed border-[var(--k-mut)] text-[var(--k-mut)] hover:text-[var(--los-fg)] hover:border-[var(--los-fg)] transition-colors text-xs w-full"
               >
-                LOAD MORE REPOSITORIES ({repositories.length - visibleCount} REMAINING)
+                Load more repositories ({repositories.length - visibleCount} remaining)
               </button>
             )}
           </div>

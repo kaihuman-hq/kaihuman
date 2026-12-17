@@ -1,8 +1,10 @@
 import { PRIORITY_RANK, TODO_COLOR_HEX, type TodoStatus } from '@kaihuman/formats';
 import { useEffect, useState } from 'preact/hooks';
 import type { BoardTodo, TodoAction } from '../background/todo-board.js';
+import { Chip } from '../components/atoms.js';
 import { send } from '../palette/port.js';
-import { errorText, Heading, iconButton } from './controls.js';
+import { errorText, Heading, iconButton, listClass, rowShell } from './controls.js';
+import { StatusDot } from './StatusChips.js';
 
 const FALLBACK_COLOR = '#5f6b7d';
 
@@ -49,9 +51,9 @@ export function TodoBoard({ readOnly = false }: { readOnly?: boolean }) {
   return (
     <section class="flex flex-col gap-1" aria-label="Todos">
       <Heading title="Todos" count={todos?.length} />
-      {error && <p class="border-l-2 border-nt-prod px-3 py-1 text-[12px]">{error}</p>}
-      {todos?.length === 0 && <p class="text-[12px] text-nt-faint">Nothing open.</p>}
-      <ul class="m-0 flex list-none flex-col gap-1 p-0">
+      {error && <p class="m-0 px-4 text-nt-meta text-[var(--k-bad)]">{error}</p>}
+      {todos?.length === 0 && <p class="m-0 px-4 text-nt-meta text-nt-muted">Nothing open.</p>}
+      <ul class={listClass}>
         {todos?.map((todo) => {
           const color = todo.color ? TODO_COLOR_HEX[todo.color] : FALLBACK_COLOR;
           const rank = todo.priority ? PRIORITY_RANK[todo.priority] : 0;
@@ -60,29 +62,28 @@ export function TodoBoard({ readOnly = false }: { readOnly?: boolean }) {
             <li
               key={`${todo.path}:${todo.id}`}
               data-status={todo.status}
-              style={{ borderLeftColor: color }}
-              class="flex flex-col gap-0.5 border-l-[3px] bg-nt-row-hover px-2 py-1"
+              data-kind="row"
+              class={`flex flex-col gap-1 ${rowShell}`}
             >
               <div class="flex items-start gap-1.5">
                 {rank > 0 && (
                   <span
                     data-priority={rank}
                     title={todo.priority}
-                    class="shrink-0 font-bold text-nt-prod"
+                    class="shrink-0 text-nt-row text-[var(--k-bad)]"
                   >
                     {'!'.repeat(rank)}
                   </span>
                 )}
-                <span class="min-w-0 flex-1 [overflow-wrap:anywhere]">{todo.text}</span>
+                <span class="min-w-0 flex-1 text-nt-row [overflow-wrap:anywhere]">{todo.text}</span>
               </div>
-              <div class="flex items-center gap-1 text-[11px]">
-                <span
-                  class={`border px-1 ${active ? 'border-nt-int text-nt-int' : 'border-nt-control text-nt-muted'}`}
-                >
+              <div class="flex items-center gap-1.5 text-nt-meta">
+                <Chip>
+                  <StatusDot tone={active ? 'good' : 'plain'} />
                   {active ? 'In progress' : 'Open'}
-                </span>
-                <span class="min-w-0 flex-1 truncate text-nt-faint" title={todo.path}>
-                  <span aria-hidden="true" style={{ color }}>
+                </Chip>
+                <span class="min-w-0 flex-1 truncate text-nt-muted" title={todo.path}>
+                  <span data-stream-dot aria-hidden="true" style={{ color }}>
                     ●{' '}
                   </span>
                   {todo.stream}

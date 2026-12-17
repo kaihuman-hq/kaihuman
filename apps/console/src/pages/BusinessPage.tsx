@@ -1,5 +1,6 @@
 import { CLIENT_STAGES, type Slug } from '@kaihuman/formats/business';
-import { PRIMARY, SECONDARY } from '../components/business/buttons';
+import { Card as CardAtom, SectionHead } from '@kaihuman/ui';
+import { BUTTON_SM, PRIMARY, SECONDARY } from '../components/business/buttons';
 import { Card } from '../components/business/Card';
 import { RecordPaymentLink } from '../components/business/DocActions';
 import { GettingStarted } from '../components/business/GettingStarted';
@@ -14,12 +15,10 @@ import { todayLocal } from '../lib/business/dates';
 import { businessDashboard, hoursSummary, type VatStat } from '../lib/business/overview';
 import { useBusinessRepo } from '../lib/business/use-business-repo';
 
-const th =
-  'text-left text-[10px] uppercase tracking-widest text-[var(--los-muted)] font-normal py-1 pr-3';
+const th = 'text-left text-k-meta text-[var(--k-mut)] font-normal py-1 pr-3';
 const td = 'py-1 pr-3 align-top';
-const LINK = 'text-[var(--los-accent)] hover:underline';
-const ROW_ACTION =
-  'shrink-0 inline-block px-2 py-1 text-xs rounded border border-[var(--los-accent)] text-[var(--los-accent)] hover:bg-[var(--los-accent)] hover:text-black';
+const LINK = 'text-[var(--k-acc-text)] hover:underline';
+const ROW_ACTION = BUTTON_SM;
 
 const BASIS = {
   accrual: { label: 'Soll', hint: 'Soll: VAT is owed once you invoice, paid or not.' },
@@ -63,19 +62,14 @@ function VatStats({
 
 function Attention({ items }: { items: AttentionItem[] }) {
   return (
-    <section aria-labelledby="attention" class="border border-[var(--los-border)] p-3 min-w-0">
-      <h2
-        id="attention"
-        class={`text-sm font-bold mb-1 ${items.length > 0 ? 'text-[var(--los-warning)]' : ''}`}
-      >
-        Needs attention{items.length > 0 ? ` (${items.length})` : ''}
-      </h2>
+    <CardAtom as="section" aria-label="Needs attention" class="min-w-0">
+      <SectionHead title="Needs attention" meta={items.length > 0 ? items.length : undefined} />
       {items.length === 0 ? (
-        <p class="text-xs text-[var(--los-success)]">
+        <p class="text-k-meta text-[var(--k-ok)]">
           All caught up. Nothing is overdue, due soon or waiting to be billed.
         </p>
       ) : (
-        <ul class="divide-y divide-[var(--los-border)]">
+        <ul class="divide-y divide-[var(--k-edge)]">
           {items.map((item) => (
             <li
               key={item.key}
@@ -83,13 +77,13 @@ function Attention({ items }: { items: AttentionItem[] }) {
             >
               <span class="min-w-0">
                 <span
-                  class={`block text-xs font-bold break-words ${
-                    item.tone === 'warning' ? 'text-[var(--los-warning)]' : ''
+                  class={`block text-k-ui break-words ${
+                    item.tone === 'warning' ? 'text-[var(--k-warn)]' : ''
                   }`}
                 >
                   {item.title}
                 </span>
-                <span class="block text-xs text-[var(--los-fg-dim)]">{item.detail}</span>
+                <span class="block text-k-meta text-[var(--k-mut)]">{item.detail}</span>
               </span>
               <a href={item.action.href} class={ROW_ACTION}>
                 {item.action.label}
@@ -98,7 +92,7 @@ function Attention({ items }: { items: AttentionItem[] }) {
           ))}
         </ul>
       )}
-    </section>
+    </CardAtom>
   );
 }
 
@@ -148,11 +142,9 @@ export function BusinessPage() {
 
             <TimerCard />
 
-            <section aria-labelledby="glance" class="space-y-2">
-              <h2 id="glance" class="text-[10px] uppercase tracking-widest text-[var(--los-muted)]">
-                At a glance
-              </h2>
-              <dl class="grid grid-cols-2 lg:grid-cols-3 gap-3">
+            <section aria-label="At a glance">
+              <SectionHead title="At a glance" />
+              <div class="grid grid-cols-2 lg:grid-cols-3 gap-3">
                 <Stat
                   label="Open"
                   value={money(d.openTotal, cur)}
@@ -167,13 +159,13 @@ export function BusinessPage() {
                 <VatStats month={d.vat.month} quarter={d.vat.quarter} currency={cur} />
                 <Stat label="Hours today" value={`${hours(h.todayMinutes)} h`} />
                 <Stat label="Hours this week" value={`${hours(h.weekMinutes)} h`} />
-              </dl>
+              </div>
             </section>
 
             {d.receivables.length > 0 && (
               <Card title="Who owes me">
                 <div class="overflow-x-auto">
-                  <table class="w-full text-xs">
+                  <table class="w-full text-k-meta">
                     <thead>
                       <tr>
                         <th class={th}>Client</th>
@@ -210,10 +202,10 @@ export function BusinessPage() {
             )}
 
             <Card title="Pipeline">
-              <ul class="flex flex-wrap gap-x-6 gap-y-3 text-xs">
+              <ul class="flex flex-wrap gap-x-6 gap-y-3 text-k-meta">
                 {stages.map((stage) => (
                   <li key={stage} class="min-w-0">
-                    <span class="block text-[10px] uppercase tracking-widest text-[var(--los-muted)]">
+                    <span class="block text-k-meta text-[var(--k-mut)]">
                       {STAGE_LABEL[stage]} ({d.pipeline[stage].length})
                     </span>
                     <span class="break-words">
@@ -227,7 +219,7 @@ export function BusinessPage() {
                   </li>
                 ))}
               </ul>
-              <p class="text-xs mt-3">
+              <p class="text-k-meta mt-3">
                 <a href="/business/pipeline" class={LINK}>
                   Open board
                 </a>

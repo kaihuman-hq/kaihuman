@@ -452,7 +452,6 @@ function dashboardConfig(): DashboardConfig {
       { id: 'tools', name: 'Tools' },
     ],
     entries,
-    theme: 'nexus',
     files: {
       recentlyOpened: ['.kh/projects.todos.md', '.kh/monthly.budget.csv', 'notes/welcome.md'],
       quickNotes: ['.kh/daily.actionlog.md'],

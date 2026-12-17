@@ -1,30 +1,62 @@
 import type { PinnedStatus, WorkItemStatus } from '../background/work/types.js';
+import { Chip } from '../components/atoms.js';
 
-/** How urgent a row looks: drives the rail on its left edge and the colour of its chips. */
+/** How urgent a row looks: drives its status dot and which chips are warnings. */
 export type Tone = 'bad' | 'warn' | 'good' | 'new' | 'plain';
 
-const CHIP_TONE: Record<Tone, string> = {
-  bad: 'border-nt-prod/50 text-nt-prod',
-  warn: 'border-nt-int/50 text-nt-int',
-  good: 'border-nt-done/60 text-nt-done',
-  new: 'border-nt-accent/60 text-nt-accent',
-  plain: 'border-nt-control text-nt-muted',
+/** The dot colour of a tone; plain has no signal, so it stays a quiet grey. */
+export const TONE_DOT: Record<Tone, string> = {
+  bad: 'var(--k-bad)',
+  warn: 'var(--k-warn)',
+  good: 'var(--k-ok)',
+  new: 'var(--k-lime)',
+  plain: 'var(--k-line2)',
 };
 
-export const RAIL_TONE: Record<Tone, string> = {
-  bad: 'bg-nt-prod',
-  warn: 'bg-nt-int',
-  good: 'bg-nt-done',
-  new: 'bg-nt-mark',
-  plain: 'bg-nt-divider',
-};
+/** State reads as a neutral chip with a dot; only failing checks and overdue earn the warn chip. */
+const WARN_LABELS: ReadonlySet<string> = new Set([
+  'CI ✗',
+  'CI failing',
+  'checks failed',
+  'overdue',
+]);
 
-export const chipClass = (tone: Tone = 'plain') =>
-  `inline-flex shrink-0 items-center border px-1.5 text-[11px] leading-[18px] whitespace-nowrap ${CHIP_TONE[tone]}`;
+export function ToneChip({ label, tone }: { label: string; tone: Tone }) {
+  return (
+    <Chip kind={tone === 'bad' && WARN_LABELS.has(label) ? 'warn' : 'neutral'}>
+      {tone !== 'plain' && tone !== 'new' && <StatusDot tone={tone} />}
+      {label}
+    </Chip>
+  );
+}
 
-/** Labels the user typed: always plain, and cut when long so one label cannot widen the row. */
-// A block box, not the chips' inline-flex: text-overflow only cuts text in a block container.
-export const labelChip = `inline-block max-w-[9rem] shrink-0 truncate border px-1.5 text-[11px] leading-[18px] ${CHIP_TONE.plain}`;
+export function StatusDot({ tone }: { tone: Tone }) {
+  return (
+    <span
+      aria-hidden="true"
+      data-tone={tone}
+      class="mr-1.5 inline-block size-1.5 shrink-0 rounded-full align-middle"
+      style={{
+        background: TONE_DOT[tone],
+        // Lime on a white card needs an edge to read; the token is transparent in dark.
+        boxShadow: tone === 'new' ? '0 0 0 1px var(--k-mark-edge)' : undefined,
+      }}
+    />
+  );
+}
+
+/** A label the user typed: always the outlined label chip, cut when long. */
+export function LabelChip({ name }: { name: string }) {
+  let hue = 0;
+  for (const char of name) hue = (hue * 31 + char.charCodeAt(0)) % 360;
+  return (
+    <span class="min-w-0 max-w-[9rem]" title={name}>
+      <Chip kind="label" hue={hue}>
+        {name}
+      </Chip>
+    </span>
+  );
+}
 
 const REVIEW = {
   approved: ['approved', 'good'],
@@ -37,13 +69,13 @@ const CI = {
   pending: ['CI ●', 'warn'],
 } as const satisfies Record<string, readonly [string, Tone]>;
 
-type Chip = readonly [label: string, tone: Tone];
+type ChipSpec = readonly [label: string, tone: Tone];
 
 export const chipsOf = (
   status: WorkItemStatus | PinnedStatus | undefined,
   unread: boolean,
-): Chip[] => {
-  const chips: Chip[] = [];
+): ChipSpec[] => {
+  const chips: ChipSpec[] = [];
   if (status && 'error' in status) {
     chips.push([status.error === 'forbidden' ? 'no access' : 'not found', 'bad']);
   } else if (status) {
@@ -81,15 +113,8 @@ export function StatusChips({
   return (
     <>
       {chipsOf(status, unread).map(([label, tone]) => (
-        <span key={label} class={chipClass(tone)}>
-          {label}
-        </span>
+        <ToneChip key={label} label={label} tone={tone} />
       ))}
     </>
   );
-}
-
-/** The coloured edge of a row: the one place the panel spends colour, so urgency reads at a glance. */
-export function Rail({ tone }: { tone: Tone }) {
-  return <span aria-hidden="true" data-tone={tone} class={`w-[2px] shrink-0 ${RAIL_TONE[tone]}`} />;
 }

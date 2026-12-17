@@ -116,7 +116,7 @@ export const QuickLogPage = () => {
 
   return (
     <>
-      <div class="h-[calc(100vh-2rem)] w-screen flex flex-col bg-[var(--los-bg)] text-[var(--los-fg)] font-mono">
+      <div class="h-[calc(100vh-2rem)] w-screen flex flex-col text-[var(--los-fg)] font-mono">
         <div class="h-14 border-b border-[var(--los-border)] flex items-center gap-4 px-6 shrink-0">
           <button
             type="button"
@@ -124,13 +124,11 @@ export const QuickLogPage = () => {
             class="flex items-center gap-1.5 text-[var(--los-muted)] hover:text-[var(--los-fg)] transition-colors"
           >
             <ArrowLeft size={14} />
-            <span class="text-xs font-mono">BACK</span>
+            <span class="text-xs font-mono">Back</span>
           </button>
           <div class="h-4 w-px bg-[var(--los-border)]" />
-          <span class="text-sm font-mono font-bold tracking-widest text-[var(--los-accent)]">
-            LOG
-          </span>
-          <span class="text-[10px] font-mono text-[var(--los-muted)] opacity-60">{inboxPath}</span>
+          <span class="text-sm font-mono font-semibold text-[var(--los-accent)]">Log</span>
+          <span class="text-k-chip font-mono text-[var(--los-muted)] opacity-60">{inboxPath}</span>
         </div>
 
         <div class="flex-1 flex items-start justify-center pt-16 px-6">
@@ -140,10 +138,7 @@ export const QuickLogPage = () => {
             <form onSubmit={handleSubmit} class="w-full max-w-lg flex flex-col gap-4">
               {clients.length > 0 && (
                 <div class="flex flex-col gap-1.5">
-                  <label
-                    for="quick-log-client"
-                    class="text-[10px] text-[var(--los-muted)] uppercase tracking-widest"
-                  >
+                  <label for="quick-log-client" class="text-k-chip text-[var(--los-muted)]">
                     For client <span class="opacity-50 normal-case">(optional)</span>
                   </label>
                   <select
@@ -164,10 +159,7 @@ export const QuickLogPage = () => {
               )}
 
               <div class="flex flex-col gap-1.5">
-                <label
-                  for="quick-log-text"
-                  class="text-[10px] text-[var(--los-muted)] uppercase tracking-widest"
-                >
+                <label for="quick-log-text" class="text-k-chip text-[var(--los-muted)]">
                   What happened?
                 </label>
                 <textarea
@@ -183,16 +175,13 @@ export const QuickLogPage = () => {
                   rows={3}
                   class="bg-[var(--los-bg)] border border-[var(--los-border)] px-3 py-2 text-sm font-mono focus:border-[var(--los-accent)] outline-none transition-colors resize-none"
                 />
-                <span class="text-[9px] text-[var(--los-muted)] opacity-50">
+                <span class="text-k-chip text-[var(--los-muted)] opacity-50">
                   ⌘↵ or Ctrl+↵ to save
                 </span>
               </div>
 
               <div class="flex flex-col gap-1.5">
-                <label
-                  for="quick-log-tags"
-                  class="text-[10px] text-[var(--los-muted)] uppercase tracking-widest"
-                >
+                <label for="quick-log-tags" class="text-k-chip text-[var(--los-muted)]">
                   Tags <span class="opacity-50 normal-case">(optional)</span>
                 </label>
                 <input
@@ -209,16 +198,16 @@ export const QuickLogPage = () => {
                 <button
                   type="submit"
                   disabled={!text.trim() || saving}
-                  class="flex-1 py-2 bg-[var(--los-accent)] text-black text-xs font-mono font-bold hover:brightness-110 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                  class="flex-1 py-2 bg-[var(--los-cta)] text-[var(--los-on-cta)] text-xs font-mono font-semibold hover:brightness-110 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  {saving ? 'SAVING...' : 'LOG IT'}
+                  {saving ? 'Saving...' : 'Log it'}
                 </button>
                 <button
                   type="button"
                   onClick={() => route('/action-log')}
                   class="px-4 py-2 border border-[var(--los-border)] text-xs font-mono text-[var(--los-muted)] hover:border-[var(--los-fg)] hover:text-[var(--los-fg)] transition-colors"
                 >
-                  VIEW LOG →
+                  View log →
                 </button>
               </div>
 

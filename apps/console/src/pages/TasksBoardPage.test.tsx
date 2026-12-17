@@ -29,7 +29,24 @@ vi.mock('@kaihuman/core', async () => {
     },
   };
 });
-vi.mock('@kaihuman/ui', () => ({ StatusBar: () => <div /> }));
+// Minimal atom stand-ins: the real package pulls in the (mocked) core store.
+vi.mock('@kaihuman/ui', () => ({
+  StatusBar: () => <div />,
+  PageHeader: ({ title, actions }: { title: string; actions?: unknown }) => (
+    <header>
+      <h1>{title}</h1>
+      {actions as never}
+    </header>
+  ),
+  Card: ({ children }: { children: unknown }) => <section>{children as never}</section>,
+  Chip: ({ children }: { children: unknown }) => <span>{children as never}</span>,
+  IconButton: ({ label, children, ...rest }: { label: string; children?: unknown }) => (
+    <button type="button" aria-label={label} {...rest}>
+      {children as never}
+    </button>
+  ),
+  Segmented: ({ label }: { label: string }) => <div role="radiogroup" aria-label={label} />,
+}));
 vi.mock('preact-router', () => ({ route: vi.fn() }));
 
 const { TasksBoardPage } = await import('./TasksBoardPage');
@@ -210,7 +227,7 @@ describe('TasksBoardPage', () => {
     });
     act(() => (host.querySelector('[aria-label="Reschedule Standup"]') as HTMLElement).click());
     const menu = host.querySelector('[role="menu"]') as HTMLElement;
-    expect(menu.className).toContain('fixed');
+    expect(menu.style.position).toBe('fixed');
     expect(Number.parseFloat(menu.style.left)).toBe(window.innerWidth - 8 - 200);
     expect(menu.style.top).toBe('124px');
     spy.mockRestore();
@@ -259,7 +276,7 @@ describe('TasksBoardPage', () => {
 
   describe('inline edit', () => {
     const textOf = (label: string) =>
-      [...host.querySelectorAll('li span.truncate')].find((s) =>
+      [...host.querySelectorAll('li [data-row-title]')].find((s) =>
         s.textContent?.startsWith(label),
       ) as HTMLElement;
     const editor = () =>

@@ -3,8 +3,19 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import type { WorkSnapshot } from '../background/work/types.js';
 import { send } from '../palette/port.js';
 import { age } from './age.js';
-import { Choice, InlineInput, iconButton, quiet, sendOps, splitLabels } from './controls.js';
-import { labelChip, Rail, StatusChips, toneOf } from './StatusChips.js';
+import {
+  Choice,
+  dangerButton,
+  field,
+  InlineInput,
+  iconButton,
+  listClass,
+  quiet,
+  rowShell,
+  sendOps,
+  splitLabels,
+} from './controls.js';
+import { LabelChip, StatusChips, StatusDot, toneOf } from './StatusChips.js';
 import { updateWorkUi } from './useWorkState.js';
 
 const DRAG_TYPE = 'text/kaihuman-item';
@@ -55,10 +66,10 @@ function ItemActions({
   const [editing, setEditing] = useState(false);
   const others = streams.filter((s) => s.id !== streamId);
   return (
-    <div class="flex flex-col gap-2 border-t border-nt-row pt-2">
+    <div class="flex flex-col gap-2 pt-2">
       {others.length > 0 && (
         <div class="flex flex-wrap items-center gap-1">
-          <span class="pr-1 text-[11px] text-nt-muted">Move to</span>
+          <span class="pr-1 text-nt-meta text-nt-muted">Move to</span>
           {others.map((s) => (
             <Choice
               key={s.id}
@@ -90,7 +101,7 @@ function ItemActions({
           </button>
           <button
             type="button"
-            class={`${quiet} hover:border-nt-prod hover:text-nt-prod`}
+            class={dangerButton}
             disabled={readOnly}
             onClick={() => sendOps([{ op: 'remove', itemId: item.id }])}
           >
@@ -132,26 +143,27 @@ function ItemRow({
   };
   return (
     <li
-      class="flex gap-2.5 py-2"
+      data-kind="row"
+      class={`flex gap-2.5 ${rowShell}`}
       draggable={!readOnly}
       onDragStart={(event) => {
         event.dataTransfer?.setData(DRAG_TYPE, item.id);
       }}
     >
-      <Rail tone={toneOf(status, isUnread)} />
+      <span class="pt-[7px]">
+        <StatusDot tone={toneOf(status, isUnread)} />
+      </span>
       <div class="flex min-w-0 flex-1 flex-col gap-1">
         <div class="flex items-start gap-1.5">
-          <span
-            aria-hidden="true"
-            class="w-3 shrink-0 text-center text-[12px] leading-[18px] text-nt-faint"
-          >
+          <span aria-hidden="true" class="w-3 shrink-0 text-center text-nt-meta text-nt-muted">
             {iconOf(ref)}
           </span>
           {ref ? (
             <button
               type="button"
               title={title}
-              class="min-w-0 flex-1 text-left text-[13px] leading-[18px] line-clamp-2 [overflow-wrap:anywhere] hover:text-nt-accent"
+              data-clamp="2"
+              class="min-w-0 flex-1 cursor-pointer border-0 bg-transparent p-0 text-left text-nt-row text-nt-fg line-clamp-2 [overflow-wrap:anywhere] hover:text-nt-accent focus-visible:outline-2 focus-visible:outline-[var(--k-acc)]"
               onClick={open}
             >
               {title}
@@ -159,14 +171,15 @@ function ItemRow({
           ) : (
             <span
               title={title}
-              class="min-w-0 flex-1 text-[13px] leading-[18px] line-clamp-2 [overflow-wrap:anywhere]"
+              data-clamp="2"
+              class="min-w-0 flex-1 text-nt-row text-nt-fg line-clamp-2 [overflow-wrap:anywhere]"
             >
               {title}
             </span>
           )}
           <button
             type="button"
-            class={`${iconButton} hover:text-nt-done`}
+            class={iconButton}
             aria-label={`Done ${title}`}
             title="Mark done"
             disabled={readOnly}
@@ -189,17 +202,15 @@ function ItemRow({
         </div>
         <div class="flex flex-wrap items-center gap-1 pl-[18px]">
           {where && (
-            <span class="min-w-0 max-w-full truncate text-[11px] text-nt-muted" title={where}>
+            <span class="min-w-0 max-w-full truncate text-nt-meta text-nt-muted" title={where}>
               {where}
             </span>
           )}
           <StatusChips status={status} unread={isUnread} />
           {item.labels.map((name) => (
-            <span key={name} class={labelChip} title={name}>
-              {name}
-            </span>
+            <LabelChip key={name} name={name} />
           ))}
-          <span class="ml-auto shrink-0 text-[11px] text-nt-faint">
+          <span class="ml-auto shrink-0 text-nt-time tabular-nums text-nt-muted">
             {age(Date.parse(item.addedAt))}
           </span>
         </div>
@@ -216,7 +227,7 @@ function ItemRow({
 function DoneRow({ item, readOnly }: { item: StreamItem; readOnly: boolean }) {
   const ref = itemRefOf(item.url);
   return (
-    <li class="flex items-center gap-1.5 py-1 text-[12px] text-nt-faint">
+    <li class="flex items-center gap-1.5 px-4 py-1 text-nt-meta text-nt-muted">
       <span aria-hidden="true" class="w-3 shrink-0 text-center">
         {iconOf(ref)}
       </span>
@@ -225,7 +236,7 @@ function DoneRow({ item, readOnly }: { item: StreamItem; readOnly: boolean }) {
       </span>
       <button
         type="button"
-        class="shrink-0 px-1 text-[12px] text-nt-muted hover:text-nt-fg disabled:opacity-40"
+        class="shrink-0 cursor-pointer rounded-full border-0 bg-transparent px-2 text-nt-meta text-nt-muted hover:text-nt-fg disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-[var(--k-acc)]"
         disabled={readOnly}
         onClick={() => sendOps([{ op: 'undone', itemId: item.id }])}
       >
@@ -285,7 +296,7 @@ export function StreamSection(props: Props) {
   return (
     <section
       aria-label={stream.name}
-      class={`flex flex-col border-l pl-2.5 ${dropping ? 'border-nt-accent' : 'border-transparent'}`}
+      class={`flex flex-col rounded-[14px] ${dropping ? 'bg-[var(--k-acc-sub)]' : ''}`}
       onDragOver={(event) => {
         if (readOnly) return;
         event.preventDefault();
@@ -301,10 +312,10 @@ export function StreamSection(props: Props) {
         if (itemId && !own) sendOps([{ op: 'move', itemId: itemId as never, streamId: stream.id }]);
       }}
     >
-      <h3 class="flex items-center gap-1 py-1 text-[13px] font-bold">
+      <h3 class="m-0 flex items-center gap-1 px-4 py-1 text-nt-headline">
         {renaming ? (
           <input
-            class="min-w-0 flex-1 border border-nt-pin bg-nt-bg px-1.5 py-0.5 text-[13px] font-normal"
+            class={`${field} flex-1`}
             aria-label="Stream name"
             defaultValue={stream.name}
             ref={(el) => el?.focus()}
@@ -325,7 +336,7 @@ export function StreamSection(props: Props) {
             type="button"
             aria-expanded={!collapsed}
             title={stream.name}
-            class="flex min-w-0 flex-1 items-baseline gap-2 text-left"
+            class="flex min-w-0 flex-1 cursor-pointer items-baseline gap-2 border-0 bg-transparent p-0 text-left text-inherit focus-visible:outline-2 focus-visible:outline-[var(--k-acc)]"
             onClick={(event) => {
               if (readOnly) return void toggleCollapsed(stream.id);
               // A double click is two clicks then dblclick: wait to see whether it becomes a rename.
@@ -337,16 +348,13 @@ export function StreamSection(props: Props) {
               if (!readOnly) startRename();
             }}
           >
-            <span aria-hidden="true" class="w-3 shrink-0 text-[10px] text-nt-faint">
+            <span aria-hidden="true" class="w-3 shrink-0 text-nt-meta text-nt-muted">
               {collapsed ? '▸' : '▾'}
             </span>
             <span data-name class="truncate">
               {stream.name}
             </span>
-            <span
-              data-count
-              class={`shrink-0 font-normal tabular-nums ${open.length > 0 ? 'text-nt-accent' : 'text-nt-faint'}`}
-            >
+            <span data-count class="shrink-0 text-nt-meta tabular-nums text-nt-muted">
               {open.length}
             </span>
           </button>
@@ -363,7 +371,7 @@ export function StreamSection(props: Props) {
         </button>
       </h3>
       {menu === 'open' && (
-        <div class="flex flex-wrap gap-1.5 pb-2 pl-5">
+        <div class="flex flex-wrap gap-1.5 px-4 pb-2">
           <button type="button" class={quiet} disabled={readOnly} onClick={startRename}>
             Rename
           </button>
@@ -398,27 +406,18 @@ export function StreamSection(props: Props) {
           >
             ↓ Down
           </button>
-          <button
-            type="button"
-            class={`${quiet} hover:border-nt-prod hover:text-nt-prod`}
-            disabled={readOnly}
-            onClick={remove}
-          >
+          <button type="button" class={dangerButton} disabled={readOnly} onClick={remove}>
             Delete
           </button>
         </div>
       )}
       {menu === 'confirm-delete' && (
-        <div class="mb-2 ml-5 flex flex-col gap-2 border-l-2 border-nt-prod bg-nt-row-hover px-3 py-2 text-[12px]">
+        <div class="mx-4 mb-2 flex flex-col gap-2 rounded-[14px] bg-[var(--k-paper2)] px-4 py-3 text-nt-meta">
           <p class="[overflow-wrap:anywhere]">
             {`Delete “${stream.name}” and its ${total} ${total === 1 ? 'item' : 'items'}?`}
           </p>
           <div class="flex gap-1.5">
-            <button
-              type="button"
-              class="bg-nt-prod px-3 py-1 text-[12px] font-bold text-black"
-              onClick={remove}
-            >
+            <button type="button" class={dangerButton} onClick={remove}>
               Delete stream
             </button>
             <button type="button" class={quiet} onClick={() => setMenu('closed')}>
@@ -428,13 +427,13 @@ export function StreamSection(props: Props) {
         </div>
       )}
       {!collapsed && (
-        <div class="pl-5">
+        <div>
           {open.length === 0 && done.length === 0 ? (
-            <p class="py-1 text-[12px] text-nt-faint">
+            <p class="m-0 px-4 py-1 text-nt-meta text-nt-muted">
               Empty. Pin the open tab above or drag an item here.
             </p>
           ) : (
-            <ul class="flex flex-col divide-y divide-nt-row">
+            <ul class={listClass}>
               {open.map((item) => (
                 <ItemRow
                   key={item.id}
@@ -454,7 +453,7 @@ export function StreamSection(props: Props) {
               <button
                 type="button"
                 aria-expanded={showDone}
-                class="py-1 text-left text-[11px] text-nt-muted hover:text-nt-fg"
+                class="cursor-pointer rounded-full border-0 bg-transparent px-4 py-1 text-left text-nt-meta text-nt-muted hover:text-nt-fg focus-visible:outline-2 focus-visible:outline-[var(--k-acc)]"
                 onClick={() => setShowDone(!showDone)}
               >
                 {`${showDone ? '▾' : '▸'} Done ${done.length}`}

@@ -44,7 +44,7 @@ function Toggle({
     <label class="flex cursor-pointer items-start gap-2">
       <input
         type="checkbox"
-        class="mt-0.5 accent-nt-primary"
+        class="mt-0.5 accent-[var(--k-fg)]"
         checked={checked}
         onChange={(event) => onChange(event.currentTarget.checked)}
       />
@@ -118,7 +118,7 @@ function SuggestionSettings({ ui }: { ui: WorkUi }) {
 
   return (
     <div class="flex flex-col gap-2">
-      <h2 class="text-[12px] font-bold">On-device AI</h2>
+      <h2 class="m-0 text-nt-headline">On-device AI</h2>
       {availability && <p class="text-nt-muted">{STATUS[availability]}</p>}
       {summarizer && summarizer !== 'available' && (
         <p class="text-nt-muted">{SUMMARIZER_STATUS[summarizer]}</p>
@@ -144,7 +144,7 @@ function SuggestionSettings({ ui }: { ui: WorkUi }) {
             : 'Download English ↔ German'}
         </button>
       )}
-      {error && <p class="text-nt-prod [overflow-wrap:anywhere]">{error}</p>}
+      {error && <p class="text-[var(--k-bad)] [overflow-wrap:anywhere]">{error}</p>}
       <Toggle
         checked={ui.autoFile !== false}
         label="File pins from the shortcut and the right-click menu into the suggested stream"
@@ -223,7 +223,7 @@ function LabelSettings({ initial }: { initial: InboxLabel[] }) {
     change(drafts.map((label, i) => (i === index ? { ...label, ...patch } : label)));
   return (
     <div class="flex flex-col gap-2">
-      <h3 class="text-[12px] font-bold">Inbox labels</h3>
+      <h3 class="m-0 text-nt-headline">Inbox labels</h3>
       <p class="text-nt-faint">
         Name a label and say what belongs in it. The model sorts the inbox into your labels.
       </p>
@@ -277,7 +277,7 @@ export function WorkSettings({ ui }: { ui: WorkUi }) {
   return (
     <section
       aria-label="Settings"
-      class="flex flex-col gap-4 border-b border-nt-divider bg-nt-row-hover px-3 py-3 text-[12px]"
+      class="flex flex-col gap-4 border-b border-[var(--k-line)] bg-[var(--k-paper2)] px-3 py-3 text-nt-meta"
     >
       <SuggestionSettings ui={ui} />
       <TokenSettings />
@@ -314,7 +314,7 @@ function TokenSettings() {
 
   return (
     <div class="flex flex-col gap-2">
-      <h2 class="text-[12px] font-bold">Work token</h2>
+      <h2 class="m-0 text-nt-headline">Work token</h2>
       <p class="text-nt-muted">
         {set ? 'A work token is set.' : 'No work token is set.'} A classic token with repo and
         notifications, for orgs that block the kaihuman app.
@@ -342,7 +342,7 @@ function TokenSettings() {
           Remove
         </button>
       </form>
-      {error && <p class="text-nt-prod [overflow-wrap:anywhere]">{error}</p>}
+      {error && <p class="text-[var(--k-bad)] [overflow-wrap:anywhere]">{error}</p>}
     </div>
   );
 }

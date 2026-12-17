@@ -110,7 +110,7 @@ function DocumentView(props: {
         >
           Print / Save as PDF
         </button>
-        <p class="text-[10px] text-[var(--los-fg-dim)]">
+        <p class="text-k-chip text-[var(--los-fg-dim)]">
           In the print dialog choose “Save as PDF” and turn off the browser's headers and footers.
           Chromium browsers give the exact layout.
         </p>

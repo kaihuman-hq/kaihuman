@@ -1,9 +1,10 @@
 import { Logger } from '@kaihuman/core';
 import { calculateStats, checkIn, isCheckedIn, parseHabitData } from '@kaihuman/formats';
-import { CalendarCheck, CheckCircle, Flame, Trophy } from 'lucide-preact';
+import { CheckCircle, Flame } from 'lucide-preact';
 import { useMemo } from 'preact/hooks';
 import { cn } from '../../../utils';
-import { MonoHeader, MonoText } from '../../Atoms/Typography';
+import { Button } from '../../Atoms/Button';
+import { Stat } from '../../Atoms/Stat';
 import { CompactHero, CompactWidgetLayout } from './CompactWidgetLayout';
 
 const logger = new Logger('HabitTrackerWidget');
@@ -136,59 +137,42 @@ export const HabitTrackerWidget = ({ content, mode, onChange }: HabitTrackerWidg
     return `Start a streak today! Total completed: ${stats.totalCount}`;
   }, [stats]);
 
+  const cell = (day: { status: boolean; isToday: boolean }) =>
+    cn(
+      'rounded-[3px] transition-colors',
+      day.status ? 'bg-[var(--k-data-4)]' : 'bg-[var(--k-data-0)]',
+      day.isToday && 'ring-1 ring-[var(--k-fg2)]',
+    );
+
+  const renderCheckIn = (label: string, done: boolean, date: Date) => (
+    <Button
+      kind={done ? 'ghost' : 'secondary'}
+      size="sm"
+      disabled={done}
+      onClick={(e) => {
+        e.stopPropagation();
+        handleCheckIn(date);
+      }}
+    >
+      {done && <CheckCircle size={16} strokeWidth={1.7} aria-hidden="true" />}
+      {label}
+    </Button>
+  );
+
   if (mode === 'MOBILE_COLLAPSED') {
     return (
       <div className="flex flex-col items-center justify-center h-full w-full p-2 text-center gap-1">
         <div className="flex gap-4 items-center">
-          <div className="text-[var(--los-accent)]">
-            <Flame size={24} />
-          </div>
-          <div className="flex gap-4 items-center">
-            <div className="flex flex-col items-center">
-              <MonoHeader className="text-xl font-bold leading-none">
-                {stats.currentStreak}
-              </MonoHeader>
-              <MonoText className="text-[8px] text-[var(--los-muted)] uppercase tracking-wider">
-                DAYS
-              </MonoText>
-            </div>
-            <div className="w-[1px] h-6 bg-[var(--los-border)]" />
-            <div className="flex flex-col items-center">
-              <MonoHeader className="text-xl font-bold leading-none">{stats.weekStreak}</MonoHeader>
-              <MonoText className="text-[8px] text-[var(--los-muted)] uppercase tracking-wider">
-                WEEKS
-              </MonoText>
-            </div>
-          </div>
+          <Flame size={24} strokeWidth={1.7} className="text-[var(--k-fg2)]" />
+          <Stat value={String(stats.currentStreak)} label="days" />
+          <div className="w-px h-6 bg-[var(--k-line2)]" />
+          <Stat value={String(stats.weekStreak)} label="weeks" />
         </div>
 
-        {/* Small Action Buttons */}
         {(!isCheckedToday || !isCheckedYesterday) && (
           <div className="flex gap-2 mt-2">
-            {!isCheckedToday && (
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  handleCheckIn(today);
-                }}
-                className="px-2 py-1 text-[9px] font-mono border border-[var(--los-border)] rounded-sm text-[var(--los-muted)] hover:text-black hover:bg-[var(--los-accent)] transition-colors"
-              >
-                CHECK IN TODAY
-              </button>
-            )}
-            {!isCheckedYesterday && (
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  handleCheckIn(yesterday);
-                }}
-                className="px-2 py-1 text-[9px] font-mono border border-[var(--los-border)] rounded-sm text-[var(--los-muted)] hover:text-black hover:bg-[var(--los-muted)] transition-colors"
-              >
-                CHECK IN YESTERDAY
-              </button>
-            )}
+            {!isCheckedToday && renderCheckIn('Check in today', false, today)}
+            {!isCheckedYesterday && renderCheckIn('Check in yesterday', false, yesterday)}
           </div>
         )}
       </div>
@@ -201,64 +185,45 @@ export const HabitTrackerWidget = ({ content, mode, onChange }: HabitTrackerWidg
         <CompactHero className="flex-1 justify-center">
           <div
             className={cn(
-              'p-4 rounded-full mb-4 bg-white/5',
-              isCheckedToday && 'bg-[var(--los-accent)] text-black',
+              'p-4 rounded-full mb-4',
+              isCheckedToday
+                ? 'bg-[var(--k-fg)] text-[var(--k-bg)]'
+                : 'bg-[var(--k-paper2)] text-[var(--k-fg2)]',
             )}
           >
-            <Flame
-              size={48}
-              className={isCheckedToday ? 'text-black' : 'text-[var(--los-muted)]'}
-            />
+            <Flame size={48} strokeWidth={1.7} />
           </div>
 
-          <MonoHeader className="text-3xl font-bold mb-1">
-            {stats.currentStreak} DAY STREAK
-          </MonoHeader>
-          <MonoText className="text-xs text-[var(--los-muted)] mb-6">
+          <div className="text-k-title text-[var(--k-fg)] mb-1">
+            {stats.currentStreak} day streak
+          </div>
+          <div className="text-k-body text-[var(--k-fg2)] mb-6">
             {isCheckedToday ? 'You crushed it today!' : 'Keep the flame alive!'}
-          </MonoText>
+          </div>
 
-          <button
-            type="button"
+          <Button
+            kind={isCheckedToday ? 'ghost' : 'secondary'}
             disabled={isCheckedToday}
             onClick={(e) => {
               e.stopPropagation();
               handleCheckIn(today);
             }}
-            className={cn(
-              'flex items-center justify-center gap-2 px-6 py-3 border rounded-full transition-all active:scale-95 group w-full max-w-[200px]',
-              isCheckedToday
-                ? 'border-transparent bg-[var(--los-hover)] text-[var(--los-muted)] cursor-default'
-                : 'border-[var(--los-accent)] text-[var(--los-accent)] hover:bg-[var(--los-accent)] hover:text-black font-bold',
-            )}
           >
-            <CheckCircle size={18} />
-            <span>{isCheckedToday ? 'DONE' : 'CHECK IN'}</span>
-          </button>
+            <CheckCircle size={16} strokeWidth={1.7} aria-hidden="true" />
+            {isCheckedToday ? 'Done' : 'Check in'}
+          </Button>
         </CompactHero>
 
-        <div className="mt-auto border-t border-[var(--los-border)] pt-4 pb-2">
-          <MonoText className="text-[10px] text-[var(--los-muted)] mb-2 uppercase text-center">
-            Last 20 Weeks
-          </MonoText>
-          <div className="flex justify-center gap-[2px] opacity-70">
+        <div className="mt-auto border-t border-[var(--k-line2)] pt-4 pb-2">
+          <div className="text-k-meta text-[var(--k-mut)] mb-2 text-center">Last 20 weeks</div>
+          <div className="flex justify-center gap-[2px]">
             {matrix.map((week) => (
               <div
                 key={toLocDate((week[0] as { date: Date }).date)}
                 className="flex flex-col gap-[2px]"
               >
                 {week.map((day) => (
-                  <div
-                    key={toLocDate(day.date)}
-                    className={cn(
-                      'w-2.5 h-2.5 rounded-[1px]',
-                      day.status
-                        ? day.isToday
-                          ? 'bg-[var(--los-accent)] ring-1 ring-white'
-                          : 'bg-[var(--los-accent)]'
-                        : 'bg-white/10',
-                    )}
-                  />
+                  <div key={toLocDate(day.date)} className={cn('w-2.5 h-2.5', cell(day))} />
                 ))}
               </div>
             ))}
@@ -270,120 +235,66 @@ export const HabitTrackerWidget = ({ content, mode, onChange }: HabitTrackerWidg
 
   return (
     <div className={cn('flex flex-col w-full gap-4', mode === 'SMALL' ? 'h-full' : 'min-h-full')}>
-      {/* Activity Graph */}
-      <div className="flex flex-col overflow-x-auto pb-2 min-h-0 shrink-0 custom-scrollbar">
-        <div className="flex flex-col gap-1 mx-auto">
-          {/* Month Labels */}
-          <div className="flex text-[10px] text-[var(--los-muted)] h-4 relative">
-            {monthLabels.map((l) => (
-              <div key={l.index} className="absolute" style={{ left: `${l.index * 14}px` }}>
-                {' '}
-                {/* 12px box + 2px gap */}
-                {l.label}
-              </div>
-            ))}
-          </div>
+      {/* Body scrolls in a small tile so the check-in footer below stays visible. */}
+      <div
+        className={cn(
+          'flex flex-col gap-4 flex-1',
+          mode === 'SMALL' && 'min-h-0 overflow-y-auto custom-scrollbar',
+        )}
+      >
+        {/* Activity Graph */}
+        <div className="flex flex-col overflow-x-auto pb-2 min-h-0 shrink-0 custom-scrollbar">
+          <div className="flex flex-col gap-1 mx-auto">
+            <div className="flex text-k-meta text-[var(--k-mut)] h-4 relative">
+              {monthLabels.map((l) => (
+                <div key={l.index} className="absolute" style={{ left: `${l.index * 14}px` }}>
+                  {l.label}
+                </div>
+              ))}
+            </div>
 
-          <div className="flex gap-[2px]">
-            {matrix.map((week) => (
-              <div
-                key={toLocDate((week[0] as { date: Date }).date)}
-                className="flex flex-col gap-[2px]"
-              >
-                {week.map((day) => (
-                  <div
-                    key={toLocDate(day.date)}
-                    title={`${day.date.toDateString()}${day.status ? ' (Done)' : ''}`}
-                    className={cn(
-                      'w-3 h-3 rounded-[1px] transition-colors',
-                      day.status
-                        ? day.isToday
-                          ? 'bg-[var(--los-accent)] ring-1 ring-white'
-                          : 'bg-[var(--los-accent)]'
-                        : 'bg-white/10 hover:bg-white/20',
-                      day.isToday && !day.status && 'ring-1 ring-[var(--los-muted)]',
-                    )}
-                  />
-                ))}
-              </div>
-            ))}
+            <div className="flex gap-[2px]">
+              {matrix.map((week) => (
+                <div
+                  key={toLocDate((week[0] as { date: Date }).date)}
+                  className="flex flex-col gap-[2px]"
+                >
+                  {week.map((day) => (
+                    <div
+                      key={toLocDate(day.date)}
+                      title={`${day.date.toDateString()}${day.status ? ' (Done)' : ''}`}
+                      className={cn('w-3 h-3', cell(day))}
+                    />
+                  ))}
+                </div>
+              ))}
+            </div>
           </div>
         </div>
-      </div>
 
-      {/* Streak Stats — icon + number summary below the heat map */}
-      <div className="flex items-center justify-center gap-4 flex-wrap">
-        <div className="flex items-center gap-1.5">
-          <Flame size={14} className="text-[var(--los-accent)]" />
-          <MonoText className="text-sm font-bold text-[var(--los-fg)]">
-            {stats.currentStreak}
-          </MonoText>
-          <MonoText className="text-[9px] text-[var(--los-muted)] uppercase tracking-wider">
-            days
-          </MonoText>
+        <div className="flex items-center justify-center gap-6 flex-wrap">
+          <Stat value={String(stats.currentStreak)} label="days" />
+          <Stat value={String(stats.weekStreak)} label="weeks" />
+          <Stat value={String(stats.totalCount)} label="total" />
         </div>
-        <div className="flex items-center gap-1.5">
-          <CalendarCheck size={14} className="text-[var(--los-accent)]" />
-          <MonoText className="text-sm font-bold text-[var(--los-fg)]">{stats.weekStreak}</MonoText>
-          <MonoText className="text-[9px] text-[var(--los-muted)] uppercase tracking-wider">
-            weeks
-          </MonoText>
-        </div>
-        <div className="flex items-center gap-1.5">
-          <Trophy size={14} className="text-[var(--los-accent)]" />
-          <MonoText className="text-sm font-bold text-[var(--los-fg)]">{stats.totalCount}</MonoText>
-          <MonoText className="text-[9px] text-[var(--los-muted)] uppercase tracking-wider">
-            total
-          </MonoText>
-        </div>
-      </div>
 
-      <div className="mt-auto pt-2">
-        <MonoText className="text-xs text-[var(--los-muted)]">{streakText}</MonoText>
+        <div className="mt-auto pt-2 text-k-meta text-[var(--k-mut)]">{streakText}</div>
       </div>
 
       <div
         className={cn(
-          'flex flex-col gap-4 mt-4',
-          mode === 'FOCUS' && 'p-4 border-t border-[var(--los-border)]',
+          'flex gap-2 flex-wrap shrink-0',
+          mode === 'SMALL' && 'pt-2',
+          mode !== 'SMALL' && 'pt-4',
+          mode === 'FOCUS' && 'p-4 border-t border-[var(--k-line2)]',
         )}
       >
-        {mode === 'FOCUS' && <MonoHeader>Check In</MonoHeader>}
-        <div className="flex gap-2 flex-wrap">
-          <button
-            type="button"
-            disabled={isCheckedToday}
-            onClick={(e) => {
-              e.stopPropagation();
-              handleCheckIn(today);
-            }}
-            className={cn(
-              'px-3 py-1 text-[10px] font-mono border rounded-sm transition-all flex-1 text-center whitespace-nowrap',
-              isCheckedToday
-                ? 'bg-[var(--los-hover)] text-[var(--los-muted)] border-transparent cursor-not-allowed'
-                : 'border-[var(--los-accent)] text-[var(--los-accent)] hover:bg-[var(--los-accent)] hover:text-black',
-            )}
-          >
-            {isCheckedToday ? 'TODAY DONE' : 'CHECK IN TODAY'}
-          </button>
-
-          <button
-            type="button"
-            disabled={isCheckedYesterday}
-            onClick={(e) => {
-              e.stopPropagation();
-              handleCheckIn(yesterday);
-            }}
-            className={cn(
-              'px-3 py-1 text-[10px] font-mono border rounded-sm transition-all flex-1 text-center whitespace-nowrap',
-              isCheckedYesterday
-                ? 'bg-[var(--los-muted)] text-black border-[var(--los-muted)] cursor-not-allowed opacity-50 input-disabled'
-                : 'border-[var(--los-muted)] text-[var(--los-muted)] hover:bg-[var(--los-muted)] hover:text-black',
-            )}
-          >
-            {isCheckedYesterday ? 'YESTERDAY DONE' : 'CHECK IN YESTERDAY'}
-          </button>
-        </div>
+        {renderCheckIn(isCheckedToday ? 'Today done' : 'Check in today', isCheckedToday, today)}
+        {renderCheckIn(
+          isCheckedYesterday ? 'Yesterday done' : 'Check in yesterday',
+          isCheckedYesterday,
+          yesterday,
+        )}
       </div>
     </div>
   );

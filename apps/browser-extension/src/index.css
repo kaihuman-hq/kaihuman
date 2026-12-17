@@ -2,5 +2,6 @@
 @import "../../../packages/ui/src/styles.css";
 @import "../../../packages/ui/src/LifeOS/styles.css";
 @import "./brand.css";
+@import "./type.css";
 @source "../../../packages/ui/src";
 @config "../../../packages/config/tailwind-preset.js";

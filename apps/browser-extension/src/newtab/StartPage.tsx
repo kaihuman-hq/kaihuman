@@ -24,6 +24,17 @@ import {
 } from '../background/bookmarks';
 import { type ServiceStatus, STATUS_CACHE_TTL_MS } from '../background/service-status';
 import { DEFAULT_ACTION_LOG_PATH, type TodaySummary } from '../background/today';
+import {
+  Button,
+  buttonClass,
+  Card,
+  Chip,
+  EmptyLine,
+  Kbd,
+  Row,
+  SectionHead,
+  Segmented,
+} from '../components/atoms';
 import { CONSOLE_URL, consoleFileUrl } from '../console';
 import { askHandler } from '../palette/ask';
 import { notesMode } from '../palette/notes-mode';
@@ -39,7 +50,6 @@ import {
   FocusLine,
   ReadLater,
   Resurface,
-  SectionHead,
   SyncStatus,
   Trackers,
 } from './Today';
@@ -113,11 +123,7 @@ const plural = (count: number) => `${count} tab${count === 1 ? '' : 's'}`;
 
 const isMac = () => navigator.userAgent.includes('Mac');
 
-const ENVIRONMENT_TAG: Record<Environment, string> = {
-  DEV: 'border-nt-dev text-nt-dev',
-  INT: 'border-nt-int text-nt-int',
-  PROD: 'border-nt-prod text-nt-prod',
-};
+const ENVIRONMENT_HUE: Record<Environment, number> = { DEV: 210, INT: 40, PROD: 0 };
 
 /** Keys typed into a field are text, not shortcuts — in the palette's shadow root too. */
 const isTextField = (target: EventTarget | undefined): target is HTMLElement =>
@@ -707,7 +713,7 @@ export function StartPage() {
   const title = (
     <a
       href={CONSOLE_URL}
-      class="flex items-center gap-3 text-[24px] font-semibold tracking-[-0.6px] text-nt-fg"
+      class="flex items-center gap-3 text-nt-title text-nt-fg"
       title={`Open ${CONSOLE_URL}`}
     >
       <img src="/icon.svg" alt="" class="w-8 h-8" />
@@ -721,12 +727,9 @@ export function StartPage() {
     return (
       <div class={`${root} flex flex-col items-center justify-center gap-4 p-6`}>
         {title}
-        <p class="text-[13px] text-nt-muted">Log in to the console to use this page.</p>
-        <a
-          href={CONSOLE_URL}
-          class="px-4 py-2 bg-nt-primary text-black text-[13px] font-bold hover:bg-nt-accent"
-        >
-          Open Console
+        <p class="text-nt-body text-nt-muted">Log in to the console to use this page.</p>
+        <a href={CONSOLE_URL} class={buttonClass('primary')}>
+          Open console
         </a>
       </div>
     );
@@ -740,6 +743,7 @@ export function StartPage() {
   const noMatch = query.trim() !== '' && pinned.length === 0 && recent.length === 0;
   const error = (message: string) => <p class="text-[12px] text-nt-prod break-words">{message}</p>;
 
+  // A pinned link keeps its ring; the others show it on hover or focus only.
   const pinButton = (bookmark: Bookmark, place: string) => (
     <button
       type="button"
@@ -748,8 +752,10 @@ export function StartPage() {
       aria-pressed={bookmark.pinned}
       aria-label={bookmark.pinned ? `Unpin ${bookmark.title}` : `Pin ${bookmark.title}`}
       title={bookmark.pinned ? 'Unpin' : 'Pin'}
-      class={`absolute top-1/2 -translate-y-1/2 ${place} text-[12px] disabled:opacity-50 ${
-        bookmark.pinned ? 'text-nt-accent hover:text-nt-fg' : 'text-nt-icon hover:text-nt-accent'
+      class={`absolute top-1/2 -translate-y-1/2 ${place} text-nt-meta disabled:opacity-50 focus-visible:opacity-100 ${
+        bookmark.pinned
+          ? 'text-[var(--k-fg)]'
+          : 'text-[var(--k-mut)] opacity-0 hover:text-[var(--k-fg)] group-hover:opacity-100'
       }`}
     >
       {bookmark.pinned ? '●' : '○'}
@@ -758,27 +764,25 @@ export function StartPage() {
 
   return (
     <div class={root}>
-      <div class="mx-auto w-full max-w-[1240px] px-8 pt-8 pb-16 flex flex-col gap-7">
-        <header class="flex flex-wrap items-end justify-between gap-x-8 gap-y-4 pb-5 border-b border-nt-divider">
-          <div class="flex flex-wrap items-center gap-x-7 gap-y-2">
+      <div class="mx-auto w-full max-w-[1200px] px-8 pt-8 pb-16 flex flex-col gap-8">
+        <header class="flex h-10 items-center justify-between gap-x-8">
+          <div class="flex min-w-0 items-center gap-x-4">
             {title}
-            <span class="text-[13px] text-nt-muted">{dateLine(now)}</span>
+            <span class="text-nt-meta text-[var(--k-mut)] truncate">{dateLine(now)}</span>
           </div>
-          <div class="flex flex-wrap items-end gap-x-7 gap-y-3 min-w-0">
+          <div class="flex min-w-0 items-center gap-x-6">
             {today && <Clocks clocks={today.clocks} now={now} />}
-            <div class="flex flex-col items-end gap-0.5 min-w-0">
-              <span class="text-[13px] text-nt-muted truncate max-w-full" title={repo}>
-                {repo}
-              </span>
-              <SyncStatus
-                syncedAt={sync.syncedAt}
-                pendingOpens={sync.pendingOpens}
-                syncing={syncing}
-                error={syncError}
-                now={now}
-                onSync={() => void syncNow()}
-              />
-            </div>
+            <span class="text-nt-meta text-[var(--k-mut)] truncate max-w-[200px]" title={repo}>
+              {repo}
+            </span>
+            <SyncStatus
+              syncedAt={sync.syncedAt}
+              pendingOpens={sync.pendingOpens}
+              syncing={syncing}
+              error={syncError}
+              now={now}
+              onSync={() => void syncNow()}
+            />
           </div>
         </header>
 
@@ -794,10 +798,21 @@ export function StartPage() {
           }
         />
 
-        <div class="flex items-center gap-3 h-[52px] px-4 border border-nt-control focus-within:border-nt-accent">
-          <span aria-hidden="true" class="text-[15px] text-nt-accent">
-            &gt;
-          </span>
+        <div class="flex h-12 items-center gap-3 rounded-full border border-[var(--k-line2)] bg-[var(--k-pane)] px-5 focus-within:border-[var(--k-acc)] focus-within:ring-2 focus-within:ring-[var(--k-acc)]">
+          <svg
+            aria-hidden="true"
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            class="shrink-0 text-[var(--k-mut)]"
+          >
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.5-3.5" />
+          </svg>
           <input
             ref={searchRef}
             type="text"
@@ -809,21 +824,19 @@ export function StartPage() {
             }}
             aria-label="Search"
             placeholder="Search bookmarks, the repo, the web, and every action…"
-            class="flex-1 min-w-0 bg-transparent border-none outline-none text-[14px] placeholder:text-nt-faint"
+            class="flex-1 min-w-0 bg-transparent border-none outline-none text-[15px] placeholder:text-[var(--k-mut)]"
           />
-          <span class="hidden sm:flex gap-1.5 text-[11px] text-nt-muted">
-            <kbd class="border border-nt-control px-1.5 py-0.5 font-nt">/</kbd>
-            <kbd class="border border-nt-control px-1.5 py-0.5 font-nt">
-              {isMac() ? '⌘⇧K' : 'Ctrl+Shift+K'}
-            </kbd>
+          <span class="hidden sm:flex gap-1.5">
+            <Kbd>/</Kbd>
+            <Kbd>{isMac() ? '⌘⇧K' : 'Ctrl+Shift+K'}</Kbd>
           </span>
         </div>
 
         {todayError && error(todayError)}
 
-        <div class="flex flex-wrap items-start gap-10">
-          <main class="flex-[2_1_560px] min-w-0 flex flex-col gap-8">
-            <section class="flex flex-col gap-[10px]">
+        <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+          <main class="min-w-0 flex flex-col gap-8 lg:col-span-7">
+            <section class="flex flex-col gap-3 [&>[data-kind=section-head]]:mb-0">
               <SectionHead
                 title="Pinned"
                 meta={
@@ -833,7 +846,7 @@ export function StartPage() {
               />
               {pinError && error(pinError)}
               {allPinned.length === 0 ? (
-                <p class="text-[13px] text-nt-faint">Nothing pinned yet — ○ on a link pins it.</p>
+                <EmptyLine>Nothing pinned yet — ○ on a link pins it.</EmptyLine>
               ) : (
                 <ul
                   aria-label="Pinned"
@@ -848,23 +861,20 @@ export function StartPage() {
                         <button
                           type="button"
                           onClick={() => openBookmark(bookmark)}
-                          class="w-full h-full flex items-center gap-3 border border-nt-pin p-[14px] pr-9 text-left group-hover:border-nt-accent group-hover:bg-nt-pin-hover"
+                          class="w-full h-full flex items-center gap-3 rounded-[16px] border border-[var(--k-edge)] bg-[var(--k-card)] p-[14px] pr-9 text-left hover:bg-[var(--k-paper2)] focus-visible:outline-2 focus-visible:outline-[var(--k-acc)]"
                           title={bookmark.url}
                         >
-                          <span
-                            aria-hidden="true"
-                            class="w-[22px] h-[22px] shrink-0 flex items-center justify-center border border-nt-accent text-[12px] text-nt-accent"
-                          >
-                            {key <= PIN_KEYS ? key : ''}
-                          </span>
-                          <span class="flex-1 min-w-0 flex flex-col gap-[3px]">
-                            <span class="text-[14px] truncate">{bookmark.title}</span>
-                            <span class="text-[11px] text-nt-muted truncate">
+                          <Kbd>{key <= PIN_KEYS ? key : ''}</Kbd>
+                          <span class="flex-1 min-w-0 flex flex-col">
+                            <span data-truncate class="truncate text-nt-row">
+                              {bookmark.title}
+                            </span>
+                            <span class="truncate text-nt-meta text-[var(--k-mut)]">
                               {hostOf(bookmark.url)}
                             </span>
                           </span>
                         </button>
-                        {pinButton(bookmark, 'right-[14px]')}
+                        {pinButton(bookmark, 'right-3')}
                       </li>
                     );
                   })}
@@ -872,14 +882,14 @@ export function StartPage() {
               )}
             </section>
 
-            <section class="flex flex-col gap-[10px]">
+            <section class="flex flex-col gap-3 [&>[data-kind=section-head]]:mb-0">
               <SectionHead title="Tab groups" />
               {tabGroupsError && error(tabGroupsError)}
               {tabGroups.length === 0 ? (
                 !tabGroupsError && (
-                  <p class="text-[13px] text-nt-faint">
+                  <EmptyLine>
                     No tab groups yet — pin some tabs and save them from the popup.
-                  </p>
+                  </EmptyLine>
                 )
               ) : (
                 <ul aria-label="Pinned tab groups" class="flex flex-wrap gap-2">
@@ -897,22 +907,21 @@ export function StartPage() {
                           type="button"
                           onClick={() => void loadTabGroup(group)}
                           disabled={loadingGroupId !== null}
-                          aria-current={active}
                           title={
                             active
                               ? `${group.name} is loaded — click to restore its pinned tabs`
                               : `Pin the tabs of ${group.name} in this window`
                           }
-                          class={`flex items-baseline gap-[10px] border py-2 pl-3 pr-8 text-[14px] text-left hover:border-nt-accent disabled:opacity-50 ${
+                          aria-pressed={active}
+                          data-favorite={group.favorite}
+                          class={`flex h-8 items-center gap-2 rounded-full pl-3 pr-8 text-nt-ui text-left focus-visible:outline-2 focus-visible:outline-[var(--k-acc)] disabled:opacity-50 ${
                             active
-                              ? 'border-nt-accent'
-                              : group.favorite
-                                ? 'border-nt-pin'
-                                : 'border-nt-control'
-                          } ${group.favorite ? 'bg-nt-pin-hover text-nt-accent' : ''}`}
+                              ? 'bg-[var(--k-acc-sub)] text-[var(--k-acc-text)]'
+                              : 'bg-[var(--k-pane)] text-[var(--k-fg)] hover:bg-[var(--k-paper2)]'
+                          }`}
                         >
                           <span>{group.name}</span>
-                          <span class="text-[11px] text-nt-muted">
+                          <span class="text-nt-time opacity-70">
                             {loadingGroupId === group.id ? 'Loading…' : plural(group.tabCount)}
                           </span>
                         </button>
@@ -927,10 +936,10 @@ export function StartPage() {
                               : `Add ${group.name} to favourites`
                           }
                           title={group.favorite ? 'Unfavourite' : 'Favourite'}
-                          class={`absolute right-2.5 top-1/2 -translate-y-1/2 text-[12px] disabled:opacity-50 ${
+                          class={`absolute right-3 top-1/2 -translate-y-1/2 text-nt-meta disabled:opacity-50 ${
                             group.favorite
-                              ? 'text-nt-accent hover:text-nt-fg'
-                              : 'text-nt-icon hover:text-nt-accent'
+                              ? 'text-[var(--k-fg)]'
+                              : 'text-[var(--k-mut)] hover:text-[var(--k-fg)]'
                           }`}
                         >
                           {group.favorite ? '★' : '☆'}
@@ -942,47 +951,38 @@ export function StartPage() {
               )}
             </section>
 
-            <section class="flex flex-col gap-[10px]">
+            <section class="flex flex-col gap-3 [&>[data-kind=section-head]]:mb-0">
               <SectionHead title="Likely next" meta={`${recent.length} links`} />
               {bookmarksError ? (
                 error(bookmarksError)
               ) : bookmarks.length === 0 ? (
-                <p class="text-[13px] text-nt-faint">
+                <EmptyLine>
                   No bookmarks yet — bookmark a page from the popup or the palette.
-                </p>
+                </EmptyLine>
               ) : (
                 recent.length > 0 && (
-                  <ul
-                    aria-label="Likely next"
-                    class="grid grid-cols-[repeat(auto-fill,minmax(300px,1fr))] gap-x-6 border-t border-nt-divider"
-                  >
+                  <ul aria-label="Likely next" class="grid grid-cols-1 gap-0.5 sm:grid-cols-2">
                     {recent.map((bookmark) => {
                       const environment = bookmarkEnvironment(bookmark);
                       return (
-                        <li key={bookmark.id} class="group relative border-b border-nt-row">
-                          <button
-                            type="button"
+                        <li key={bookmark.id} class="group relative min-w-0">
+                          <Row
+                            title={bookmark.title}
+                            meta={hostOf(bookmark.url)}
                             onClick={() => openBookmark(bookmark)}
-                            class="w-full flex items-center gap-3 py-[10px] pl-1 pr-7 text-left group-hover:bg-nt-row-hover"
-                            title={bookmark.url}
-                          >
-                            <span
-                              class={`w-10 shrink-0 py-[2px] border text-center text-[10px] font-bold ${
-                                environment
-                                  ? ENVIRONMENT_TAG[environment]
-                                  : 'border-nt-divider text-nt-divider'
-                              }`}
-                            >
-                              {environment ?? '—'}
-                            </span>
-                            <span class="flex-1 min-w-0 flex flex-col gap-[2px]">
-                              <span class="text-[13px] truncate">{bookmark.title}</span>
-                              <span class="text-[11px] text-nt-muted truncate">
-                                {hostOf(bookmark.url)}
+                            right={
+                              <span class="mr-6 flex">
+                                {environment && (
+                                  <span data-env={environment.toLowerCase()}>
+                                    <Chip kind="label" hue={ENVIRONMENT_HUE[environment]}>
+                                      {environment.toLowerCase()}
+                                    </Chip>
+                                  </span>
+                                )}
                               </span>
-                            </span>
-                          </button>
-                          {pinButton(bookmark, 'right-1')}
+                            }
+                          />
+                          {pinButton(bookmark, 'right-4')}
                         </li>
                       );
                     })}
@@ -990,9 +990,7 @@ export function StartPage() {
                 )
               )}
               {noMatch && (
-                <p class="text-[13px] text-nt-muted px-1 py-2">
-                  No bookmarks match. Enter searches the repo and the web.
-                </p>
+                <EmptyLine>No bookmarks match. Enter searches the repo and the web.</EmptyLine>
               )}
             </section>
 
@@ -1006,71 +1004,69 @@ export function StartPage() {
                 }
               />
             )}
+
+            {today && (
+              <Braindumps
+                today={today}
+                now={now}
+                busyPath={busyPath}
+                onOpenFile={openFile}
+                onDelete={(path, sha) => void deleteBraindump(path, sha)}
+                onMakeTodo={makeTodoFrom}
+                onMakeIdea={makeSeedIdea}
+              />
+            )}
           </main>
 
-          <aside class="flex-[1_1_320px] min-w-0 flex flex-col gap-6">
+          <aside class="min-w-0 flex flex-col gap-8 lg:col-span-5">
+            {today && <FocusLine focus={aiCards.focus} />}
+            {today && (
+              <Doing
+                today={today}
+                now={now}
+                busyPath={busyPath}
+                onOpenFile={openFile}
+                onToggleTimer={(path) =>
+                  void commitToday(path, { type: 'TODAY_TOGGLE_TIMER', path })
+                }
+              />
+            )}
             <WorkCard />
             {today && (
               <>
-                <FocusLine focus={aiCards.focus} />
-                <Doing
-                  today={today}
-                  now={now}
-                  busyPath={busyPath}
-                  onOpenFile={openFile}
-                  onToggleTimer={(path) =>
-                    void commitToday(path, { type: 'TODAY_TOGGLE_TIMER', path })
-                  }
-                />
                 <ComingUp today={today} onOpenFile={openFile} />
                 <Trackers
                   today={today}
                   busyPath={busyPath}
                   onCheckIn={(path) => void commitToday(path, { type: 'TODAY_CHECK_IN', path })}
                 />
-                <Braindumps
-                  today={today}
-                  now={now}
-                  busyPath={busyPath}
-                  onOpenFile={openFile}
-                  onDelete={(path, sha) => void deleteBraindump(path, sha)}
-                  onMakeTodo={makeTodoFrom}
-                  onMakeIdea={makeSeedIdea}
-                />
                 <Resurface today={today} onOpenIdea={(title) => palette().open(`>id ${title}`)} />
               </>
             )}
 
-            <section class="flex flex-col gap-[10px]">
-              <div class="flex items-baseline justify-between gap-4">
-                <fieldset class="flex gap-[14px]">
-                  <legend class="sr-only">Capture as</legend>
-                  {captureKinds.map((kind) => (
-                    <button
-                      key={kind}
-                      type="button"
-                      onClick={() => {
-                        setCapture(kind);
-                        // "Added!" belongs to the last target, not the one just picked.
-                        setNoteStatus('idle');
-                      }}
-                      aria-pressed={capture === kind}
-                      class={`text-[12px] tracking-[1.5px] uppercase ${
-                        capture === kind ? 'text-nt-accent' : 'text-nt-muted hover:text-nt-fg'
-                      }`}
-                    >
-                      {CAPTURE[kind].label}
-                    </button>
-                  ))}
-                </fieldset>
+            <Card as="section" class="flex flex-col gap-3">
+              <div class="flex items-center justify-between gap-4">
+                <Segmented
+                  label="Capture as"
+                  options={captureKinds.map((kind) => ({
+                    value: kind,
+                    label: CAPTURE[kind].label,
+                  }))}
+                  value={capture}
+                  onChange={(kind) => {
+                    setCapture(kind);
+                    // "Added!" belongs to the last target, not the one just picked.
+                    setNoteStatus('idle');
+                  }}
+                />
                 {capture === 'auto' ? (
-                  <span class="text-[11px] text-nt-faint truncate" aria-live="polite">
+                  <span class="truncate text-nt-meta text-[var(--k-mut)]" aria-live="polite">
                     {guess ? preview(guess) : ''}
                     {guesses.length > 1 && ` (${guessIndex + 1}/${guesses.length}, Tab for next)`}
                   </span>
                 ) : (
                   <span
-                    class="text-[11px] text-nt-faint truncate"
+                    class="truncate text-nt-meta text-[var(--k-mut)]"
                     title={`${repo}/${captureTarget}`}
                   >
                     {captureTarget}
@@ -1093,33 +1089,32 @@ export function StartPage() {
                   }
                 }}
                 aria-label={`${CAPTURE[capture].label} text`}
-                class="h-24 resize-y bg-transparent border border-nt-control px-3 py-[10px] text-[13px] outline-none focus:border-nt-accent placeholder:text-nt-faint"
+                class="h-24 resize-y rounded-[12px] border border-[var(--k-line2)] bg-transparent px-3 py-[10px] text-nt-body text-[var(--k-fg)] outline-none focus:border-[var(--k-acc)] placeholder:text-[var(--k-mut)]"
                 placeholder={CAPTURE[capture].placeholder}
               />
               {noteStatus === 'error' && noteError && error(noteError)}
               <div class="flex items-center justify-between gap-4">
-                <span class="text-[11px] text-nt-faint">
+                <span class="text-nt-meta text-[var(--k-mut)]">
                   {isMac() ? '⌘+Enter' : 'Ctrl+Enter'} to save
                 </span>
-                <button
-                  type="button"
+                <Button
+                  kind="primary"
                   onClick={() => void addNote()}
                   disabled={noteStatus === 'saving'}
-                  class="px-4 py-2 bg-nt-primary text-black text-[13px] font-bold hover:bg-nt-accent disabled:opacity-50"
                 >
                   {noteStatus === 'saving'
                     ? 'Saving…'
                     : noteStatus === 'success'
                       ? 'Added!'
                       : CAPTURE[capture].submit}
-                </button>
+                </Button>
               </div>
               {captureLog[capture].length > 0 && (
                 <ul aria-label="Latest captures" class="flex flex-col">
                   {captureLog[capture].map((entry) => (
                     <li
                       key={`${entry.time}:${entry.text}`}
-                      class="flex gap-[10px] py-1.5 border-b border-nt-row text-[12px]"
+                      class="flex gap-[10px] py-1.5 text-nt-meta"
                     >
                       <span class="shrink-0 text-nt-faint tabular-nums">{entry.time}</span>
                       <span class="min-w-0 break-words text-pretty">{entry.text}</span>
@@ -1127,7 +1122,7 @@ export function StartPage() {
                   ))}
                 </ul>
               )}
-            </section>
+            </Card>
           </aside>
         </div>
       </div>

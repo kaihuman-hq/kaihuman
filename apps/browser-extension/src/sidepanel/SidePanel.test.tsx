@@ -406,7 +406,7 @@ describe('SidePanel', () => {
     await mount('Pin to');
     const title = [...host.querySelectorAll('p')].find((p) => p.textContent === long);
     expect(title?.getAttribute('title')).toBe(long);
-    expect(title?.className).toContain('line-clamp-2');
+    expect(title?.getAttribute('data-clamp')).toBe('2');
   });
 
   it('opens the settings inline from the header', async () => {

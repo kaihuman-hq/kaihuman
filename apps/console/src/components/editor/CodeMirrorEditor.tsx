@@ -232,7 +232,7 @@ export const CodeMirrorEditor = ({
             type="button"
             onClick={() => handleSave(docRef.current)}
             disabled={isSaving}
-            className="bg-[var(--los-accent)] text-black px-4 py-1.5 rounded-sm shadow-lg text-xs font-bold font-mono tracking-wider hover:opacity-90 active:scale-95 transition-all flex items-center gap-2"
+            className="bg-[var(--los-cta)] text-[var(--los-on-cta)] px-4 py-1.5 rounded-sm shadow-lg text-xs font-semibold font-mono hover:opacity-90 active:scale-95 transition-all flex items-center gap-2"
           >
             {isSaving ? (
               <>

@@ -275,7 +275,7 @@ describe('StreamSection', () => {
       (el) => el.textContent === long,
     );
     expect(title?.getAttribute('title')).toBe(long);
-    expect(title?.className).toContain('line-clamp-2');
+    expect(title?.getAttribute('data-clamp')).toBe('2');
   });
 
   it('sends move when an item is dropped on another stream', async () => {

@@ -2,7 +2,7 @@
  *
  * Cascivo components read semantic `--cascivo-color-*` tokens. The structural
  * tokens (radius, shadow, ring, status, chart, fonts) come from
- * `@cascivo/themes/dark` (activated by `data-theme="dark"` on `.life-os-root`).
+ * `@cascivo/themes/dark` (activated by `data-theme` on `.life-os-root`, which follows the resolved Light / Dark choice).
  * This file remaps only the *brand* color tokens onto the live LifeOS palette
  * (`--los-*`), so Cascivo components automatically track the active LifeOS
  * theme (light / dark) — those themes swap `--los-*` on <html>,
