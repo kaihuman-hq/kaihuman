@@ -59,16 +59,16 @@ export function ReviewDraft({ range, onClose }: { range: ReviewRange; onClose: (
   };
 
   return (
-    <section class="flex flex-col gap-2 border-b border-nt-divider px-3 py-3">
+    <section class="flex flex-col gap-2 border-b border-[var(--k-line)] px-3 py-3">
       <div class="flex items-center gap-2">
-        <h2 class="flex-1 text-[12px] font-bold">{TITLES[range]}</h2>
+        <h2 class="m-0 flex-1 text-nt-headline">{TITLES[range]}</h2>
         <button type="button" class={quiet} onClick={onClose}>
           Close
         </button>
       </div>
-      {error && <p class="text-[12px] text-nt-prod">{error}</p>}
+      {error && <p class="m-0 text-nt-meta text-[var(--k-bad)]">{error}</p>}
       {text === undefined && !error ? (
-        <p class="text-[12px] text-nt-faint">Drafting…</p>
+        <p class="m-0 text-nt-meta text-nt-muted">Drafting…</p>
       ) : (
         text !== undefined && (
           <>
@@ -90,7 +90,7 @@ export function ReviewDraft({ range, onClose }: { range: ReviewRange; onClose: (
               >
                 Save to action log
               </button>
-              {saved && <span class="text-[12px] text-nt-muted">Saved</span>}
+              {saved && <span class="text-nt-meta text-nt-muted">Saved</span>}
             </div>
           </>
         )

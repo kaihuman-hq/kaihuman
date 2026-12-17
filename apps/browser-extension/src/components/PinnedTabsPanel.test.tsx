@@ -126,9 +126,11 @@ describe('PinnedTabsPanel', () => {
     });
     expect(star('Reading').textContent).toBe('★');
     expect(host.textContent).toContain('Added Reading to favourites');
-    const names = [...host.querySelectorAll('div.truncate')].map((div) => div.textContent);
+    const names = [...host.querySelectorAll('[data-group-name]')].map((div) => div.textContent);
     expect(names).toEqual(['● Work', 'Reading']);
-    expect(star('Reading').nextElementSibling?.firstElementChild?.className).toContain('font-bold');
+    expect(
+      star('Reading').nextElementSibling?.querySelector('[data-active="true"]')?.textContent,
+    ).toBe('Reading');
 
     star('Reading').click();
     await waitFor(() => star('Reading').getAttribute('aria-pressed') === 'false');

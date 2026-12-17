@@ -398,7 +398,7 @@ export const SearchModal = ({
           />
           {loading && <Loader2 className="animate-spin text-[var(--los-muted)]" size={16} />}
           <div className="hidden md:flex gap-1">
-            <span className="text-[10px] text-[var(--los-muted)] border border-[var(--los-border)] px-1.5 rounded-sm">
+            <span className="text-k-chip text-[var(--los-muted)] border border-[var(--los-border)] px-1.5 rounded-sm">
               ESC
             </span>
           </div>
@@ -448,12 +448,12 @@ export const SearchModal = ({
                     {item.name}
                   </span>
                   {item.type === 'FILE' && (
-                    <span className="text-[10px] text-[var(--los-muted)] truncate opacity-60">
+                    <span className="text-k-chip text-[var(--los-muted)] truncate opacity-60">
                       {item.path}
                     </span>
                   )}
                   {item.description && (
-                    <span className="text-[10px] text-[var(--los-muted)] truncate opacity-60">
+                    <span className="text-k-chip text-[var(--los-muted)] truncate opacity-60">
                       {item.description}
                     </span>
                   )}
@@ -468,10 +468,10 @@ export const SearchModal = ({
 
         {/* Footer */}
         <div className="px-4 py-1.5 border-t border-[var(--los-border)] bg-[var(--los-panel)] flex justify-between items-center">
-          <MonoText className="text-[10px] text-[var(--los-muted)]">
+          <MonoText className="text-k-chip text-[var(--los-muted)]">
             GitHub Search API & Commands
           </MonoText>
-          <MonoText className="text-[10px] text-[var(--los-muted)]">
+          <MonoText className="text-k-chip text-[var(--los-muted)]">
             {results.length} results
           </MonoText>
         </div>

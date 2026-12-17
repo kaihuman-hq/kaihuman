@@ -53,6 +53,14 @@ describe('TodoWidget date views', () => {
     expect(host.textContent).not.toContain('gym');
   });
 
+  it('flags an overdue item with a warn chip', () => {
+    act(() => render(<TodoWidget content={md} mode="SMALL" />, host));
+    const chip = [...host.querySelectorAll('[data-kind="warn"]')].find(
+      (c) => c.textContent === 'Overdue',
+    );
+    expect(chip).toBeTruthy();
+  });
+
   it('Tomorrow shows tomorrow only, with an empty-state message otherwise', () => {
     act(() => render(<TodoWidget content={md} mode="SMALL" />, host));
     click(tab('Tomorrow'));

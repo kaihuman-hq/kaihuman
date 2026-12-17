@@ -1,18 +1,21 @@
-import { useState, useEffect } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
+import { imagesEnabled, KB_IMAGES_SETTING } from './background/kb-capture';
+import { ActionLogForm } from './components/ActionLogForm';
+import { Button, Card, errorClass, fieldClass, SectionHead } from './components/atoms';
+import { BookmarkPageForm } from './components/BookmarkPageForm';
+import { OpenWorkPanel } from './components/OpenWorkPanel';
+import { PinnedTabsPanel } from './components/PinnedTabsPanel';
+import { QuickActions } from './components/QuickActions';
+import { TidyTabs } from './components/TidyTabs';
 import { CONSOLE_URL } from './console';
 import { send } from './palette/port';
-import { ActionLogForm } from './components/ActionLogForm';
-import { BookmarkPageForm } from './components/BookmarkPageForm';
-import { QuickActions } from './components/QuickActions';
-import { PinnedTabsPanel } from './components/PinnedTabsPanel';
-import { OpenWorkPanel } from './components/OpenWorkPanel';
-import { TidyTabs } from './components/TidyTabs';
-import { imagesEnabled, KB_IMAGES_SETTING } from './background/kb-capture';
 import './index.css';
 
 export function App() {
   const [token, setToken] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<{ title: string; url: string; tabId: number } | null>(null);
+  const [activeTab, setActiveTab] = useState<{ title: string; url: string; tabId: number } | null>(
+    null,
+  );
   const [status, setStatus] = useState<'idle' | 'saving' | 'success' | 'error'>('idle');
   const [dumpNote, setDumpNote] = useState('');
   const [activeRepo, setActiveRepo] = useState<string | null>(null);
@@ -46,26 +49,29 @@ export function App() {
           headers: {
             Authorization: `Bearer ${storedToken}`,
             Accept: 'application/vnd.github.v3+json',
-          }
+          },
         })
-          .then(res => {
+          .then((res) => {
             if (!res.ok) throw new Error('Failed to fetch repos');
             return res.json();
           })
-          .then(data => {
+          .then((data) => {
             const fetchedRepos = data.map((r: any) => ({ full_name: r.full_name }));
             setRepos(fetchedRepos);
 
             chrome.storage.local.set({ lifeos_repos: fetchedRepos });
 
             // If current active repo is not in the list, default to the first one
-            if (fetchedRepos.length > 0 && !fetchedRepos.some((r: any) => r.full_name === storedRepo)) {
+            if (
+              fetchedRepos.length > 0 &&
+              !fetchedRepos.some((r: any) => r.full_name === storedRepo)
+            ) {
               const newDefault = fetchedRepos[0].full_name;
               setActiveRepo(newDefault);
               chrome.storage.local.set({ lifeos_repo: newDefault });
             }
           })
-          .catch(err => {
+          .catch((err) => {
             console.error('Error fetching repos:', err);
           });
       }
@@ -92,7 +98,7 @@ export function App() {
 
     // Fetch quick notes
     chrome.runtime.sendMessage({ type: 'FETCH_QUICK_NOTES' }, (response) => {
-      if (response && response.quickNotes) {
+      if (response?.quickNotes) {
         setQuickNotes(response.quickNotes);
       }
     });
@@ -129,7 +135,8 @@ export function App() {
     // Images can come from any host, so copying them into the repo needs the optional all-sites
     // permission. Asked for first, while the click still counts as a user gesture; refused, the
     // images keep their remote links.
-    if (downloadImages) await chrome.permissions.request({ origins: ['<all_urls>'] }).catch(() => false);
+    if (downloadImages)
+      await chrome.permissions.request({ origins: ['<all_urls>'] }).catch(() => false);
     setStatus('saving');
     setErrorMessage(null);
     try {
@@ -199,18 +206,21 @@ export function App() {
     setStatus('saving');
     try {
       setErrorMessage(null);
-      chrome.runtime.sendMessage({ type: 'DUMP_NOTE', note: dumpNote, path: selectedNote }, (response) => {
-        if (chrome.runtime.lastError || (response && response.error)) {
-          const err = chrome.runtime.lastError?.message || response?.error || 'Unknown error';
-          console.error('Error saving dump note:', err);
-          setErrorMessage(err);
-          setStatus('error');
-        } else {
-          setDumpNote('');
-          setStatus('success');
-          setTimeout(() => setStatus('idle'), 2000);
-        }
-      });
+      chrome.runtime.sendMessage(
+        { type: 'DUMP_NOTE', note: dumpNote, path: selectedNote },
+        (response) => {
+          if (chrome.runtime.lastError || response?.error) {
+            const err = chrome.runtime.lastError?.message || response?.error || 'Unknown error';
+            console.error('Error saving dump note:', err);
+            setErrorMessage(err);
+            setStatus('error');
+          } else {
+            setDumpNote('');
+            setStatus('success');
+            setTimeout(() => setStatus('idle'), 2000);
+          }
+        },
+      );
     } catch (e: any) {
       console.error(e);
       setErrorMessage(e.message || 'Unknown error');
@@ -223,22 +233,25 @@ export function App() {
     setStatus('saving');
     try {
       setErrorMessage(null);
-      chrome.runtime.sendMessage({
-        type: 'ADD_ACTION_LOG',
-        description: desc,
-        tags: tags,
-        path: selectedNote
-      }, (response) => {
-        if (chrome.runtime.lastError || (response && response.error)) {
-          const err = chrome.runtime.lastError?.message || response?.error || 'Unknown error';
-          console.error('Error saving action log:', err);
-          setErrorMessage(err);
-          setStatus('error');
-        } else {
-          setStatus('success');
-          setTimeout(() => setStatus('idle'), 2000);
-        }
-      });
+      chrome.runtime.sendMessage(
+        {
+          type: 'ADD_ACTION_LOG',
+          description: desc,
+          tags: tags,
+          path: selectedNote,
+        },
+        (response) => {
+          if (chrome.runtime.lastError || response?.error) {
+            const err = chrome.runtime.lastError?.message || response?.error || 'Unknown error';
+            console.error('Error saving action log:', err);
+            setErrorMessage(err);
+            setStatus('error');
+          } else {
+            setStatus('success');
+            setTimeout(() => setStatus('idle'), 2000);
+          }
+        },
+      );
     } catch (e: any) {
       console.error(e);
       setErrorMessage(e.message || 'Unknown error');
@@ -246,24 +259,26 @@ export function App() {
     }
   };
 
+  const root =
+    'life-os-root w-[350px] min-h-[480px] bg-[var(--k-bg)] text-[var(--k-fg)] p-3 flex flex-col';
+
   if (!token) {
     return (
-      <div class="life-os-root w-[350px] min-h-[480px] bg-[var(--los-bg)] text-[var(--los-fg)] p-6 flex flex-col items-center justify-center space-y-4 font-mono">
-        <div class="text-xl font-bold tracking-tight">kaihuman</div>
-        <p class="text-center text-[var(--los-fg-dim)] text-sm">Please login to the console to use the extension.</p>
-        <button
-          onClick={handleLogin}
-          class="px-4 py-2 bg-[var(--k-lime)] text-[var(--k-ink)] font-bold rounded hover:opacity-90 transition-opacity"
-        >
-          Open Console
-        </button>
+      <div class={`${root} items-center justify-center gap-4`}>
+        <div class="text-nt-title text-[var(--k-fg)]">kaihuman</div>
+        <p class="m-0 text-center text-nt-body text-[var(--k-fg2)]">
+          Please login to the console to use the extension.
+        </p>
+        <Button kind="primary" onClick={handleLogin}>
+          Open console
+        </Button>
       </div>
     );
   }
 
   if (view === 'bookmark') {
     return (
-      <div class="life-os-root w-[350px] min-h-[480px] bg-[var(--los-bg)] text-[var(--los-fg)] p-4 font-mono flex flex-col">
+      <div class={root}>
         <BookmarkPageForm
           page={activeTab}
           repo={activeRepo ?? ''}
@@ -275,30 +290,31 @@ export function App() {
 
   if (view === 'tidy') {
     return (
-      <div class="life-os-root w-[350px] min-h-[480px] bg-[var(--los-bg)] text-[var(--los-fg)] p-4 font-mono flex flex-col">
+      <div class={root}>
         <TidyTabs onClose={() => setView('main')} />
       </div>
     );
   }
 
   return (
-    <div class="life-os-root w-[350px] min-h-[480px] bg-[var(--los-bg)] text-[var(--los-fg)] p-4 font-mono flex flex-col">
-      <header class="flex items-center justify-between mb-4 pb-2 border-b border-[var(--los-border)]">
+    <div class={`${root} gap-3`}>
+      <header class="flex items-center justify-between gap-2">
         <button
           type="button"
           onClick={handleOpenConsole}
-          class="flex items-center gap-2 font-bold text-[var(--los-accent)] tracking-tight hover:underline"
+          class="flex cursor-pointer items-center gap-2 border-0 bg-transparent p-0 text-nt-headline text-[var(--k-fg)] hover:underline"
           title={`Open ${CONSOLE_URL}`}
         >
           <img src="/icon.svg" alt="" class="w-5 h-5 rounded" />
           kaihuman
         </button>
-        <div class="flex flex-col items-end gap-1">
-          <div class="flex items-center gap-2">
-            <button
+        <div class="flex min-w-0 flex-col items-end gap-1">
+          <div class="flex items-center gap-1">
+            <Button
+              kind="ghost"
+              size="sm"
               onClick={handleSyncNow}
               disabled={syncState === 'syncing'}
-              class="text-[10px] text-[var(--los-fg-dim)] hover:text-[var(--los-accent)] disabled:opacity-50 transition-colors"
               title="Fetch from GitHub and push what has been counted, ignoring the hourly budget"
             >
               {syncState === 'syncing'
@@ -308,28 +324,29 @@ export function App() {
                   : syncState === 'failed'
                     ? 'Sync failed'
                     : '↻ Sync now'}
-            </button>
-            <span class="text-xs text-[var(--los-success)] animate-pulse">● Connected</span>
+            </Button>
+            <span class="text-nt-meta text-[var(--k-ok)]">● Connected</span>
           </div>
           {repos.length > 0 ? (
             <select
               value={activeRepo ?? ''}
               onChange={handleRepoChange}
-              class="text-[10px] text-[var(--los-fg)] font-mono bg-[var(--los-bg)] border border-[var(--los-border)] rounded px-1 py-0.5 max-w-[150px] truncate focus:outline-none focus:border-[var(--los-accent)] cursor-pointer"
+              aria-label="Repository"
+              class={`${fieldClass} !w-auto max-w-[190px] truncate !py-1 !text-nt-meta cursor-pointer`}
             >
-              {repos.map(r => (
-                <option key={r.full_name} value={r.full_name} class="bg-[var(--los-bg)] text-[var(--los-fg)]">
+              {repos.map((r) => (
+                <option key={r.full_name} value={r.full_name}>
                   {r.full_name}
                 </option>
               ))}
             </select>
           ) : (
-            activeRepo && <span class="text-[10px] text-[var(--los-fg-dim)] font-mono">{activeRepo}</span>
+            activeRepo && <span class="text-nt-meta text-[var(--k-mut)]">{activeRepo}</span>
           )}
         </div>
       </header>
 
-      <div class="space-y-6 flex-1">
+      <div class="flex flex-1 flex-col gap-3">
         <QuickActions
           pageTitle={activeTab?.title || ''}
           onPin={handleReadItLater}
@@ -337,7 +354,7 @@ export function App() {
           onReadLater={handleSaveForLater}
           status={status}
         />
-        <label class="flex items-center gap-2 text-[10px] text-[var(--los-fg-dim)] font-mono cursor-pointer select-none">
+        <label class="flex cursor-pointer select-none items-center gap-2 text-nt-meta text-[var(--k-fg2)]">
           <input
             type="checkbox"
             checked={downloadImages}
@@ -350,76 +367,62 @@ export function App() {
           Save page images with pinned pages
         </label>
 
-        {status === 'error' && errorMessage && (
-          <div class="text-[10px] text-red-400 p-2 bg-red-950/30 rounded border border-red-900/50 break-words">
-            {errorMessage}
-          </div>
-        )}
+        {status === 'error' && errorMessage && <div class={errorClass}>{errorMessage}</div>}
 
         <OpenWorkPanel />
 
-        <button
-          type="button"
-          onClick={() => setView('tidy')}
-          class="w-full py-2 px-3 border border-[var(--los-border)] text-xs rounded hover:border-[var(--los-accent)] hover:text-[var(--los-accent)] transition-colors"
-        >
+        <Button onClick={() => setView('tidy')} class="w-full">
           Tidy open tabs
-        </button>
+        </Button>
 
         <PinnedTabsPanel repo={activeRepo ?? ''} />
 
-        {/* Dump Note Section */}
-        <section class="space-y-2 flex flex-col flex-1">
-          <div class="flex items-center justify-between">
-            <h2 class="text-sm font-bold text-[var(--los-fg-dim)]">Dump Note</h2>
-            {quickNotes.length > 0 ? (
-              <select
-                value={selectedNote}
-                onChange={(e) => setSelectedNote((e.target as HTMLSelectElement).value)}
-                class="text-[10px] text-[var(--los-fg-dim)] font-mono bg-[var(--los-bg-hover)] border border-[var(--los-border)] rounded px-1 py-0.5 max-w-[150px] truncate focus:outline-none focus:border-[var(--los-accent)] cursor-pointer"
-                title={`${activeRepo ?? ''}/${selectedNote}`}
-              >
-                <option value=".lifeos/dump.md" class="bg-[var(--los-bg)]">.lifeos/dump.md</option>
-                {quickNotes.map((q) => (
-                  <option key={q} value={q} class="bg-[var(--los-bg)]">{q}</option>
-                ))}
-              </select>
-            ) : (
-              <span class="text-[10px] text-[var(--los-fg-dim)] line-clamp-1 break-all px-2 py-0.5 bg-[var(--los-bg-hover)] rounded border border-[var(--los-border)]" title={`${activeRepo ?? ''}/${selectedNote}`}>
-                {selectedNote}
-              </span>
-            )}
-          </div>
+        <Card as="section" class="flex flex-1 flex-col">
+          <SectionHead
+            title="Dump note"
+            meta={
+              quickNotes.length > 0 ? (
+                <select
+                  value={selectedNote}
+                  onChange={(e) => setSelectedNote((e.target as HTMLSelectElement).value)}
+                  aria-label="Note file"
+                  class={`${fieldClass} !w-auto max-w-[170px] truncate !py-1 !text-nt-meta cursor-pointer`}
+                  title={`${activeRepo ?? ''}/${selectedNote}`}
+                >
+                  <option value=".lifeos/dump.md">.lifeos/dump.md</option>
+                  {quickNotes.map((q) => (
+                    <option key={q} value={q}>
+                      {q}
+                    </option>
+                  ))}
+                </select>
+              ) : undefined
+            }
+          />
 
           {selectedNote.endsWith('.actionlog.md') ? (
-            <ActionLogForm
-              onAdd={handleActionLog}
-              status={status}
-              errorMessage={errorMessage}
-            />
+            <ActionLogForm onAdd={handleActionLog} status={status} errorMessage={errorMessage} />
           ) : (
-            <>
+            <div class="flex flex-1 flex-col gap-2">
               <textarea
                 value={dumpNote}
                 onInput={(e) => setDumpNote((e.target as HTMLTextAreaElement).value)}
-                class="w-full min-h-[120px] bg-[var(--los-bg-hover)] border border-[var(--los-border)] rounded p-2 text-xs focus:border-[var(--los-accent)] focus:ring-1 focus:ring-[var(--los-accent)] focus:outline-none resize-none"
+                class={`${fieldClass} min-h-[120px] flex-1 resize-none`}
                 placeholder="Type manually..."
+                title={`${activeRepo ?? ''}/${selectedNote}`}
               />
-              {status === 'error' && errorMessage && (
-                <div class="text-[10px] text-red-400 mt-1 mb-1 p-2 bg-red-950/30 rounded border border-red-900/50 break-words">
-                  {errorMessage}
-                </div>
-              )}
-              <button
+              {status === 'error' && errorMessage && <div class={errorClass}>{errorMessage}</div>}
+              <Button
+                kind="primary"
                 onClick={handleDumpNote}
                 disabled={status === 'saving' || !dumpNote.trim()}
-                class="w-full py-2 px-3 bg-[var(--k-lime)] text-[var(--k-ink)] hover:opacity-90 font-bold text-xs rounded transition-opacity disabled:opacity-50 disabled:cursor-not-allowed mt-2"
+                class="w-full"
               >
-                Add Note
-              </button>
-            </>
+                Add note
+              </Button>
+            </div>
           )}
-        </section>
+        </Card>
       </div>
     </div>
   );

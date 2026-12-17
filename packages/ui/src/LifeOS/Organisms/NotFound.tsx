@@ -19,7 +19,7 @@ export const NotFound = ({ onGoHome }: { onGoHome?: () => void }) => {
       <div className="w-16 h-16 rounded-full bg-[var(--los-accent)]/10 flex items-center justify-center text-[var(--los-accent)] mb-4">
         <AlertTriangle size={32} />
       </div>
-      <MonoHeader className="text-2xl text-[var(--los-fg)]">404: SIGNAL LOST</MonoHeader>
+      <MonoHeader className="text-2xl text-[var(--los-fg)]">404: Signal lost</MonoHeader>
       <MonoText className="text-[var(--los-muted)] max-w-md">
         The requested frequency location could not be established. The tile or directory you are
         looking for may have been moved or deleted.
@@ -28,7 +28,7 @@ export const NotFound = ({ onGoHome }: { onGoHome?: () => void }) => {
       <button
         type="button"
         onClick={handleHome}
-        className="mt-8 px-6 py-2 border border-[var(--los-accent)] text-[var(--los-accent)] hover:bg-[var(--los-accent)] hover:text-[var(--los-bg)] transition-colors font-mono text-sm tracking-wider uppercase cursor-pointer"
+        className="mt-8 px-6 py-2 border border-[var(--los-accent)] text-[var(--los-accent)] hover:bg-[var(--los-accent)] hover:text-[var(--los-bg)] transition-colors font-mono text-sm cursor-pointer"
       >
         Return to Dashboard
       </button>

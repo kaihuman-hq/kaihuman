@@ -261,19 +261,19 @@ export const WikiView = ({ rootPath = '', onEdit, onClientLink }: WikiViewProps)
   };
 
   return (
-    <div className="flex h-full w-full bg-[#0d1117] text-[#c9d1d9]">
+    <div className="flex h-full w-full bg-[var(--k-bg)] text-[var(--k-fg)]">
       {/* Sidebar */}
       <div
         className={cn(
-          'flex-shrink-0 bg-[#010409] border-r border-[#30363d] transition-all duration-300 flex flex-col',
+          'flex-shrink-0 bg-[var(--k-pane)] border-r border-[var(--k-line2)] transition-all duration-300 flex flex-col',
           sidebarOpen ? 'w-64' : 'w-0 overflow-hidden',
         )}
       >
-        <div className="p-4 border-b border-[#30363d] flex items-center justify-between">
-          <span className="font-bold text-sm truncate">Wiki</span>
+        <div className="p-4 border-b border-[var(--k-line2)] flex items-center justify-between">
+          <span className="font-semibold text-sm truncate">Wiki</span>
         </div>
         {scopeTags.length > 0 && (
-          <div className="p-2 border-b border-[#30363d] flex flex-wrap gap-1">
+          <div className="p-2 border-b border-[var(--k-line2)] flex flex-wrap gap-1">
             {scopeTags.map((tag) => (
               <TagChip
                 key={tag}
@@ -290,7 +290,7 @@ export const WikiView = ({ rootPath = '', onEdit, onClientLink }: WikiViewProps)
               <button
                 type="button"
                 onClick={() => setTagFilter(null)}
-                className="flex items-center gap-1 px-2 py-1 text-xs text-[#8b949e] hover:text-[#c9d1d9]"
+                className="flex items-center gap-1 px-2 py-1 text-xs text-[var(--k-mut)] hover:text-[var(--k-fg)]"
               >
                 <X size={12} />
                 Clear #{tagFilter}
@@ -318,22 +318,22 @@ export const WikiView = ({ rootPath = '', onEdit, onClientLink }: WikiViewProps)
       {/* Main Content */}
       <div className="flex-1 flex flex-col h-full min-w-0">
         {/* Header/Toolbar */}
-        <div className="h-12 border-b border-[#30363d] flex items-center px-4 gap-4 bg-[#0d1117]">
+        <div className="h-12 border-b border-[var(--k-line2)] flex items-center px-4 gap-4 bg-[var(--k-bg)]">
           <button
             type="button"
             onClick={() => setSidebarOpen(!sidebarOpen)}
-            className="p-1 hover:bg-[#21262d] rounded text-[#8b949e]"
+            className="p-1 hover:bg-[var(--k-line)] rounded text-[var(--k-mut)]"
           >
             <Menu size={20} />
           </button>
-          <div className="flex-1 font-mono text-sm text-[#8b949e]">
+          <div className="flex-1 font-mono text-sm text-[var(--k-mut)]">
             {activeFile || 'Select a file...'}
           </div>
           {activeFile && (
             <button
               type="button"
               onClick={handleEdit}
-              className="flex items-center gap-2 px-3 py-1 bg-[#238636] text-white text-xs font-bold rounded hover:bg-[#2ea043] transition-colors"
+              className="flex items-center gap-2 px-3 py-1 bg-[var(--k-acc)] text-white text-xs font-semibold rounded hover:opacity-90 transition-colors"
             >
               <Edit3 size={14} />
               Edit
@@ -344,15 +344,17 @@ export const WikiView = ({ rootPath = '', onEdit, onClientLink }: WikiViewProps)
         {/* Preview Content */}
         <div className="flex-1 overflow-y-auto p-8 lg:px-16 xl:px-32">
           {!activeFile ? (
-            <div className="text-center text-[#8b949e] mt-20">Select a page from the sidebar</div>
+            <div className="text-center text-[var(--k-mut)] mt-20">
+              Select a page from the sidebar
+            </div>
           ) : !isLoaded ? (
-            <div className="text-center text-[#8b949e] mt-20">Loading content...</div>
+            <div className="text-center text-[var(--k-mut)] mt-20">Loading content...</div>
           ) : lowerPath.endsWith('.md') ? (
             <div className="prose prose-invert max-w-4xl mx-auto pb-20">
               {activeMeta && (activeMeta.type || activeMeta.tags.length > 0) && (
                 <div className="not-prose flex flex-wrap items-center gap-1 mb-6">
                   {activeMeta.type && (
-                    <span className="px-2 py-0.5 rounded text-xs font-mono bg-[#1f6feb33] text-[#58a6ff]">
+                    <span className="px-2 py-0.5 rounded text-xs font-mono bg-[var(--k-acc-sub)] text-[var(--k-acc-text)]">
                       {activeMeta.type}
                     </span>
                   )}
@@ -408,8 +410,8 @@ export const WikiView = ({ rootPath = '', onEdit, onClientLink }: WikiViewProps)
                 {linkifyWikilinks(stripFrontmatter(rawContent))}
               </ReactMarkdown>
               {backlinks.length > 0 && (
-                <div className="not-prose mt-12 pt-4 border-t border-[#30363d]">
-                  <div className="text-xs font-bold uppercase tracking-wide text-[#8b949e] mb-2">
+                <div className="not-prose mt-12 pt-4 border-t border-[var(--k-line2)]">
+                  <div className="text-xs font-semibold text-[var(--k-mut)] mb-2">
                     Linked from ({backlinks.length})
                   </div>
                   <div className="flex flex-col gap-0.5">
@@ -426,12 +428,12 @@ export const WikiView = ({ rootPath = '', onEdit, onClientLink }: WikiViewProps)
               )}
             </div>
           ) : isProbablyBinary(rawContent) ? (
-            <div className="text-center text-[#8b949e] mt-20 space-y-4">
+            <div className="text-center text-[var(--k-mut)] mt-20 space-y-4">
               <p>No preview available for this binary file.</p>
               <button
                 type="button"
                 onClick={handleEdit}
-                className="flex items-center gap-2 px-3 py-1 bg-[#238636] text-white text-xs font-bold rounded hover:bg-[#2ea043] transition-colors mx-auto"
+                className="flex items-center gap-2 px-3 py-1 bg-[var(--k-acc)] text-white text-xs font-semibold rounded hover:opacity-90 transition-colors mx-auto"
               >
                 <Edit3 size={14} />
                 Open in editor
@@ -444,7 +446,7 @@ export const WikiView = ({ rootPath = '', onEdit, onClientLink }: WikiViewProps)
               ) : lowerPath.endsWith('.csv') ? (
                 <CsvPreview content={rawContent} />
               ) : (
-                <pre className="whitespace-pre-wrap break-words rounded-md bg-[#161b22] border border-[#30363d] p-4 text-sm font-mono text-[#c9d1d9]">
+                <pre className="whitespace-pre-wrap break-words rounded-md bg-[var(--k-card)] border border-[var(--k-line2)] p-4 text-sm font-mono text-[var(--k-fg)]">
                   {rawContent}
                 </pre>
               )}
@@ -470,7 +472,9 @@ const TagChip = ({
     onClick={onClick}
     className={cn(
       'px-2 py-0.5 rounded text-xs font-mono transition-colors',
-      active ? 'bg-[#1f6feb] text-white' : 'bg-[#21262d] text-[#8b949e] hover:text-[#c9d1d9]',
+      active
+        ? 'bg-[var(--k-acc)] text-white'
+        : 'bg-[var(--k-line)] text-[var(--k-mut)] hover:text-[var(--k-fg)]',
     )}
   >
     #{tag}
@@ -491,7 +495,9 @@ const PageLink = ({
     onClick={onClick}
     className={cn(
       'flex items-center gap-2 w-full px-2 py-1.5 rounded text-sm text-left transition-colors',
-      active ? 'bg-[#1f6feb] text-white' : 'text-[#8b949e] hover:bg-[#161b22] hover:text-[#c9d1d9]',
+      active
+        ? 'bg-[var(--k-acc)] text-white'
+        : 'text-[var(--k-mut)] hover:bg-[var(--k-card)] hover:text-[var(--k-fg)]',
     )}
   >
     <FileText size={14} className="opacity-70 shrink-0" />
@@ -604,17 +610,17 @@ const WikiTreeItem = ({ node, depth, activeFile, onSelect, renderChildren }: any
         className={cn(
           'flex items-center gap-2 px-2 py-1.5 rounded cursor-pointer select-none text-sm transition-colors',
           isActive
-            ? 'bg-[#1f6feb] text-white'
+            ? 'bg-[var(--k-acc)] text-white'
             : isNonMd
-              ? 'text-[#484f58] hover:bg-[#161b22] hover:text-[#8b949e]'
-              : 'text-[#8b949e] hover:bg-[#161b22] hover:text-[#c9d1d9]',
-          !isActive && 'active:bg-[#21262d]',
+              ? 'text-[var(--k-mut)] hover:bg-[var(--k-card)] hover:text-[var(--k-mut)]'
+              : 'text-[var(--k-mut)] hover:bg-[var(--k-card)] hover:text-[var(--k-fg)]',
+          !isActive && 'active:bg-[var(--k-line)]',
         )}
         style={{ paddingLeft: `${depth * 12 + 8}px` }}
         onClick={handleClick}
       >
         {isFolder && (
-          <span className="text-[#8b949e]">
+          <span className="text-[var(--k-mut)]">
             {expanded ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
           </span>
         )}
@@ -637,7 +643,7 @@ const JsonPreview = ({ content }: { content: string }) => {
   }, [content]);
 
   return (
-    <pre className="rounded-md bg-[#161b22] border border-[#30363d] p-4 overflow-x-auto text-sm">
+    <pre className="rounded-md bg-[var(--k-card)] border border-[var(--k-line2)] p-4 overflow-x-auto text-sm">
       {html !== null ? (
         <code
           className="hljs language-json"
@@ -656,21 +662,21 @@ const CsvPreview = ({ content }: { content: string }) => {
   const rows = useMemo(() => parseCsv(content), [content]);
 
   if (rows.length === 0) {
-    return <div className="text-center text-[#8b949e] mt-20">Empty file.</div>;
+    return <div className="text-center text-[var(--k-mut)] mt-20">Empty file.</div>;
   }
 
   const [header, ...body] = rows;
   const columnCount = rows.reduce((max, row) => Math.max(max, row.length), 0);
 
   return (
-    <div className="overflow-x-auto rounded-md border border-[#30363d]">
+    <div className="overflow-x-auto rounded-md border border-[var(--k-line2)]">
       <table className="w-full border-collapse text-sm">
         <thead>
-          <tr className="bg-[#161b22]">
+          <tr className="bg-[var(--k-card)]">
             {Array.from({ length: columnCount }, (_, i) => (
               <th
                 key={`h-${i}-${header?.[i] ?? ''}`}
-                className="border border-[#30363d] px-3 py-2 text-left font-semibold text-[#c9d1d9] whitespace-nowrap"
+                className="border border-[var(--k-line2)] px-3 py-2 text-left font-semibold text-[var(--k-fg)] whitespace-nowrap"
               >
                 {header?.[i] ?? ''}
               </th>
@@ -682,12 +688,12 @@ const CsvPreview = ({ content }: { content: string }) => {
             <tr
               // biome-ignore lint/suspicious/noArrayIndexKey: CSV rows have no stable id
               key={rowIdx}
-              className="odd:bg-[#0d1117] even:bg-[#010409]"
+              className="odd:bg-[var(--k-bg)] even:bg-[var(--k-pane)]"
             >
               {Array.from({ length: columnCount }, (_, ci) => (
                 <td
                   key={`c-${ci}-${header?.[ci] ?? ''}`}
-                  className="border border-[#30363d] px-3 py-2 text-[#c9d1d9] align-top"
+                  className="border border-[var(--k-line2)] px-3 py-2 text-[var(--k-fg)] align-top"
                 >
                   {row[ci] ?? ''}
                 </td>
@@ -711,19 +717,19 @@ const CodeBlock = ({ language, value }: any) => {
   };
 
   return (
-    <div className="relative group my-4 rounded-md overflow-hidden bg-[#161b22] border border-[#30363d]">
-      <div className="flex items-center justify-between px-3 py-2 bg-[#0d1117] border-b border-[#30363d]">
-        <span className="text-xs text-[#8b949e] font-mono">{language}</span>
+    <div className="relative group my-4 rounded-md overflow-hidden bg-[var(--k-card)] border border-[var(--k-line2)]">
+      <div className="flex items-center justify-between px-3 py-2 bg-[var(--k-bg)] border-b border-[var(--k-line2)]">
+        <span className="text-xs text-[var(--k-mut)] font-mono">{language}</span>
         <button
           type="button"
           onClick={onCopy}
-          className="p-1 hover:bg-[#21262d] rounded text-[#8b949e] transition-colors"
+          className="p-1 hover:bg-[var(--k-line)] rounded text-[var(--k-mut)] transition-colors"
           title="Copy code"
         >
-          {copied ? <Check size={14} className="text-green-500" /> : <Copy size={14} />}
+          {copied ? <Check size={14} className="text-[var(--k-ok)]" /> : <Copy size={14} />}
         </button>
       </div>
-      <pre className="!bg-[#161b22] !m-0 !p-4 overflow-x-auto text-sm">
+      <pre className="!bg-[var(--k-card)] !m-0 !p-4 overflow-x-auto text-sm">
         <code className={`language-${language}`}>{value}</code>
       </pre>
     </div>

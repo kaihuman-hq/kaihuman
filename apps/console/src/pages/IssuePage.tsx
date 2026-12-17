@@ -42,7 +42,7 @@ const linkToRevoke = (data: BusinessRepo, draft: Draft): LinkRecord | null => {
 const Row = (props: { label: string; value: string; strong?: boolean }) => (
   <div class="flex justify-between gap-3">
     <dt class="text-[var(--los-muted)]">{props.label}</dt>
-    <dd class={props.strong ? 'font-bold' : ''}>{props.value}</dd>
+    <dd class={props.strong ? 'font-semibold' : ''}>{props.value}</dd>
   </div>
 );
 
@@ -59,7 +59,7 @@ const Problems = ({ issues }: { issues: Issue[] }) => (
 function Preview({ p }: { p: IssuePreview }) {
   return (
     <section aria-label="Preview" class="border border-[var(--los-border)] p-3 space-y-3 text-xs">
-      <p class="text-base font-bold break-words">
+      <p class="text-base font-semibold break-words">
         {KIND[p.kind]} {p.number}
       </p>
       <dl class="space-y-1">

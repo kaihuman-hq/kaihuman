@@ -141,7 +141,7 @@ export const DumpView = ({ content, onChange, onSave }: DumpViewProps) => {
               key={m}
               type="button"
               onClick={() => setMode(m)}
-              className={`text-[10px] font-mono px-2 py-0.5 border transition-colors ${
+              className={`text-k-chip font-mono px-2 py-0.5 border transition-colors ${
                 activeMode === m
                   ? 'border-[var(--los-accent)] text-[var(--los-accent)] bg-[var(--los-accent)]/5'
                   : 'border-[var(--los-border)] text-[var(--los-muted)] hover:border-[var(--los-fg)] hover:text-[var(--los-fg)]'

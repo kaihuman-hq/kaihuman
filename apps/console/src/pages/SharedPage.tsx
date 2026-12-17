@@ -28,8 +28,7 @@ import { useBusinessRepo } from '../lib/business/use-business-repo';
 import { writeBusiness, writeErrorMessage } from '../lib/business/write';
 import type { KBRepo } from '../lib/github-kb';
 
-const th =
-  'text-left text-[10px] uppercase tracking-widest text-[var(--los-muted)] font-normal py-1 pr-3';
+const th = 'text-left text-k-chip text-[var(--los-muted)] font-normal py-1 pr-3';
 const td = 'py-1 pr-3 align-top';
 const MB = 1048576;
 

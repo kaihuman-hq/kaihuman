@@ -11,6 +11,7 @@ import {
 import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-preact';
 import { useState } from 'preact/hooks';
 import { cn } from '../../../utils';
+import { Button } from '../../Atoms/Button';
 import { MonoHeader, MonoText } from '../../Atoms/Typography';
 import { STEP_FIELDS, STEP_ICON, STEP_LABEL, STEP_TYPES } from './TravelMeta';
 
@@ -23,11 +24,11 @@ interface TravelEditFormProps {
 
 const inputClass =
   'w-full bg-transparent border border-[var(--los-border)] focus:border-[var(--los-accent)] px-2 py-1 text-xs font-mono text-[var(--los-fg)] focus:outline-none placeholder:text-[var(--los-muted)]/50';
-const fieldLabelClass = 'text-[10px] text-[var(--los-muted)] uppercase';
+const fieldLabelClass = 'text-k-chip text-[var(--los-muted)]';
 const iconButtonClass =
   'p-1 text-[var(--los-muted)] hover:text-[var(--los-fg)] transition-colors disabled:opacity-30';
 const smallButtonClass =
-  'self-start text-[10px] font-mono px-2 py-0.5 border border-[var(--los-border)] text-[var(--los-muted)] hover:text-[var(--los-fg)]';
+  'self-start text-k-chip font-mono px-2 py-0.5 border border-[var(--los-border)] text-[var(--los-muted)] hover:text-[var(--los-fg)]';
 
 // Empty or non-numeric text must not become NaN, which JSON stores as null.
 const toCost = (v: string): number => (v !== '' && Number.isFinite(Number(v)) ? Number(v) : 0);
@@ -44,7 +45,7 @@ export const TravelEditForm = ({ content, tripId, onChange, onDone }: TravelEdit
       <div className="w-full text-[var(--los-fg)] p-4 flex flex-col gap-4">
         <MonoText className="text-[var(--los-muted)]">Trip not found.</MonoText>
         <button type="button" onClick={onDone} className={smallButtonClass}>
-          BACK
+          Back
         </button>
       </div>
     );
@@ -77,7 +78,7 @@ export const TravelEditForm = ({ content, tripId, onChange, onDone }: TravelEdit
 
   return (
     <div className="w-full max-w-2xl text-[var(--los-fg)] p-4 flex flex-col gap-4">
-      <MonoHeader className="text-xl text-[var(--los-accent)]">EDIT TRIP</MonoHeader>
+      <MonoHeader className="text-xl text-[var(--los-accent)]">Edit trip</MonoHeader>
 
       <div className="grid grid-cols-2 gap-2">
         <LabeledInput
@@ -145,14 +146,14 @@ export const TravelEditForm = ({ content, tripId, onChange, onDone }: TravelEdit
               </option>
             ))}
           </select>
-          <button
-            type="button"
+          <Button
+            kind="secondary"
+            size="sm"
             aria-label="Add step"
             onClick={() => patch({ steps: [...draft.steps, emptyStep(newType)] })}
-            className="text-[10px] font-mono px-2 py-1 bg-[var(--los-accent)] text-black hover:opacity-90"
           >
-            ADD STEP
-          </button>
+            Add step
+          </Button>
         </div>
       </div>
 
@@ -160,16 +161,16 @@ export const TravelEditForm = ({ content, tripId, onChange, onDone }: TravelEdit
         <button
           type="button"
           onClick={save}
-          className="bg-[var(--los-accent)] text-black font-bold px-4 py-2 text-xs font-mono hover:opacity-90"
+          className="bg-[var(--los-cta)] text-[var(--los-on-cta)] font-semibold px-4 py-2 text-xs font-mono hover:opacity-90"
         >
-          SAVE
+          Save
         </button>
         <button
           type="button"
           onClick={onDone}
           className="px-4 py-2 text-xs font-mono text-[var(--los-muted)] hover:text-[var(--los-fg)]"
         >
-          CANCEL
+          Cancel
         </button>
         <button
           type="button"
@@ -177,7 +178,7 @@ export const TravelEditForm = ({ content, tripId, onChange, onDone }: TravelEdit
           onClick={remove}
           className="ml-auto px-4 py-2 text-xs font-mono text-red-500 hover:opacity-80 inline-flex items-center gap-1"
         >
-          <Trash2 className="w-3 h-3" /> DELETE TRIP
+          <Trash2 className="w-3 h-3" /> Delete trip
         </button>
       </div>
     </div>
@@ -292,7 +293,7 @@ const StepEditor = ({
     <div className="border border-[var(--los-border)] p-2 flex flex-col gap-1.5">
       <div className="flex items-center gap-2">
         <Icon className="w-4 h-4 text-[var(--los-accent)]" />
-        <MonoText className="text-xs font-bold flex-1">{STEP_LABEL[step.type]}</MonoText>
+        <MonoText className="text-xs font-semibold flex-1">{STEP_LABEL[step.type]}</MonoText>
         <button
           type="button"
           aria-label="Move step up"

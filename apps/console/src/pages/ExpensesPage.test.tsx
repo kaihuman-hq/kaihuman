@@ -20,7 +20,10 @@ vi.mock('../lib/business/dates', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../lib/business/dates')>()),
   todayLocal: () => '2026-11-10',
 }));
-vi.mock('@kaihuman/ui', () => ({ StatusBar: () => <div data-testid="status-bar" /> }));
+vi.mock('@kaihuman/ui', async (importActual) => ({
+  ...(await importActual<typeof import('@kaihuman/ui')>()),
+  StatusBar: () => <div data-testid="status-bar" />,
+}));
 
 const { ExpensesPage } = await import('./ExpensesPage');
 

@@ -68,9 +68,14 @@ describe('TodoBoard', () => {
     expect(rows).toHaveLength(2);
     expect(rows[0]?.textContent).toContain('work');
     expect(rows[0]?.querySelector('[data-priority]')?.textContent).toBe('!!');
-    expect(rows[0]?.getAttribute('style')).toContain('border-left-color');
+    // The file colour is a dot, not a coloured bar down the row's edge.
+    expect(rows[0]?.getAttribute('style')).toBeNull();
+    expect(rows[0]?.querySelector('[data-stream-dot]')?.getAttribute('style')).toContain('color');
     expect(rows[0]?.textContent).toContain('Open');
     expect(rows[1]?.textContent).toContain('In progress');
+    // State is a neutral chip with a status dot; blue selected is for filters only.
+    expect(rows[1]?.querySelector('[data-kind="chip-neutral"] [data-tone]')).not.toBeNull();
+    expect(rows[1]?.querySelector('[data-kind="chip-selected"]')).toBeNull();
   });
 
   it('sends the action for the clicked todo', async () => {

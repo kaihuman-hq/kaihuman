@@ -1,4 +1,4 @@
-import { type IdeaSlug, parseIdea } from '@kaihuman/formats';
+import { IDEA_STATUSES, type IdeaSlug, parseIdea } from '@kaihuman/formats';
 import { describe, expect, it } from 'vitest';
 import {
   ACTIVITY_WEEKS,
@@ -8,7 +8,7 @@ import {
   matchIdeaCards,
   relativeTime,
   sortIdeaCards,
-  statusColor,
+  statusHue,
   toIdeaCard,
   visibleIdeaCards,
   weeklyActivity,
@@ -187,8 +187,9 @@ describe('filtering', () => {
 });
 
 describe('presentation', () => {
-  it('maps each status to its own CSS variable', () => {
-    expect(statusColor('committed')).toBe('var(--idea-status-committed)');
+  it('gives each status its own hue', () => {
+    const hues = IDEA_STATUSES.map(statusHue);
+    expect(new Set(hues).size).toBe(IDEA_STATUSES.length);
   });
 
   it('shades weeks on a fixed scale', () => {

@@ -11,6 +11,7 @@ import {
 import { ExternalLink, MapPin, Pencil, Umbrella } from 'lucide-preact';
 import { useMemo, useState } from 'preact/hooks';
 import { cn } from '../../../utils';
+import { Button } from '../../Atoms/Button';
 import { MonoHeader, MonoText } from '../../Atoms/Typography';
 import { CompactList, CompactWidgetLayout } from './CompactWidgetLayout';
 import { money } from './TravelMeta';
@@ -29,7 +30,7 @@ export interface VacationWidgetProps {
 type SortBy = 'manual' | 'price' | 'rating' | 'name';
 
 const selectClass =
-  'bg-[var(--los-bg)] border border-[var(--los-border)] text-[10px] font-mono px-1 py-0.5 text-[var(--los-fg)]';
+  'bg-[var(--k-pane)] border border-[var(--k-edge)] rounded-[14px] text-k-meta px-2 py-1 text-[var(--k-fg)]';
 
 const windowText = (doc: VacationDoc): string =>
   [doc.from, doc.to].filter(Boolean).join(' → ') || 'any time';
@@ -65,15 +66,13 @@ export const VacationWidget = ({
 
   const body =
     doc.destinations.length === 0 ? (
-      <MonoText className="text-[var(--los-muted)] p-2">
-        No Destinations Yet. Use ADD DESTINATION to create one.
+      <MonoText className="text-[var(--k-mut)] p-2">
+        No destinations yet. Use Add destination to create one.
       </MonoText>
     ) : shown.length === 0 ? (
-      <MonoText className="text-[var(--los-muted)] p-2">
-        No destinations match this filter.
-      </MonoText>
+      <MonoText className="text-[var(--k-mut)] p-2">No destinations match this filter.</MonoText>
     ) : (
-      <div className="divide-y divide-[var(--los-border)]">
+      <div className="divide-y divide-[var(--k-edge)]">
         {shown.map((d) => (
           <DestinationView key={d.id} dest={d} currency={doc.currency} onEdit={onEditDestination} />
         ))}
@@ -90,29 +89,24 @@ export const VacationWidget = ({
 
   return (
     <div className={cn('flex flex-col h-full w-full', className)}>
-      <div className="border-b border-[var(--los-border)] p-2 flex flex-col gap-1 bg-[var(--los-bg)]">
+      <div className="border-b border-[var(--k-edge)] p-2 flex flex-col gap-1 bg-[var(--k-pane)]">
         <div className="flex justify-between items-center gap-2">
-          <MonoHeader className="text-xs text-[var(--los-muted)] truncate">
-            {(doc.title || 'VACATION').toUpperCase()}
+          <MonoHeader className="text-k-row text-[var(--k-fg)] truncate">
+            {doc.title || 'Vacation'}
           </MonoHeader>
           <div className="flex items-center gap-2">
-            <MonoText className="text-[10px] text-[var(--los-accent)]">
+            <MonoText className="text-k-meta text-[var(--k-fg2)]">
               {count(doc.destinations.length)}
             </MonoText>
             {onEditMeta && (
-              <button
-                type="button"
-                aria-label="Edit details"
-                onClick={onEditMeta}
-                className="text-[10px] font-mono px-2 py-0.5 border border-[var(--los-border)] text-[var(--los-muted)] hover:text-[var(--los-fg)] inline-flex items-center gap-1"
-              >
-                <Pencil className="w-3 h-3" /> DETAILS
-              </button>
+              <Button kind="ghost" size="sm" aria-label="Edit details" onClick={onEditMeta}>
+                <Pencil size={16} strokeWidth={1.7} /> Details
+              </Button>
             )}
           </div>
         </div>
-        <MonoText className="text-[10px] text-[var(--los-muted)]">{metaText(doc)}</MonoText>
-        {doc.notes && <MonoText className="text-xs text-[var(--los-fg)]">{doc.notes}</MonoText>}
+        <MonoText className="text-k-meta text-[var(--k-mut)]">{metaText(doc)}</MonoText>
+        {doc.notes && <MonoText className="text-k-body text-[var(--k-fg)]">{doc.notes}</MonoText>}
         <div className="grid grid-cols-2 gap-2">
           <CustomList fields={doc.custom} />
         </div>
@@ -153,12 +147,12 @@ const Overview = ({ doc, className }: { doc: VacationDoc; className?: string }) 
     return (
       <div
         className={cn(
-          'flex flex-col h-full w-full justify-center items-center text-[var(--los-muted)]',
+          'flex flex-col h-full w-full justify-center items-center text-[var(--k-mut)]',
           className,
         )}
       >
         <Umbrella size={24} className="mb-2 opacity-50" />
-        <MonoText>No Destinations Yet</MonoText>
+        <MonoText>No destinations yet</MonoText>
       </div>
     );
   }
@@ -166,15 +160,17 @@ const Overview = ({ doc, className }: { doc: VacationDoc; className?: string }) 
   return (
     <div className={cn('flex flex-col h-full w-full justify-between p-3', className)}>
       <div className="min-w-0">
-        <MonoHeader className="text-lg font-bold text-[var(--los-fg)] truncate">
+        <MonoHeader className="text-k-row text-[var(--k-fg)] truncate">
           {doc.title || 'Vacation'}
         </MonoHeader>
-        <MonoText className="text-[10px] text-[var(--los-muted)] block">{windowText(doc)}</MonoText>
-        <MonoText className="text-sm text-[var(--los-accent)] block mt-1">
+        <MonoText className="text-k-time tabular-nums text-[var(--k-mut)] block">
+          {windowText(doc)}
+        </MonoText>
+        <MonoText className="text-k-body text-[var(--k-fg2)] block mt-1">
           {shortlist} shortlisted
         </MonoText>
       </div>
-      <MonoText className="text-[10px] text-[var(--los-muted)] uppercase tracking-widest">
+      <MonoText className="text-k-meta text-[var(--k-mut)]">
         {count(doc.destinations.length)}
       </MonoText>
     </div>
@@ -196,8 +192,10 @@ const DestinationView = ({
     <div className={cn('py-2 px-2 flex flex-col gap-2', dest.status === 'dropped' && 'opacity-60')}>
       <div className="flex items-center gap-2">
         <div className="min-w-0 flex-1">
-          <MonoText className="font-bold text-[var(--los-fg)] block truncate">{dest.name}</MonoText>
-          <MonoText className="text-[10px] text-[var(--los-muted)] block">
+          <MonoText data-destination-name className="text-k-row text-[var(--k-fg)] block truncate">
+            {dest.name}
+          </MonoText>
+          <MonoText className="text-k-meta text-[var(--k-mut)] block">
             {dest.status}
             {dest.rating !== undefined && ` · ${'★'.repeat(dest.rating)}`}
             {dest.price !== undefined && ` · ${money(dest.price, currency)}`}
@@ -205,14 +203,14 @@ const DestinationView = ({
           </MonoText>
         </div>
         {onEdit && (
-          <button
-            type="button"
+          <Button
+            kind="ghost"
+            size="sm"
             aria-label="Edit destination"
             onClick={() => onEdit(dest.id)}
-            className="text-[10px] font-mono px-2 py-0.5 border border-[var(--los-border)] text-[var(--los-muted)] hover:text-[var(--los-fg)] inline-flex items-center gap-1"
           >
-            <Pencil className="w-3 h-3" /> EDIT
-          </button>
+            <Pencil size={16} strokeWidth={1.7} /> Edit
+          </Button>
         )}
       </div>
       <div className="grid grid-cols-2 gap-2">
@@ -224,12 +222,12 @@ const DestinationView = ({
         <div className="flex gap-3">
           {website && (
             <a href={website} target="_blank" rel="noopener noreferrer" className={linkClass}>
-              <ExternalLink className="w-3 h-3" /> Website
+              <ExternalLink size={16} strokeWidth={1.7} /> Website
             </a>
           )}
           {maps && (
             <a href={maps} target="_blank" rel="noopener noreferrer" className={linkClass}>
-              <MapPin className="w-3 h-3" /> Open in Maps
+              <MapPin size={16} strokeWidth={1.7} /> Open in Maps
             </a>
           )}
         </div>

@@ -6,20 +6,21 @@ interface MonoProps extends h.JSX.HTMLAttributes<any> {
   className?: string;
 }
 
+// Names are historical ("Mono"); they now render Inter on the brand type scale.
 export const MonoHeader = ({ children, className, ...props }: MonoProps) => (
-  <h2 className={cn('text-lg font-semibold text-[var(--los-fg)]', className)} {...props}>
+  <h2 className={cn('text-k-headline text-[var(--k-fg)]', className)} {...props}>
     {children}
   </h2>
 );
 
 export const MonoText = ({ children, className, ...props }: MonoProps) => (
-  <p className={cn('text-sm text-[var(--los-muted)]', className)} {...props}>
+  <p className={cn('text-k-body text-[var(--k-fg2)]', className)} {...props}>
     {children}
   </p>
 );
 
 export const MonoLabel = ({ children, className, ...props }: MonoProps) => (
-  <span className={cn('text-xs text-[var(--los-muted)]', className)} {...props}>
+  <span className={cn('text-k-meta text-[var(--k-mut)]', className)} {...props}>
     {children}
   </span>
 );

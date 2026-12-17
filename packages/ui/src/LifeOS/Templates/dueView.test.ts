@@ -20,7 +20,9 @@ describe('dueBadge', () => {
     expect(dueBadge(todo({ dueDate: '2026-11-07' }), NOW)).toMatchObject({
       label: 'Overdue',
       status: 'overdue',
+      kind: 'warn',
     });
+    expect(dueBadge(todo({ dueDate: '2026-11-10' }), NOW)?.kind).toBe('neutral');
     expect(dueBadge(todo({ dueDate: '2026-11-08', dueTime: '18:00' }), NOW)?.label).toBe('Today');
     expect(dueBadge(todo({ dueDate: '2026-11-10' }), NOW)?.label).toBe('Nov 10');
     expect(dueBadge(todo({ dueDate: '2026-11-10', dueTime: '14:00' }), NOW)?.label).toBe(

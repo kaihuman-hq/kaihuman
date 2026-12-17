@@ -25,7 +25,7 @@ interface VacationEditFormProps {
 }
 
 const smallButtonClass =
-  'self-start text-[10px] font-mono px-2 py-0.5 border border-[var(--los-border)] text-[var(--los-muted)] hover:text-[var(--los-fg)]';
+  'self-start text-k-chip font-mono px-2 py-0.5 border border-[var(--los-border)] text-[var(--los-muted)] hover:text-[var(--los-fg)]';
 const iconButtonClass =
   'p-1 text-[var(--los-muted)] hover:text-[var(--los-fg)] transition-colors disabled:opacity-30';
 const selectClass =
@@ -74,16 +74,16 @@ const Actions = ({
       type="button"
       onClick={onSave}
       disabled={!canSave}
-      className="bg-[var(--los-accent)] text-black font-bold px-4 py-2 text-xs font-mono hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed"
+      className="bg-[var(--los-cta)] text-[var(--los-on-cta)] font-semibold px-4 py-2 text-xs font-mono hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed"
     >
-      SAVE
+      Save
     </button>
     <button
       type="button"
       onClick={onCancel}
       className="px-4 py-2 text-xs font-mono text-[var(--los-muted)] hover:text-[var(--los-fg)]"
     >
-      CANCEL
+      Cancel
     </button>
     {children}
   </div>
@@ -116,7 +116,7 @@ const MetaForm = ({
 
   return (
     <div className="w-full max-w-2xl text-[var(--los-fg)] p-4 flex flex-col gap-4">
-      <MonoHeader className="text-xl text-[var(--los-accent)]">EDIT DETAILS</MonoHeader>
+      <MonoHeader className="text-xl text-[var(--los-accent)]">Edit details</MonoHeader>
       <div className="grid grid-cols-2 gap-2">
         <LabeledInput
           label="Title"
@@ -191,7 +191,7 @@ const DestinationForm = ({
       <div className="w-full text-[var(--los-fg)] p-4 flex flex-col gap-4">
         <MonoText className="text-[var(--los-muted)]">Destination not found.</MonoText>
         <button type="button" onClick={onDone} className={smallButtonClass}>
-          BACK
+          Back
         </button>
       </div>
     );
@@ -218,7 +218,7 @@ const DestinationForm = ({
 
   return (
     <div className="w-full max-w-2xl text-[var(--los-fg)] p-4 flex flex-col gap-4">
-      <MonoHeader className="text-xl text-[var(--los-accent)]">EDIT DESTINATION</MonoHeader>
+      <MonoHeader className="text-xl text-[var(--los-accent)]">Edit destination</MonoHeader>
       <div className="grid grid-cols-2 gap-2">
         <LabeledInput
           label="Name"
@@ -227,7 +227,7 @@ const DestinationForm = ({
           onValue={(name) => patch({ name })}
         />
         <label className="flex flex-col gap-0.5 min-w-0">
-          <span className="text-[10px] text-[var(--los-muted)] uppercase">Status</span>
+          <span className="text-k-chip text-[var(--los-muted)]">Status</span>
           <select
             aria-label="Destination status"
             value={draft.status}
@@ -320,7 +320,7 @@ const DestinationForm = ({
             'ml-auto px-4 py-2 text-xs font-mono text-red-500 hover:opacity-80 inline-flex items-center gap-1',
           )}
         >
-          <Trash2 className="w-3 h-3" /> DELETE DESTINATION
+          <Trash2 className="w-3 h-3" /> Delete destination
         </button>
       </Actions>
     </div>

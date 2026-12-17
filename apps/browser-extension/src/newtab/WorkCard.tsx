@@ -1,8 +1,8 @@
 import { buildInbox, workSummary } from '../background/work/inbox';
+import { Card, SectionHead } from '../components/atoms';
 import { useOpenSidePanel } from '../sidepanel/open-panel';
 import { useInboxLabels } from '../sidepanel/useInboxLabels';
 import { useWorkState } from '../sidepanel/useWorkState';
-import { SectionHead } from './Today';
 
 const REASON_LABELS: Record<string, string> = {
   'review-requested': 'review requested',
@@ -45,24 +45,24 @@ export function WorkCard() {
     ? buildInbox(snapshot, file, dismissed, new Date(), muted).waiting.slice(0, SHOWN_ROWS)
     : [];
   return (
-    <section class="flex flex-col gap-[10px]">
+    <Card as="section" class="flex flex-col gap-3 [&>[data-kind=section-head]]:mb-0">
       <SectionHead title="Work" />
       <button
         type="button"
         aria-label="Open work in the side panel"
         onClick={openSidePanel}
-        class="w-full flex flex-col gap-2 border border-nt-pin p-[14px] text-left hover:border-nt-accent hover:bg-nt-pin-hover"
+        class="-mx-2 flex cursor-pointer flex-col gap-1 rounded-[14px] border-0 bg-transparent px-2 py-2 text-left text-inherit hover:bg-[var(--k-paper2)] focus-visible:outline-2 focus-visible:outline-[var(--k-acc)]"
       >
-        <span class="text-[13px]">{headline}</span>
+        <span class="text-nt-row text-[var(--k-fg)]">{headline}</span>
         {rows.map((row) => (
-          <span key={row.key} class="flex items-baseline justify-between gap-3 text-[12px]">
-            <span class="truncate">{row.title}</span>
-            <span class="shrink-0 text-nt-muted">
+          <span key={row.key} class="flex items-baseline justify-between gap-3 text-nt-body">
+            <span class="truncate text-[var(--k-fg2)]">{row.title}</span>
+            <span class="shrink-0 text-nt-meta text-[var(--k-mut)]">
               {REASON_LABELS[row.reasons[0] ?? ''] ?? row.reasons[0]}
             </span>
           </span>
         ))}
       </button>
-    </section>
+    </Card>
   );
 }

@@ -15,7 +15,7 @@ import {
 } from '../background/ai/grow.js';
 import type { InboxRow } from '../background/work/inbox.js';
 import { send } from '../palette/port.js';
-import { errorText, quiet } from './controls.js';
+import { errorText, primary, quiet } from './controls.js';
 
 interface Props {
   stream: Stream;
@@ -111,7 +111,7 @@ export function RelatedPicker({ stream, file, rows, onClose }: Props) {
   return (
     <fieldset
       aria-label={`Related to ${stream.name}`}
-      class="m-0 mb-2 ml-5 flex flex-col gap-2 border-l-2 border-nt-accent bg-nt-row-hover border-y-0 border-r-0 px-3 py-2 text-[12px]"
+      class="m-0 mx-4 mb-2 flex flex-col gap-2 rounded-[14px] border-0 bg-[var(--k-paper2)] px-4 py-3 text-nt-meta"
     >
       <span class="text-nt-muted">
         {finding ? 'Looking for related tabs and items…' : `Add to “${stream.name}”`}
@@ -136,11 +136,11 @@ export function RelatedPicker({ stream, file, rows, onClose }: Props) {
           </li>
         ))}
       </ul>
-      {error && <p class="text-nt-prod [overflow-wrap:anywhere]">{error}</p>}
+      {error && <p class="m-0 text-[var(--k-bad)] [overflow-wrap:anywhere]">{error}</p>}
       <div class="flex gap-1.5">
         <button
           type="button"
-          class="bg-nt-primary px-3 py-1 text-[12px] font-bold text-black disabled:opacity-40"
+          class={primary}
           disabled={picked.length === 0}
           onClick={() => void add()}
         >

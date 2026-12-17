@@ -13,17 +13,17 @@ export type BusinessSection = (typeof BUSINESS_SECTIONS)[number]['href'];
 
 export function BusinessNav({ current }: { current: BusinessSection }) {
   return (
-    <nav aria-label="Business sections" class="border-b border-[var(--los-border)] -mt-2">
-      <ul class="flex flex-wrap gap-x-4 gap-y-1 text-xs">
+    <nav aria-label="Business sections">
+      <ul class="inline-flex max-w-full flex-wrap items-center gap-0.5 rounded-[20px] bg-[var(--k-pane)] p-0.5">
         {BUSINESS_SECTIONS.map((s) => (
           <li key={s.href}>
             <a
               href={s.href}
               aria-current={s.href === current ? 'page' : undefined}
-              class={`inline-block py-2 border-b-2 -mb-px ${
+              class={`inline-flex h-8 items-center rounded-full px-3.5 text-k-ui whitespace-nowrap transition-colors ${
                 s.href === current
-                  ? 'border-[var(--los-accent)] text-[var(--los-accent)] font-bold'
-                  : 'border-transparent text-[var(--los-fg-dim)] hover:text-[var(--los-fg)]'
+                  ? 'bg-[var(--k-fg)] text-[var(--k-bg)]'
+                  : 'text-[var(--k-fg2)] hover:bg-[var(--k-paper2)]'
               }`}
             >
               {s.label}

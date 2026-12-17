@@ -217,7 +217,7 @@ function LogTimeForm(props: { target: KBRepo; data: BusinessRepo; query: Query }
             {...a11y('hours')}
             onInput={(e) => set('hours', (e.target as HTMLInputElement).value)}
           />
-          {err('hours') || <p class="text-[10px] text-[var(--los-fg-dim)] mt-1">{HOURS_HINT}</p>}
+          {err('hours') || <p class="text-k-chip text-[var(--los-fg-dim)] mt-1">{HOURS_HINT}</p>}
         </div>
       </div>
       <div>

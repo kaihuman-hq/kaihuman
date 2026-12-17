@@ -34,13 +34,13 @@ export const AIPanel = () => {
       <div className="flex items-center justify-between p-4 border-b border-[var(--los-border)] bg-[var(--los-bg-hover)]">
         <div className="flex items-center gap-2">
           <Bot size={16} className="text-[var(--los-accent)]" />
-          <MonoText className="font-bold text-sm">LifeOS Copilot</MonoText>
+          <MonoText className="font-semibold text-sm">LifeOS Copilot</MonoText>
         </div>
 
         <div className="flex items-center gap-3">
           {/* Provider Select */}
           <select
-            className="bg-transparent border border-[var(--los-border)] rounded px-2 py-1 text-[10px] font-mono text-[var(--los-fg)] focus:outline-none focus:border-[var(--los-accent)]"
+            className="bg-transparent border border-[var(--los-border)] rounded px-2 py-1 text-k-chip font-mono text-[var(--los-fg)] focus:outline-none focus:border-[var(--los-accent)]"
             value={aiStore.activeProvider.value}
             onChange={(e) =>
               aiStore.setProvider((e.target as HTMLSelectElement).value as AIProvider)
@@ -120,7 +120,7 @@ export const AIPanel = () => {
         {aiStore.isTyping.value && (
           <div className="flex gap-3 max-w-[90%] mr-auto items-center text-[var(--los-muted)]">
             <Loader2 size={14} className="animate-spin" />
-            <MonoText className="text-[10px] animate-pulse">
+            <MonoText className="text-k-chip animate-pulse">
               Running {aiStore.activeProvider.value} CLI...
             </MonoText>
           </div>
@@ -133,16 +133,16 @@ export const AIPanel = () => {
       <div className="p-4 border-t border-[var(--los-border)] bg-[var(--los-bg)]">
         {!aiStore.isConnected.value ? (
           <div className="w-full bg-red-500/10 border border-red-500/20 rounded-lg p-4 flex flex-col items-center justify-center space-y-3">
-            <MonoText className="text-xs text-red-400 text-center font-bold">
+            <MonoText className="text-xs text-red-400 text-center font-semibold">
               AI Server Disconnected
             </MonoText>
-            <MonoText className="text-[10px] text-red-400/70 text-center">
+            <MonoText className="text-k-chip text-red-400/70 text-center">
               Please ensure the local CLI is running (`cargo run -- server`).
             </MonoText>
             <button
               type="button"
               onClick={() => aiStore.checkConnection()} // Re-run the health check without toggling panel
-              className="px-3 py-1.5 bg-red-500/20 hover:bg-red-500/30 text-red-400 rounded text-xs font-bold transition-colors"
+              className="px-3 py-1.5 bg-red-500/20 hover:bg-red-500/30 text-red-400 rounded text-xs font-semibold transition-colors"
             >
               Retry Connection
             </button>
@@ -169,8 +169,8 @@ export const AIPanel = () => {
               </button>
             </div>
             <div className="flex justify-between items-center mt-2 px-1">
-              <MonoLabel className="text-[9px] opacity-50">Local CLI Proxy</MonoLabel>
-              <MonoLabel className="text-[9px] opacity-50">Shift+Enter for newline</MonoLabel>
+              <MonoLabel className="text-k-chip opacity-50">Local CLI Proxy</MonoLabel>
+              <MonoLabel className="text-k-chip opacity-50">Shift+Enter for newline</MonoLabel>
             </div>
           </>
         )}

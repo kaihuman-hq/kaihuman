@@ -135,7 +135,7 @@ export const QuickTodoPage = () => {
 
   return (
     <>
-      <div class="h-[calc(100vh-2rem)] w-screen flex flex-col bg-[var(--los-bg)] text-[var(--los-fg)] font-mono">
+      <div class="h-[calc(100vh-2rem)] w-screen flex flex-col text-[var(--los-fg)] font-mono">
         {/* Header */}
         <div class="h-14 border-b border-[var(--los-border)] flex items-center gap-4 px-6 shrink-0">
           <button
@@ -144,13 +144,11 @@ export const QuickTodoPage = () => {
             class="flex items-center gap-1.5 text-[var(--los-muted)] hover:text-[var(--los-fg)] transition-colors"
           >
             <ArrowLeft size={14} />
-            <span class="text-xs font-mono">BACK</span>
+            <span class="text-xs font-mono">Back</span>
           </button>
           <div class="h-4 w-px bg-[var(--los-border)]" />
-          <span class="text-sm font-mono font-bold tracking-widest text-[var(--los-accent)]">
-            INBOX
-          </span>
-          <span class="text-[10px] font-mono text-[var(--los-muted)] opacity-60">{inboxPath}</span>
+          <span class="text-sm font-mono font-semibold text-[var(--los-accent)]">Inbox</span>
+          <span class="text-k-chip font-mono text-[var(--los-muted)] opacity-60">{inboxPath}</span>
         </div>
 
         {/* Body */}
@@ -161,10 +159,7 @@ export const QuickTodoPage = () => {
             <form onSubmit={handleSubmit} class="w-full max-w-lg flex flex-col gap-4">
               {clients.length > 0 && (
                 <div class="flex flex-col gap-1.5">
-                  <label
-                    for="quick-todo-client"
-                    class="text-[10px] text-[var(--los-muted)] uppercase tracking-widest"
-                  >
+                  <label for="quick-todo-client" class="text-k-chip text-[var(--los-muted)]">
                     For client <span class="opacity-50 normal-case">(optional)</span>
                   </label>
                   <select
@@ -186,10 +181,7 @@ export const QuickTodoPage = () => {
 
               {!client && streamOptions.length > 1 && (
                 <div class="flex flex-col gap-1.5">
-                  <label
-                    for="quick-todo-stream"
-                    class="text-[10px] text-[var(--los-muted)] uppercase tracking-widest"
-                  >
+                  <label for="quick-todo-stream" class="text-k-chip text-[var(--los-muted)]">
                     Stream
                   </label>
                   <select
@@ -209,10 +201,7 @@ export const QuickTodoPage = () => {
               )}
 
               <div class="flex flex-col gap-1.5">
-                <label
-                  for="quick-todo-task"
-                  class="text-[10px] text-[var(--los-muted)] uppercase tracking-widest"
-                >
+                <label for="quick-todo-task" class="text-k-chip text-[var(--los-muted)]">
                   Task
                 </label>
                 <input
@@ -228,10 +217,7 @@ export const QuickTodoPage = () => {
               </div>
 
               <div class="flex flex-col gap-1.5">
-                <label
-                  for="quick-todo-tags"
-                  class="text-[10px] text-[var(--los-muted)] uppercase tracking-widest"
-                >
+                <label for="quick-todo-tags" class="text-k-chip text-[var(--los-muted)]">
                   Tags{' '}
                   <span class="opacity-50 normal-case">(optional, space or comma separated)</span>
                 </label>
@@ -246,14 +232,14 @@ export const QuickTodoPage = () => {
               </div>
 
               {link.url && (
-                <div class="text-[10px] text-[var(--los-muted)] break-all">
+                <div class="text-k-chip text-[var(--los-muted)] break-all">
                   Linked mail: {link.url}
                 </div>
               )}
 
               {!client && (
                 <div class="flex flex-col gap-1.5">
-                  <span class="text-[10px] text-[var(--los-muted)] uppercase tracking-widest">
+                  <span class="text-k-chip text-[var(--los-muted)]">
                     Due <span class="opacity-50 normal-case">(optional)</span>
                   </span>
                   <DueQuickPicks value={due} onChange={setDue} />
@@ -264,13 +250,13 @@ export const QuickTodoPage = () => {
                 <button
                   type="submit"
                   disabled={!text.trim() || saving}
-                  class="flex-1 py-2 bg-[var(--los-accent)] text-black text-xs font-mono font-bold hover:brightness-110 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                  class="flex-1 py-2 bg-[var(--los-cta)] text-[var(--los-on-cta)] text-xs font-mono font-semibold hover:brightness-110 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {saving
-                    ? 'SAVING...'
+                    ? 'Saving...'
                     : streamPath === inboxPath || client
-                      ? 'ADD TO INBOX'
-                      : 'ADD TO STREAM'}
+                      ? 'Add to inbox'
+                      : 'Add to stream'}
                 </button>
                 <button
                   type="button"

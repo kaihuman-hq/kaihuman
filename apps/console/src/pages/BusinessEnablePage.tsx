@@ -49,7 +49,7 @@ function Field(props: {
       </label>
       {props.children}
       {props.hint && !props.error && (
-        <p class="text-[10px] text-[var(--los-fg-dim)] mt-1">{props.hint}</p>
+        <p class="text-k-chip text-[var(--los-fg-dim)] mt-1">{props.hint}</p>
       )}
       {props.error && (
         <p id={`${props.id}-error`} class="text-xs text-[var(--los-warning)] mt-1">
@@ -63,7 +63,7 @@ function Field(props: {
 function Group(props: { title: string; children: ComponentChildren }) {
   return (
     <fieldset class="border border-[var(--los-border)] rounded p-3 min-w-0">
-      <legend class="px-1 text-xs font-bold text-[var(--los-fg)]">{props.title}</legend>
+      <legend class="px-1 text-xs font-semibold text-[var(--los-fg)]">{props.title}</legend>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">{props.children}</div>
     </fieldset>
   );
@@ -110,7 +110,7 @@ export function BusinessEnablePage() {
               >
                 Create it on GitHub
               </a>
-              <pre class="text-[10px] whitespace-pre-wrap border border-[var(--los-border)] rounded p-2 max-h-64 overflow-auto">
+              <pre class="text-k-chip whitespace-pre-wrap border border-[var(--los-border)] rounded p-2 max-h-64 overflow-auto">
                 {content}
               </pre>
             </div>
@@ -218,7 +218,7 @@ export function BusinessEnablePage() {
       <div class="h-[calc(100vh-2rem)] overflow-y-auto p-4 font-mono">
         <form onSubmit={handleSubmit} noValidate class="max-w-2xl mx-auto space-y-4">
           <header>
-            <h1 class="text-base font-bold text-[var(--los-fg)]">Enable business</h1>
+            <h1 class="text-base font-semibold text-[var(--los-fg)]">Enable business</h1>
             <p class="text-xs text-[var(--los-fg-dim)] mt-1">
               Sets up invoices, clients and time tracking in{' '}
               <span class="text-[var(--los-accent)]">{repo.full_name}</span>.
@@ -336,7 +336,7 @@ export function BusinessEnablePage() {
           </Group>
 
           <fieldset class="border border-[var(--los-border)] rounded p-3 space-y-2 min-w-0">
-            <legend class="px-1 text-xs font-bold text-[var(--los-fg)]">Please confirm</legend>
+            <legend class="px-1 text-xs font-semibold text-[var(--los-fg)]">Please confirm</legend>
             {CONFIRMATIONS.map(({ key, label }) => (
               <div key={key} class="flex items-start gap-2">
                 <input

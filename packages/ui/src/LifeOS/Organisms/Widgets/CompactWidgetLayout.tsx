@@ -37,9 +37,7 @@ export const CompactFooter = ({
   children: ComponentChildren;
   className?: string;
 }) => (
-  <div
-    className={cn('mt-auto shrink-0 w-full pt-2 border-t border-[var(--los-border)]', className)}
-  >
+  <div className={cn('mt-auto shrink-0 w-full pt-2 border-t border-[var(--k-edge)]', className)}>
     {children}
   </div>
 );

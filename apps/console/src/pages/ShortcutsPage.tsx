@@ -1,5 +1,5 @@
-import { StatusBar } from '@kaihuman/ui';
-import { ArrowLeft, ExternalLink, Share2, Smartphone } from 'lucide-preact';
+import { AtomButton, Card, Kbd, PageHeader, Row, Segmented, StatusBar } from '@kaihuman/ui';
+import { ExternalLink, Share2 } from 'lucide-preact';
 import { useState } from 'preact/hooks';
 import { route } from 'preact-router';
 
@@ -87,30 +87,26 @@ const PLATFORM_LABELS: Record<Platform, string> = {
 
 const Step = ({ n, children }: { n: number; children: preact.ComponentChildren }) => (
   <div class="flex gap-3 items-start">
-    <span class="shrink-0 w-5 h-5 rounded-full border border-[var(--los-accent)]/40 text-[var(--los-accent)] text-[10px] font-mono font-bold flex items-center justify-center">
+    <span class="flex size-5 shrink-0 items-center justify-center rounded-full bg-[var(--k-pane)] text-k-meta text-[var(--k-fg2)]">
       {n}
     </span>
-    <span class="text-xs font-mono text-[var(--los-fg)] leading-relaxed">{children}</span>
+    <span class="text-k-body text-[var(--k-fg)]">{children}</span>
   </div>
 );
 
-const Code = ({ children }: { children: string }) => (
-  <span class="inline font-mono bg-[var(--los-accent)]/10 text-[var(--los-accent)] px-1 py-0.5 text-[11px]">
-    {children}
-  </span>
-);
+const Code = ({ children }: { children: string }) => <Kbd>{children}</Kbd>;
 
 // ─── Per-platform instruction blocks ─────────────────────────────────────────
 
 const IosInstructions = ({ r }: { r: QuickRoute }) => {
   const fullUrl = `${window.location.origin}${r.path}`;
   return (
-    <div class="flex flex-col gap-2.5 pt-3 border-t border-[var(--los-border)]">
+    <div class="flex flex-col gap-2.5 pt-3 border-t border-[var(--k-line2)]">
       <Step n={1}>
         Open Safari on your iPhone and navigate to{' '}
         <a
           href={fullUrl}
-          class="text-[var(--los-accent)] underline underline-offset-2"
+          class="text-[var(--k-acc-text)] underline underline-offset-2"
           target="_blank"
           rel="noreferrer"
         >
@@ -127,7 +123,7 @@ const IosInstructions = ({ r }: { r: QuickRoute }) => {
         Set the name to <Code>{r.suggestedName}</Code> — this is what appears below the icon
       </Step>
       <Step n={5}>Tap Add. Done.</Step>
-      <p class="text-[10px] text-[var(--los-muted)] leading-relaxed pl-8">
+      <p class="pl-8 text-k-meta text-[var(--k-mut)]">
         All shortcuts share the same app icon (iOS limitation). The name is what differentiates them
         — make sure to set it in step 4.
       </p>
@@ -138,8 +134,8 @@ const IosInstructions = ({ r }: { r: QuickRoute }) => {
 const AndroidInstructions = ({ r }: { r: QuickRoute }) => {
   const fullUrl = `${window.location.origin}${r.path}`;
   return (
-    <div class="flex flex-col gap-2.5 pt-3 border-t border-[var(--los-border)]">
-      <div class="text-[10px] font-mono text-[var(--los-accent)] uppercase tracking-widest mb-1">
+    <div class="flex flex-col gap-2.5 pt-3 border-t border-[var(--k-line2)]">
+      <div class="mb-1 text-k-row text-[var(--k-fg)]">
         Option A — long-press the installed app icon
       </div>
       <Step n={1}>
@@ -148,18 +144,18 @@ const AndroidInstructions = ({ r }: { r: QuickRoute }) => {
       <Step n={2}>
         A context menu appears — tap <Code>{r.name}</Code>
       </Step>
-      <p class="text-[10px] text-[var(--los-muted)] leading-relaxed pl-8">
+      <p class="pl-8 text-k-meta text-[var(--k-mut)]">
         This only works if you have already installed the app. The shortcuts are built into the
         installed app — no extra icon needed.
       </p>
-      <div class="text-[10px] font-mono text-[var(--los-muted)] uppercase tracking-widest mt-2 mb-1">
+      <div class="mt-2 mb-1 text-k-row text-[var(--k-fg)]">
         Option B — separate home screen icon
       </div>
       <Step n={1}>
         Open Chrome and navigate to{' '}
         <a
           href={fullUrl}
-          class="text-[var(--los-accent)] underline underline-offset-2"
+          class="text-[var(--k-acc-text)] underline underline-offset-2"
           target="_blank"
           rel="noreferrer"
         >
@@ -179,12 +175,12 @@ const AndroidInstructions = ({ r }: { r: QuickRoute }) => {
 const DesktopInstructions = ({ r }: { r: QuickRoute }) => {
   const fullUrl = `${window.location.origin}${r.path}`;
   return (
-    <div class="flex flex-col gap-2.5 pt-3 border-t border-[var(--los-border)]">
+    <div class="flex flex-col gap-2.5 pt-3 border-t border-[var(--k-line2)]">
       <Step n={1}>
         Bookmark{' '}
         <a
           href={fullUrl}
-          class="text-[var(--los-accent)] underline underline-offset-2"
+          class="text-[var(--k-acc-text)] underline underline-offset-2"
           target="_blank"
           rel="noreferrer"
         >
@@ -203,43 +199,37 @@ const RouteCard = ({ r, platform }: { r: QuickRoute; platform: Platform }) => {
   const [expanded, setExpanded] = useState(false);
 
   return (
-    <div class="border border-[var(--los-border)] flex flex-col">
-      {/* Summary row */}
-      <div class="flex items-center gap-3 px-4 py-3">
-        <div class="flex-1 min-w-0">
-          <div class="flex items-center gap-2">
-            <span class="text-sm font-mono font-bold text-[var(--los-fg)]">{r.name}</span>
-            <a
-              href={r.path}
-              onClick={(e) => {
-                e.preventDefault();
-                route(r.path);
-              }}
-              class="text-[9px] font-mono text-[var(--los-muted)] hover:text-[var(--los-accent)] flex items-center gap-0.5 transition-colors"
-            >
-              {r.path}
-              <ExternalLink size={8} />
-            </a>
-          </div>
-          <p class="text-[11px] font-mono text-[var(--los-muted)] mt-0.5">{r.description}</p>
-        </div>
-        <button
-          type="button"
-          onClick={() => setExpanded((v) => !v)}
-          class="shrink-0 text-[10px] font-mono border border-[var(--los-border)] px-2 py-1 text-[var(--los-muted)] hover:border-[var(--los-accent)] hover:text-[var(--los-accent)] transition-colors whitespace-nowrap"
-        >
-          {expanded ? 'HIDE' : 'HOW TO ADD'}
-        </button>
-      </div>
-
+    <li class="flex flex-col">
+      <Row
+        title={r.name}
+        body={r.description}
+        meta={
+          <a
+            href={r.path}
+            onClick={(e) => {
+              e.preventDefault();
+              route(r.path);
+            }}
+            class="inline-flex items-center gap-1 hover:text-[var(--k-fg)]"
+          >
+            {r.path}
+            <ExternalLink size={11} />
+          </a>
+        }
+        right={
+          <AtomButton size="sm" aria-expanded={expanded} onClick={() => setExpanded((v) => !v)}>
+            {expanded ? 'Hide' : 'How to add'}
+          </AtomButton>
+        }
+      />
       {expanded && (
-        <div class="px-4 pb-4">
+        <div class="px-4 pb-3">
           {platform === 'ios' && <IosInstructions r={r} />}
           {platform === 'android' && <AndroidInstructions r={r} />}
           {platform === 'desktop' && <DesktopInstructions r={r} />}
         </div>
       )}
-    </div>
+    </li>
   );
 };
 
@@ -251,98 +241,63 @@ export const ShortcutsPage = () => {
 
   return (
     <>
-      <div class="h-[calc(100vh-2rem)] w-screen flex flex-col bg-[var(--los-bg)] text-[var(--los-fg)] font-mono overflow-hidden">
-        {/* Header */}
-        <div class="h-14 border-b border-[var(--los-border)] flex items-center gap-4 px-6 shrink-0">
-          <button
-            type="button"
-            onClick={() => route('/')}
-            class="flex items-center gap-1.5 text-[var(--los-muted)] hover:text-[var(--los-fg)] transition-colors"
-          >
-            <ArrowLeft size={14} />
-            <span class="text-xs font-mono">BACK</span>
-          </button>
-          <div class="h-4 w-px bg-[var(--los-border)]" />
-          <Smartphone size={13} class="text-[var(--los-accent)]" />
-          <span class="text-sm font-mono font-bold tracking-widest text-[var(--los-accent)]">
-            SHORTCUTS
-          </span>
-        </div>
+      <div class="flex h-full w-full flex-col text-[var(--k-fg)]">
+        <div class="flex-1 overflow-y-auto px-4 pt-4 pb-6 md:px-6 md:pt-6 min-[1280px]:px-10 min-[1280px]:pt-10">
+          <div class="flex max-w-[720px] flex-col gap-6">
+            <PageHeader title="Shortcuts" eyebrow="Quick capture" />
+            <p class="-mt-2 text-k-body text-[var(--k-fg2)]">
+              Add quick-capture shortcuts to your home screen for instant access, no need to open
+              the full app first.
+            </p>
 
-        {/* Body */}
-        <div class="flex-1 overflow-y-auto">
-          <div class="max-w-2xl mx-auto px-6 py-8 flex flex-col gap-6">
-            {/* Intro */}
             <div class="flex flex-col gap-2">
-              <p class="text-xs font-mono text-[var(--los-muted)] leading-relaxed">
-                Add quick-capture shortcuts to your home screen for instant access — no need to open
-                the full app first.
-              </p>
-            </div>
-
-            {/* Platform picker */}
-            <div class="flex flex-col gap-2">
-              <span class="text-[10px] font-mono text-[var(--los-muted)] uppercase tracking-widest">
-                Platform
+              <div class="flex flex-wrap items-center gap-3">
+                <Segmented
+                  label="Platform"
+                  value={platform}
+                  onChange={setPlatform}
+                  options={(['ios', 'android', 'desktop'] as Platform[]).map((p) => ({
+                    value: p,
+                    label: p === detected ? `${PLATFORM_LABELS[p]} (detected)` : PLATFORM_LABELS[p],
+                  }))}
+                />
                 {detected !== platform && (
                   <button
                     type="button"
                     onClick={() => setPlatform(detected)}
-                    class="ml-2 normal-case text-[var(--los-accent)] hover:underline"
+                    class="text-k-meta text-[var(--k-acc-text)] hover:underline"
                   >
-                    (reset to detected)
+                    Reset to detected
                   </button>
                 )}
-              </span>
-              <div class="flex gap-2">
-                {(['ios', 'android', 'desktop'] as Platform[]).map((p) => (
-                  <button
-                    key={p}
-                    type="button"
-                    onClick={() => setPlatform(p)}
-                    class={`text-[10px] font-mono px-3 py-1 border transition-colors ${
-                      platform === p
-                        ? 'border-[var(--los-accent)] text-[var(--los-accent)] bg-[var(--los-accent)]/5'
-                        : 'border-[var(--los-border)] text-[var(--los-muted)] hover:border-[var(--los-fg)] hover:text-[var(--los-fg)]'
-                    }`}
-                  >
-                    {PLATFORM_LABELS[p]}
-                    {p === detected && <span class="ml-1 opacity-50 text-[8px]">← detected</span>}
-                  </button>
-                ))}
               </div>
-
               {platform === 'android' && (
-                <p class="text-[10px] font-mono text-[var(--los-muted)] leading-relaxed">
-                  On Android, long-press the installed <span class="text-[var(--los-fg)]">kh</span>{' '}
-                  icon to access all shortcuts directly — no separate icons needed.
+                <p class="text-k-meta text-[var(--k-mut)]">
+                  On Android, long-press the installed <span class="text-[var(--k-fg)]">kh</span>{' '}
+                  icon to access all shortcuts directly, no separate icons needed.
                 </p>
               )}
             </div>
 
-            {/* Route cards */}
-            <div class="flex flex-col gap-3">
-              <span class="text-[10px] font-mono text-[var(--los-muted)] uppercase tracking-widest">
-                Available shortcuts
-              </span>
-              {QUICK_ROUTES.map((r) => (
-                <RouteCard key={r.path} r={r} platform={platform} />
-              ))}
-            </div>
+            <Card as="section">
+              <h2 class="mb-2 text-k-headline text-[var(--k-fg)]">Available shortcuts</h2>
+              <ul class="flex flex-col">
+                {QUICK_ROUTES.map((r) => (
+                  <RouteCard key={r.path} r={r} platform={platform} />
+                ))}
+              </ul>
+            </Card>
 
-            {/* iOS note about icons */}
             {platform === 'ios' && (
-              <div class="border border-[var(--los-border)] px-4 py-3 flex flex-col gap-1.5">
-                <span class="text-[10px] font-mono text-[var(--los-muted)] uppercase tracking-widest">
-                  About icons on iOS
-                </span>
-                <p class="text-[11px] font-mono text-[var(--los-muted)] leading-relaxed">
-                  iOS uses the same app icon for all bookmarks from the same site — this is an iOS
-                  limitation. The <span class="text-[var(--los-fg)]">name</span> below the icon is
-                  what differentiates your shortcuts, so make sure to set the suggested name when
-                  adding each one.
+              <Card as="section" class="gap-1.5">
+                <h2 class="text-k-row text-[var(--k-fg)]">About icons on iOS</h2>
+                <p class="text-k-body text-[var(--k-fg2)]">
+                  iOS uses the same app icon for all bookmarks from the same site, an iOS
+                  limitation. The <span class="text-[var(--k-fg)]">name</span> below the icon is
+                  what differentiates your shortcuts, so set the suggested name when adding each
+                  one.
                 </p>
-              </div>
+              </Card>
             )}
           </div>
         </div>

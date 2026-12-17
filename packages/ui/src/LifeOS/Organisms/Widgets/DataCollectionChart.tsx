@@ -7,15 +7,13 @@ interface DataCollectionChartProps {
   height?: number;
 }
 
-// Simple Color Palette
+// Neutral ramp: series are told apart by lightness and the legend, never by hue.
 const COLORS = [
-  '#00f0ff', // Cyan
-  '#ff00ff', // Magenta
-  '#00ff00', // Green
-  '#ffff00', // Yellow
-  '#ff0000', // Red
-  '#0000ff', // Blue
-  '#ffffff', // White
+  'var(--k-fg)',
+  'var(--k-fg2)',
+  'var(--k-mut)',
+  'var(--k-ring-hi)',
+  'var(--k-ring-mid)',
 ];
 
 // Helper to reliably parse date — delegates to the shared logic helper
@@ -36,7 +34,7 @@ const formatNumber = (num: number) => {
 
 /**
  * Shows the change between consecutive rows for each numeric column.
- * Positive deltas → green tint, negative → red tint.
+ * Positive deltas are drawn in the primary tone, negative in the secondary.
  */
 export const DataCollectionDeltaChart = ({
   data,
@@ -156,7 +154,7 @@ export const DataCollectionDeltaChart = ({
   return (
     <div className="flex flex-col h-full w-full">
       {!hideLegend && hasData && (
-        <div className="h-8 border-b border-[var(--los-border)] flex items-center justify-end px-2 gap-3 shrink-0 overflow-x-auto scrollbar-hide">
+        <div className="h-8 border-b border-[var(--k-edge)] flex items-center justify-end px-2 gap-3 shrink-0 overflow-x-auto scrollbar-hide">
           {numericColumns.map((col, i) => (
             <button
               key={col.name}
@@ -178,7 +176,7 @@ export const DataCollectionDeltaChart = ({
                 className="w-2 h-2 rounded-full"
                 style={{ backgroundColor: COLORS[i % COLORS.length] }}
               />
-              <span className="text-[9px] font-mono text-[var(--los-muted)]">{col.name}</span>
+              <span className="text-k-chip text-[var(--k-mut)]">{col.name}</span>
             </button>
           ))}
         </div>
@@ -195,7 +193,7 @@ export const DataCollectionDeltaChart = ({
           }}
         >
           {!hasData || !width || !height ? (
-            <div className="absolute inset-0 flex items-center justify-center text-[var(--los-muted)] text-xs font-mono">
+            <div className="absolute inset-0 flex items-center justify-center text-[var(--k-mut)] text-k-body">
               Need at least 2 rows to show deltas
             </div>
           ) : (
@@ -225,7 +223,7 @@ export const DataCollectionDeltaChart = ({
                         y1={y}
                         x2={width - pad.right}
                         y2={y}
-                        stroke={v === 0 ? 'var(--los-muted)' : 'var(--los-border)'}
+                        stroke={v === 0 ? 'var(--k-mut)' : 'var(--k-edge)'}
                         strokeDasharray={v === 0 ? undefined : '3 3'}
                         strokeOpacity={v === 0 ? 0.6 : 0.4}
                       />
@@ -233,7 +231,7 @@ export const DataCollectionDeltaChart = ({
                         x={pad.left - 4}
                         y={y + 3}
                         textAnchor="end"
-                        fill="var(--los-muted)"
+                        fill="var(--k-mut)"
                         fontSize="8"
                         fontFamily="monospace"
                       >
@@ -249,7 +247,7 @@ export const DataCollectionDeltaChart = ({
                     <text
                       x={pad.left}
                       y={height - 6}
-                      fill="var(--los-muted)"
+                      fill="var(--k-mut)"
                       fontSize="8"
                       fontFamily="monospace"
                     >
@@ -259,7 +257,7 @@ export const DataCollectionDeltaChart = ({
                       x={width - pad.right}
                       y={height - 6}
                       textAnchor="end"
-                      fill="var(--los-muted)"
+                      fill="var(--k-mut)"
                       fontSize="8"
                       fontFamily="monospace"
                     >
@@ -317,7 +315,7 @@ export const DataCollectionDeltaChart = ({
                     y1={pad.top}
                     x2={getX(hoveredIndex)}
                     y2={height - pad.bottom}
-                    stroke="var(--los-border)"
+                    stroke="var(--k-edge)"
                   />
                 )}
 
@@ -332,7 +330,7 @@ export const DataCollectionDeltaChart = ({
                         cx={getX(hoveredIndex)}
                         cy={getY(v)}
                         r="3"
-                        fill="var(--los-bg)"
+                        fill="var(--k-pane)"
                         stroke={COLORS[i % COLORS.length]}
                         strokeWidth="2"
                       />
@@ -344,9 +342,9 @@ export const DataCollectionDeltaChart = ({
               {hoveredIndex !== null && mousePos !== null && (
                 <div
                   ref={tooltipRef}
-                  className="absolute z-10 bg-[var(--los-bg)] border border-[var(--los-border)] p-2 rounded shadow-xl pointer-events-none opacity-0 text-[10px] font-mono"
+                  className="absolute z-10 bg-[var(--k-pane)] border border-[var(--k-edge)] p-2 rounded shadow-xl pointer-events-none opacity-0 text-k-chip"
                 >
-                  <div className="text-[var(--los-muted)] mb-1">{labels[hoveredIndex]}</div>
+                  <div className="text-[var(--k-mut)] mb-1">{labels[hoveredIndex]}</div>
                   {numericColumns.map((col, i) => {
                     if (!isLineActive(col.name)) return null;
                     const v = deltaRows[hoveredIndex]?.deltas[col.name] ?? 0;
@@ -356,8 +354,8 @@ export const DataCollectionDeltaChart = ({
                           className="w-2 h-2 rounded-full"
                           style={{ backgroundColor: COLORS[i % COLORS.length] }}
                         />
-                        <span className="text-[var(--los-muted)]">{col.name}:</span>
-                        <span className={v >= 0 ? 'text-green-400' : 'text-red-400'}>
+                        <span className="text-[var(--k-mut)]">{col.name}:</span>
+                        <span className={v >= 0 ? 'text-[var(--k-fg)]' : 'text-[var(--k-fg2)]'}>
                           {v >= 0 ? '+' : ''}
                           {formatNum(v)}
                         </span>
@@ -558,7 +556,7 @@ export const DataCollectionChart = ({
     <div className="flex flex-col h-full w-full">
       {/* Legend */}
       {!hideLegend && hasData && (
-        <div className="h-8 border-b border-[var(--los-border)] flex items-center justify-end px-2 gap-3 shrink-0 overflow-x-auto scrollbar-hide">
+        <div className="h-8 border-b border-[var(--k-edge)] flex items-center justify-end px-2 gap-3 shrink-0 overflow-x-auto scrollbar-hide">
           {numericColumns.map((col, i) => (
             <button
               key={col.name}
@@ -571,7 +569,7 @@ export const DataCollectionChart = ({
                 className="w-2 h-2 rounded-full"
                 style={{ backgroundColor: COLORS[i % COLORS.length] }}
               />
-              <span className="text-[9px] font-mono text-[var(--los-muted)]">{col.name}</span>
+              <span className="text-k-chip text-[var(--k-mut)]">{col.name}</span>
             </button>
           ))}
         </div>
@@ -588,7 +586,7 @@ export const DataCollectionChart = ({
           }}
         >
           {!hasData || !width || !height ? (
-            <div className="absolute inset-0 flex items-center justify-center text-[var(--los-muted)]">
+            <div className="absolute inset-0 flex items-center justify-center text-[var(--k-mut)]">
               No data to chart
             </div>
           ) : (
@@ -605,14 +603,14 @@ export const DataCollectionChart = ({
                         y1={y}
                         x2={width - padding.right}
                         y2={y}
-                        stroke="var(--los-border)"
+                        stroke="var(--k-edge)"
                         strokeDasharray="4 4"
                       />
                       <text
                         x={padding.left - 5}
                         y={y + 3}
                         textAnchor="end"
-                        className="text-[10px] fill-[var(--los-muted)] font-mono"
+                        className="text-k-chip fill-[var(--k-mut)]"
                       >
                         {formatNumber(val)}
                       </text>
@@ -626,7 +624,7 @@ export const DataCollectionChart = ({
                     <text
                       x={padding.left}
                       y={height - 5}
-                      className="text-[9px] fill-[var(--los-muted)] font-mono"
+                      className="text-k-chip fill-[var(--k-mut)]"
                     >
                       {xColumn.type.includes('date')
                         ? parseDate(sortedRows[0]?.[xColumn.name]).toLocaleDateString(undefined, {
@@ -639,7 +637,7 @@ export const DataCollectionChart = ({
                       x={width - padding.right}
                       y={height - 5}
                       textAnchor="end"
-                      className="text-[9px] fill-[var(--los-muted)] font-mono"
+                      className="text-k-chip fill-[var(--k-mut)]"
                     >
                       {xColumn.type.includes('date')
                         ? parseDate(
@@ -671,7 +669,7 @@ export const DataCollectionChart = ({
                     y1={padding.top}
                     x2={getX(hoveredIndex)}
                     y2={height - padding.bottom}
-                    stroke="var(--los-border)"
+                    stroke="var(--k-edge)"
                   />
                 )}
 
@@ -686,7 +684,7 @@ export const DataCollectionChart = ({
                         cx={getX(hoveredIndex)}
                         cy={getY(val)}
                         r="3"
-                        fill="var(--los-bg)"
+                        fill="var(--k-pane)"
                         stroke={COLORS[i % COLORS.length]}
                         strokeWidth="2"
                       />
@@ -698,9 +696,9 @@ export const DataCollectionChart = ({
               {hoveredIndex !== null && mousePos !== null && (
                 <div
                   ref={tooltipRef}
-                  className="absolute z-10 bg-[var(--los-bg)] border border-[var(--los-border)] p-2 rounded shadow-xl pointer-events-none opacity-0"
+                  className="absolute z-10 bg-[var(--k-pane)] border border-[var(--k-edge)] p-2 rounded shadow-xl pointer-events-none opacity-0"
                 >
-                  <div className="text-[10px] text-[var(--los-muted)] font-mono mb-1">
+                  <div className="text-k-chip text-[var(--k-mut)] mb-1">
                     {xColumn.type.includes('date')
                       ? parseDate(sortedRows[hoveredIndex]?.[xColumn.name]).toLocaleDateString()
                       : sortedRows[hoveredIndex]?.[xColumn.name]}
@@ -709,13 +707,13 @@ export const DataCollectionChart = ({
                     if (!isLineActive(col.name)) return null;
                     const val = Number(sortedRows[hoveredIndex]?.[col.name]);
                     return (
-                      <div key={col.name} className="flex items-center gap-2 text-[10px] font-mono">
+                      <div key={col.name} className="flex items-center gap-2 text-k-chip">
                         <div
                           className="w-2 h-2 rounded-full"
                           style={{ backgroundColor: COLORS[i % COLORS.length] }}
                         />
-                        <span className="text-[var(--los-muted)]">{col.name}:</span>
-                        <span className="text-[var(--los-fg)]">
+                        <span className="text-[var(--k-mut)]">{col.name}:</span>
+                        <span className="text-[var(--k-fg)]">
                           {Number.isNaN(val)
                             ? '-'
                             : val.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.')}

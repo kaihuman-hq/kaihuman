@@ -39,8 +39,7 @@ import type { KBRepo } from '../lib/github-kb';
 
 const TIMELINE_SHOWN = 20;
 const WEEKS_SHOWN = 8;
-const th =
-  'text-left text-[10px] uppercase tracking-widest text-[var(--los-muted)] font-normal py-1 pr-3';
+const th = 'text-left text-k-chip text-[var(--los-muted)] font-normal py-1 pr-3';
 const td = 'py-1 pr-3 align-top';
 const link = 'text-[var(--los-accent)] hover:underline';
 
@@ -184,10 +183,8 @@ function Overview(props: {
     <>
       <header class="space-y-2">
         <div class="flex flex-wrap items-baseline gap-3">
-          <h2 class="text-base font-bold break-words">{client.name}</h2>
-          <span class="text-xs uppercase tracking-widest text-[var(--los-muted)]">
-            {client.stage}
-          </span>
+          <h2 class="text-base font-semibold break-words">{client.name}</h2>
+          <span class="text-xs text-[var(--los-muted)]">{client.stage}</span>
         </div>
         {contact && (
           <p class="text-xs break-words">

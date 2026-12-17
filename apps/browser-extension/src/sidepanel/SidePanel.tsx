@@ -7,7 +7,7 @@ import type { OrgAccessProblem, WorkProblem } from '../background/work/types.js'
 import { CONSOLE_URL, consoleFileUrl } from '../console.js';
 import { send } from '../palette/port.js';
 import { age } from './age.js';
-import { Choice, Heading, iconButton, NewStreamInput, sendOps } from './controls.js';
+import { Choice, Heading, iconButton, NewStreamInput, quiet, sendOps } from './controls.js';
 import { InboxSection, MineSection, useTldrs } from './InboxSection.js';
 import { RelatedPicker } from './RelatedPicker.js';
 import { ReviewDraft } from './ReviewDraft.js';
@@ -22,9 +22,10 @@ import { WorkSettings } from './WorkSettings.js';
 const clock = (ms: number) =>
   new Date(ms).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
-const link = 'underline decoration-nt-faint underline-offset-2 hover:text-nt-accent';
-const banner =
-  'border-l-2 border-nt-int bg-nt-row-hover px-3 py-2 text-[12px] [overflow-wrap:anywhere]';
+const link = 'underline underline-offset-2 hover:text-nt-accent';
+const bannerBase = 'm-0 rounded-[14px] px-4 py-3 text-nt-meta [overflow-wrap:anywhere]';
+const banner = `${bannerBase} bg-[var(--k-warn-bg)] text-[var(--k-warn)]`;
+const errorBanner = `${bannerBase} bg-[var(--k-paper2)] text-[var(--k-bad)]`;
 
 function ProblemBanner({
   problem,
@@ -98,7 +99,7 @@ function Streams({
       <Heading title="Streams" count={file.streams.length}>
         <button
           type="button"
-          class="shrink-0 text-[12px] text-nt-muted hover:text-nt-accent disabled:opacity-40"
+          class={quiet}
           aria-expanded={adding}
           disabled={readOnly}
           onClick={() => setAdding(!adding)}
@@ -129,7 +130,7 @@ function Streams({
         </fieldset>
       )}
       {file.streams.length === 0 && !adding && (
-        <p class="text-[12px] text-nt-faint">
+        <p class="m-0 text-nt-meta text-nt-muted">
           No streams yet. Pin the open tab above, or add a stream for a piece of work.
         </p>
       )}
@@ -197,7 +198,7 @@ export function SidePanel() {
   const readOnly = streams ? !streams.state.ok : false;
   useAutoFileInbox(inbox?.waiting, file, ui.autoFileInbox === true && !readOnly);
 
-  const shell = 'min-h-screen w-full bg-nt-bg font-nt text-[13px] text-nt-fg antialiased';
+  const shell = 'min-h-screen w-full bg-nt-bg font-nt text-nt-body text-nt-fg antialiased';
   if (!loaded) return <main class={shell} />;
 
   // A missing streams cache only hides the streams; the worker polls with a work token alone.
@@ -211,10 +212,10 @@ export function SidePanel() {
 
   return (
     <main class={`${shell} flex flex-col`}>
-      <header class="sticky top-0 z-10 flex items-center gap-1 border-b border-nt-divider bg-nt-bg px-3 py-2">
-        <h1 class="flex-1 text-[14px] font-bold">Work</h1>
+      <header class="sticky top-0 z-10 flex items-center gap-1 border-b border-[var(--k-line)] bg-nt-bg px-3 py-2">
+        <h1 class="m-0 flex-1 text-nt-headline">Work</h1>
         {snapshot && (
-          <span class="pr-1 text-[11px] text-nt-faint" title="Last checked">
+          <span class="pr-1 text-nt-time tabular-nums text-nt-muted" title="Last checked">
             {age(snapshot.fetchedAt)}
           </span>
         )}
@@ -252,14 +253,14 @@ export function SidePanel() {
           {menu && (
             <div
               role="menu"
-              class="absolute right-0 top-7 z-20 flex w-36 flex-col border border-nt-divider bg-nt-bg py-1"
+              class="absolute right-0 top-8 z-20 flex w-40 flex-col rounded-[14px] border border-[var(--k-edge)] bg-[var(--k-card)] p-1 shadow-[var(--k-shadow-card)]"
             >
               {(['standup', 'week'] as const).map((range) => (
                 <button
                   key={range}
                   type="button"
                   role="menuitem"
-                  class="px-3 py-1 text-left text-[12px] hover:bg-nt-row-hover"
+                  class="cursor-pointer rounded-[10px] border-0 bg-transparent px-3 py-2 text-left text-nt-ui text-nt-fg hover:bg-[var(--k-paper2)] focus-visible:outline-2 focus-visible:outline-[var(--k-acc)]"
                   onClick={() => {
                     setMenu(false);
                     setReview(range);
@@ -276,7 +277,7 @@ export function SidePanel() {
       {settings && <WorkSettings ui={ui} />}
       <div class="flex flex-col gap-5 px-3 py-3">
         {signedOut ? (
-          <p class="text-[13px] leading-5">
+          <p class="m-0 text-nt-body">
             Sign in to kaihuman in the console to see your work.{' '}
             <a class={link} href={CONSOLE_URL} target="_blank" rel="noreferrer">
               Open the console
@@ -310,7 +311,7 @@ export function SidePanel() {
                   </p>
                 )}
                 {saveError && (
-                  <p class={`${banner} border-nt-prod`}>
+                  <p class={errorBanner}>
                     {queueLength > 0
                       ? `Not saved yet: ${saveError}`
                       : `Could not apply a change: ${saveError}`}

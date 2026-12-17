@@ -1,4 +1,5 @@
 import { useState } from 'preact/hooks';
+import { Button, errorClass, fieldClass, labelClass } from './atoms';
 
 interface ActionLogFormProps {
   onAdd: (description: string, tags: string[]) => void;
@@ -31,17 +32,14 @@ export function ActionLogForm({ onAdd, status, errorMessage }: ActionLogFormProp
   return (
     <form onSubmit={handleSubmit} class="w-full flex flex-col gap-3">
       <div>
-        <label
-          for="actionlog-description"
-          class="block text-[10px] text-[var(--los-fg-dim)] mb-1 uppercase tracking-wider font-bold"
-        >
+        <label for="actionlog-description" class={labelClass}>
           Description
         </label>
         <textarea
           id="actionlog-description"
           value={description}
           onInput={(e) => setDescription((e.target as HTMLTextAreaElement).value)}
-          class="w-full min-h-[80px] bg-[var(--los-bg-hover)] border border-[var(--los-border)] rounded p-2 text-xs text-[var(--los-fg)] focus:border-[var(--los-accent)] focus:ring-1 focus:ring-[var(--los-accent)] focus:outline-none transition-colors resize-none"
+          class={`${fieldClass} min-h-[80px] resize-none`}
           placeholder="What happened?"
           onKeyDown={(e) => {
             if (e.key === 'Enter' && !e.shiftKey) {
@@ -54,10 +52,7 @@ export function ActionLogForm({ onAdd, status, errorMessage }: ActionLogFormProp
       </div>
 
       <div>
-        <label
-          for="actionlog-tags"
-          class="block text-[10px] text-[var(--los-fg-dim)] mb-1 uppercase tracking-wider font-bold"
-        >
+        <label for="actionlog-tags" class={labelClass}>
           Tags (comma separated)
         </label>
         <input
@@ -65,25 +60,22 @@ export function ActionLogForm({ onAdd, status, errorMessage }: ActionLogFormProp
           type="text"
           value={tagsInput}
           onInput={(e) => setTagsInput((e.target as HTMLInputElement).value)}
-          class="w-full bg-[var(--los-bg-hover)] border border-[var(--los-border)] rounded p-2 text-xs text-[var(--los-fg)] focus:border-[var(--los-accent)] focus:ring-1 focus:ring-[var(--los-accent)] focus:outline-none transition-colors"
+          class={fieldClass}
           placeholder="e.g. work, urgent"
           disabled={status === 'saving'}
         />
       </div>
 
-      {status === 'error' && errorMessage && (
-        <div class="text-[10px] text-red-400 p-2 bg-red-950/30 rounded border border-red-900/50 break-words">
-          {errorMessage}
-        </div>
-      )}
+      {status === 'error' && errorMessage && <div class={errorClass}>{errorMessage}</div>}
 
-      <button
+      <Button
         type="submit"
         disabled={status === 'saving' || !description.trim()}
-        class="w-full py-2 px-3 bg-[var(--k-lime)] text-[var(--k-ink)] hover:opacity-90 font-bold text-xs rounded transition-opacity disabled:opacity-50 disabled:cursor-not-allowed mt-1"
+        kind="primary"
+        class="w-full"
       >
-        {status === 'saving' ? 'Saving...' : status === 'success' ? 'Added!' : 'Add Entry'}
-      </button>
+        {status === 'saving' ? 'Saving...' : status === 'success' ? 'Added!' : 'Add entry'}
+      </Button>
     </form>
   );
 }

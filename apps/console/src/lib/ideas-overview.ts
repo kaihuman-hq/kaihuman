@@ -118,8 +118,17 @@ export const ideaProducts = (cards: readonly IdeaCard[]) =>
 
 // --- presentation -----------------------------------------------------------------------------
 
-/** CSS colour of a status; the variables live in `ideas.css`, with a light-theme variant. */
-export const statusColor = (status: IdeaStatus) => `var(--idea-status-${status})`;
+const STATUS_HUE: Record<IdeaStatus, number> = {
+  seed: 215,
+  exploring: 190,
+  committed: 265,
+  shipped: 150,
+  parked: 40,
+  dropped: 350,
+};
+
+/** Hue (0-359) of a status dot; the chip text stays neutral, only the dot carries the colour. */
+export const statusHue = (status: IdeaStatus): number => STATUS_HUE[status];
 
 /**
  * Shade 0–4 of one week's square: 0 is neutral (no entries), then 1, 2, 3–4 and 5+ entries.

@@ -6,12 +6,16 @@ import {
   parseActionLog,
   serializeActionLog,
 } from '@kaihuman/formats';
-import { ArrowLeft, Plus, Search, Tag, X } from 'lucide-preact';
+import { ArrowLeft, ListChecks, Plus, Search, X } from 'lucide-preact';
 import { Fragment } from 'preact';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { cn } from '../../utils';
-import { MonoHeader, MonoText } from '../Atoms/Typography';
-import { ScopeToggle } from '../Molecules/ScopeToggle';
+import { Button, IconButton } from '../Atoms/Button';
+import { Card } from '../Atoms/Card';
+import { EmptyState } from '../Atoms/EmptyState';
+import { Field, Select, Textarea } from '../Atoms/Field';
+import { PageHeader } from '../Atoms/PageHeader';
+import { Segmented } from '../Atoms/Segmented';
 import {
   actionLogLabel,
   formatActionLogPath,
@@ -67,18 +71,19 @@ const MovePicker = ({
 
   return (
     <div ref={ref} className="relative shrink-0">
-      <button
-        type="button"
+      <Button
+        kind="ghost"
+        size="sm"
+        aria-expanded={open}
         onClick={(e) => {
           e.stopPropagation();
           setOpen((v) => !v);
         }}
-        className="text-[9px] font-mono text-[var(--los-muted)] hover:text-[var(--los-accent)] border border-[var(--los-border)] px-1.5 py-0.5 transition-colors"
       >
-        MOVE
-      </button>
+        Move
+      </Button>
       {open && (
-        <div className="absolute bottom-full right-0 mb-1 bg-[var(--los-bg)] border border-[var(--los-border)] shadow-lg z-50 min-w-[160px] max-h-48 overflow-y-auto">
+        <div className="absolute bottom-full right-0 z-50 mb-1 max-h-48 min-w-[160px] overflow-y-auto rounded-xl border border-[var(--k-edge)] bg-[var(--k-card)] py-1 shadow-[var(--k-lift-2)]">
           {otherFilePaths.map((fp) => {
             const { dir, name } = formatActionLogPath(fp);
             return (
@@ -89,10 +94,10 @@ const MovePicker = ({
                   onMove(fp);
                   setOpen(false);
                 }}
-                className="w-full text-left px-3 py-2 text-[9px] font-mono hover:bg-white/5 transition-colors leading-snug"
+                className="w-full px-3 py-2 text-left text-k-meta leading-snug transition-colors hover:bg-[var(--k-paper2)]"
               >
-                {dir && <span className="block text-[var(--los-muted)] opacity-70">{dir}</span>}
-                <span className="font-bold text-[var(--los-fg)]">{name}</span>
+                {dir && <span className="block text-[var(--k-mut)]">{dir}</span>}
+                <span className="text-[var(--k-fg)]">{name}</span>
               </button>
             );
           })}
@@ -117,29 +122,27 @@ const EntryRow = ({
   const time = agg.entry.timestamp.slice(11, 16); // HH:mm
 
   return (
-    <div className="flex items-start gap-3 px-4 py-2.5 border-b border-[var(--los-border)]/40 hover:bg-white/2 transition-colors group">
-      <span className="shrink-0 text-[10px] font-mono text-[var(--los-muted)] opacity-70 pt-0.5 tabular-nums w-10">
+    <Card class="group mb-2 flex-row items-start gap-3 overflow-visible px-4 py-3">
+      <span className="w-11 shrink-0 pt-0.5 text-k-time tabular-nums text-[var(--k-mut)]">
         {time}
       </span>
-      <MonoText className="flex-1 text-xs leading-relaxed break-words min-w-0">
+      <p data-entry-text className="min-w-0 flex-1 break-words text-k-body text-[var(--k-fg)]">
         {agg.entry.description}
-      </MonoText>
-      <div
-        className={cn(
-          'flex items-center gap-1.5 shrink-0 transition-opacity',
-          onMove ? 'opacity-0 group-hover:opacity-100' : 'opacity-0 group-hover:opacity-100',
-        )}
-      >
-        <span className="text-[9px] font-mono text-[var(--los-muted)] opacity-60">{fileName}</span>
+      </p>
+      <div className="flex shrink-0 items-center gap-1.5 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-100">
+        <span className="text-k-meta text-[var(--k-mut)]">{fileName}</span>
         {onMove && otherFilePaths.length > 0 && (
           <MovePicker otherFilePaths={otherFilePaths} onMove={onMove} />
         )}
       </div>
-    </div>
+    </Card>
   );
 };
 
 // ─── AddEntryPanel ────────────────────────────────────────────────────────────
+
+// The Textarea atom does not forward refs, so the field is found by id.
+const focusDescription = () => document.getElementById('al-desc')?.focus();
 
 const AddEntryPanel = ({
   filePaths,
@@ -156,10 +159,9 @@ const AddEntryPanel = ({
   const [description, setDescription] = useState('');
   const [tags, setTags] = useState('');
   const [saving, setSaving] = useState(false);
-  const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
-    textareaRef.current?.focus();
+    focusDescription();
   }, []);
 
   const handleSubmit = async (e: Event) => {
@@ -175,81 +177,68 @@ const AddEntryPanel = ({
       await onAdd(selectedFile, desc, parsedTags);
       setDescription('');
       setTags('');
-      textareaRef.current?.focus();
+      focusDescription();
     } finally {
       setSaving(false);
     }
   };
 
   return (
-    <form
-      onSubmit={handleSubmit}
-      className="border-b border-[var(--los-border)] bg-[var(--los-bg)] px-4 py-4 flex flex-col gap-3"
-    >
-      <div className="flex items-center gap-3">
-        <label
-          htmlFor="al-file"
-          className="text-[10px] font-mono text-[var(--los-muted)] uppercase tracking-widest shrink-0"
-        >
-          File
-        </label>
-        <select
-          id="al-file"
-          value={selectedFile}
-          onChange={(e) => setSelectedFile(e.currentTarget.value)}
-          className="flex-1 bg-[var(--los-bg)] border border-[var(--los-border)] text-xs font-mono text-[var(--los-fg)] px-2 py-1 focus:border-[var(--los-accent)] outline-none"
-        >
-          {filePaths.map((fp) => {
-            const { dir, name } = formatActionLogPath(fp);
-            return (
-              <option key={fp} value={fp}>
-                {dir}
-                {name}
-              </option>
-            );
-          })}
-        </select>
-        <button
-          type="button"
-          onClick={onClose}
-          className="shrink-0 text-[var(--los-muted)] hover:text-[var(--los-fg)] transition-colors"
-        >
-          <X size={14} />
-        </button>
-      </div>
+    <Card as="section" class="mb-4 shrink-0 gap-3">
+      <form onSubmit={handleSubmit} className="flex flex-col gap-3">
+        <div className="flex items-end gap-3">
+          <Select
+            label="File"
+            id="al-file"
+            value={selectedFile}
+            onChange={(e) => setSelectedFile(e.currentTarget.value)}
+            class="flex-1"
+          >
+            {filePaths.map((fp) => {
+              const { dir, name } = formatActionLogPath(fp);
+              return (
+                <option key={fp} value={fp}>
+                  {dir}
+                  {name}
+                </option>
+              );
+            })}
+          </Select>
+          <IconButton label="Close" onClick={onClose}>
+            <X size={16} />
+          </IconButton>
+        </div>
 
-      <textarea
-        ref={textareaRef}
-        id="al-desc"
-        value={description}
-        onInput={(e) => setDescription(e.currentTarget.value)}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) handleSubmit(e);
-        }}
-        placeholder="What happened? Use #tags inline or below"
-        rows={3}
-        className="w-full bg-[var(--los-bg)] border border-[var(--los-border)] px-3 py-2 text-sm font-mono focus:border-[var(--los-accent)] outline-none transition-colors resize-none"
-      />
-
-      <div className="flex items-center gap-3">
-        <input
-          id="al-tags"
-          type="text"
-          value={tags}
-          onInput={(e) => setTags(e.currentTarget.value)}
-          placeholder="#tag1 #tag2 (optional)"
-          className="flex-1 bg-[var(--los-bg)] border border-[var(--los-border)] px-3 py-1.5 text-sm font-mono focus:border-[var(--los-accent)] outline-none transition-colors"
+        <Textarea
+          id="al-desc"
+          aria-label="What happened"
+          value={description}
+          onInput={(e) => setDescription(e.currentTarget.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) handleSubmit(e);
+          }}
+          placeholder="What happened? Use #tags inline or below"
+          rows={3}
+          class="resize-none"
         />
-        <button
-          type="submit"
-          disabled={!description.trim() || saving}
-          className="px-4 py-1.5 bg-[var(--los-accent)] text-black text-xs font-mono font-bold hover:brightness-110 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-        >
-          {saving ? 'SAVING...' : 'LOG IT'}
-        </button>
-      </div>
-      <span className="text-[9px] text-[var(--los-muted)] opacity-50">⌘↵ or Ctrl+↵ to save</span>
-    </form>
+
+        <div className="flex items-center gap-3">
+          <Field
+            id="al-tags"
+            aria-label="Tags"
+            type="text"
+            value={tags}
+            onInput={(e) => setTags(e.currentTarget.value)}
+            placeholder="#tag1 #tag2 (optional)"
+            class="flex-1"
+          />
+          <Button type="submit" disabled={!description.trim() || saving}>
+            {saving ? 'Saving…' : 'Log it'}
+          </Button>
+        </div>
+        <span className="text-k-meta text-[var(--k-mut)]">⌘↵ or Ctrl+↵ to save</span>
+      </form>
+    </Card>
   );
 };
 
@@ -424,40 +413,25 @@ export const ActionLogView = ({ onNavigateBack }: ActionLogViewProps) => {
 
   // ── Render ───────────────────────────────────────────────────────────────────
   return (
-    <div className="h-[calc(100vh-2rem)] w-screen flex flex-col bg-[var(--los-bg)] text-[var(--los-fg)] font-mono overflow-hidden">
-      {/* Header */}
-      <div className="h-14 border-b border-[var(--los-border)] flex items-center gap-3 px-4 shrink-0">
-        {onNavigateBack && (
+    <div className="flex h-full w-full max-w-[1280px] flex-col overflow-hidden px-4 pt-4 md:px-6 md:pt-6 min-[1280px]:px-10 min-[1280px]:pt-10">
+      <PageHeader
+        title="Action log"
+        eyebrow="Logs"
+        actions={
           <>
-            <button
-              type="button"
-              onClick={onNavigateBack}
-              className="flex items-center gap-1.5 text-[var(--los-muted)] hover:text-[var(--los-fg)] transition-colors"
-            >
-              <ArrowLeft size={14} />
-              <span className="text-xs font-mono">BACK</span>
-            </button>
-            <div className="w-px h-4 bg-[var(--los-border)]" />
+            {onNavigateBack && (
+              <Button kind="ghost" onClick={onNavigateBack}>
+                <ArrowLeft size={16} />
+                Back
+              </Button>
+            )}
+            <Button aria-pressed={showAdd} onClick={() => setShowAdd((v) => !v)}>
+              <Plus size={16} />
+              Add entry
+            </Button>
           </>
-        )}
-        <MonoHeader className="text-sm tracking-widest text-[var(--los-accent)]">
-          ACTION LOG
-        </MonoHeader>
-        <div className="flex-1" />
-        <button
-          type="button"
-          onClick={() => setShowAdd((v) => !v)}
-          className={cn(
-            'flex items-center gap-1.5 text-[10px] font-mono border px-2.5 py-1 transition-colors',
-            showAdd
-              ? 'border-[var(--los-accent)] text-[var(--los-accent)] bg-[var(--los-accent)]/5'
-              : 'border-[var(--los-border)] text-[var(--los-muted)] hover:border-[var(--los-accent)] hover:text-[var(--los-accent)]',
-          )}
-        >
-          <Plus size={11} />
-          ADD ENTRY
-        </button>
-      </div>
+        }
+      />
 
       {/* Add entry panel */}
       {showAdd && (
@@ -470,54 +444,67 @@ export const ActionLogView = ({ onNavigateBack }: ActionLogViewProps) => {
       )}
 
       {/* Search + tag filter */}
-      <div className="border-b border-[var(--los-border)] px-4 py-3 flex flex-col gap-2 shrink-0">
-        <ScopeToggle value={scope} onChange={setScope} />
-        <div className="flex items-center gap-2 border border-[var(--los-border)] px-3 py-1.5 focus-within:border-[var(--los-accent)] transition-colors">
-          <Search size={12} className="text-[var(--los-muted)] shrink-0" />
-          <input
-            type="text"
-            value={search}
-            onInput={(e) => setSearch(e.currentTarget.value)}
-            placeholder="Search entries..."
-            className="flex-1 bg-transparent text-xs font-mono outline-none text-[var(--los-fg)] placeholder:text-[var(--los-muted)]"
+      <div className="mb-4 flex shrink-0 flex-col gap-3">
+        <div className="flex flex-wrap items-center gap-2">
+          <Segmented
+            label="Show"
+            value={scope}
+            onChange={setScope}
+            options={[
+              { value: 'all', label: 'All' },
+              { value: 'business', label: 'Business' },
+              { value: 'personal', label: 'Personal' },
+            ]}
           />
-          {search && (
-            <button
-              type="button"
-              onClick={() => setSearch('')}
-              className="text-[var(--los-muted)] hover:text-[var(--los-fg)]"
-            >
-              <X size={11} />
-            </button>
-          )}
+          <div className="flex h-9 min-w-[160px] max-w-sm flex-1 items-center gap-2 rounded-full bg-[var(--k-pane)] px-3 focus-within:outline-2 focus-within:outline-[var(--k-acc)]">
+            <Search size={14} className="shrink-0 text-[var(--k-mut)]" />
+            <input
+              type="text"
+              aria-label="Search entries"
+              value={search}
+              onInput={(e) => setSearch(e.currentTarget.value)}
+              placeholder="Search entries…"
+              className="min-w-0 flex-1 bg-transparent text-k-ui text-[var(--k-fg)] outline-none placeholder:text-[var(--k-mut)]"
+            />
+            {search && (
+              <button
+                type="button"
+                aria-label="Clear search"
+                onClick={() => setSearch('')}
+                className="shrink-0 text-[var(--k-mut)] hover:text-[var(--k-fg)]"
+              >
+                <X size={14} />
+              </button>
+            )}
+          </div>
         </div>
         {allTags.length > 0 && (
-          <div className="flex flex-wrap gap-1.5 items-center">
-            <Tag size={10} className="text-[var(--los-muted)] opacity-60 shrink-0" />
+          <div className="flex flex-wrap items-center gap-1.5">
             {allTags.map(([tag, count]) => (
               <button
                 key={tag}
                 type="button"
+                aria-pressed={activeTag === tag}
                 onClick={() => setActiveTag(activeTag === tag ? null : tag)}
                 className={cn(
-                  'text-[9px] font-mono px-1.5 py-0.5 transition-colors border',
+                  'inline-flex h-[22px] items-center gap-1.5 whitespace-nowrap rounded-full px-2 text-k-chip transition-colors',
                   activeTag === tag
-                    ? 'border-[var(--los-accent)] text-[var(--los-accent)] bg-[var(--los-accent)]/10'
-                    : 'border-[var(--los-border)] text-[var(--los-muted)] hover:border-[var(--los-fg)] hover:text-[var(--los-fg)]',
+                    ? 'bg-[var(--k-acc-sub)] text-[var(--k-acc-text)]'
+                    : 'bg-[var(--k-pane)] text-[var(--k-fg2)] hover:bg-[var(--k-paper2)]',
                 )}
               >
-                #{tag}
-                <span className="opacity-50 ml-0.5">{count}</span>
+                {tag}
+                <span className="text-[var(--k-mut)]">{count}</span>
               </button>
             ))}
             {activeTag && (
               <button
                 type="button"
                 onClick={() => setActiveTag(null)}
-                className="text-[9px] font-mono text-[var(--los-muted)] hover:text-[var(--los-fg)] flex items-center gap-0.5"
+                className="inline-flex items-center gap-1 text-k-chip text-[var(--k-mut)] hover:text-[var(--k-fg)]"
               >
-                <X size={9} />
-                clear
+                <X size={12} />
+                Clear
               </button>
             )}
           </div>
@@ -525,28 +512,22 @@ export const ActionLogView = ({ onNavigateBack }: ActionLogViewProps) => {
       </div>
 
       {/* Entry list */}
-      <div className="flex-1 overflow-y-auto">
+      <div className="min-h-0 flex-1 overflow-y-auto pb-6">
         {isLoading && (
-          <div className="flex items-center justify-center h-32">
-            <MonoText className="text-xs text-[var(--los-muted)]">Loading action logs...</MonoText>
+          <div className="flex h-32 items-center justify-center">
+            <p className="text-k-body text-[var(--k-mut)]">Loading action logs…</p>
           </div>
         )}
         {isEmpty && (
-          <div className="flex flex-col items-center justify-center h-48 gap-2 px-8 text-center">
-            <MonoText className="text-xs text-[var(--los-muted)]">
-              No .actionlog.md files found.
-            </MonoText>
-            <MonoText className="text-[10px] text-[var(--los-muted)] opacity-60">
-              Add .actionlog.md files to your dashboard config, or use the + ADD ENTRY button to
-              create the inbox.
-            </MonoText>
-          </div>
+          <EmptyState
+            icon={<ListChecks />}
+            title="No action logs yet"
+            text="Add .actionlog.md files to your dashboard config, or use Add entry to create the inbox."
+          />
         )}
         {!isLoading && !isEmpty && filteredEntries.length === 0 && (
-          <div className="flex items-center justify-center h-32">
-            <MonoText className="text-xs text-[var(--los-muted)]">
-              No entries match your filter.
-            </MonoText>
+          <div className="flex h-32 items-center justify-center">
+            <p className="text-k-body text-[var(--k-mut)]">No entries match your filter.</p>
           </div>
         )}
         {!isLoading &&
@@ -557,13 +538,9 @@ export const ActionLogView = ({ onNavigateBack }: ActionLogViewProps) => {
             return (
               <Fragment key={`${agg.filePath}-${agg.entryIndex}`}>
                 {showDateSep && (
-                  <div className="flex items-center gap-3 px-4 py-2 sticky top-0 bg-[var(--los-bg)]/95 backdrop-blur-sm z-10">
-                    <div className="h-px flex-1 bg-[var(--los-border)]" />
-                    <span className="text-[9px] font-mono text-[var(--los-muted)] shrink-0">
-                      {formatDate(date)}
-                    </span>
-                    <div className="h-px flex-1 bg-[var(--los-border)]" />
-                  </div>
+                  <h2 className="sticky top-0 z-10 bg-[var(--k-bg)] pb-2 pt-4 text-k-headline text-[var(--k-fg)]">
+                    {formatDate(date)}
+                  </h2>
                 )}
                 <EntryRow
                   agg={agg}
@@ -581,15 +558,14 @@ export const ActionLogView = ({ onNavigateBack }: ActionLogViewProps) => {
 
       {/* Footer stats */}
       {!isLoading && aggregatedEntries.length > 0 && (
-        <div className="border-t border-[var(--los-border)] px-4 py-2 flex items-center gap-4 shrink-0">
-          <MonoText className="text-[9px] text-[var(--los-muted)]">
+        <div className="flex shrink-0 items-center gap-4 py-3">
+          <span className="text-k-meta text-[var(--k-mut)]">
             {filteredEntries.length === aggregatedEntries.length
               ? `${aggregatedEntries.length} entries`
               : `${filteredEntries.length} of ${aggregatedEntries.length} entries`}
-          </MonoText>
-          <MonoText className="text-[9px] text-[var(--los-muted)] opacity-60">
+            {' · '}
             {actionLogFilePaths.length} file{actionLogFilePaths.length !== 1 ? 's' : ''}
-          </MonoText>
+          </span>
         </div>
       )}
     </div>

@@ -118,7 +118,7 @@ describe('BookmarksWidget editing', () => {
     const onChange = mount();
     act(() => rowButton('Edit').click());
     typeInto(field('Bookmark title'), 'Nope');
-    act(() => buttonByText('CANCEL').click());
+    act(() => buttonByText('Cancel').click());
 
     expect(onChange).not.toHaveBeenCalled();
     expect(field('Bookmark title')).toBeNull();

@@ -1,0 +1,43 @@
+/* Type roles (round-2 4.1). Inter 400/500/600; sizes in px, floor 12 (kbd 11.5). */
+@theme {
+  --text-nt-display: 34px;
+  --text-nt-display--line-height: 40px;
+  --text-nt-display--letter-spacing: -0.6px;
+  --text-nt-display--font-weight: 600;
+  --text-nt-title: 24px;
+  --text-nt-title--line-height: 30px;
+  --text-nt-title--letter-spacing: -0.3px;
+  --text-nt-title--font-weight: 600;
+  --text-nt-headline: 17px;
+  --text-nt-headline--line-height: 23px;
+  --text-nt-headline--letter-spacing: 0;
+  --text-nt-headline--font-weight: 600;
+  --text-nt-row: 15px;
+  --text-nt-row--line-height: 20px;
+  --text-nt-row--letter-spacing: -0.1px;
+  --text-nt-row--font-weight: 500;
+  --text-nt-body: 14px;
+  --text-nt-body--line-height: 20px;
+  --text-nt-body--letter-spacing: 0;
+  --text-nt-body--font-weight: 400;
+  --text-nt-ui: 14px;
+  --text-nt-ui--line-height: 20px;
+  --text-nt-ui--letter-spacing: 0;
+  --text-nt-ui--font-weight: 500;
+  --text-nt-meta: 13px;
+  --text-nt-meta--line-height: 18px;
+  --text-nt-meta--letter-spacing: 0;
+  --text-nt-meta--font-weight: 400;
+  --text-nt-time: 12.5px;
+  --text-nt-time--line-height: 16px;
+  --text-nt-time--letter-spacing: 0;
+  --text-nt-time--font-weight: 400;
+  --text-nt-chip: 12px;
+  --text-nt-chip--line-height: 16px;
+  --text-nt-chip--letter-spacing: 0;
+  --text-nt-chip--font-weight: 500;
+  --text-nt-kbd: 11.5px;
+  --text-nt-kbd--line-height: 16px;
+  --text-nt-kbd--letter-spacing: 0.2px;
+  --text-nt-kbd--font-weight: 500;
+}

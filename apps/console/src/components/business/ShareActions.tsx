@@ -227,7 +227,7 @@ export function ShareActions({
             </button>
           )}
           {active === created && (
-            <code class="w-full text-[10px] break-all text-[var(--los-muted)]">{url}</code>
+            <code class="w-full text-k-chip break-all text-[var(--los-muted)]">{url}</code>
           )}
         </>
       ) : (

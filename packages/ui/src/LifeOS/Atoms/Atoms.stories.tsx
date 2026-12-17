@@ -1,4 +1,14 @@
 import type { Meta, StoryObj } from '@storybook/preact-vite';
+import { Button, IconButton } from './Button';
+import { Card, CardHeader } from './Card';
+import { Chip } from './Chip';
+import { EmptyState } from './EmptyState';
+import { Field } from './Field';
+import { Kbd } from './Kbd';
+import { PageHeader, SectionHead } from './PageHeader';
+import { Row } from './Row';
+import { Segmented } from './Segmented';
+import { Stat } from './Stat';
 import { TileFrame } from './TileFrame';
 import { MonoHeader, MonoLabel, MonoText } from './Typography';
 
@@ -56,6 +66,74 @@ export const Typography: StoryObj = {
           <MonoLabel>System Ready</MonoLabel>
         </div>
       </div>
+    </div>
+  ),
+};
+
+export const Controls: StoryObj = {
+  render: () => (
+    <div className="flex flex-col gap-4 p-6 bg-[var(--k-bg)] max-w-xl">
+      <div className="flex gap-2 items-center">
+        <Button kind="primary">Primary</Button>
+        <Button>Secondary</Button>
+        <Button kind="ghost">Ghost</Button>
+        <Button kind="danger">Danger</Button>
+        <Button size="sm" disabled>
+          Disabled
+        </Button>
+      </div>
+      <div className="flex gap-2 items-center">
+        <IconButton label="Expand">+</IconButton>
+        <IconButton label="More" size={28}>
+          …
+        </IconButton>
+        <Chip>Neutral</Chip>
+        <Chip kind="selected">Selected</Chip>
+        <Chip kind="warn">Overdue</Chip>
+        <Chip kind="label" hue={200}>
+          Work
+        </Chip>
+        <Kbd>K</Kbd>
+      </div>
+      <Segmented
+        label="View"
+        options={[
+          { value: 'a', label: 'Kanban' },
+          { value: 'b', label: 'Streams' },
+        ]}
+        value="a"
+        onChange={() => {}}
+      />
+      <Field label="Name" placeholder="Type here" />
+    </div>
+  ),
+};
+
+export const Layout: StoryObj = {
+  render: () => (
+    <div className="p-6 bg-[var(--k-bg)] max-w-2xl">
+      <PageHeader
+        title="Page title"
+        eyebrow="Eyebrow"
+        actions={<Button kind="primary">New</Button>}
+      />
+      <Card class="mb-4">
+        <CardHeader
+          title="quit-smoking"
+          subtitle="Habit · Areas/Habits"
+          tooltip="Areas/Habits/quit-smoking.md"
+          actions={<IconButton label="Expand" size={28} />}
+        />
+        <Stat value="42" label="Day streak" hero />
+      </Card>
+      <SectionHead title="Today" meta="3 items" />
+      <Row title="First row" body="Body line" meta="Meta line" right="12:30" onClick={() => {}} />
+      <EmptyState
+        icon="★"
+        title="Nothing yet"
+        text="Add your first item."
+        action={<Button>Add</Button>}
+      />
     </div>
   ),
 };
