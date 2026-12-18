@@ -28,6 +28,6 @@ copypasta = "0.10.1"
 base64 = "0.23.1"
 getrandom = { version = "0.2", features = ["std"] }
 chrono = "0.4.43"
-rusqlite = { version = "0.41.1", features = ["bundled"] }
+rusqlite = { version = "0.44.0", features = ["bundled"] }
 csv = "1"
 chrono-tz = "0.10"
