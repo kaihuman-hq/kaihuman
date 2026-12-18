@@ -11,7 +11,7 @@ name = "kaihuman"
 path = "src/main.rs"
 
 [dependencies]
-ratatui = "0.29.0"
+ratatui = "0.30.2"
 crossterm = "0.28.1"
 tokio = { version = "1.43.0", features = ["full"] }
 reqwest = { version = "0.13.5", features = ["json", "blocking", "query", "form"] }
