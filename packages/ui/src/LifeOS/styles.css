@@ -6,7 +6,7 @@
   --los-fg: var(--k-fg);
   --los-border: var(--k-edge);
   --los-accent: var(--k-acc);
-  --los-accent-rgb: 47, 111, 214;
+  --los-accent-rgb: 37, 99, 199;
   --los-accent-dim: var(--k-acc-sub);
   --los-muted: var(--k-mut);
   --los-cta: var(--k-lime);
@@ -23,12 +23,12 @@
 :root[data-theme="dark"],
 :root[data-theme="nexus"],
 :root[data-theme="amethyst"] {
-  --los-accent-rgb: 79, 143, 240;
+  --los-accent-rgb: 114, 167, 247;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) {
-    --los-accent-rgb: 79, 143, 240;
+    --los-accent-rgb: 114, 167, 247;
   }
 }
 

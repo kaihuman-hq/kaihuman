@@ -333,7 +333,7 @@ export const WikiView = ({ rootPath = '', onEdit, onClientLink }: WikiViewProps)
             <button
               type="button"
               onClick={handleEdit}
-              className="flex items-center gap-2 px-3 py-1 bg-[var(--k-acc)] text-white text-xs font-semibold rounded hover:opacity-90 transition-colors"
+              className="flex items-center gap-2 px-3 py-1 bg-[var(--k-acc)] text-[var(--k-on-acc)] text-xs font-semibold rounded hover:opacity-90 transition-colors"
             >
               <Edit3 size={14} />
               Edit
@@ -433,7 +433,7 @@ export const WikiView = ({ rootPath = '', onEdit, onClientLink }: WikiViewProps)
               <button
                 type="button"
                 onClick={handleEdit}
-                className="flex items-center gap-2 px-3 py-1 bg-[var(--k-acc)] text-white text-xs font-semibold rounded hover:opacity-90 transition-colors mx-auto"
+                className="flex items-center gap-2 px-3 py-1 bg-[var(--k-acc)] text-[var(--k-on-acc)] text-xs font-semibold rounded hover:opacity-90 transition-colors mx-auto"
               >
                 <Edit3 size={14} />
                 Open in editor
@@ -473,7 +473,7 @@ const TagChip = ({
     className={cn(
       'px-2 py-0.5 rounded text-xs font-mono transition-colors',
       active
-        ? 'bg-[var(--k-acc)] text-white'
+        ? 'bg-[var(--k-acc)] text-[var(--k-on-acc)]'
         : 'bg-[var(--k-line)] text-[var(--k-mut)] hover:text-[var(--k-fg)]',
     )}
   >
@@ -496,7 +496,7 @@ const PageLink = ({
     className={cn(
       'flex items-center gap-2 w-full px-2 py-1.5 rounded text-sm text-left transition-colors',
       active
-        ? 'bg-[var(--k-acc)] text-white'
+        ? 'bg-[var(--k-acc)] text-[var(--k-on-acc)]'
         : 'text-[var(--k-mut)] hover:bg-[var(--k-card)] hover:text-[var(--k-fg)]',
     )}
   >
@@ -610,7 +610,7 @@ const WikiTreeItem = ({ node, depth, activeFile, onSelect, renderChildren }: any
         className={cn(
           'flex items-center gap-2 px-2 py-1.5 rounded cursor-pointer select-none text-sm transition-colors',
           isActive
-            ? 'bg-[var(--k-acc)] text-white'
+            ? 'bg-[var(--k-acc)] text-[var(--k-on-acc)]'
             : isNonMd
               ? 'text-[var(--k-mut)] hover:bg-[var(--k-card)] hover:text-[var(--k-mut)]'
               : 'text-[var(--k-mut)] hover:bg-[var(--k-card)] hover:text-[var(--k-fg)]',

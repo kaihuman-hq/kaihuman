@@ -1,5 +1,14 @@
 # Progress
 
+## 2026-12-20 — Console colour contrast (WCAG AA tokens)
+
+- Brand tokens (`packages/ui/src/brand-tokens.css`) retuned so every text role reaches 4.5:1 on every surface (`bg`, `pane`, `card`, `dock`, `paper2`, `chip`, `tab-on`) in light and dark. Light: `--k-mut` #8a8a88 → #666664, `--k-acc` #2f6fd6 → #2563c7, `--k-ok` #137d41 → #107539. Dark: `--k-mut` #8f8f8f → #a6a6a6, `--k-acc` #4f8ff0 → #72a7f7, `--k-bad` #fd736d → #ff8580, `--k-ring-mid` #666666 → #7a7a7a. `--los-accent-rgb` follows `--k-acc`.
+- Cascivo bridge (`packages/ui/src/cascivo.css`) now applies at `:root` as well as `.life-os-root`, so portals into `<body>` (sheets, menus) use the brand palette instead of Cascivo's, and maps `--cascivo-color-secondary*` onto `--k-chip` / `--k-tab-on` / `--k-paper2` / `--k-fg`.
+- `WikiView` accent buttons use `--k-on-acc` instead of hard-coded white (3.2:1 in dark).
+- No token names added or renamed. Hairline borders (`--k-line`, `--k-line2`) stay decorative and are not held to 3:1.
+- Regression test in `packages/ui/src/tokens.test.ts` computes WCAG ratios over the token pairs and checks the system-dark block matches the explicit dark block.
+- Not changed: `apps/browser-extension/src/tokens.css` and `apps/mobile/src/theme/tokens.ts` still carry the old values.
+
 ## 2026-12-16 — Layout polish post-merge check
 
 - Extension `tokens.css` defines `--k-dot-s` and `--k-dot-l` (light and dark), so the shared `Chip` dot is no longer blank. Other derived tokens already matched `brand-tokens.css`.
