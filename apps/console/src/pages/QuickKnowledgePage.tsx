@@ -52,7 +52,7 @@ export const QuickKnowledgePage = () => {
           </button>
           <div class="h-4 w-px bg-[var(--los-border)]" />
           <span class="text-sm font-mono font-semibold text-[var(--los-accent)]">Knowledge</span>
-          <span class="text-k-chip font-mono text-[var(--los-muted)] opacity-60">.kh/raw/</span>
+          <span class="text-k-chip font-mono text-[var(--los-muted)]">.kh/raw/</span>
         </div>
 
         {/* Body */}
@@ -82,7 +82,7 @@ export const QuickKnowledgePage = () => {
                   rows={6}
                   class="bg-[var(--los-bg)] border border-[var(--los-border)] px-3 py-2 text-sm font-mono focus:border-[var(--los-accent)] outline-none transition-colors resize-none"
                 />
-                <span class="text-k-chip text-[var(--los-muted)] opacity-50">
+                <span class="text-k-chip text-[var(--los-muted)]">
                   ⌘↵ or Ctrl+↵ to save · compiled into the wiki by /kb-ingest
                 </span>
               </div>

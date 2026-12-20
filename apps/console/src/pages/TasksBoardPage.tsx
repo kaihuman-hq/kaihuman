@@ -501,7 +501,7 @@ export const TasksBoardPage = () => {
               <button
                 type="button"
                 aria-label="Close lists"
-                class="flex-1 bg-black/50"
+                class="flex-1 bg-[var(--los-bg)]/70"
                 onClick={() => setSidebarOpen(false)}
               />
             </div>

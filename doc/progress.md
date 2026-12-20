@@ -1,5 +1,11 @@
 # Progress
 
+## 2026-12-20 — Console page contrast
+
+- Quick capture pages: muted hint text no longer fades with `opacity-50/60`; it uses `--los-muted` at full strength.
+- `AuthCli` uses `--los-*`/`--k-bad` tokens instead of `text-white`, `text-red-500` and `nexus-*`; the task-board scrim uses `--los-bg`.
+- `style-guard.test.ts` forbids raw neutrals and faded muted text in those pages.
+
 ## 2026-12-16 — Layout polish post-merge check
 
 - Extension `tokens.css` defines `--k-dot-s` and `--k-dot-l` (light and dark), so the shared `Chip` dot is no longer blank. Other derived tokens already matched `brand-tokens.css`.

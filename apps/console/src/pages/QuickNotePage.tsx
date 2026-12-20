@@ -83,7 +83,7 @@ export const QuickNotePage = () => {
           </button>
           <div class="h-4 w-px bg-[var(--los-border)]" />
           <span class="text-sm font-mono font-semibold text-[var(--los-accent)]">Note</span>
-          <span class="text-k-chip font-mono text-[var(--los-muted)] opacity-60">{dumpPath}</span>
+          <span class="text-k-chip font-mono text-[var(--los-muted)]">{dumpPath}</span>
         </div>
 
         {/* Body */}
@@ -111,9 +111,7 @@ export const QuickNotePage = () => {
                   rows={4}
                   class="bg-[var(--los-bg)] border border-[var(--los-border)] px-3 py-2 text-sm font-mono focus:border-[var(--los-accent)] outline-none transition-colors resize-none"
                 />
-                <span class="text-k-chip text-[var(--los-muted)] opacity-50">
-                  ⌘↵ or Ctrl+↵ to save
-                </span>
+                <span class="text-k-chip text-[var(--los-muted)]">⌘↵ or Ctrl+↵ to save</span>
               </div>
 
               <div class="flex items-center gap-3">

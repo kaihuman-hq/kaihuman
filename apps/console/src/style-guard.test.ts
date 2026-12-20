@@ -15,6 +15,8 @@ const PATTERNS = {
   lime: /\b(k-lime|bg-lime)/,
   hue: /(text|bg|border|ring)-(red|orange|amber|yellow|green|emerald|cyan|sky|blue|indigo|violet|purple|pink|rose)-\d/,
   hex: /#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b/,
+  neutral: /(text|bg|border)-(white|black|gray|grey|slate|zinc|neutral|stone)\b/,
+  mutedFade: /--los-muted\)\] opacity-/,
 } as const;
 
 type PatternName = keyof typeof PATTERNS;
@@ -22,8 +24,16 @@ type PatternName = keyof typeof PATTERNS;
 // Paths are relative to this file's folder. Each path lists the patterns it must be free of.
 // Later tasks add 'upper' and 'lime' to the paths they clean up.
 const ALL: PatternName[] = ['tiny', 'caps', 'tracking', 'upper', 'lime', 'hue', 'hex'];
+// Raw neutrals and faded muted text fail contrast in one of the two themes.
+const THEMED: PatternName[] = ['neutral', 'mutedFade'];
 const CLEAN: { path: string; patterns: PatternName[] }[] = [
   { path: '.', patterns: ['tiny', 'caps', 'tracking'] },
+  { path: 'pages/AuthCli.tsx', patterns: [...ALL, ...THEMED] },
+  { path: 'pages/QuickIdeaPage.tsx', patterns: THEMED },
+  { path: 'pages/QuickKnowledgePage.tsx', patterns: THEMED },
+  { path: 'pages/QuickLogPage.tsx', patterns: THEMED },
+  { path: 'pages/QuickNotePage.tsx', patterns: THEMED },
+  { path: 'pages/QuickTodoPage.tsx', patterns: THEMED },
   {
     path: 'pages/TasksBoardPage.tsx',
     patterns: ALL,
