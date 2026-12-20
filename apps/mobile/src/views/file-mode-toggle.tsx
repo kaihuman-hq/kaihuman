@@ -1,6 +1,4 @@
-import { Pressable } from 'react-native';
-import { useTheme } from '../theme/theme.js';
-import { Icon } from '../ui/index.js';
+import { HeaderIconButton } from '../ui/index.js';
 import type { FileMode } from './file-editor-view.js';
 
 /** Header control that flips a file between its viewer and the raw source. */
@@ -14,7 +12,6 @@ export function FileModeToggle({
   /** Notes read as "Edit" / "Preview" rather than source code. */
   markdown?: boolean;
 }) {
-  const { colors, metrics } = useTheme();
   const label = markdown
     ? mode === 'view'
       ? 'Edit'
@@ -24,14 +21,11 @@ export function FileModeToggle({
       : 'View';
   const icon = mode === 'view' ? (markdown ? 'edit' : 'code') : 'document';
   return (
-    <Pressable
+    <HeaderIconButton
       testID="toggle-source"
-      accessibilityRole="button"
+      icon={icon}
       accessibilityLabel={label}
-      hitSlop={(metrics.hitTarget - 22) / 2}
       onPress={() => onChange(mode === 'view' ? 'source' : 'view')}
-    >
-      <Icon name={icon} size={22} color={colors.accent} />
-    </Pressable>
+    />
   );
 }

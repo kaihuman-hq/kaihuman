@@ -26,10 +26,10 @@ export function Card({ children, title, icon, accessory, onPress, padding }: Car
       padding: padding ?? spacing.xl - 6,
       gap: spacing.sm,
       overflow: 'visible',
-      // Dark cards separate by tone alone; light cards get the hairline edge and a soft lift.
-      ...(theme.scheme === 'light'
-        ? { borderWidth: 1, borderColor: colors.edge, ...lift('light', 1) }
-        : null),
+      // Both schemes get the hairline edge (dark tone alone barely parted card from background); light adds a soft lift.
+      borderWidth: 1,
+      borderColor: colors.edge,
+      ...(theme.scheme === 'light' ? lift('light', 1) : null),
     }) as const;
 
   const inner = (

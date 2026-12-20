@@ -28,6 +28,8 @@ export interface Palette {
   fill: string;
   /** Hairline for controls and outlines. Rows themselves carry no rules. */
   separator: string;
+  /** Boundary of an input or control that must be found by its edge (WCAG 1.4.11: 3:1 on background and surface). */
+  control: string;
   label: string;
   secondaryLabel: string;
   tertiaryLabel: string;
@@ -73,8 +75,10 @@ const fromBrand = (
   background: t.bg,
   surface: t.card,
   surfaceElevated: t.paper2,
-  fill: t.paper2,
+  // `chip` is a step lighter than `paper2` in dark mode, so fields and chips read on a card.
+  fill: t.chip,
   separator: t.line2,
+  control: t.ringMid,
   label: t.fg,
   secondaryLabel: t.fg2,
   tertiaryLabel: t.mut,
