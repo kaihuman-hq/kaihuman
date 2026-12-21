@@ -1,12 +1,11 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Pressable } from 'react-native';
 import { KaihumanShared } from '../../../modules/kaihuman-shared/index.js';
 import { FocusSessionController } from '../../../src/screens/focus-session.js';
 import { KanbanBoardController } from '../../../src/screens/kanban-board.js';
 import { todoDetailHref } from '../../../src/screens/todo-detail.js';
 import { useTheme } from '../../../src/theme/theme.js';
-import { Icon } from '../../../src/ui/index.js';
+import { HeaderIconButton } from '../../../src/ui/index.js';
 import { BoardHub, parseBoardMode } from '../../../src/views/board-hub.js';
 
 export default function Board() {
@@ -32,7 +31,7 @@ export default function Board() {
   }, [milestoneId, itemId]);
   const focus = useMemo(() => new FocusSessionController(KaihumanShared), []);
   const router = useRouter();
-  const { platform, colors } = useTheme();
+  const { platform } = useTheme();
   const add = () => router.push('/quick-todo');
   return (
     <>
@@ -42,16 +41,7 @@ export default function Board() {
           // iOS puts the create action in the navigation bar; Android gets the FAB inside the view.
           headerRight:
             platform === 'ios'
-              ? () => (
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel="Add todo"
-                    hitSlop={12}
-                    onPress={add}
-                  >
-                    <Icon name="add" size={22} color={colors.accent} />
-                  </Pressable>
-                )
+              ? () => <HeaderIconButton icon="add" accessibilityLabel="Add todo" onPress={add} />
               : undefined,
         }}
       />

@@ -10,8 +10,13 @@
  *
  * Declared unlayered so it wins over Cascivo's layered `[data-theme='dark']`
  * values regardless of selector specificity.
+ *
+ * Also on :root: portals (sheets, menus, popovers) render into <body>, outside
+ * .life-os-root, and otherwise fell back to Cascivo's own palette, e.g. its
+ * blue accent on its grey secondary surface, under 3:1 in dark mode.
  */
 
+:root,
 .life-os-root {
   /* Typography — Inter throughout (brand) */
   --cascivo-font-sans: var(--k-font-sans);
@@ -50,6 +55,13 @@
   --cascivo-color-text-on-accent: var(--k-on-acc);
   --cascivo-color-accent-subtle: var(--los-accent-dim);
   --cascivo-color-accent-muted: var(--los-accent-dim);
+
+  /* Secondary (neutral buttons, icon-button fills): brand chip surfaces, so the
+     --k-* text and accent tokens keep their audited contrast on them. */
+  --cascivo-color-secondary: var(--k-chip);
+  --cascivo-color-secondary-hover: var(--k-tab-on);
+  --cascivo-color-secondary-subtle: var(--k-paper2);
+  --cascivo-color-secondary-content: var(--k-fg);
 
   --cascivo-color-primary: var(--k-lime);
   --cascivo-color-primary-hover: color-mix(in srgb, var(--k-lime) 88%, var(--k-ink));

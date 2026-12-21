@@ -124,7 +124,7 @@ export const QuickIdeaPage = () => {
           </button>
           <div class="h-4 w-px bg-[var(--los-border)]" />
           <span class="text-sm font-mono font-semibold text-[var(--los-accent)]">Idea</span>
-          <span class="text-k-chip font-mono text-[var(--los-muted)] opacity-60">.kh/ideas/</span>
+          <span class="text-k-chip font-mono text-[var(--los-muted)]">.kh/ideas/</span>
         </div>
 
         {/* Body */}
@@ -155,9 +155,7 @@ export const QuickIdeaPage = () => {
                   rows={8}
                   class="bg-[var(--los-bg)] border border-[var(--los-border)] px-3 py-2 text-sm font-mono focus:border-[var(--los-accent)] outline-none transition-colors resize-y"
                 />
-                <span class="text-k-chip text-[var(--los-muted)] opacity-50">
-                  ⌘↵ or Ctrl+↵ to save
-                </span>
+                <span class="text-k-chip text-[var(--los-muted)]">⌘↵ or Ctrl+↵ to save</span>
               </div>
 
               {isHandoff ? (

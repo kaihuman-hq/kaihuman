@@ -100,10 +100,10 @@ function CatchUp({
             backgroundColor: colors.danger,
           }}
         >
-          <Text variant="caption1" weight="600" color="#FFFFFF">
+          <Text variant="caption1" weight="600" color={colors.onDanger}>
             {d.label}
           </Text>
-          <Icon name="check" size={12} color="#FFFFFF" weight="bold" />
+          <Icon name="check" size={12} color={colors.onDanger} weight="bold" />
         </Pressable>
       ))}
     </View>

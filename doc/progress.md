@@ -1,5 +1,32 @@
 # Progress
 
+## 2026-12-21 — Mobile screenshots CI fix
+
+- The Android job no longer deletes `/usr/local/lib/node_modules` while freeing disk space: that removed npm, and `pnpm/action-setup` failed with `spawn npm ENOENT`.
+
+## 2026-12-20 — Mobile colour contrast (WCAG AA tokens)
+
+- `apps/mobile/src/theme/tokens.ts` takes the console's retuned values (light `mut` #666664, `acc` #2563c7, `ok` #107539; dark `mut` #a6a6a6, `acc` #72a7f7, `bad` #ff8580, `ringMid` #7a7a7a) and a brighter dark `edge` (#3a3a3a).
+- Palette: `fill` now uses `chip` (dark #3a3a3a instead of #2a2a2a), so fields and chips read on a card; new `control` role (`ringMid`) outlines iOS text fields at 3:1.
+- Header icon buttons (file raw/view toggle, Board ＋, tile Open file / ＋, Close) use the new `HeaderIconButton`: a `fill` disc with a `label` glyph, replacing accent glyphs that vanished on iOS 26's light-grey bar glass in dark mode.
+- Cards and grouped lists carry the hairline `edge` in dark mode too; dock, search pill and menu button use `edge`; the search glyph uses `label`. Modal scrims use `colors.scrim`; the square tile's check-in pill uses `onDanger` instead of white.
+- Regression test `apps/mobile/src/theme/contrast.test.ts`: WCAG ratios for every text (4.5:1) and glyph/control (3:1) pair in light and dark, plus a guard against raw colour literals in `app/`, screens, navigation, ui, views and editor (chart and tile-tone modules allowed).
+
+## 2026-12-20 — Console colour contrast (WCAG AA tokens)
+
+- Brand tokens (`packages/ui/src/brand-tokens.css`) retuned so every text role reaches 4.5:1 on every surface (`bg`, `pane`, `card`, `dock`, `paper2`, `chip`, `tab-on`) in light and dark. Light: `--k-mut` #8a8a88 → #666664, `--k-acc` #2f6fd6 → #2563c7, `--k-ok` #137d41 → #107539. Dark: `--k-mut` #8f8f8f → #a6a6a6, `--k-acc` #4f8ff0 → #72a7f7, `--k-bad` #fd736d → #ff8580, `--k-ring-mid` #666666 → #7a7a7a. `--los-accent-rgb` follows `--k-acc`.
+- Cascivo bridge (`packages/ui/src/cascivo.css`) now applies at `:root` as well as `.life-os-root`, so portals into `<body>` (sheets, menus) use the brand palette instead of Cascivo's, and maps `--cascivo-color-secondary*` onto `--k-chip` / `--k-tab-on` / `--k-paper2` / `--k-fg`.
+- `WikiView` accent buttons use `--k-on-acc` instead of hard-coded white (3.2:1 in dark).
+- No token names added or renamed. Hairline borders (`--k-line`, `--k-line2`) stay decorative and are not held to 3:1.
+- Regression test in `packages/ui/src/tokens.test.ts` computes WCAG ratios over the token pairs and checks the system-dark block matches the explicit dark block.
+- Not changed: `apps/browser-extension/src/tokens.css` and `apps/mobile/src/theme/tokens.ts` still carry the old values.
+
+## 2026-12-20 — Console page contrast
+
+- Quick capture pages: muted hint text no longer fades with `opacity-50/60`; it uses `--los-muted` at full strength.
+- `AuthCli` uses `--los-*`/`--k-bad` tokens instead of `text-white`, `text-red-500` and `nexus-*`; the task-board scrim uses `--los-bg`.
+- `style-guard.test.ts` forbids raw neutrals and faded muted text in those pages.
+
 ## 2026-12-16 — Layout polish post-merge check
 
 - Extension `tokens.css` defines `--k-dot-s` and `--k-dot-l` (light and dark), so the shared `Chip` dot is no longer blank. Other derived tokens already matched `brand-tokens.css`.

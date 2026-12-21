@@ -79,7 +79,7 @@ export function AppTabBar({
   const glass = {
     backgroundColor: colors.dock,
     borderWidth: 1,
-    borderColor: scheme === 'light' ? colors.edge : colors.separator,
+    borderColor: colors.edge,
     ...lift(scheme, 2),
   } as const;
 
@@ -166,7 +166,7 @@ export function AppTabBar({
                 backgroundColor: colors.tabOn,
               }}
             >
-              <Icon name="search" size={20} color={colors.secondaryLabel} />
+              <Icon name="search" size={20} color={colors.label} />
             </View>
             <Text variant="body" tone="secondary" numberOfLines={1}>
               Search

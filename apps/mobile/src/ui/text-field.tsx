@@ -139,8 +139,8 @@ export function TextField({
               paddingHorizontal: spacing.md,
               minHeight: metrics.hitTarget,
               justifyContent: 'center',
-              borderWidth: error ? 1 : 0,
-              borderColor: colors.danger,
+              borderWidth: 1,
+              borderColor: error ? colors.danger : focused ? colors.accent : colors.control,
             }}
           >
             {field}

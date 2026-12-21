@@ -4,7 +4,7 @@ import { useState } from 'preact/hooks';
 import { parseCliRequest, submitCliCallback } from '../lib/cli-callback';
 
 const SHELL =
-  'flex h-screen w-full flex-col items-center justify-center bg-nexus-bg text-nexus-text font-sans';
+  'flex h-screen w-full flex-col items-center justify-center bg-[var(--los-bg)] text-[var(--los-fg)] font-sans';
 
 export function AuthCli() {
   const [sent, setSent] = useState(false);
@@ -13,9 +13,9 @@ export function AuthCli() {
   if (!authStore.isAuthenticated.value) {
     return (
       <div class={SHELL}>
-        <div class="max-w-md space-y-8 rounded-lg border border-nexus-border bg-nexus-panel p-10 shadow-2xl text-center">
-          <h2 class="text-2xl font-semibold text-white">kaihuman CLI</h2>
-          <p class="text-nexus-muted">
+        <div class="max-w-md space-y-8 rounded-lg border border-[var(--los-border)] bg-[var(--los-pane)] p-10 shadow-2xl text-center">
+          <h2 class="text-2xl font-semibold text-[var(--los-fg)]">kaihuman CLI</h2>
+          <p class="text-[var(--los-muted)]">
             Sign in to connect your terminal to your continuous improvement system.
           </p>
           <Button onClick={() => authStore.login()} label="Login to Continue" className="w-full" />
@@ -29,7 +29,7 @@ export function AuthCli() {
   if (error || !request.ok) {
     return (
       <div class={SHELL}>
-        <div class="max-w-md space-y-4 p-10 text-center text-red-500">
+        <div class="max-w-md space-y-4 p-10 text-center text-[var(--k-bad)]">
           <h2 class="text-2xl font-semibold">Error</h2>
           <p>{error}</p>
           <Button onClick={() => window.close()} label="Close Window" />
@@ -64,13 +64,13 @@ export function AuthCli() {
       <div class="max-w-md space-y-4 p-10 text-center">
         {sent ? (
           <>
-            <h2 class="text-2xl font-semibold text-white">Signed in</h2>
-            <p class="text-nexus-muted">Go back to your terminal.</p>
+            <h2 class="text-2xl font-semibold text-[var(--los-fg)]">Signed in</h2>
+            <p class="text-[var(--los-muted)]">Go back to your terminal.</p>
           </>
         ) : (
           <>
-            <h2 class="text-2xl font-semibold text-white">Sign in to the CLI?</h2>
-            <p class="text-nexus-muted">
+            <h2 class="text-2xl font-semibold text-[var(--los-fg)]">Sign in to the CLI?</h2>
+            <p class="text-[var(--los-muted)]">
               A program on this computer (port {request.port}) asks to sign in
               {login ? ` as @${login}` : ''}. Only continue if you just ran `kaihuman login`.
             </p>

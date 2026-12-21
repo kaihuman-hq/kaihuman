@@ -148,7 +148,7 @@ export const QuickTodoPage = () => {
           </button>
           <div class="h-4 w-px bg-[var(--los-border)]" />
           <span class="text-sm font-mono font-semibold text-[var(--los-accent)]">Inbox</span>
-          <span class="text-k-chip font-mono text-[var(--los-muted)] opacity-60">{inboxPath}</span>
+          <span class="text-k-chip font-mono text-[var(--los-muted)]">{inboxPath}</span>
         </div>
 
         {/* Body */}
@@ -160,7 +160,7 @@ export const QuickTodoPage = () => {
               {clients.length > 0 && (
                 <div class="flex flex-col gap-1.5">
                   <label for="quick-todo-client" class="text-k-chip text-[var(--los-muted)]">
-                    For client <span class="opacity-50 normal-case">(optional)</span>
+                    For client <span class="text-[var(--los-muted)] normal-case">(optional)</span>
                   </label>
                   <select
                     id="quick-todo-client"
@@ -219,7 +219,9 @@ export const QuickTodoPage = () => {
               <div class="flex flex-col gap-1.5">
                 <label for="quick-todo-tags" class="text-k-chip text-[var(--los-muted)]">
                   Tags{' '}
-                  <span class="opacity-50 normal-case">(optional, space or comma separated)</span>
+                  <span class="text-[var(--los-muted)] normal-case">
+                    (optional, space or comma separated)
+                  </span>
                 </label>
                 <input
                   id="quick-todo-tags"
@@ -240,7 +242,7 @@ export const QuickTodoPage = () => {
               {!client && (
                 <div class="flex flex-col gap-1.5">
                   <span class="text-k-chip text-[var(--los-muted)]">
-                    Due <span class="opacity-50 normal-case">(optional)</span>
+                    Due <span class="text-[var(--los-muted)] normal-case">(optional)</span>
                   </span>
                   <DueQuickPicks value={due} onChange={setDue} />
                 </div>
