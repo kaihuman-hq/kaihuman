@@ -1,5 +1,9 @@
 # Progress
 
+
+## 2026-12-21 — Mobile screenshots CI fix
+
+- The Android job no longer deletes `/usr/local/lib/node_modules` while freeing disk space: that removed npm, and `pnpm/action-setup` failed with `spawn npm ENOENT`.
 ## 2026-12-20 — Mobile colour contrast (WCAG AA tokens)
 
 - `apps/mobile/src/theme/tokens.ts` takes the console's retuned values (light `mut` #666664, `acc` #2563c7, `ok` #107539; dark `mut` #a6a6a6, `acc` #72a7f7, `bad` #ff8580, `ringMid` #7a7a7a) and a brighter dark `edge` (#3a3a3a).
