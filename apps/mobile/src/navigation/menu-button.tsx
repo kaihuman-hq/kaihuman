@@ -25,7 +25,7 @@ export function MenuButton({ top, onPress }: { top: number; onPress: () => void 
         justifyContent: 'center',
         backgroundColor: colors.dock,
         borderWidth: 1,
-        borderColor: scheme === 'light' ? colors.edge : colors.separator,
+        borderColor: colors.edge,
         ...lift(scheme, 2),
       }}
     >

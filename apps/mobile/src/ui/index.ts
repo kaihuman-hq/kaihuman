@@ -24,6 +24,7 @@ export {
 } from './form-header.js';
 export { GithubMark, type GithubMarkProps } from './github-mark.js';
 export { haptics } from './haptics.js';
+export { HeaderIconButton, type HeaderIconButtonProps } from './header-icon-button.js';
 export { Icon, type IconName, type IconProps } from './icon.js';
 export { KeyboardLift, keyboardScrollProps } from './keyboard.js';
 export {

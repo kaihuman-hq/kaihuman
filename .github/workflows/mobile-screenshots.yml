@@ -103,7 +103,7 @@ jobs:
       - name: Free disk space
         run: |
           sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL \
-            /usr/local/share/boost /usr/local/lib/node_modules /usr/share/swift
+            /usr/local/share/boost /usr/share/swift
           sudo docker image prune --all --force
 
       - uses: actions/checkout@v7

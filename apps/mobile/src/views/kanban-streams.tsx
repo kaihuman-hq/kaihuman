@@ -262,7 +262,7 @@ function Sheet({
         <Pressable
           accessibilityLabel="Close"
           onPress={onClose}
-          style={{ flex: 1, backgroundColor: '#0006', justifyContent: 'flex-end' }}
+          style={{ flex: 1, backgroundColor: colors.scrim, justifyContent: 'flex-end' }}
         >
           <Pressable
             accessible={false}

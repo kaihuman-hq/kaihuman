@@ -1,7 +1,7 @@
 import { appFolderFor } from '@kaihuman/core';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 import { presentTile } from '../../../src/components/widgets/tile-controllers.js';
 import { githubContentFiles } from '../../../src/screens/file-editor-screen.js';
 import { saveToReadLater } from '../../../src/screens/save-read-later.js';
@@ -10,7 +10,7 @@ import {
   EmptyState,
   ErrorBoundary,
   errorMessage,
-  Icon,
+  HeaderIconButton,
   InlineError,
   Screen,
 } from '../../../src/ui/index.js';
@@ -74,24 +74,20 @@ export default function TileDetail() {
           // Every tile is a view of one file, so the file itself is always one tap away.
           headerRight: path
             ? () => (
-                <View style={{ flexDirection: 'row', gap: 16 }}>
-                  <Pressable
-                    accessibilityRole="button"
+                <View style={{ flexDirection: 'row', gap: 12 }}>
+                  <HeaderIconButton
+                    icon="document"
                     accessibilityLabel="Open file"
                     testID="tile-open-file"
                     onPress={() => router.push(`/files/${path}` as never)}
-                  >
-                    <Icon name="document" size={22} />
-                  </Pressable>
+                  />
                   {onAdd ? (
-                    <Pressable
-                      accessibilityRole="button"
+                    <HeaderIconButton
+                      icon="add"
                       accessibilityLabel={entry?.label ?? 'New todo'}
                       testID="tile-add"
                       onPress={onAdd}
-                    >
-                      <Icon name="add" size={22} />
-                    </Pressable>
+                    />
                   ) : null}
                 </View>
               )

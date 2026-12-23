@@ -113,7 +113,8 @@ export function Section({ header, count, footer, animated = false, children }: S
                 backgroundColor: colors.surface,
                 borderRadius: shape.lg,
                 overflow: 'hidden',
-                ...(theme.scheme === 'light' ? { borderWidth: 1, borderColor: colors.edge } : null),
+                borderWidth: 1,
+                borderColor: colors.edge,
               }
             : undefined
         }

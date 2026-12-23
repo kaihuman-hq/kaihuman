@@ -128,7 +128,7 @@ export const QuickLogPage = () => {
           </button>
           <div class="h-4 w-px bg-[var(--los-border)]" />
           <span class="text-sm font-mono font-semibold text-[var(--los-accent)]">Log</span>
-          <span class="text-k-chip font-mono text-[var(--los-muted)] opacity-60">{inboxPath}</span>
+          <span class="text-k-chip font-mono text-[var(--los-muted)]">{inboxPath}</span>
         </div>
 
         <div class="flex-1 flex items-start justify-center pt-16 px-6">
@@ -139,7 +139,7 @@ export const QuickLogPage = () => {
               {clients.length > 0 && (
                 <div class="flex flex-col gap-1.5">
                   <label for="quick-log-client" class="text-k-chip text-[var(--los-muted)]">
-                    For client <span class="opacity-50 normal-case">(optional)</span>
+                    For client <span class="text-[var(--los-muted)] normal-case">(optional)</span>
                   </label>
                   <select
                     id="quick-log-client"
@@ -175,14 +175,12 @@ export const QuickLogPage = () => {
                   rows={3}
                   class="bg-[var(--los-bg)] border border-[var(--los-border)] px-3 py-2 text-sm font-mono focus:border-[var(--los-accent)] outline-none transition-colors resize-none"
                 />
-                <span class="text-k-chip text-[var(--los-muted)] opacity-50">
-                  ⌘↵ or Ctrl+↵ to save
-                </span>
+                <span class="text-k-chip text-[var(--los-muted)]">⌘↵ or Ctrl+↵ to save</span>
               </div>
 
               <div class="flex flex-col gap-1.5">
                 <label for="quick-log-tags" class="text-k-chip text-[var(--los-muted)]">
-                  Tags <span class="opacity-50 normal-case">(optional)</span>
+                  Tags <span class="text-[var(--los-muted)] normal-case">(optional)</span>
                 </label>
                 <input
                   id="quick-log-tags"
