@@ -327,5 +327,17 @@
   {
     "query": "how does claude desktop push idea changes to github",
     "expect": "knowledge-base-mcp-server-committing-idea-changes-with-git"
+  },
+  {
+    "query": "how do I install and set up slack terminal actions with kh native-host install",
+    "expect": "slack-terminal-actions-setting-up-slack-terminal-actions"
+  },
+  {
+    "query": "which environment variables does the slack terminal action command get",
+    "expect": "slack-terminal-actions-variables-a-slack-terminal-action-get"
+  },
+  {
+    "query": "slack menu entry says native messaging host not found",
+    "expect": "slack-terminal-actions-when-a-slack-terminal-action-does-not"
   }
 ]

@@ -26,6 +26,8 @@ import {
 import { consoleFileUrl, isConsolePage } from '../console';
 // The bundled loader's path, for injecting the page script on demand (CRXJS `?script` import).
 import PAGE_SCRIPT from '../content/index.ts?script';
+// Registered on app.slack.com only while there are terminal actions to offer there.
+import SLACK_SCRIPT from '../content/slack-entry.ts?script';
 import type { Message } from '../types';
 import { draftBookmark, findDuplicates, findExactDuplicates } from './ai/bookmark-draft.js';
 import { precomputeFocus, readAiCards } from './ai/brief.js';
@@ -137,6 +139,7 @@ import {
   type ServiceStatusCache,
   STATUS_CONFIG_PATH,
 } from './service-status';
+import { handleTerminalMessage, syncSlackScript } from './terminal-actions';
 import {
   actionLogPath,
   buildToday,
@@ -434,6 +437,10 @@ chrome.runtime.onInstalled.addListener(async () => {
     title: 'Add to Knowledge Base',
     contexts: ['selection'],
   });
+  // An update can move the bundled Slack script, so its registration is renewed.
+  syncSlackScript(SLACK_SCRIPT).catch((e) =>
+    console.warn('kaihuman: could not register the Slack menu script', e),
+  );
   const cached = await chrome.storage.local.get(WORK_KEYS.streamsCache);
   await rebuildPinMenu(pinMenuFile(cached[WORK_KEYS.streamsCache] as StreamsCache | undefined));
 
@@ -1931,6 +1938,9 @@ chrome.runtime.onMessage.addListener(function onMessage(
 
   const work = handleWorkMessage(message);
   if (work) return answer(work as Promise<object>, sendResponse);
+
+  const terminal = handleTerminalMessage(message, sender, SLACK_SCRIPT);
+  if (terminal) return answer(terminal, sendResponse);
 
   if (message.type === 'ENSURE_PAGE_SCRIPT') {
     return answer(

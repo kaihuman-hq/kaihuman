@@ -1,15 +1,19 @@
 //! Chrome native messaging, so the browser extension and the palette work on the same repository.
 //!
 //! Chrome starts `kh chrome-extension://<id>/` when the extension sends a message, and
-//! each message is 4 bytes of length (native byte order) and that much JSON, both ways. Only
-//! `SYNC_REPO` is understood: each side sends the repository it uses and when that last changed,
-//! the newer choice wins, and the answer is the winner, for the extension to take.
+//! each message is 4 bytes of length (native byte order) and that much JSON, both ways.
+//! `SYNC_REPO`: each side sends the repository it uses and when that last changed, the newer
+//! choice wins, and the answer is the winner, for the extension to take. `RUN_IN_TERMINAL`: opens
+//! a terminal running a command the user configured in the extension ([`terminal`]).
 //!
 //! `kh native-host install <extension id>` (or
 //! `magic palette plugin run kaihuman -- native-host install <extension id>`) registers the
 //! running binary (`current_exe()`, normally `kh`) with the browsers found under
 //! `$XDG_CONFIG_HOME`. Port of REF `native_host.rs`.
 
+mod terminal;
+
+use std::collections::BTreeMap;
 use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
 
@@ -44,6 +48,12 @@ enum Message {
         /// 0 when the extension never recorded a change.
         #[serde(rename = "changedAt", default)]
         changed_at: u64,
+    },
+    RunInTerminal {
+        command: String,
+        /// `KH_*` variables describing where the command was started from.
+        #[serde(default)]
+        context: BTreeMap<String, String>,
     },
 }
 
@@ -88,6 +98,10 @@ fn answer(message: &[u8], env: &Env) -> Value {
             }
             json!(choice)
         }
+        Message::RunInTerminal { command, context } => match terminal::run(&command, &context) {
+            Ok(terminal) => json!({ "terminal": terminal }),
+            Err(error) => json!({ "error": error.to_string() }),
+        },
     }
 }
 
@@ -151,7 +165,7 @@ fn is_extension_id(id: &str) -> bool {
 fn manifest(binary: &Path, allowed_origins: &Value) -> Value {
     json!({
         "name": HOST_NAME,
-        "description": "Keeps the kaihuman extension and desktop palette on the same repository",
+        "description": "Shares the repository with the kaihuman extension and opens terminals for it",
         "path": binary,
         "type": "stdio",
         "allowed_origins": allowed_origins,
@@ -315,6 +329,27 @@ mod tests {
         let input = (MAX_MESSAGE + 1).to_ne_bytes();
         let error = serve(&mut input.as_slice(), &mut Vec::new(), &Env::default()).unwrap_err();
         assert!(error.to_string().contains("too long"));
+    }
+
+    #[test]
+    fn reads_a_terminal_request_and_refuses_a_bad_one_without_starting_anything() {
+        let message: Message = serde_json::from_value(json!({
+            "type": "RUN_IN_TERMINAL", "command": "claude", "context": { "KH_SLACK_TS": "1.2" }
+        }))
+        .unwrap();
+        assert_eq!(
+            message,
+            Message::RunInTerminal {
+                command: "claude".into(),
+                context: [("KH_SLACK_TS".to_string(), "1.2".to_string())].into(),
+            }
+        );
+        let env = Env::from_vars(&|_| None);
+        let refused = answer(
+            br#"{"type":"RUN_IN_TERMINAL","command":"true","context":{"PATH":"/tmp"}}"#,
+            &env,
+        );
+        assert!(refused["error"].as_str().unwrap().contains("PATH"));
     }
 
     #[test]

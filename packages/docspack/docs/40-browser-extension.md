@@ -76,7 +76,9 @@ Every file the extension reads or writes is in one active repository, stored as 
 
 ### Sharing the repository with the desktop palette
 
-Run `kaihuman-palette native-host install <this extension's id>` once. After that, switching the repository in the extension or the desktop palette switches the other too. The newer choice wins.
+Run `kh native-host install <this extension's id>` once. After that, switching the repository in the extension or the desktop palette switches the other too. The newer choice wins.
+
+The same host also opens terminals for Slack terminal actions (see the Slack terminal actions page).
 
 `src/background/repo-sync.ts` talks to the native host `com.kaihuman.palette` with a `SYNC_REPO` message. It stamps each change of `lifeos_repo` in `lifeos_repo_changed_at`. It asks the desktop hourly and when a start page opens, at most every 30 seconds. Without the host installed, the extension keeps its own choice.
 

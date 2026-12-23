@@ -10,6 +10,7 @@ import { downloadModel, type ModelAvailability } from '../background/work/sugges
 import { WORK_KEYS, type WorkUi } from '../background/work/types.js';
 import { send } from '../palette/port.js';
 import { errorText, field, primary, quiet } from './controls.js';
+import { TerminalActions } from './TerminalActions.js';
 import { updateWorkUi } from './useWorkState.js';
 
 const STATUS: Record<ModelAvailability, string> = {
@@ -281,6 +282,7 @@ export function WorkSettings({ ui }: { ui: WorkUi }) {
     >
       <SuggestionSettings ui={ui} />
       <TokenSettings />
+      <TerminalActions />
     </section>
   );
 }
