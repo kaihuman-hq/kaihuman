@@ -28,6 +28,14 @@ const LINKS: readonly SettingsLink[] = [
     tone: 'danger',
     testID: 'settings-notifications',
   },
+  {
+    href: '/more/usage',
+    title: 'Usage report',
+    subtitle: 'Views opened and render times, kept on this device',
+    icon: 'gauge',
+    tone: 'accent',
+    testID: 'settings-usage',
+  },
 ];
 
 export interface SyncNowState {

@@ -1,5 +1,12 @@
 # Progress
 
+## 2026-12-29 — Mobile usage report (on device)
+
+- New `apps/mobile/src/usage/`: an in-memory log of views opened (expo-router route patterns such as `board`, `ideas/[slug]`, never titles, file names or ids), time on screen while in the foreground, the time from a navigation to the next drawn frame (median, p90, max over the last 40 samples per view) and app start to first screen.
+- The Board hub books its modes as `board › streams`, `board › tasks` and `board › board`; a mode switch is timed too.
+- Cost: a few object writes per navigation and one `requestAnimationFrame`; storage is read on the first record and written at most every 20 s and when the app goes to background (`kh:usage:v1` in core storage). Errors are swallowed so tracking never breaks a screen. Nothing is sent anywhere.
+- More → Settings → Usage report shows starts, start time and the most opened views, and shares or copies the whole report as text with a Markdown table, written to be pasted into a chat. Reset clears it.
+
 ## 2026-12-21 — Mobile screenshots CI fix
 
 - The Android job no longer deletes `/usr/local/lib/node_modules` while freeing disk space: that removed npm, and `pnpm/action-setup` failed with `spawn npm ENOENT`.
