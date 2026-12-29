@@ -9,6 +9,8 @@ import {
   FORECAST_LOOKBACK,
   forecastChart,
   forecastRows,
+  type PeriodRow,
+  periodRows,
   type StockChart,
   type StockPeriod,
   type StocksView,
@@ -174,6 +176,144 @@ function Charts({
   );
 }
 
+const PERIOD_NOUN: Record<StockPeriod, string> = {
+  weekly: 'weeks',
+  monthly: 'months',
+  yearly: 'years',
+};
+
+/** A muted label with its figure, left-aligned so the figures of both lines start together. */
+function Figure({
+  label,
+  value,
+  tone,
+}: {
+  label: string;
+  value: string;
+  tone?: 'success' | 'danger';
+}) {
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6, flexShrink: 1 }}>
+      <Text variant="footnote" tone="tertiary" style={{ minWidth: 58 }}>
+        {label}
+      </Text>
+      <Text
+        variant="footnote"
+        mono
+        tone={tone ?? 'secondary'}
+        numberOfLines={1}
+        style={{ fontVariant: ['tabular-nums'] }}
+      >
+        {value}
+      </Text>
+    </View>
+  );
+}
+
+/**
+ * One period on three lines: the period and its value, then invested and the change in money,
+ * then profit and the change in percent. Lines 2 and 3 share one size so the columns read as a
+ * table; the bar on the leading edge carries the direction at a glance.
+ */
+function PeriodItem({ row }: { row: PeriodRow }) {
+  const { colors, spacing } = useTheme();
+  const hasChange = row.change !== null;
+  const changeTone = (row.change ?? 0) >= 0 ? 'success' : 'danger';
+  const profitTone = row.profit >= 0 ? 'success' : 'danger';
+  const bar = !hasChange
+    ? colors.separator
+    : changeTone === 'success'
+      ? colors.success
+      : colors.danger;
+  const pct = row.changePct;
+  const label = [
+    row.label,
+    `value ${num(row.value)}`,
+    hasChange ? `change ${signed(row.change as number)}` : null,
+    pct !== null ? `${signed(pct, 1)} percent` : null,
+    `invested ${num(row.invest)}`,
+    `profit ${signed(row.profit)}`,
+  ]
+    .filter(Boolean)
+    .join(', ');
+  return (
+    <View
+      testID={`period-${row.label}`}
+      accessible
+      accessibilityLabel={label}
+      style={{ flexDirection: 'row', gap: spacing.md, paddingVertical: spacing.md }}
+    >
+      <View style={{ width: 3, borderRadius: 2, backgroundColor: bar }} />
+      <View style={{ flex: 1, gap: spacing.xxs }}>
+        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: spacing.md }}>
+          <Text variant="subheadline" weight="600" style={{ flex: 1 }} numberOfLines={1}>
+            {row.label}
+          </Text>
+          <Text variant="body" mono weight="600" style={{ fontVariant: ['tabular-nums'] }}>
+            {num(row.value)}
+          </Text>
+        </View>
+        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: spacing.md }}>
+          <View style={{ flex: 1 }}>
+            <Figure label="Invested" value={num(row.invest)} />
+          </View>
+          <Text
+            variant="footnote"
+            mono
+            tone={hasChange ? changeTone : 'tertiary'}
+            style={{ fontVariant: ['tabular-nums'] }}
+          >
+            {hasChange ? signed(row.change as number) : '–'}
+          </Text>
+        </View>
+        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: spacing.md }}>
+          <View style={{ flex: 1 }}>
+            <Figure label="Profit" value={signed(row.profit)} tone={profitTone} />
+          </View>
+          <Text
+            variant="footnote"
+            mono
+            tone={pct === null ? 'tertiary' : pct >= 0 ? 'success' : 'danger'}
+            style={{ fontVariant: ['tabular-nums'] }}
+          >
+            {pct === null ? 'first' : `${pct >= 0 ? '▲' : '▼'} ${num(Math.abs(pct), 1)}%`}
+          </Text>
+        </View>
+      </View>
+    </View>
+  );
+}
+
+function PeriodList({ rows, period }: { rows: readonly PeriodRow[]; period: StockPeriod }) {
+  return (
+    <View style={{ gap: 4 }}>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+        <Text
+          variant="caption2"
+          tone="secondary"
+          weight="600"
+          style={{ textTransform: 'uppercase' }}
+        >
+          {`Latest ${PERIOD_NOUN[period]}`}
+        </Text>
+        <Text
+          variant="caption2"
+          tone="tertiary"
+          weight="600"
+          style={{ textTransform: 'uppercase' }}
+        >
+          vs previous
+        </Text>
+      </View>
+      <Rows>
+        {rows.map((r) => (
+          <PeriodItem key={r.label} row={r} />
+        ))}
+      </Rows>
+    </View>
+  );
+}
+
 export function StockAddForm({ ctx, onDone }: AddFormProps) {
   const [value, setValue] = useState('');
   const [invest, setInvest] = useState('');
@@ -227,7 +367,7 @@ export function Stocks({ view, ctx }: { view: StocksView | null; ctx: Ctx }) {
   const up = view.profit >= 0;
   const points = view.periods[period];
   const forecast = view.forecasts[period];
-  const newest = [...points].reverse();
+  const newest = periodRows(points);
   const shown = all ? newest : newest.slice(0, 6);
   return (
     <>
@@ -295,29 +435,7 @@ export function Stocks({ view, ctx }: { view: StocksView | null; ctx: Ctx }) {
       <Charts view={view} period={period} chart={chart} now={ctx.now} />
       {chart === 'bars' ? (
         <>
-          <Rows>
-            {shown.map((p) => (
-              <ItemRow
-                key={p.relativeLabel}
-                title={p.relativeLabel}
-                subtitle={`Invested ${num(p.invest)}, profit ${signed(p.profit)}`}
-                trailing={
-                  <View style={{ alignItems: 'flex-end' }}>
-                    <Text variant="subheadline" mono style={{ fontVariant: ['tabular-nums'] }}>
-                      {num(p.value)}
-                    </Text>
-                    {p.profitPct !== null ? (
-                      <Text
-                        variant="caption2"
-                        mono
-                        tone={p.profitPct >= 0 ? 'success' : 'danger'}
-                      >{`${signed(p.profitPct, 1)}%`}</Text>
-                    ) : null}
-                  </View>
-                }
-              />
-            ))}
-          </Rows>
+          <PeriodList rows={shown} period={period} />
           {newest.length > 6 ? (
             <Button
               variant="plain"
