@@ -240,7 +240,7 @@ describe('tiles', () => {
     expect(screen.getAllByText('Profit').length).toBeGreaterThan(0);
     cleanup();
     renderTile('consumption');
-    expect(screen.getAllByText(/^Reading \d+ on /).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/^Reading \d+ · /).length).toBeGreaterThan(0);
     cleanup();
     renderTile('datacollection');
     expect(screen.getByText(/rows$/)).toBeTruthy();

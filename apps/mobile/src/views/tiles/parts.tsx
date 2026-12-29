@@ -236,8 +236,8 @@ export function StatRow({ children }: { children: ReactNode }) {
   );
 }
 
-/** Horizontal meter; `value` is 0..1 (clamped). */
-export function Meter({ value, label }: { value: number; label: string }) {
+/** Horizontal meter; `value` is 0..1 (clamped). `mark` (0..1) draws a tick, e.g. where the year is. */
+export function Meter({ value, label, mark }: { value: number; label: string; mark?: number }) {
   const { colors } = useTheme();
   const pct = Math.max(0, Math.min(1, value));
   return (
@@ -256,6 +256,20 @@ export function Meter({ value, label }: { value: number; label: string }) {
           backgroundColor: colors.accent,
         }}
       />
+      {mark !== undefined ? (
+        <View
+          testID="meter-mark"
+          style={{
+            position: 'absolute',
+            left: `${Math.max(0, Math.min(1, mark)) * 100}%`,
+            top: 0,
+            bottom: 0,
+            width: 2,
+            marginLeft: -1,
+            backgroundColor: colors.label,
+          }}
+        />
+      ) : null}
     </View>
   );
 }

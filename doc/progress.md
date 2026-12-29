@@ -1,5 +1,12 @@
 # Progress
 
+## 2026-12-29 — Mobile consumption widget redesign
+
+- Recent tab: each day has a heading (`Today`, `Yesterday`, `Sun 27 Dec`) and one line per meter: name, a use bar (one hue, scaled per meter across the shown days) with a tick for the same day last year, the value with its unit, and the change against last year in green or red (judged by `higherIsBetter`). A meter with no use on any shown day (solar in winter) is left out and named under the list. Replaces the run-on `Electricity 12 kWh (last year 0.5) · …` subtitle.
+- Meter summary: the year's use as the headline with a smaller unit, `Reading 28376 · Tue 1 Dec`, and on target meters a tick where the calendar year stands plus `on pace` / `over pace` / `under pace`.
+- Years tab: per year one line per meter with total, per day and the change in daily use against the year before.
+- Pure helpers `recentDays`, `hiddenRecentMeters`, `shortDate`, `yearFraction` in `consumption-tile.ts`; `Meter` takes an optional `mark`.
+
 ## 2026-12-21 — Mobile screenshots CI fix
 
 - The Android job no longer deletes `/usr/local/lib/node_modules` while freeing disk space: that removed npm, and `pnpm/action-setup` failed with `spawn npm ENOENT`.

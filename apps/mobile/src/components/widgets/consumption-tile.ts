@@ -32,6 +32,8 @@ export interface ConsumptionMeter {
   title: string;
   unit: string;
   yearlyTarget?: number;
+  /** More is better (solar feed-in); otherwise less use is the improvement. */
+  higherIsBetter: boolean;
   /** Latest recorded meter reading. */
   latestReading: number;
   /** Day of that reading, `YYYY-MM-DD`. */
@@ -91,6 +93,7 @@ export const consumptionView = (content: string, now: Date): ConsumptionView => 
       title: col.title,
       unit: col.unit,
       yearlyTarget: col.yearlyTarget > 0 ? col.yearlyTarget : undefined,
+      higherIsBetter: col.higherIsBetter,
       latestReading,
       latestDate: last.date,
       lastPeriodUse: prev ? readingDelta(prev.readings[col.key] as number, latestReading) : null,
@@ -120,6 +123,117 @@ export const consumptionView = (content: string, now: Date): ConsumptionView => 
       .reverse()
       .map((y) => ({ year: y.year, total: y.totalByKey, perDay: y.avgPerDayByKey })),
   };
+};
+
+// ─── Recent days ─────────────────────────────────────────────────────────────
+
+export interface RecentCell {
+  key: string;
+  title: string;
+  unit: string;
+  use: number | null;
+  lastYear: number | null;
+  /** Use minus last year's, when both are known. */
+  diff: number | null;
+  /** Whether `diff` is an improvement for this meter. */
+  good: boolean | null;
+  /** Bar length 0..1, against the largest value of this meter in the shown days. */
+  share: number;
+  lastYearShare: number | null;
+}
+
+export interface RecentDay {
+  date: string;
+  /** `Today`, `Yesterday`, else `Sun 27 Dec`. */
+  label: string;
+  dateLabel: string;
+  cells: RecentCell[];
+}
+
+const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const MONTHS_SHORT = [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'May',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dec',
+];
+
+/** `Tue 29 Dec`, or with `withYear` `29 Dec 2025`, from a `YYYY-MM-DD` day. */
+export const shortDate = (iso: string, withYear = false): string => {
+  const [y, m, d] = iso.split('-').map(Number) as [number, number, number];
+  const day = new Date(y, m - 1, d);
+  const month = MONTHS_SHORT[m - 1] ?? '';
+  return withYear ? `${d} ${month} ${y}` : `${WEEKDAYS[day.getDay()]} ${d} ${month}`;
+};
+
+/**
+ * The newest recorded days, each meter on its own line with a bar. A meter with no use on any
+ * shown day (a solar meter in winter) is left out rather than filling every day with dashes.
+ */
+export const recentDays = (view: ConsumptionView, now: Date, count: number): RecentDay[] => {
+  const rows = view.recent.slice(0, count);
+  const today = localDate(now);
+  const yesterday = localDate(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1));
+  const meters = view.meters.filter((m) => rows.some((r) => r.use[m.key] != null));
+  const max = new Map(
+    meters.map((m) => [
+      m.key,
+      Math.max(0, ...rows.flatMap((r) => [r.use[m.key] ?? 0, r.lastYear[m.key] ?? 0])),
+    ]),
+  );
+  const share = (v: number | null, key: string) => {
+    const top = max.get(key) ?? 0;
+    return v === null || top <= 0 ? 0 : v / top;
+  };
+  return rows.map((r) => ({
+    date: r.date,
+    label:
+      r.date === today
+        ? 'Today'
+        : r.date === yesterday
+          ? 'Yesterday'
+          : shortDate(r.date, !r.date.startsWith(String(now.getFullYear()))),
+    dateLabel: shortDate(r.date),
+    cells: meters.map((m) => {
+      const use = r.use[m.key] ?? null;
+      const lastYear = r.lastYear[m.key] ?? null;
+      const diff = use !== null && lastYear !== null ? use - lastYear : null;
+      return {
+        key: m.key,
+        title: m.title,
+        unit: m.unit,
+        use,
+        lastYear,
+        diff,
+        good: diff === null || diff === 0 ? null : m.higherIsBetter ? diff > 0 : diff < 0,
+        share: share(use, m.key),
+        lastYearShare: lastYear === null ? null : share(lastYear, m.key),
+      };
+    }),
+  }));
+};
+
+/** Titles of meters `recentDays` left out, so the list can say so. */
+export const hiddenRecentMeters = (view: ConsumptionView, days: readonly RecentDay[]): string[] => {
+  const shown = new Set(days[0]?.cells.map((c) => c.key) ?? []);
+  return view.meters.filter((m) => !shown.has(m.key)).map((m) => m.title);
+};
+
+/** Share of the calendar year that has passed by the end of `now`'s day, 0..1. */
+export const yearFraction = (now: Date): number => {
+  const y = now.getFullYear();
+  const start = new Date(y, 0, 1).getTime();
+  const end = new Date(y + 1, 0, 1).getTime();
+  const dayEnd = new Date(y, now.getMonth(), now.getDate() + 1).getTime();
+  return Math.min(1, (dayEnd - start) / (end - start));
 };
 
 /** The meters a reading can be entered for, with the last reading as a hint. */
