@@ -64,8 +64,8 @@ describe('Consumption tile', () => {
 
   it("shows this year's use against the target and the recent readings", () => {
     render(<Consumption view={consumptionView(file, NOW)} ctx={ctx(file)} />);
-    expect(screen.getByText('Reading 160 on 2026-11-01')).toBeTruthy();
-    expect(screen.getByText('2026-11-01')).toBeTruthy();
+    expect(screen.getByText('Reading 160 · Sun 1 Nov')).toBeTruthy();
+    expect(screen.getByTestId('day-2026-11-01')).toBeTruthy();
   });
 
   // Regression: on mobile there was no way to add anything.

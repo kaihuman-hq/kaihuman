@@ -66,9 +66,33 @@ describe('Consumption tile', () => {
 
   it('starts on the recent readings with every meter', () => {
     setup();
-    expect(screen.getByText('Gas')).toBeTruthy();
-    expect(screen.getByText('Power')).toBeTruthy();
+    expect(screen.getAllByText('Gas').length).toBeGreaterThan(1);
+    expect(screen.getAllByText('Power').length).toBeGreaterThan(1);
     expect(screen.queryByTestId('month-1')).toBeNull();
+  });
+
+  it('lists recent days with one line per meter', () => {
+    setup();
+    const day = screen.getByTestId('day-2026-01-31');
+    expect(day.textContent).toContain('Sat 31 Jan');
+    expect(day.getAttribute('aria-label')).toMatch(/Gas [\d.]+ m³/);
+    // 2026-01-31 has a same-day reading a year earlier, so the comparison column shows.
+    expect(screen.getByText('vs last year')).toBeTruthy();
+  });
+
+  it('marks how far the year has gone on a meter with a target', () => {
+    setup();
+    expect(screen.getAllByTestId('meter-mark')).toHaveLength(1);
+    expect(screen.getByText(/% of 1200 m³$/)).toBeTruthy();
+    expect(screen.getByText(/pace · \d+% of 2026$/)).toBeTruthy();
+  });
+
+  it('shows each year with totals and the change in daily use', () => {
+    setup();
+    press('Years');
+    expect(screen.getByTestId('year-2026')).toBeTruthy();
+    expect(screen.getByTestId('year-2025').textContent).toContain('2025');
+    expect(screen.getByTestId('year-2026').textContent).toMatch(/[+-]\d+%/);
   });
 
   it('shows the monthly table for the chosen meter and year', () => {
