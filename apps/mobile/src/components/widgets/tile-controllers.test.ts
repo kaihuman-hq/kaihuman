@@ -22,11 +22,12 @@ import {
   deleteAction,
   deleteBookmarkEntry,
   editAction,
+  eventCountdown,
   eventDateParts,
   eventsView,
   formatElapsed,
   formatOffset,
-  groupEventsByDay,
+  groupEventsByMonth,
   habitView,
   interpolateTemplate,
   logAction,
@@ -219,7 +220,7 @@ describe('.events.csv', () => {
     expect(eventDateParts('2026-11-09')).toEqual({ day: '9', month: 'Nov', weekday: 'Mon' });
   });
 
-  it('groups rows by day with Today/Tomorrow headings', () => {
+  it('groups rows by month, with the year when it is not this year', () => {
     const row = (name: string, date: string, daysUntil: number) => ({
       name,
       date,
@@ -227,16 +228,31 @@ describe('.events.csv', () => {
       kind: 'event' as const,
       label: '',
     });
-    const groups = groupEventsByDay([
-      row('A', '2026-11-05', 0),
-      row('B', '2026-11-06', 1),
-      row('C', '2026-11-06', 1),
-      row('D', '2026-11-09', 4),
-    ]);
+    const groups = groupEventsByMonth(
+      [
+        row('A', '2026-11-05', 0),
+        row('B', '2026-11-06', 1),
+        row('C', '2026-12-09', 34),
+        row('D', '2027-01-09', 65),
+      ],
+      now,
+    );
     expect(groups.map((g) => [g.title, g.rows.map((r) => r.name)])).toEqual([
-      ['Today', ['A']],
-      ['Tomorrow', ['B', 'C']],
-      ['Mon 9 Nov', ['D']],
+      ['November', ['A', 'B']],
+      ['December', ['C']],
+      ['January 2027', ['D']],
+    ]);
+  });
+
+  it('counts down in days, then weeks, then months', () => {
+    expect([0, 1, 4, 29, 34, 65, 195].map(eventCountdown)).toEqual([
+      'Today',
+      'Tomorrow',
+      'in 4 days',
+      'in 29 days',
+      'in 5 weeks',
+      'in 2 months',
+      'in 6 months',
     ]);
   });
 

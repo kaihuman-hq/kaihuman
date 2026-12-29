@@ -4,6 +4,7 @@ import { Route, Router, route } from 'preact-router';
 import { DemoBanner } from './components/DemoBanner';
 import { DueNotifierWatcher } from './components/DueNotifier';
 import { ExtensionAuthBridge } from './components/ExtensionAuthBridge';
+import { QuickProjectTodo } from './components/QuickProjectTodo';
 import { noticeAfterRoute } from './lib/business/notice';
 import { loginRedirectTarget } from './lib/login-redirect';
 import { ActionLogViewPage } from './pages/ActionLogViewPage';
@@ -91,6 +92,7 @@ export const App = () => {
       <ExtensionAuthBridge />
       <DemoBanner />
       <DueNotifierWatcher />
+      <QuickProjectTodo />
       {/* One big rounded card beside the sidebar; pages render inside it. */}
       <div class="kh-shell relative h-full w-full overflow-hidden bg-[var(--k-bg)] md:rounded-[20px]">
         <Router onChange={(e) => noticeAfterRoute(e.url)}>

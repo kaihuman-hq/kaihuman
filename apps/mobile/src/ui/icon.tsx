@@ -52,6 +52,7 @@ const icons = {
   chevronLeft: { ios: 'chevron.left', material: 'chevron_left' },
   arrowBack: { ios: 'chevron.left', material: 'arrow_back' },
   globe: { ios: 'globe', material: 'public' },
+  moon: { ios: 'moon.fill', material: 'dark_mode' },
   gauge: { ios: 'gauge.with.dots.needle.33percent', material: 'speed' },
   terminal: { ios: 'terminal', material: 'terminal' },
   chartLine: { ios: 'chart.line.uptrend.xyaxis', material: 'show_chart' },
