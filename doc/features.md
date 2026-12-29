@@ -21,6 +21,7 @@
 | Feature | Route/Location | Added |
 |---------|---------------|-------|
 | Spreadsheet for `*.sheet.csv` / `*.sheet.csv.enc`: virtualized grid, formulas (SUM, AVERAGE, MIN, MAX, COUNT, COUNTA, ROUND, ABS, IF, IFERROR, AND, OR, NOT, SUMIF, COUNTIF, AVERAGEIF, VLOOKUP, CONCAT, LEN, UPPER, LOWER, TRIM, TODAY, DATE), copy/paste and fill, row/column insert and delete, column formats, per-cell formats (typed or pasted `12%`, dates; kept by copy and fill) and widths (`.sheet.json` sidecar, none for encrypted files), locale-aware display and input, undo/redo, autosave; file stays plain CSV | `FileViewer` (any `.sheet.csv`), New file → Spreadsheet, `apps/console/src/components/sheet`, `packages/formats/src/sheet` | 2026-12-07 |
+| Quick todo to a project from anywhere: `i` opens a box over the page; last project used is the default, chips or a typed name pick another, a new name creates its `.todos.md` | `apps/console/src/components/QuickProjectTodo.tsx`, `packages/formats/src/project-todos.ts` | 2026-12-29 |
 | System notifications for due todos (toggle on `/tasks`): each due todo notifies once, a click opens `/tasks`; fires only while the app or its service worker runs (no push server) | `/tasks`, `notification-sw.js` | 2026-11-13 |
 | Due date picker in the tasks quick-add form: set the due date while creating a task | `/tasks` | 2026-11-15 |
 | Quick due presets `+2 weeks`, `+4 weeks`, `+12 weeks` in every due menu (console and mobile) | `/tasks`, `/board`, mobile quick-due | 2026-12-04 |
@@ -155,6 +156,7 @@
 | Feature | Location | Added |
 |---------|----------|-------|
 | Usage report on device: views opened, time on screen, navigation-to-first-frame and start times (route patterns only, no content), shared or copied from More → Settings → Usage report as pasteable text; nothing is sent anywhere | `apps/mobile/src/usage/`, `apps/mobile/src/views/usage-view.tsx`, `apps/mobile/app/(tabs)/more/usage.tsx` | 2026-12-29 |
+| Quick todo to a project: ＋ → Todo shows project chips (every `.todos.md`, last used selected) and New project, which creates the file beside the last project used | `apps/mobile/src/views/project-picker.tsx`, `packages/formats/src/project-todos.ts` | 2026-12-29 |
 | Tasks view grouped by due (overdue, today, tomorrow, later) like the console board, with a due sheet offering Tomorrow, Day after tomorrow, Next Saturday, Next Monday or any date; replaces Ideas in the bottom bar (Ideas is now in More) | `/tasks` (bottom bar) | 2026-11-13 |
 | Mobile vacation research: `.vacation.json` tile (time window, status filter, price, rating, Maps link) and ＋ Add destination | `apps/mobile/src/components/widgets/vacation-tile.ts`, `src/views/tiles/vacation-body.tsx` | 2026-11-18 |
 | Prompts/commands tile: one-tap copy button per row (clipboard + haptic + "Copied"), parameter rows open with fields focused, list sorted by on-device copy/share count | `apps/mobile/src/views/tiles/templates-body.tsx`, `template-usage.ts` | 2026-12-04 |

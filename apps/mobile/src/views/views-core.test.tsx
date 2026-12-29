@@ -129,7 +129,7 @@ describe('QuickCaptureView', () => {
     render(<QuickCaptureView controller={new QuickCaptureController(files)} kind="todo" />);
     fireEvent.change(screen.getByLabelText('Todo'), { target: { value: 'buy milk' } });
     fireEvent.click(screen.getByTestId('capture-submit'));
-    await waitFor(() => expect(screen.getByText('Todo added')).toBeTruthy());
+    await waitFor(() => expect(screen.getByText('Added to Inbox')).toBeTruthy());
     expect(parseTodos(files.store.get('.kh/inbox.todos.md') ?? '').items[0]?.text).toBe('buy milk');
   });
 

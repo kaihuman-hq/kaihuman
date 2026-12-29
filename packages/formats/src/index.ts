@@ -10,6 +10,7 @@ export * from './habits.js';
 export * from './ideas.js';
 export * from './merge.js';
 export * from './palette-settings.js';
+export * from './project-todos.js';
 export * from './prompts.js';
 export * from './read-later.js';
 export * from './reschedule.js';

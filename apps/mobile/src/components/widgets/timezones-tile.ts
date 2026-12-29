@@ -148,3 +148,26 @@ export const removeTimezone = (content: string, id: string): TileResult => {
     content: serializeTimezones({ ...data, timezones: data.timezones.filter((z) => z.id !== id) }),
   };
 };
+
+export interface ZoneRelation {
+  /** "Same time", "1 h ahead", "5 h 30 min behind", with " · tomorrow" / " · yesterday". */
+  text: string;
+  /** 22:00 to 06:59 in the zone: someone there is probably asleep. */
+  night: boolean;
+}
+
+/** How a zone stands to the device's own: offset in plain words and whether it is night there. */
+export const zoneRelation = (hoursFromLocal: number, now: Date): ZoneRelation => {
+  const diff = Math.round(hoursFromLocal * 60);
+  const abs = Math.abs(diff);
+  const h = Math.floor(abs / 60);
+  const m = abs % 60;
+  const amount = [h > 0 ? `${h} h` : '', m > 0 ? `${m} min` : ''].filter(Boolean).join(' ');
+  const local = now.getHours() * 60 + now.getMinutes();
+  const there = local + diff;
+  const shift = Math.floor(there / 1440);
+  const hour = Math.floor((((there % 1440) + 1440) % 1440) / 60);
+  const base = diff === 0 ? 'Same time' : `${amount} ${diff > 0 ? 'ahead' : 'behind'}`;
+  const day = shift > 0 ? ' · tomorrow' : shift < 0 ? ' · yesterday' : '';
+  return { text: base + day, night: hour >= 22 || hour < 7 };
+};
