@@ -210,3 +210,33 @@ export const FORECAST_LOOKBACK: Record<StockPeriod, string> = {
   monthly: '24mo',
   yearly: 'all',
 };
+
+// ─── Period list ─────────────────────────────────────────────────────────────
+
+export interface PeriodRow {
+  label: string;
+  value: number;
+  /** Total invested up to the end of this period. */
+  invest: number;
+  profit: number;
+  /** Value minus the previous period's value; null for the oldest period. */
+  change: number | null;
+  /** The same change in percent, as `profitPct` in the formats package. */
+  changePct: number | null;
+}
+
+/** The period list under the bars, newest first. */
+export const periodRows = (points: readonly PeriodPoint[]): PeriodRow[] =>
+  points
+    .map((p, i) => {
+      const prev = i > 0 ? (points[i - 1] as PeriodPoint) : null;
+      return {
+        label: p.relativeLabel,
+        value: p.value,
+        invest: p.invest,
+        profit: p.profit,
+        change: prev ? p.value - prev.value : null,
+        changePct: p.profitPct,
+      };
+    })
+    .reverse();
