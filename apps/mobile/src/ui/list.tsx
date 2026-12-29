@@ -433,6 +433,8 @@ export interface ListRowProps {
   meta?: ReactNode;
   value?: string;
   icon?: IconName;
+  /** A control in the icon's place (e.g. a check button); wins over `icon`. */
+  lead?: ReactNode;
   /** iOS: coloured tile behind the glyph. Android: tinted glyph. Overrides the two below. */
   iconTone?: IconTone;
   /** iOS: tile fill. Android: ignored (glyph stays neutral). */
@@ -479,6 +481,7 @@ export function ListRow({
   meta,
   value,
   icon,
+  lead,
   iconTone,
   iconBackground: tileFill,
   iconColor: tileGlyph,
@@ -581,7 +584,7 @@ export function ListRow({
           minHeight: metrics.rowHeight,
         }}
       >
-        {iconNode}
+        {lead ?? iconNode}
         <View style={{ flex: 1 }}>
           <Text tone={destructive ? 'danger' : 'primary'} numberOfLines={2}>
             {title}
