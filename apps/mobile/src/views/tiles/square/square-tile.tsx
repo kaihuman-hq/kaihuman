@@ -324,7 +324,14 @@ export function SquareTile({
             >
               <Icon name={glance.icon} size={14} color={tint.fg} />
             </View>
-            <Text variant="subheadline" weight="600" numberOfLines={1} style={{ flex: 1 }}>
+            {/* Two lines, so "Quit smoking" or "Work birthdays" is never cut to "Quit sm…". */}
+            <Text
+              testID="tile-title"
+              variant="subheadline"
+              weight="600"
+              numberOfLines={2}
+              style={{ flex: 1, lineHeight: 17 }}
+            >
               {glance.title}
             </Text>
             {glance.action ? (

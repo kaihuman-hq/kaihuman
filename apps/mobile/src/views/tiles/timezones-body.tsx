@@ -8,10 +8,12 @@ import {
   type WorldClock,
   worldClocksView,
   yearProgress,
+  zoneRelation,
 } from '../../components/widgets/tile-controllers.js';
+import { useTheme } from '../../theme/theme.js';
 import { Button, haptics, Icon, Text, TextField, useInSheetHeader } from '../../ui/index.js';
 import type { AddFormProps, Ctx } from './bodies.js';
-import { EmptyLine, ItemRow, Meter, Rows, Stat, StatRow } from './parts.js';
+import { EmptyLine, ItemRow, Meter, Rows } from './parts.js';
 import { useLiveNow } from './use-live-now.js';
 
 /** Hermes has no `crypto.randomUUID`; ids only need to be unique within one small file. */
@@ -66,6 +68,7 @@ export function Clocks({ clocks: initial, ctx }: { clocks: WorldClock[]; ctx: Ct
   );
   const local = localClock(now);
   const year = yearProgress(now);
+  const { colors } = useTheme();
   return (
     <>
       <View style={{ gap: 2 }}>
@@ -76,11 +79,19 @@ export function Clocks({ clocks: initial, ctx }: { clocks: WorldClock[]; ctx: Ct
           {local.date}, {local.zone}
         </Text>
       </View>
-      <View style={{ gap: 8 }}>
-        <StatRow>
-          <Stat label="Day of year" value={`${year.dayOfYear}`} unit={`of ${year.daysInYear}`} />
-          <Stat label="Days left" value={`${year.daysLeft}`} unit={`${year.percent}% done`} />
-        </StatRow>
+      <View style={{ gap: 6 }}>
+        <View
+          accessible
+          accessibilityLabel={`Day ${year.dayOfYear} of ${year.daysInYear}, ${year.daysLeft} days left`}
+          style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}
+        >
+          <Text variant="footnote" mono style={{ fontVariant: ['tabular-nums'] }}>
+            {`Day ${year.dayOfYear} of ${year.daysInYear}`}
+          </Text>
+          <Text variant="footnote" mono tone="secondary" style={{ fontVariant: ['tabular-nums'] }}>
+            {`${year.daysLeft} ${year.daysLeft === 1 ? 'day' : 'days'} left · ${year.percent}%`}
+          </Text>
+        </View>
         <Meter value={year.percent / 100} label={`Year progress, ${year.percent} percent`} />
       </View>
       {clocks.length === 0 ? (
@@ -89,12 +100,13 @@ export function Clocks({ clocks: initial, ctx }: { clocks: WorldClock[]; ctx: Ct
         <Rows>
           {clocks.map((c) => {
             const city = c.cities[0] ?? c.name;
+            const rel = zoneRelation(c.hoursFromLocal, now);
             return (
               <ItemRow
                 key={c.id}
                 title={city}
-                subtitle={`${c.date}, UTC${c.offset}`}
-                label={`${city}, ${c.time}`}
+                subtitle={rel.text}
+                label={`${city}, ${c.time}, ${rel.text}${rel.night ? ', night' : ''}`}
                 actions={[
                   {
                     label: `Remove ${city}`,
@@ -105,9 +117,17 @@ export function Clocks({ clocks: initial, ctx }: { clocks: WorldClock[]; ctx: Ct
                   },
                 ]}
                 trailing={
-                  <Text variant="title3" mono style={{ fontVariant: ['tabular-nums'] }}>
-                    {c.time}
-                  </Text>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                    {rel.night ? <Icon name="moon" size={14} color={colors.tertiaryLabel} /> : null}
+                    <Text
+                      variant="title3"
+                      mono
+                      tone={rel.night ? 'secondary' : 'primary'}
+                      style={{ fontVariant: ['tabular-nums'] }}
+                    >
+                      {c.time}
+                    </Text>
+                  </View>
                 }
               />
             );

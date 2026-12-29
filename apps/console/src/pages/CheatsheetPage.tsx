@@ -160,6 +160,16 @@ const CaptureTab = () => (
         label="Browser or desktop palette: >q, type, ⏎ → .kh/raw/. Any text in the main search also offers Capture “…”."
       />
     </Section>
+    <Section title="Todo to a project">
+      <CmdRow
+        cmd="Console · i"
+        label="Press i anywhere (outside a text field), type, Enter. Goes to the last project used; pick another or type a new name to create its .todos.md."
+      />
+      <CmdRow
+        cmd="Mobile · ＋ → Todo"
+        label="Project chips under the text: last used is selected; New project names a new list for Board and Streams."
+      />
+    </Section>
     <Section title="Home-screen shortcuts">
       <p>
         Add <Code>/quick-knowledge</Code> (and the other quick pages) to your phone's home screen

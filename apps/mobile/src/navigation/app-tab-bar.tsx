@@ -1,28 +1,22 @@
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
 import { Pressable, View, type ViewStyle } from 'react-native';
 import Animated, { type SharedValue, useAnimatedStyle } from 'react-native-reanimated';
-import { type DesignPlatform, lift, type Palette, useTheme } from '../theme/theme.js';
-import { haptics, Icon, type IconName, Text } from '../ui/index.js';
+import { type DesignPlatform, type Palette, useTheme } from '../theme/theme.js';
+import { Glass } from '../ui/glass.js';
+import { haptics, Icon, Text } from '../ui/index.js';
 
-/** Round icon-only tabs; `capture` and `tasks` stay hidden routes so their links resolve. */
-const TABS = ['dashboard', 'board', 'ideas'] as const;
+/** The one tab the bar draws; Board and Ideas moved to the More menu (round button, top left). */
+const HOME = 'dashboard';
 
-const ICONS: Record<(typeof TABS)[number], IconName> = {
-  dashboard: 'home',
-  board: 'board',
-  ideas: 'ideas',
-};
-
-export const PLUS_SIZE = 44;
-/** Floating chrome, bottom up: gap to the screen edge, the tab dock, a gap, the search pill. */
-const DOCK_HEIGHT = 60;
-const DOCK_GAP = 6;
-const PILL_HEIGHT = 56;
-const PILL_GAP = 10;
-/** Distance from the pill's top edge down to the ＋'s bottom edge (the menu's ＋ starts there). */
-export const PLUS_DROP = PILL_HEIGHT - (PILL_HEIGHT - PLUS_SIZE) / 2;
-/** Right edge of the pill's ＋ from the screen edge. */
-export const PLUS_RIGHT = 16 + (PILL_HEIGHT - PLUS_SIZE) / 2;
+/** One floating row, as in iOS 26 Mail: home disc · search pill · ＋ disc, all the same height. */
+const BAR_HEIGHT = 50;
+const BAR_GAP = 6;
+const EDGE = 16;
+export const PLUS_SIZE = BAR_HEIGHT;
+/** Distance from the bar's top edge down to the ＋'s bottom edge (the menu's ＋ starts there). */
+export const PLUS_DROP = BAR_HEIGHT;
+/** Right edge of the bar's ＋ from the screen edge. */
+export const PLUS_RIGHT = EDGE;
 
 /** The ＋ disc, shared with the quick menu's travelling copy so the hand-over is seamless. */
 export const plusFaceStyle = (colors: Palette): ViewStyle => ({
@@ -35,9 +29,9 @@ export const plusFaceStyle = (colors: Palette): ViewStyle => ({
   backgroundColor: colors.cta,
 });
 
-/** Height of the floating chrome above the home indicator; the ＋ menu ends above it. */
+/** Height of the floating chrome above the screen's bottom edge; the ＋ menu ends above it. */
 export const tabBarHeight = (_platform: DesignPlatform, bottomInset: number, pill = true): number =>
-  DOCK_HEIGHT + DOCK_GAP + bottomInset + (pill ? PILL_HEIGHT + PILL_GAP : 0);
+  BAR_GAP + bottomInset + (pill ? BAR_HEIGHT : 0);
 
 export interface AppTabBarProps extends BottomTabBarProps {
   menuOpen: boolean;
@@ -50,15 +44,16 @@ export interface AppTabBarProps extends BottomTabBarProps {
   /** Search is a root-stack screen, not a tab route: the pill opens it. */
   searchActive: boolean;
   onOpenSearch: () => void;
-  /** Draw the search pill and ＋ above the dock (off where the screen has its own search field). */
+  /** Draw the bar (off where the screen has its own search field: only the safe-area spacer stays). */
   pill?: boolean;
   /** Transparent, so content scrolls under the chrome; off where the bar sits in the layout flow. */
   floating?: boolean;
 }
 
 /**
- * The app's floating chrome on every platform: a permanent search pill with a lime ＋ above a dock of
- * round icon-only tabs (Today · Board · Ideas). `NativeTabs` cannot draw this or report a long-press.
+ * The app's floating chrome on every platform: one glass row with Home, a search pill and the lime
+ * ＋. Everything else lives behind the round menu button. `NativeTabs` cannot draw this or report a
+ * long-press.
  */
 export function AppTabBar({
   state,
@@ -75,103 +70,70 @@ export function AppTabBar({
   pill = true,
   floating = false,
 }: AppTabBarProps) {
-  const { colors, scheme } = useTheme();
-  const glass = {
-    backgroundColor: colors.dock,
-    borderWidth: 1,
-    borderColor: colors.edge,
-    ...lift(scheme, 2),
-  } as const;
-
-  const tab = (name: (typeof TABS)[number]) => {
-    const index = state.routes.findIndex((r) => r.name === name);
-    const route = state.routes[index];
-    if (!route) return null;
-    const focused = state.index === index && !menuOpen;
-    const label = descriptors[route.key]?.options.title ?? name;
-    return (
-      <Pressable
-        key={name}
-        testID={`tab-${name}`}
-        accessibilityRole="tab"
-        accessibilityState={{ selected: focused }}
-        accessibilityLabel={label}
-        onPress={() => {
-          if (menuOpen) onCloseMenu();
-          navigateToTab(route.key);
-        }}
-        style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}
-      >
-        {/* Active tab: a rounded tile in `tabOn`; inactive glyphs are muted. No labels. */}
-        <View
-          style={{
-            width: 64,
-            height: 48,
-            borderRadius: 24,
-            alignItems: 'center',
-            justifyContent: 'center',
-            backgroundColor: focused ? colors.tabOn : 'transparent',
-          }}
-        >
-          <Icon
-            name={ICONS[name]}
-            size={24}
-            color={focused ? colors.label : colors.tertiaryLabel}
-          />
-        </View>
-      </Pressable>
-    );
-  };
+  const { colors } = useTheme();
+  const homeIndex = state.routes.findIndex((r) => r.name === HOME);
+  const home = state.routes[homeIndex];
+  const homeFocused = state.index === homeIndex && !menuOpen && !searchActive;
 
   return (
     <View
       pointerEvents="box-none"
       style={{
-        paddingBottom: insets.bottom + DOCK_GAP,
-        paddingHorizontal: 16,
-        gap: PILL_GAP,
+        paddingBottom: insets.bottom + BAR_GAP,
+        paddingHorizontal: EDGE,
         backgroundColor: floating ? 'transparent' : colors.background,
       }}
     >
       {pill ? (
         <View
-          style={{
-            height: PILL_HEIGHT,
-            flexDirection: 'row',
-            alignItems: 'center',
-            borderRadius: 999,
-            paddingHorizontal: (PILL_HEIGHT - PLUS_SIZE) / 2,
-            gap: 12,
-            ...glass,
-          }}
+          pointerEvents="box-none"
+          style={{ height: BAR_HEIGHT, flexDirection: 'row', alignItems: 'center', gap: 10 }}
         >
-          <Pressable
-            testID="search-pill"
-            accessibilityRole="search"
-            accessibilityLabel="Search"
-            accessibilityState={{ selected: searchActive }}
-            onPress={() => {
-              if (menuOpen) onCloseMenu();
-              onOpenSearch();
-            }}
-            style={{ flex: 1, height: '100%', flexDirection: 'row', alignItems: 'center', gap: 12 }}
-          >
-            <View
+          {home ? (
+            <Glass style={disc}>
+              <Pressable
+                testID={`tab-${HOME}`}
+                accessibilityRole="tab"
+                accessibilityState={{ selected: homeFocused }}
+                accessibilityLabel={descriptors[home.key]?.options.title ?? 'Today'}
+                onPress={() => {
+                  if (menuOpen) onCloseMenu();
+                  navigateToTab(home.key);
+                }}
+                style={fill}
+              >
+                <Icon
+                  name="home"
+                  size={22}
+                  color={homeFocused ? colors.label : colors.secondaryLabel}
+                />
+              </Pressable>
+            </Glass>
+          ) : null}
+          <Glass style={{ flex: 1, height: BAR_HEIGHT, borderRadius: BAR_HEIGHT / 2 }}>
+            <Pressable
+              testID="search-pill"
+              accessibilityRole="search"
+              accessibilityLabel="Search"
+              accessibilityState={{ selected: searchActive }}
+              onPress={() => {
+                if (menuOpen) onCloseMenu();
+                onOpenSearch();
+              }}
               style={{
-                width: PLUS_SIZE,
-                height: PLUS_SIZE,
-                borderRadius: PLUS_SIZE / 2,
+                flex: 1,
+                flexDirection: 'row',
                 alignItems: 'center',
-                justifyContent: 'center',
-                backgroundColor: colors.tabOn,
+                gap: 8,
+                paddingHorizontal: 16,
               }}
             >
-              <Icon name="search" size={20} color={colors.label} />
-            </View>
-            <Text variant="body" tone="secondary" numberOfLines={1}>
-              Search
-            </Text>
-          </Pressable>
+              <Icon name="search" size={20} color={colors.secondaryLabel} />
+              <Text variant="body" tone="secondary" numberOfLines={1}>
+                Search
+              </Text>
+            </Pressable>
+          </Glass>
           <PlusButton
             open={menuOpen}
             progress={menuProgress}
@@ -180,22 +142,12 @@ export function AppTabBar({
           />
         </View>
       ) : null}
-      <View
-        accessibilityRole="tablist"
-        style={{
-          height: DOCK_HEIGHT,
-          flexDirection: 'row',
-          alignItems: 'center',
-          borderRadius: 999,
-          paddingHorizontal: 6,
-          ...glass,
-        }}
-      >
-        {TABS.map(tab)}
-      </View>
     </View>
   );
 }
+
+const disc: ViewStyle = { width: BAR_HEIGHT, height: BAR_HEIGHT, borderRadius: BAR_HEIGHT / 2 };
+const fill: ViewStyle = { flex: 1, alignItems: 'center', justifyContent: 'center' };
 
 function PlusButton({
   open,

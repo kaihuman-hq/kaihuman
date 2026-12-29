@@ -42,14 +42,21 @@ describe('Clocks body', () => {
   it('shows the large local clock and the year progress', () => {
     setup();
     expect(screen.getByText('10:00:00')).toBeTruthy();
-    expect(screen.getByLabelText('Day of year, 309 of 365')).toBeTruthy();
-    expect(screen.getByLabelText('Days left, 56 84.7% done')).toBeTruthy();
+    expect(screen.getByLabelText('Day 309 of 365, 56 days left')).toBeTruthy();
     expect(screen.getByRole('progressbar', { name: 'Year progress, 84.7 percent' })).toBeTruthy();
   });
 
   it('titles each clock by its city', () => {
     setup();
     expect(screen.getByRole('button', { name: /^Berlin, / })).toBeTruthy();
+  });
+
+  it('says how far each zone is from here instead of its UTC offset', () => {
+    setup();
+    expect(
+      screen.getByRole('button', { name: /^Berlin, \d\d:\d\d, (Same time|.* (ahead|behind))/ }),
+    ).toBeTruthy();
+    expect(screen.queryByText(/UTC[+-]/)).toBeNull();
   });
 
   it('adds a zone found by city search', () => {

@@ -9,6 +9,7 @@ import {
   searchZones,
   supportedZones,
   yearProgress,
+  zoneRelation,
 } from './timezones-tile.js';
 
 const now = new Date(2026, 10, 5, 10, 0, 0);
@@ -118,5 +119,20 @@ describe('addTimezone / removeTimezone', () => {
     const r = removeTimezone(b.content, 'a');
     expect(r.ok && parseTimezones(r.content).timezones.map((z) => z.id)).toEqual(['b']);
     expect(removeTimezone(b.content, 'nope').ok).toBe(false);
+  });
+});
+
+describe('zoneRelation', () => {
+  const at = new Date(2026, 11, 29, 20, 30);
+  it('says the offset in words and when the date differs', () => {
+    expect(zoneRelation(0, at)).toEqual({ text: 'Same time', night: false });
+    expect(zoneRelation(-6, at)).toEqual({ text: '6 h behind', night: false });
+    expect(zoneRelation(5.5, at)).toEqual({ text: '5 h 30 min ahead · tomorrow', night: true });
+    expect(zoneRelation(-21, at)).toEqual({ text: '21 h behind · yesterday', night: true });
+  });
+
+  it('marks night hours in the zone', () => {
+    expect(zoneRelation(2, at).night).toBe(true);
+    expect(zoneRelation(1, at).night).toBe(false);
   });
 });

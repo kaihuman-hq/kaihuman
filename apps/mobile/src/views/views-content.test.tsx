@@ -169,10 +169,11 @@ describe('tiles', () => {
     expect(onWrite).toHaveBeenCalledTimes(1);
   });
 
-  it('events: grouped by day with a date block, full width', () => {
+  it('events: grouped by month with a day block and a countdown', () => {
     renderTile('events');
-    expect(screen.getByTestId('events-day-Mon 9 Nov')).toBeTruthy();
-    expect(screen.getAllByText('NOV').length).toBeGreaterThan(0);
+    expect(screen.getByTestId('events-month-November')).toBeTruthy();
+    expect(screen.getAllByText('MON').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('in 4 days').length).toBeGreaterThan(0);
     expect(screen.getByText('Team Offsite')).toBeTruthy();
   });
 
