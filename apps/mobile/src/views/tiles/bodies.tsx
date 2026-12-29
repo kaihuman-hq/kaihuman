@@ -3,13 +3,15 @@ import { View } from 'react-native';
 import {
   addEvent,
   type EventRow,
+  eventCountdown,
   eventDateParts,
-  groupEventsByDay,
+  groupEventsByMonth,
   type ReadLaterDraft,
   type TileResult,
 } from '../../components/widgets/tile-controllers.js';
 import { useTheme } from '../../theme/theme.js';
-import { haptics, Icon, Text, TextField } from '../../ui/index.js';
+import { haptics, Text, TextField } from '../../ui/index.js';
+import { ListHeader } from './list-header.js';
 import { EmptyLine, FormButtons, ItemRow, Rows } from './parts.js';
 
 export interface Ctx {
@@ -67,60 +69,67 @@ export function EventAddForm({ ctx, onDone }: AddFormProps) {
   );
 }
 
-export function Events({ rows }: { rows: EventRow[]; ctx: Ctx }) {
+export function Events({ rows, ctx }: { rows: EventRow[]; ctx: Ctx }) {
   const { colors, spacing, shape } = useTheme();
+  if (rows.length === 0) return <EmptyLine>No upcoming events.</EmptyLine>;
   return (
-    <>
-      {rows.length === 0 ? (
-        <EmptyLine>No upcoming events.</EmptyLine>
-      ) : (
-        groupEventsByDay(rows).map((group) => (
-          <View key={group.title} testID={`events-day-${group.title}`}>
-            <Text variant="footnote" weight="600" tone="secondary" accessibilityRole="header">
-              {group.title}
-            </Text>
-            <Rows>
-              {group.rows.map((r) => {
-                const { day, month } = eventDateParts(r.date);
-                const soon = r.daysUntil <= 1;
-                return (
-                  <ItemRow
-                    key={`${r.date}-${r.name}`}
-                    title={r.name}
-                    subtitle={r.turns ? `Turns ${r.turns} · ${r.label}` : r.label}
-                    label={`${r.name}, ${r.label}`}
-                    leading={
-                      <View
-                        accessibilityElementsHidden
-                        style={{
-                          width: 48,
-                          paddingVertical: spacing.xs,
-                          borderRadius: shape.md,
-                          alignItems: 'center',
-                          backgroundColor: soon ? colors.accentSoft : colors.fill,
-                        }}
+    <View style={{ gap: spacing.lg }}>
+      {groupEventsByMonth(rows, ctx.now).map((group) => (
+        <View key={group.title} testID={`events-month-${group.title}`}>
+          <ListHeader left={group.title} />
+          <Rows>
+            {group.rows.map((r) => {
+              const { day, weekday } = eventDateParts(r.date);
+              const soon = r.daysUntil <= 7;
+              const countdown = eventCountdown(r.daysUntil);
+              return (
+                <ItemRow
+                  key={`${r.date}-${r.name}`}
+                  title={r.name}
+                  {...(r.turns ? { subtitle: `Turns ${r.turns}` } : {})}
+                  label={`${r.name}, ${weekday} ${day}, ${countdown}${r.turns ? `, turns ${r.turns}` : ''}`}
+                  leading={
+                    <View
+                      accessibilityElementsHidden
+                      style={{
+                        width: 44,
+                        paddingVertical: spacing.xs,
+                        borderRadius: shape.md,
+                        alignItems: 'center',
+                        backgroundColor: soon ? colors.accentSoft : colors.fill,
+                      }}
+                    >
+                      <Text
+                        variant="title3"
+                        weight="700"
+                        mono
+                        style={{ fontVariant: ['tabular-nums'] }}
                       >
-                        <Text variant="title3" weight="700" mono>
-                          {day}
-                        </Text>
-                        <Text variant="caption2" tone="secondary">
-                          {month.toUpperCase()}
-                        </Text>
-                      </View>
-                    }
-                    trailing={
-                      r.kind === 'birthday' ? (
-                        <Icon name="star" size={18} color={colors.accent} />
-                      ) : undefined
-                    }
-                  />
-                );
-              })}
-            </Rows>
-          </View>
-        ))
-      )}
-    </>
+                        {day}
+                      </Text>
+                      <Text variant="caption2" tone="secondary" weight="600">
+                        {weekday.toUpperCase()}
+                      </Text>
+                    </View>
+                  }
+                  trailing={
+                    <Text
+                      variant="footnote"
+                      mono
+                      weight={soon ? '600' : '400'}
+                      tone={soon ? 'accent' : 'secondary'}
+                      style={{ fontVariant: ['tabular-nums'] }}
+                    >
+                      {countdown}
+                    </Text>
+                  }
+                />
+              );
+            })}
+          </Rows>
+        </View>
+      ))}
+    </View>
   );
 }
 

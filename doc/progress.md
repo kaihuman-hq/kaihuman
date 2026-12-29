@@ -1,5 +1,13 @@
 # Progress
 
+## 2026-12-29 — Mobile widgets: habit, events, time tracking, world clocks
+
+- Dashboard tiles: the title may take two lines, so "Quit smoking" or "Work birthdays" is no longer cut after a few letters.
+- Habit: the streak is the headline (with best run), weeks in a row and check-ins in two tiles, and a new By month list (share of days reached per month as a thin bar, `done/days`, change in points against the month before). Helpers `habitMonths`, `bestStreak` in `habit-tile.ts`.
+- Events: grouped by month; the date block shows day and weekday; a right-hand countdown (`in 4 days`, `in 6 months`) that is highlighted within a week (`groupEventsByMonth`, `eventCountdown`).
+- Time tracking: days and weeks as lines with a thin bar, a tick at the average of finished days or weeks, the hours and the difference from the average; break buttons `+15m` `+30m` `+1h` on one line; the daily chart no longer drops to 0 h on a day still clocked in.
+- World clocks: each zone says how far it is from here (`1 h ahead`, `5 h 30 min ahead · tomorrow`) instead of its UTC offset, with a moon for night hours; the year progress is one line above its meter.
+
 ## 2026-12-29 — Mobile: one glass bottom bar
 
 - The two stacked bars (search pill with ＋, then the Today · Board · Ideas dock) are one row, as in iOS 26 Mail: a round Home button, the search pill and the lime ＋, 50 pt high.

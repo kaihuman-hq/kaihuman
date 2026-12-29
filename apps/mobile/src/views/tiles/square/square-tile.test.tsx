@@ -63,6 +63,12 @@ describe('SquareTile', () => {
     expect(onNavigate).toHaveBeenCalledWith('/dashboard/tile?path=x');
   });
 
+  it('lets a long title take two lines instead of cutting it after one', () => {
+    renderTile({ ...base, title: 'Work birthdays' });
+    const style = getComputedStyle(screen.getByTestId('tile-title'));
+    expect(style.getPropertyValue('-webkit-line-clamp')).toBe('2');
+  });
+
   it('runs a tap action and writes its result', () => {
     const run = vi.fn(() => 'new');
     const { onWrite, onNavigate } = renderTile({

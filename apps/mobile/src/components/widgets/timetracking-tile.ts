@@ -94,6 +94,17 @@ export const timeHistoryView = (content: string, now: Date): TimeHistoryView => 
   return { weekMinutes: perWeek.get(thisWeek) ?? 0, days, weeks };
 };
 
+/**
+ * Mean minutes over finished days or weeks: the running one is left out, so a half day never
+ * pulls the line everything is compared with. 0 when nothing has finished yet.
+ */
+export const averageMinutes = (
+  items: readonly { minutes: number; isToday?: boolean; isCurrent?: boolean }[],
+): number => {
+  const done = items.filter((i) => !i.isToday && !i.isCurrent && i.minutes > 0);
+  return done.length === 0 ? 0 : done.reduce((s, i) => s + i.minutes, 0) / done.length;
+};
+
 export const BREAK_MINUTES = [15, 30, 60] as const;
 
 /**
@@ -157,13 +168,18 @@ export interface ChartView {
 
 /** Same series the web charts show, from the shared aggregation in `@kaihuman/formats`. */
 export const chartView = (content: string, mode: ChartMode): ChartView => {
-  const data = getChartData(parseTimeTracking(content));
-  const points: ChartPoint[] =
+  const parsed = parseTimeTracking(content);
+  const data = getChartData(parsed);
+  const all: ChartPoint[] =
     mode === 'daily'
       ? data.daily.map((d) => ({ label: d.date, work: d.workHours, breaks: d.breakHours }))
       : mode === 'weekly'
         ? data.weekly.map((d) => ({ label: d.week, work: d.hours, breaks: 0 }))
         : data.monthly.map((d) => ({ label: d.month, work: d.hours, breaks: 0 }));
+  // A day still clocked in is only partly counted; plotted, it reads as a collapse to 0 h.
+  const last = all.at(-1);
+  const open = parsed.entries.find((e) => e.date === last?.label)?.intervals.some((i) => !i.end);
+  const points = mode === 'daily' && last && (open || last.work === 0) ? all.slice(0, -1) : all;
   const maxHours = Math.max(1, ...points.map((p) => Math.max(p.work, p.breaks)));
   const totalHours = Math.round(points.reduce((s, p) => s + p.work, 0) * 100) / 100;
   return { mode, points, maxHours, totalHours };

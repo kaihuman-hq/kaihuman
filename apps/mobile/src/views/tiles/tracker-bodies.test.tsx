@@ -104,6 +104,13 @@ describe('Habit tile', () => {
     expect(screen.getByRole('button', { name: '2026-09-16, not done' })).toBeTruthy();
   });
 
+  it('heads with the streak and lists months with their share of days', () => {
+    render(<Habit view={habitView(file, NOW)} ctx={ctx(file)} />);
+    expect(screen.getByLabelText(/^Streak \d+ days?, best 1$/)).toBeTruthy();
+    expect(screen.getByTestId('habit-months')).toBeTruthy();
+    expect(screen.getByLabelText(/^September, 1 of 16 days$/)).toBeTruthy();
+  });
+
   it('checks in a past day picked on the heatmap', () => {
     const apply = vi.fn((_: unknown) => true);
     render(<Habit view={habitView(file, NOW)} ctx={ctx(file, apply)} />);
