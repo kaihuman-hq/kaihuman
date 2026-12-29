@@ -71,3 +71,32 @@ describe('Stocks charts', () => {
     expect(screen.getByText('All-time high')).toBeTruthy();
   });
 });
+
+describe('Stocks period list', () => {
+  it('shows each period on three lines with the change in money and percent', () => {
+    setup();
+    expect(screen.getByText('Latest months')).toBeTruthy();
+    const row = screen.getByTestId('period-M5/2026');
+    const text = row.textContent ?? '';
+    expect(text).toContain('M5/2026');
+    expect(text).toContain('1600.00');
+    expect(text).toContain('Invested1300.00');
+    expect(text).toContain('+200.00');
+    expect(text).toContain('Profit+300.00');
+    expect(text).toContain('▲ 14.3%');
+  });
+
+  it('marks the oldest period as having no previous one', () => {
+    setup();
+    const text = screen.getByTestId('period-M1/2026').textContent ?? '';
+    expect(text).toContain('–');
+    expect(text).toContain('first');
+  });
+
+  it('follows the period switch', () => {
+    setup();
+    press('Year');
+    expect(screen.getByText('Latest years')).toBeTruthy();
+    expect(screen.getByTestId('period-2026')).toBeTruthy();
+  });
+});

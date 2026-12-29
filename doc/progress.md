@@ -1,5 +1,10 @@
 # Progress
 
+## 2026-12-29 — Mobile stocks widget: period list
+
+- The list of latest periods under the bars now shows each period on three lines: period and value; invested and the change in money against the previous period; profit and the change in percent. Lines 2 and 3 share one size (footnote, mono, tabular figures), and a thin bar on the leading edge is green or red by the direction.
+- A header names the list (`Latest months` and so on) and the oldest period reads `first` instead of a change. Row data comes from `periodRows` in `stocks-tile.ts`.
+
 ## 2026-12-21 — Mobile screenshots CI fix
 
 - The Android job no longer deletes `/usr/local/lib/node_modules` while freeing disk space: that removed npm, and `pnpm/action-setup` failed with `spawn npm ENOENT`.
