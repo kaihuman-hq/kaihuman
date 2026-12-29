@@ -8,6 +8,7 @@ import {
   rememberFolder,
   resolveTarget,
 } from '../files/create-target.js';
+import { rememberRecentProject } from '../files/recent-projects.js';
 import { smartInbox } from '../intelligence/smart-inbox.js';
 import type { QuickKind } from '../navigation/routes.js';
 import type { QuickCaptureController } from '../screens/quick-capture.js';
@@ -16,6 +17,7 @@ import { useTheme } from '../theme/theme.js';
 import { Button, haptics, Icon, Screen, Text, TextField } from '../ui/index.js';
 import { CreateTargetRow, useCreateTarget } from './create-target-row.js';
 import { DueEditor } from './due-editor.js';
+import { ProjectPicker, useProjectPick } from './project-picker.js';
 
 export const CAPTURE_TITLES: Record<QuickKind, string> = {
   todo: 'New todo',
@@ -110,11 +112,14 @@ export function QuickCaptureView({
   const [busy, setBusy] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const copy = COPY[kind];
-  const spec = kind in CAPTURE_SPECS ? CAPTURE_SPECS[kind as CaptureTargetKind] : null;
+  // A todo goes to a project (a `.todos.md` file) picked by name, not to a folder and file name.
+  const spec =
+    kind !== 'todo' && kind in CAPTURE_SPECS ? CAPTURE_SPECS[kind as CaptureTargetKind] : null;
   const appFolder = controller.files.appFolder();
   const paths = controller.files.paths?.() ?? [];
   const hint = kind === 'knowledge' ? extra.trim() || text.split('\n')[0] : undefined;
   const place = useCreateTarget(spec ?? CAPTURE_SPECS.note, appFolder, hint);
+  const project = useProjectPick(paths, appFolder);
 
   useEffect(() => () => clearTimeout(timer.current), []);
 
@@ -129,6 +134,8 @@ export function QuickCaptureView({
       const resolved = spec && place.custom ? resolveTarget(spec, place.target, paths) : null;
       if (resolved && !resolved.ok) throw new Error(resolved.error);
       const target = resolved?.ok ? resolved.path : undefined;
+      const goal = kind === 'todo' ? project.target : null;
+      if (goal && !goal.ok) throw new Error(goal.error);
       if (kind === 'braindump') {
         const res = await controller.quickBraindump(text);
         result = res.ok ? { ok: true, text: res.message } : { ok: false, text: res.error };
@@ -140,7 +147,13 @@ export function QuickCaptureView({
       } else {
         const res =
           kind === 'todo'
-            ? await controller.quickTodo(text, value, due, due && repeat, target)
+            ? await controller.quickTodo(
+                text,
+                value,
+                due,
+                due && repeat,
+                goal?.ok ? goal.path : target,
+              )
             : kind === 'inbox'
               ? await smartInbox(text, { controller })
               : kind === 'log'
@@ -148,7 +161,10 @@ export function QuickCaptureView({
                 : kind === 'knowledge'
                   ? await controller.quickKnowledge(text, value, target)
                   : await controller.quickNote(text, target);
-        result = res.ok ? { ok: true, text: res.message } : { ok: false, text: res.error };
+        result = res.ok
+          ? { ok: true, text: goal?.ok ? `Added to ${goal.name}` : res.message }
+          : { ok: false, text: res.error };
+        if (res.ok && goal?.ok) rememberRecentProject(goal.path);
         if (res.ok && spec) rememberFolder(spec.id, normalizeFolder(place.target.folder) ?? '');
       }
     } catch (err) {
@@ -164,6 +180,7 @@ export function QuickCaptureView({
       setDue(undefined);
       setRepeat(undefined);
       place.reset();
+      project.reset();
       if (onDone) timer.current = setTimeout(onDone, DISMISS_DELAY_MS);
     } else {
       haptics.error();
@@ -184,6 +201,8 @@ export function QuickCaptureView({
     repeat,
     place.target.folder,
     place.target.name,
+    project.target.ok ? project.target.path : '',
+    project.newName,
     onHeaderState,
   ]);
 
@@ -221,6 +240,8 @@ export function QuickCaptureView({
         onSubmitEditing={copy.multiline || copy.extra ? undefined : run}
         testID="capture-text"
       />
+      {/* Where it goes matters more than tags, so the project sits right under the text. */}
+      {kind === 'todo' ? <ProjectPicker state={project} onSubmit={run} /> : null}
       {copy.extra ? (
         <TextField
           label={copy.extra.label}

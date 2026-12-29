@@ -1,5 +1,11 @@
 # Progress
 
+## 2026-12-29 — Quick todo to a project (console and mobile)
+
+- A project is a `.todos.md` file (the lists behind Board and Streams). Shared rules in `packages/formats/src/project-todos.ts`: projects in a fixed order (last used first, then Inbox, then by name), recent list, and the path for a new project (beside the last project used, else the app folder; a name that is already a project adds to it).
+- Console: press `i` anywhere outside a text field (or send the `kh:quick-project-todo` window event). A small box opens over the page: type, Enter. The project is the last one used; chips for the five first projects, or type a name (autocomplete; a new name creates its file). Esc closes. `apps/console/src/components/QuickProjectTodo.tsx`.
+- Mobile: ＋ → Todo shows project chips instead of the "Saves to …" file row; the last project used is selected, New project names a new list. The toast says where it went ("Added to Acme").
+
 ## 2026-12-29 — Mobile widgets: habit, events, time tracking, world clocks
 
 - Dashboard tiles: the title may take two lines, so "Quit smoking" or "Work birthdays" is no longer cut after a few letters.
