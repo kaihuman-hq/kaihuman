@@ -48,7 +48,7 @@ describe('QuickCaptureView', () => {
     fireEvent.change(screen.getByLabelText('Todo'), { target: { value: 'call mum' } });
     fireEvent.change(screen.getByLabelText('Tags'), { target: { value: 'home' } });
     fireEvent.click(screen.getByTestId('capture-submit'));
-    await waitFor(() => expect(screen.getByText('Todo added')).toBeTruthy());
+    await waitFor(() => expect(screen.getByText('Added to Inbox')).toBeTruthy());
     expect(files.store.get('.kh/inbox.todos.md')).toContain('#home');
     expect((screen.getByLabelText('Todo') as HTMLInputElement).value).toBe('');
     expect(onDone).not.toHaveBeenCalled();
@@ -157,10 +157,11 @@ describe('QuickCaptureView file placement', () => {
 
   it('refuses a folder outside the repo', async () => {
     const files = new MemoryFiles();
-    render(<QuickCaptureView controller={new QuickCaptureController(files)} kind="todo" />);
+    // Todos pick a project instead (see the project tests below); a log still picks a file.
+    render(<QuickCaptureView controller={new QuickCaptureController(files)} kind="log" />);
     fireEvent.click(screen.getByTestId('create-target-row'));
     fireEvent.change(screen.getByLabelText('Folder'), { target: { value: '../x' } });
-    fireEvent.change(screen.getByLabelText('Todo'), { target: { value: 'a' } });
+    fireEvent.change(screen.getByLabelText('Log entry'), { target: { value: 'a' } });
     fireEvent.click(screen.getByTestId('capture-submit'));
     await waitFor(() =>
       expect(screen.getByText('Error: Use a folder inside the repo.')).toBeTruthy(),
@@ -173,6 +174,75 @@ describe('QuickCaptureView file placement', () => {
       <QuickCaptureView controller={new QuickCaptureController(new MemoryFiles())} kind="idea" />,
     );
     expect(screen.queryByTestId('create-target-row')).toBeNull();
+  });
+});
+
+describe('QuickCaptureView todo projects', () => {
+  beforeEach(() => configureCoreStorage(new InMemoryStorageAdapter()));
+
+  const filesWith = (...paths: string[]) => {
+    const files = new MemoryFiles();
+    for (const p of paths) files.store.set(p, '');
+    return files;
+  };
+  const save = async (text: string, done: string) => {
+    fireEvent.change(screen.getByLabelText('Todo'), { target: { value: text } });
+    fireEvent.click(screen.getByTestId('capture-submit'));
+    await waitFor(() => expect(screen.getByText(done)).toBeTruthy());
+  };
+
+  it('offers every todo file as a project and starts on the inbox', async () => {
+    const files = filesWith('work/Acme.todos.md', 'notes/a.md');
+    render(<QuickCaptureView controller={new QuickCaptureController(files)} kind="todo" />);
+    expect(screen.queryByTestId('create-target-row')).toBeNull();
+    expect(screen.getByTestId('project-Acme')).toBeTruthy();
+    expect(screen.queryByTestId('project-a')).toBeNull();
+    await save('call Bob', 'Added to Inbox');
+    expect(files.store.get('.kh/inbox.todos.md')).toContain('- [ ] call Bob');
+  });
+
+  it('adds to a picked project, then starts on it next time', async () => {
+    const files = filesWith('work/Acme.todos.md');
+    const { unmount } = render(
+      <QuickCaptureView controller={new QuickCaptureController(files)} kind="todo" />,
+    );
+    fireEvent.click(screen.getByTestId('project-Acme'));
+    await save('ship v2', 'Added to Acme');
+    expect(files.store.get('work/Acme.todos.md')).toContain('- [ ] ship v2');
+    unmount();
+    render(<QuickCaptureView controller={new QuickCaptureController(files)} kind="todo" />);
+    expect(screen.getByTestId('project-Acme').getAttribute('aria-selected')).toBe('true');
+    await save('ship v3', 'Added to Acme');
+    expect(files.store.get('work/Acme.todos.md')).toContain('- [ ] ship v3');
+  });
+
+  it('creates a new project file beside the last project and adds the todo', async () => {
+    const files = filesWith('work/Acme.todos.md');
+    const { unmount } = render(
+      <QuickCaptureView controller={new QuickCaptureController(files)} kind="todo" />,
+    );
+    fireEvent.click(screen.getByTestId('project-Acme'));
+    await save('first', 'Added to Acme');
+    unmount();
+    render(<QuickCaptureView controller={new QuickCaptureController(files)} kind="todo" />);
+    fireEvent.click(screen.getByTestId('project-new'));
+    fireEvent.change(screen.getByLabelText('Project name'), { target: { value: 'Garden shed' } });
+    expect(screen.getByText('Creates work/garden-shed.todos.md')).toBeTruthy();
+    await save('buy wood', 'Added to garden-shed');
+    expect(files.store.get('work/garden-shed.todos.md')).toContain('- [ ] buy wood');
+  });
+
+  it('adds to the existing project when the new name is taken, and needs a name', async () => {
+    const files = filesWith('work/Acme.todos.md');
+    render(<QuickCaptureView controller={new QuickCaptureController(files)} kind="todo" />);
+    fireEvent.click(screen.getByTestId('project-new'));
+    fireEvent.change(screen.getByLabelText('Todo'), { target: { value: 'x' } });
+    fireEvent.click(screen.getByTestId('capture-submit'));
+    await waitFor(() => expect(screen.getByText('Error: Give the project a name.')).toBeTruthy());
+    fireEvent.change(screen.getByLabelText('Project name'), { target: { value: 'acme' } });
+    expect(screen.getByText('Adds to Acme')).toBeTruthy();
+    await save('y', 'Added to Acme');
+    expect(files.store.get('work/Acme.todos.md')).toContain('- [ ] y');
   });
 });
 

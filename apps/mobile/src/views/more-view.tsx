@@ -15,6 +15,14 @@ interface WorkspaceLink {
 // rows, Files blue as its folders.
 const WORKSPACE: readonly WorkspaceLink[] = [
   {
+    // The bottom bar keeps only Home, search and ＋; Board moved here with Ideas.
+    href: '/board',
+    title: 'Board',
+    subtitle: 'Todos, streams and boards',
+    icon: 'board',
+    tone: 'info',
+  },
+  {
     href: '/ideas',
     title: 'Ideas',
     subtitle: 'Seeds, status and activity',

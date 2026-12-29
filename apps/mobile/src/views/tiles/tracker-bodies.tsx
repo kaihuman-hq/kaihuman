@@ -1,8 +1,11 @@
 import { useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import {
+  bestStreak,
   type HabitDay,
+  type HabitMonth,
   type HabitView,
+  habitMonths,
   toggleHabitDay,
 } from '../../components/widgets/tile-controllers.js';
 import { useTheme } from '../../theme/theme.js';
@@ -12,6 +15,7 @@ import type { Ctx } from './bodies.js';
 export { Consumption } from './consumption-body.js';
 export { Stocks } from './stocks-body.js';
 
+import { ListHeader } from './list-header.js';
 import { Stat, StatRow } from './parts.js';
 
 const WEEKDAY = ['S', 'M', 'T', 'W', 'T', 'F', 'S'] as const;
@@ -99,12 +103,36 @@ export function Habit({ view, ctx }: { view: HabitView; ctx: Ctx }) {
     } else haptics.error();
   };
   const yesterday = view.strip[view.strip.length - 2];
+  const best = bestStreak(ctx.content, view.currentStreak);
+  const months = habitMonths(ctx.content, ctx.now);
   return (
     <>
+      <View accessible accessibilityLabel={`Streak ${view.currentStreak} days, best ${best}`}>
+        <Text
+          variant="caption2"
+          tone="secondary"
+          weight="600"
+          style={{ textTransform: 'uppercase' }}
+        >
+          Streak
+        </Text>
+        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>
+          <Text variant="largeTitle" mono style={{ fontVariant: ['tabular-nums'] }}>
+            {String(view.currentStreak)}
+          </Text>
+          <Text variant="headline" tone="secondary">
+            {view.currentStreak === 1 ? 'day' : 'days'}
+          </Text>
+        </View>
+        <Text variant="footnote" tone="secondary">
+          {view.currentStreak > 0 && view.currentStreak >= best
+            ? 'Your best run so far'
+            : `Best ${best} days`}
+        </Text>
+      </View>
       <StatRow>
-        <Stat label="Streak" value={String(view.currentStreak)} unit="days" />
-        <Stat label="Weeks" value={String(view.weekStreak)} unit="in a row" />
-        <Stat label="Total" value={String(view.totalCount)} unit="check-ins" />
+        <Stat label="Weeks in a row" value={String(view.weekStreak)} />
+        <Stat label="Check-ins" value={String(view.totalCount)} />
       </StatRow>
       <View
         accessible
@@ -161,11 +189,6 @@ export function Habit({ view, ctx }: { view: HabitView; ctx: Ctx }) {
           />
         </View>
       ) : null}
-      <Text variant="footnote" tone="secondary">
-        {view.currentStreak > 0
-          ? `${view.currentStreak} in a row. Total: ${view.totalCount}`
-          : `Start a streak today! Total completed: ${view.totalCount}`}
-      </Text>
       <Button
         fullWidth
         variant={view.checkedInToday ? 'tinted' : 'filled'}
@@ -181,8 +204,69 @@ export function Habit({ view, ctx }: { view: HabitView; ctx: Ctx }) {
           onPress={() => toggle(yesterday.date, false)}
         />
       ) : null}
+      <MonthList months={months} />
     </>
   );
 }
 
 const localToday = (view: HabitView) => view.strip[view.strip.length - 1]?.date ?? '';
+
+const points = (n: number) => `${n > 0 ? '+' : n < 0 ? '−' : '±'}${Math.abs(n)} pts`;
+
+/**
+ * One line per month: name, a thin bar for the share of days reached, `done / days`, and the
+ * change in that share against the month before (green up, red down).
+ */
+function MonthList({ months }: { months: readonly HabitMonth[] }) {
+  const { colors, spacing } = useTheme();
+  if (months.length === 0) return null;
+  return (
+    <View testID="habit-months" style={{ gap: spacing.sm, marginTop: spacing.sm }}>
+      <ListHeader left="By month" right="vs month before" />
+      {months.map((m) => (
+        <View
+          key={m.key}
+          accessible
+          accessibilityLabel={`${m.label}, ${m.done} of ${m.days} days${m.change === null ? '' : `, ${points(m.change)}`}`}
+          style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: 28 }}
+        >
+          <Text
+            variant="subheadline"
+            weight={m.isCurrent ? '600' : '400'}
+            numberOfLines={1}
+            style={{ width: 104 }}
+          >
+            {m.label}
+          </Text>
+          <View style={{ flex: 1, height: 6, borderRadius: 3, backgroundColor: colors.fill }}>
+            <View
+              style={{
+                width: `${m.rate * 100}%`,
+                height: 6,
+                borderRadius: 3,
+                backgroundColor: colors.accent,
+              }}
+            />
+          </View>
+          <Text
+            variant="footnote"
+            mono
+            style={{ width: 52, textAlign: 'right', fontVariant: ['tabular-nums'] }}
+          >
+            {`${m.done}/${m.days}`}
+          </Text>
+          <Text
+            variant="footnote"
+            mono
+            tone={
+              m.change === null || m.change === 0 ? 'tertiary' : m.change > 0 ? 'success' : 'danger'
+            }
+            style={{ width: 60, textAlign: 'right', fontVariant: ['tabular-nums'] }}
+          >
+            {m.change === null ? 'first' : points(m.change)}
+          </Text>
+        </View>
+      ))}
+    </View>
+  );
+}

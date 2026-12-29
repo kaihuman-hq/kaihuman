@@ -60,6 +60,7 @@ import { type TodosView, todosView } from './todos-tile.js';
 export * from './actionlog-tile.js';
 export * from './bookmarks-tile.js';
 export * from './consumption-tile.js';
+export * from './habit-tile.js';
 export * from './more-tiles.js';
 export * from './read-later-tile.js';
 export * from './stocks-tile.js';
@@ -284,31 +285,51 @@ export const eventDateParts = (iso: string): { day: string; month: string; weekd
   };
 };
 
+const MONTH_NAMES = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+];
+
 export interface EventGroup {
-  /** "Today", "Tomorrow", else "Mon 9 Nov". */
+  /** "January", with the year when it is not this year: "January 2027". */
   title: string;
   rows: EventRow[];
 }
 
-/** Consecutive rows on the same day under one heading; input order (soonest first) is kept. */
-export const groupEventsByDay = (rows: readonly EventRow[]): EventGroup[] => {
-  const groups: (EventGroup & { date: string })[] = [];
+/** Rows under one heading per month, so a row's own date block only needs the day; soonest first. */
+export const groupEventsByMonth = (rows: readonly EventRow[], now: Date): EventGroup[] => {
+  const groups: (EventGroup & { key: string })[] = [];
   for (const row of rows) {
+    const key = row.date.slice(0, 7);
     const last = groups[groups.length - 1];
-    if (last && last.date === row.date) {
+    if (last && last.key === key) {
       last.rows.push(row);
       continue;
     }
-    const p = eventDateParts(row.date);
-    const title =
-      row.daysUntil === 0
-        ? 'Today'
-        : row.daysUntil === 1
-          ? 'Tomorrow'
-          : `${p.weekday} ${p.day} ${p.month}`;
-    groups.push({ title, date: row.date, rows: [row] });
+    const [y = 0, m = 1] = key.split('-').map(Number);
+    const name = MONTH_NAMES[m - 1] ?? '';
+    groups.push({ key, title: y === now.getFullYear() ? name : `${name} ${y}`, rows: [row] });
   }
   return groups.map(({ title, rows: r }) => ({ title, rows: r }));
+};
+
+/** The right-hand countdown: "Today", "Tomorrow", "in 4 days", "in 3 weeks" past a month. */
+export const eventCountdown = (daysUntil: number): string => {
+  if (daysUntil <= 0) return 'Today';
+  if (daysUntil === 1) return 'Tomorrow';
+  if (daysUntil < 30) return `in ${daysUntil} days`;
+  if (daysUntil < 60) return `in ${Math.round(daysUntil / 7)} weeks`;
+  return `in ${Math.round(daysUntil / 30.44)} months`;
 };
 
 export interface EventDraft {

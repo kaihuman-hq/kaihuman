@@ -1,8 +1,9 @@
-import { localDate, parseHabitData } from '@kaihuman/formats';
+import { localDate } from '@kaihuman/formats';
 import {
   addBudgetTransaction,
   BUDGET_CATEGORIES,
   type BudgetView,
+  bestStreak,
   type ConsumptionView,
   clockIn,
   clockOut,
@@ -64,28 +65,6 @@ const minutesLabel = (minutes: number): string => {
 };
 
 // ─── habit ───────────────────────────────────────────────────────────────────
-
-/** Longest run of consecutive reached days in the whole file, at least the live streak. */
-const bestStreak = (content: string, current: number): number => {
-  const days = [
-    ...new Set(
-      parseHabitData(content)
-        .entries.filter((e) => e.reached)
-        .map((e) => e.date),
-    ),
-  ].sort();
-  let best = 0;
-  let run = 0;
-  let prev: number | null = null;
-  for (const d of days) {
-    const t = parseIso(d);
-    const at = Date.UTC(t.getFullYear(), t.getMonth(), t.getDate());
-    run = prev !== null && at - prev === 86_400_000 ? run + 1 : 1;
-    prev = at;
-    best = Math.max(best, run);
-  }
-  return Math.max(best, current);
-};
 
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
