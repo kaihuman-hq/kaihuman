@@ -2,6 +2,7 @@ import { parseTimeTracking } from '@kaihuman/formats';
 import { describe, expect, it } from 'vitest';
 import {
   addBreak,
+  averageMinutes,
   chartView,
   formatHours,
   labelIndices,
@@ -110,10 +111,34 @@ describe('chartView', () => {
     expect(chartView(content, 'weekly').points[0]?.work).toBe(8);
   });
 
+  it('daily leaves out a last day that is still clocked in', () => {
+    const v = chartView('iso date;time\n2026-11-04;08:00,12:00\n2026-11-05;08:00', 'daily');
+    expect(v.points.map((p) => p.label)).toEqual(['2026-11-04']);
+    const w = chartView(
+      'iso date;time\n2026-11-04;08:00,12:00\n2026-11-05;08:00,09:00,09:30',
+      'daily',
+    );
+    expect(w.points.map((p) => p.label)).toEqual(['2026-11-04']);
+  });
+
   it('empty file keeps a usable scale', () => {
     const v = chartView('iso date;time\n', 'monthly');
     expect(v.points).toEqual([]);
     expect(v.maxHours).toBe(1);
+  });
+});
+
+describe('averageMinutes', () => {
+  it('averages finished days and leaves out today and empty days', () => {
+    expect(
+      averageMinutes([
+        { minutes: 30, isToday: true },
+        { minutes: 480 },
+        { minutes: 0 },
+        { minutes: 420 },
+      ]),
+    ).toBe(450);
+    expect(averageMinutes([{ minutes: 60, isCurrent: true }])).toBe(0);
   });
 });
 
