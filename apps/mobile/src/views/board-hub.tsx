@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import type { FocusSessionController } from '../screens/focus-session.js';
 import type { KanbanBoardController } from '../screens/kanban-board.js';
 import { SegmentedControl } from '../ui/index.js';
+import { useModeUsage } from '../usage/usage.js';
 import { KanbanView } from './kanban-view.js';
 import { TasksView } from './tasks-view.js';
 
@@ -37,6 +38,7 @@ export function BoardHub({
   onOpenTodo,
   onAddTodo,
 }: BoardHubProps) {
+  useModeUsage('board', mode);
   const header = useMemo(
     () => (
       <SegmentedControl

@@ -22,6 +22,7 @@ import { tokenHydrated } from '../src/runtime/token-sync.js';
 import { useTheme } from '../src/theme/theme.js';
 import { GestureRoot } from '../src/ui/gesture-root.js';
 import { RouteErrorBoundary } from '../src/ui/index.js';
+import { useRouteUsage } from '../src/usage/usage.js';
 import { useSignalValue } from '../src/views/use-signal.js';
 
 const QUICK_ROUTES = [
@@ -47,6 +48,8 @@ export default function RootLayout() {
 
   const segments = useSegments();
   const segment = segments[0];
+  // On-device usage log (More → Settings → Usage report); records in memory, saves in batches.
+  useRouteUsage(segments);
   const token = useSignalValue(authStore.token);
   const repo = useSignalValue(githubProfileStore.currentRepo);
   const hydrated = useSignalValue(tokenHydrated);

@@ -7,6 +7,13 @@
 - Years tab: per year one line per meter with total, per day and the change in daily use against the year before.
 - Pure helpers `recentDays`, `hiddenRecentMeters`, `shortDate`, `yearFraction` in `consumption-tile.ts`; `Meter` takes an optional `mark`.
 
+## 2026-12-29 — Mobile usage report (on device)
+
+- New `apps/mobile/src/usage/`: an in-memory log of views opened (expo-router route patterns such as `board`, `ideas/[slug]`, never titles, file names or ids), time on screen while in the foreground, the time from a navigation to the next drawn frame (median, p90, max over the last 40 samples per view) and app start to first screen.
+- The Board hub books its modes as `board › streams`, `board › tasks` and `board › board`; a mode switch is timed too.
+- Cost: a few object writes per navigation and one `requestAnimationFrame`; storage is read on the first record and written at most every 20 s and when the app goes to background (`kh:usage:v1` in core storage). Errors are swallowed so tracking never breaks a screen. Nothing is sent anywhere.
+- More → Settings → Usage report shows starts, start time and the most opened views, and shares or copies the whole report as text with a Markdown table, written to be pasted into a chat. Reset clears it.
+
 ## 2026-12-29 — Mobile stocks widget: period list
 
 - The list of latest periods under the bars now shows each period on three lines: period and value; invested and the change in money against the previous period; profit and the change in percent. Lines 2 and 3 share one size (footnote, mono, tabular figures), and a thin bar on the leading edge is green or red by the direction.

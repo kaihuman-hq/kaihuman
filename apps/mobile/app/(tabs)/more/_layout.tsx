@@ -9,6 +9,7 @@ export default function MoreLayout() {
       <Stack.Screen name="notifications" options={{ title: 'Notifications' }} />
       <Stack.Screen name="settings" options={{ title: 'Settings' }} />
       <Stack.Screen name="palette" options={{ title: 'Command palette' }} />
+      <Stack.Screen name="usage" options={{ title: 'Usage report' }} />
     </Stack>
   );
 }
