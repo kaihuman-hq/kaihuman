@@ -37,6 +37,21 @@ const files = () =>
     ]),
   );
 
+/** The jump field appears from four lists on. */
+const manyFiles = () => {
+  const f = files();
+  f.store.set('.kh/work.todos.md', '- [ ] work item\n');
+  f.store.set('.kh/home.todos.md', '- [ ] home item\n');
+  return f;
+};
+
+const longPress = (el: HTMLElement) => {
+  vi.useFakeTimers();
+  fireEvent.mouseDown(el, { button: 0, buttons: 1, clientX: 5, clientY: 5 });
+  vi.advanceTimersByTime(1000);
+  vi.useRealTimers();
+};
+
 const loaded = async (f = files()) => {
   const c = new KanbanBoardController(f);
   await c.load();
@@ -146,7 +161,11 @@ describe('KanbanView search, filters and streams', () => {
     await waitFor(() => expect(screen.getByText('write docs')).toBeTruthy());
     fireEvent.click(screen.getByTestId('board-view-toggle'));
     await waitFor(() => expect(screen.getByText('side quest')).toBeTruthy());
-    expect(screen.getByText('side · 2')).toBeTruthy();
+    expect(screen.getByText('2 open')).toBeTruthy();
+    expect(screen.getByText('0 of 2 done')).toBeTruthy();
+    expect(screen.getByTestId('streams-total').textContent).toBe(
+      '6 open · 1 in progress · 2 lists',
+    );
 
     const add = screen.getByTestId('stream-add-side');
     fireEvent.change(add, { target: { value: 'third' } });
@@ -157,16 +176,68 @@ describe('KanbanView search, filters and streams', () => {
       ),
     );
 
-    fireEvent.click(
-      within(screen.getByTestId('stream-card-side-0')).getByLabelText(/^Priority none/),
-    );
+    longPress(screen.getByTestId('stream-card-side-0'));
+    fireEvent.click(await screen.findByTestId('row-priority'));
     await waitFor(() =>
       expect(parseTodos(f.store.get('.kh/side.todos.md') ?? '').items[0]?.priority).toBe('high'),
     );
+    // The sheet stays open and shows the new level, so the next tap steps on.
+    await waitFor(() => expect(screen.getByText('Priority: High')).toBeTruthy());
+  });
+
+  it('finishes and reopens an item with one tap on its check', async () => {
+    const f = files();
+    render(<KanbanView controller={new KanbanBoardController(f)} />);
+    await waitFor(() => expect(screen.getByText('write docs')).toBeTruthy());
+    fireEvent.click(screen.getByTestId('board-view-toggle'));
+    fireEvent.click(await screen.findByLabelText('Mark done: side quest'));
+    await waitFor(() =>
+      expect(parseTodos(f.store.get('.kh/side.todos.md') ?? '').items[0]?.status).toBe('done'),
+    );
+    expect(screen.getByLabelText('Mark done: ship it (in progress)')).toBeTruthy();
+  });
+
+  it('shows priority only when set, and a due badge for dated items', async () => {
+    const f = files();
+    f.store.set('.kh/side.todos.md', '- [ ] side quest ^super-high\n- [ ] side two\n');
+    render(<KanbanView controller={new KanbanBoardController(f)} />);
+    await waitFor(() => expect(screen.getByText('write docs')).toBeTruthy());
+    fireEvent.click(screen.getByTestId('board-view-toggle'));
+    const first = await screen.findByTestId('stream-card-side-0');
+    expect(within(first).getByText(/super/i)).toBeTruthy();
+    expect(
+      within(screen.getByTestId('stream-card-side-1')).queryByText(/priority|high/i),
+    ).toBeNull();
+    expect(within(screen.getByTestId('stream-card-inbox-0')).getByText(/Overdue/)).toBeTruthy();
+  });
+
+  it('previews five rows and expands to all', async () => {
+    const f = files();
+    f.store.set(
+      '.kh/side.todos.md',
+      Array.from({ length: 8 }, (_, i) => `- [ ] item ${i}`).join('\n'),
+    );
+    render(<KanbanView controller={new KanbanBoardController(f)} />);
+    await waitFor(() => expect(screen.getByText('write docs')).toBeTruthy());
+    fireEvent.click(screen.getByTestId('board-view-toggle'));
+    await waitFor(() => expect(screen.getByText('item 4')).toBeTruthy());
+    expect(screen.queryByText('item 5')).toBeNull();
+    fireEvent.click(screen.getByText('Show all 8'));
+    await waitFor(() => expect(screen.getByText('item 7')).toBeTruthy());
+    fireEvent.click(screen.getByText('Show fewer'));
+    await waitFor(() => expect(screen.queryByText('item 7')).toBeNull());
+  });
+
+  it('hides the jump field while the chips cover every list', async () => {
+    render(<KanbanView controller={new KanbanBoardController(files())} />);
+    await waitFor(() => expect(screen.getByText('write docs')).toBeTruthy());
+    fireEvent.click(screen.getByTestId('board-view-toggle'));
+    await waitFor(() => expect(screen.getByText('side quest')).toBeTruthy());
+    expect(screen.queryByTestId('stream-jump')).toBeNull();
   });
 
   it('jumps to a list, focuses its add field and adds an item', async () => {
-    const f = files();
+    const f = manyFiles();
     render(<KanbanView controller={new KanbanBoardController(f)} />);
     await waitFor(() => expect(screen.getByText('write docs')).toBeTruthy());
     fireEvent.click(screen.getByTestId('board-view-toggle'));
@@ -346,7 +417,7 @@ describe('KanbanView stream chips', () => {
   });
 
   it('clears search and jump fields with one tap', async () => {
-    render(<KanbanView controller={new KanbanBoardController(files())} />);
+    render(<KanbanView controller={new KanbanBoardController(manyFiles())} />);
     await waitFor(() => expect(screen.getByText('write docs')).toBeTruthy());
     fireEvent.click(screen.getByTestId('board-filters-toggle'));
     expect(screen.queryByTestId('board-search-clear')).toBeNull();

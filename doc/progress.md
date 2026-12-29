@@ -7,6 +7,15 @@
 - Years tab: per year one line per meter with total, per day and the change in daily use against the year before.
 - Pure helpers `recentDays`, `hiddenRecentMeters`, `shortDate`, `yearFraction` in `consumption-tile.ts`; `Meter` takes an optional `mark`.
 
+## 2026-12-29 — Mobile Board: Streams view redesign
+
+- Each todo file is one card: colour dot (tap to change), name, open count, a progress bar (done of all non-rejected items) and "x of y done · n in progress". The "List colour" row per card is gone.
+- Rows lead with a round check: tap finishes an open item or reopens a closed one; in progress shows as a filled blue dot. Priority shows only when set, next to the due badge (new in Streams) and the tags, on one line under the title.
+- Cards preview five rows with "Show all N"; the add field is a quiet row at the card's foot that keeps focus after return.
+- Long press opens one sheet for status, priority (cycles in place), due date and order (Top / Up / Down).
+- Above the cards: "N open · n in progress · k lists" replaces the "Streams" heading and the file line; the jump field shows from four lists on (the chips cover fewer).
+- `ListRow` gains a `lead` slot for a control in the icon's place. Pure counts in `src/screens/stream-summary.ts` (tested).
+
 ## 2026-12-29 — Quick todo to a project (console and mobile)
 
 - A project is a `.todos.md` file (the lists behind Board and Streams). Shared rules in `packages/formats/src/project-todos.ts`: projects in a fixed order (last used first, then Inbox, then by name), recent list, and the path for a new project (beside the last project used, else the app folder; a name that is already a project adds to it).
