@@ -44,26 +44,28 @@ const longPress = (el: HTMLElement) => {
 };
 
 describe('AppTabBar', () => {
-  it('shows round icon-only Today · Board · Ideas tabs and hides capture, tasks and more', () => {
+  it('draws one row: Home, the search pill and ＋; Board, Ideas and the rest moved to More', () => {
     renderBar();
-    const tabs = screen.getByRole('tablist').querySelectorAll('[role="tab"]');
-    expect([...tabs].map((s) => s.getAttribute('data-testid'))).toEqual([
-      'tab-dashboard',
-      'tab-board',
-      'tab-ideas',
-    ]);
-    // Icon-only: the labels are accessibility names, not text.
-    expect(screen.queryByText('Today')).toBeNull();
+    const tabs = screen.getAllByRole('tab');
+    expect(tabs.map((s) => s.getAttribute('data-testid'))).toEqual(['tab-dashboard']);
     expect(screen.getByRole('tab', { name: 'Today' })).toBeTruthy();
-    expect(screen.queryByText('Capture')).toBeNull();
-    expect(screen.queryByText('Tasks')).toBeNull();
+    expect(screen.getByTestId('search-pill')).toBeTruthy();
+    expect(screen.getByTestId('tab-plus')).toBeTruthy();
+    for (const hidden of ['board', 'ideas', 'capture', 'tasks', 'more']) {
+      expect(screen.queryByTestId(`tab-${hidden}`)).toBeNull();
+    }
+    // Icon-only: the label is an accessibility name, not text.
+    expect(screen.queryByText('Today')).toBeNull();
   });
 
-  it('navigates to a tab and closes an open menu first', () => {
-    const p = renderBar({ menuOpen: true });
-    fireEvent.click(screen.getByTestId('tab-ideas'));
+  it('goes home and closes an open menu first', () => {
+    const p = renderBar({
+      menuOpen: true,
+      state: { index: 1, routes: names.map((name) => ({ key: `${name}-k`, name })) },
+    } as never);
+    fireEvent.click(screen.getByTestId('tab-dashboard'));
     expect(p.onCloseMenu).toHaveBeenCalledOnce();
-    expect(p.navigateToTab).toHaveBeenCalledWith('ideas-k');
+    expect(p.navigateToTab).toHaveBeenCalledWith('dashboard-k');
   });
 
   it('opens search from the permanent pill without a tab route', () => {
@@ -74,10 +76,11 @@ describe('AppTabBar', () => {
     expect(p.navigateToTab).not.toHaveBeenCalled();
   });
 
-  it('leaves the pill and its ＋ out where the screen has its own search field', () => {
+  it('leaves the whole bar out where the screen has its own search field', () => {
     renderBar({ pill: false });
     expect(screen.queryByTestId('search-pill')).toBeNull();
     expect(screen.queryByTestId('tab-plus')).toBeNull();
+    expect(screen.queryByTestId('tab-dashboard')).toBeNull();
   });
 
   it('opens the quick menu on tap and reads as a close control while open', () => {

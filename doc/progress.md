@@ -8,6 +8,13 @@
 - Time tracking: days and weeks as lines with a thin bar, a tick at the average of finished days or weeks, the hours and the difference from the average; break buttons `+15m` `+30m` `+1h` on one line; the daily chart no longer drops to 0 h on a day still clocked in.
 - World clocks: each zone says how far it is from here (`1 h ahead`, `5 h 30 min ahead · tomorrow`) instead of its UTC offset, with a moon for night hours; the year progress is one line above its meter.
 
+## 2026-12-29 — Mobile: one glass bottom bar
+
+- The two stacked bars (search pill with ＋, then the Today · Board · Ideas dock) are one row, as in iOS 26 Mail: a round Home button, the search pill and the lime ＋, 50 pt high.
+- Board joins Ideas in the More menu (round button, top left). The bar, its buttons and the menu button use system Liquid Glass (`expo-glass-effect`) on iOS 26, with the old paper dock fill elsewhere. The search screen draws no bar under its own field.
+- Needs a new native build (new native module).
+- Mobile build CI: the Android job no longer deletes `/usr/local/lib/node_modules` (same `spawn npm ENOENT` fix the screenshots job got on 2026-12-21).
+
 ## 2026-12-21 — Mobile screenshots CI fix
 
 - The Android job no longer deletes `/usr/local/lib/node_modules` while freeing disk space: that removed npm, and `pnpm/action-setup` failed with `spawn npm ENOENT`.
