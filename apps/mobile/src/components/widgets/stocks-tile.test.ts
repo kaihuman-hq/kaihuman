@@ -7,6 +7,7 @@ import {
   changeValues,
   forecastChart,
   forecastRows,
+  periodRows,
   stocksView,
 } from './stocks-tile.js';
 
@@ -114,5 +115,28 @@ describe('chart series', () => {
     expect(labels.filter(Boolean).length).toBeLessThanOrEqual(11);
     expect(labels[29]).toBe('29');
     expect(labels[1]).toBe('');
+  });
+});
+
+describe('stocks period rows', () => {
+  const view = stocksView(FILE, NOW);
+
+  it('lists periods newest first with the change against the previous one', () => {
+    const rows = periodRows(view?.periods.monthly ?? []);
+    expect(rows.map((r) => r.label)).toEqual([
+      'M5/2026',
+      'M4/2026',
+      'M3/2026',
+      'M2/2026',
+      'M1/2026',
+    ]);
+    expect(rows[0]).toMatchObject({ value: 1600, invest: 1300, profit: 300, change: 200 });
+    expect(rows[0]?.changePct).toBeCloseTo(14.29, 2);
+    expect(rows[2]).toMatchObject({ change: 200 });
+  });
+
+  it('gives the oldest period no change', () => {
+    const rows = periodRows(view?.periods.monthly ?? []);
+    expect(rows.at(-1)).toMatchObject({ change: null, changePct: null });
   });
 });

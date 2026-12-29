@@ -1,5 +1,10 @@
 # Progress
 
+## 2026-12-29 — Mobile stocks widget: period list
+
+- The list of latest periods under the bars now shows each period on three lines: period and value; invested and the change in money against the previous period; profit and the change in percent. Lines 2 and 3 share one size (footnote, mono, tabular figures), and a thin bar on the leading edge is green or red by the direction.
+- A header names the list (`Latest months` and so on) and the oldest period reads `first` instead of a change. Row data comes from `periodRows` in `stocks-tile.ts`.
+
 ## 2026-12-29 — Mobile Board: Streams view redesign
 
 - Each todo file is one card: colour dot (tap to change), name, open count, a progress bar (done of all non-rejected items) and "x of y done · n in progress". The "List colour" row per card is gone.
