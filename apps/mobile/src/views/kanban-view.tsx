@@ -1,12 +1,20 @@
-import type { TodoColor, TodoDue, TodoItem, TodoRepeat, TodoStatus } from '@kaihuman/formats';
+import type {
+  StreamMode,
+  TodoColor,
+  TodoDue,
+  TodoItem,
+  TodoRepeat,
+  TodoStatus,
+} from '@kaihuman/formats';
 import { useCallback, useDeferredValue, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
 import {
   type FocusSessionController,
   NOTIFICATIONS_DENIED_MESSAGE,
 } from '../screens/focus-session.js';
-import type { BoardItem, KanbanBoardController } from '../screens/kanban-board.js';
+import type { BoardItem, KanbanBoardController, Stream } from '../screens/kanban-board.js';
 import { describeBoardFiles, TODO_STATUSES } from '../screens/kanban-board.js';
+import { streamSummary } from '../screens/stream-summary.js';
 import { completionNotice, dueBadge } from '../screens/todo-due.js';
 import { useFocusRefresh, useSyncRevision } from '../sync/hooks.js';
 import { useTheme } from '../theme/theme.js';
@@ -122,6 +130,29 @@ function BoardFile({ paths }: { paths: readonly string[] }) {
         </Text>
       ) : null}
     </View>
+  );
+}
+
+/** One line over the stream cards: what is open across every list shown. */
+function StreamsTotal({ streams, mode }: { streams: readonly Stream[]; mode: StreamMode }) {
+  let open = 0;
+  let active = 0;
+  let rows = 0;
+  for (const s of streams) {
+    const sum = streamSummary(s.data);
+    open += sum.open;
+    active += sum.active;
+    rows += s.rows.length;
+  }
+  const lists = `${streams.length} ${streams.length === 1 ? 'list' : 'lists'}`;
+  const text =
+    mode === 'active'
+      ? [`${open} open`, active ? `${active} in progress` : null, lists]
+      : [`${rows} closed`, lists];
+  return (
+    <Text variant="subheadline" tone="secondary" testID="streams-total" numberOfLines={1}>
+      {text.filter(Boolean).join(' · ')}
+    </Text>
   );
 }
 
@@ -302,6 +333,8 @@ export function KanbanView({
   };
 
   const columns = controller.columns();
+  const streamList =
+    view === 'streams' ? controller.streams(options.streamMode, options.streamSort) : [];
   const tags = controller.tags;
   const cards = columns[status];
   const filterCount = activeOptionCount(options, view, tag) + (search.trim() ? 1 : 0);
@@ -329,13 +362,14 @@ export function KanbanView({
   } else if (view === 'streams') {
     body = (
       <StreamsList
-        streams={controller.streams(options.streamMode, options.streamSort)}
+        streams={streamList}
         mode={options.streamMode}
         onStatus={(p, i, s) => void streamStatus(p, i, s)}
         onCyclePriority={(p, i) => void streamPriority(p, i)}
         onAdd={(p, t) => void streamAdd(p, t)}
         onColor={(p, c) => void streamColor(p, c)}
         onMove={(p, f, t) => void streamMove(p, f, t)}
+        onDue={(filePath, itemIndex, item) => setDueFor({ filePath, itemIndex, item })}
         onOpenTodo={onOpenTodo}
       />
     );
@@ -463,7 +497,8 @@ export function KanbanView({
     <View style={{ flex: 1 }}>
       <Screen title="Board">
         {header}
-        {loading || loadError ? null : <BoardFile paths={controller.paths} />}
+        {/* Streams name every file on its own card and chip, so the file line only serves the board. */}
+        {loading || loadError || view === 'streams' ? null : <BoardFile paths={controller.paths} />}
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
           <View style={{ flex: 1 }}>
             {view === 'board' ? (
@@ -474,7 +509,7 @@ export function KanbanView({
                 onChange={setStatus}
               />
             ) : (
-              <Text variant="headline">Streams</Text>
+              <StreamsTotal streams={streamList} mode={options.streamMode} />
             )}
           </View>
           {controlledView ? null : (
