@@ -12,9 +12,8 @@ export interface HeaderIconButtonProps {
 const SIZE = 34;
 
 /**
- * Icon-only navigation bar button. It draws its own `fill` disc with a `label` glyph: on iOS 26
- * the system glass behind bar items can come out light grey in dark mode, where an accent glyph
- * all but vanished. The pair is held to 3:1 by src/theme/contrast.test.ts.
+ * Icon-only navigation bar button. It draws its own `fill` disc with a `label` glyph, so it reads
+ * whatever the bar puts behind it. The pair is held to 3:1 by src/theme/contrast.test.ts.
  */
 export function HeaderIconButton({
   icon,

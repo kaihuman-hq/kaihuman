@@ -1,5 +1,10 @@
 # Progress
 
+## 2026-12-30 — Mobile Save button contrast in dark mode
+
+- The Save / Add / Cancel buttons in the iOS navigation bar were grey text on light grey glass in dark mode. iOS 26 draws that glass itself, in the bar's own light or dark style. The native stack takes the style from the navigation theme, which the app never set, so every bar was drawn as light.
+- `useStackScreenOptions` now passes the app scheme as `headerUserInterfaceStyle`, so all native headers follow light and dark. Regression test in `stack-options.test.tsx`. Needs a device check: the web preview does not draw the glass.
+
 ## 2026-12-30 — Mobile Home button
 
 - Home (bottom left) always lands on the top of the first dashboard. Before, it did nothing on a tile's detail or on another dashboard page (the Today tab was already focused), and from pushed screens such as Business it opened a second copy of the tabs on the last dashboard used. `requestHome` in `src/screens/dashboards.ts` resets the pager; both bars pop to `/dashboard` with `dismissTo`.

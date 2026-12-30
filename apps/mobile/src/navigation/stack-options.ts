@@ -5,11 +5,14 @@ import { useTheme } from '../theme/theme.js';
  * Header chrome shared by every stack: themed colours, no shadow, left-aligned on Android. Search lives in the tab bar, not the header.
  */
 export function useStackScreenOptions(): NativeStackNavigationOptions {
-  const { colors, fontFamily, platform } = useTheme();
+  const { colors, fontFamily, platform, scheme } = useTheme();
   return {
     contentStyle: { backgroundColor: colors.background },
     headerStyle: { backgroundColor: colors.background },
     headerTintColor: colors.accent,
+    // Unset, the native stack takes this from the navigation theme, which is always light here: in
+    // dark mode iOS 26 then drew light grey glass behind the bar buttons and hid their text.
+    headerUserInterfaceStyle: scheme,
     headerTitleStyle: { color: colors.label, fontFamily: fontFamily.system },
     headerShadowVisible: false,
     headerTitleAlign: platform === 'android' ? 'left' : undefined,
