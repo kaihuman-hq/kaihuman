@@ -2,7 +2,7 @@ import { buildDemoSeed, configureCoreStorage, InMemoryStorageAdapter } from '@ka
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as controllers from '../components/widgets/tile-controllers.js';
-import { type DashboardPage, loadDashboards } from '../screens/dashboards.js';
+import { type DashboardPage, loadDashboards, requestHome } from '../screens/dashboards.js';
 import type { ContentFiles } from '../screens/file-editor-screen.js';
 import { DashboardPager } from './dashboard-pager.js';
 import { patchFile } from './use-dashboard-pages.js';
@@ -86,6 +86,25 @@ describe('DashboardPager with the demo seed', () => {
     cleanup();
     await setup();
     expect(screen.getByRole('button', { name: 'Choose dashboard, current Reading' })).toBeTruthy();
+  });
+
+  it('returns to the first dashboard when Home is pressed', async () => {
+    await setup();
+    fireEvent.click(screen.getByTestId('dashboard-title'));
+    fireEvent.click(screen.getByTestId('dashboard-option-reading'));
+    act(() => requestHome());
+    expect(screen.getByRole('button', { name: 'Choose dashboard, current Overview' })).toBeTruthy();
+    expect(screen.getByLabelText('Page 1 of 4')).toBeTruthy();
+  });
+
+  it('opens on the first dashboard when Home was pressed before it mounted', async () => {
+    await setup();
+    fireEvent.click(screen.getByTestId('dashboard-title'));
+    fireEvent.click(screen.getByTestId('dashboard-option-reading'));
+    cleanup();
+    requestHome();
+    await setup();
+    expect(screen.getByRole('button', { name: 'Choose dashboard, current Overview' })).toBeTruthy();
   });
 
   it('renders every tile as a square glance in a two-column grid', async () => {

@@ -1,5 +1,11 @@
 # Progress
 
+## 2026-12-30 — Mobile Home button
+
+- Home (bottom left) always lands on the top of the first dashboard. Before, it did nothing on a tile's detail or on another dashboard page (the Today tab was already focused), and from pushed screens such as Business it opened a second copy of the tabs on the last dashboard used. `requestHome` in `src/screens/dashboards.ts` resets the pager; both bars pop to `/dashboard` with `dismissTo`.
+- Long-press Home opens a card with the More links (Board, Ideas, Business, Settings and so on), on every screen that has the bar. Sign out stays in More only. `src/views/home-menu.tsx` reads the same `WORKSPACE` list as the More screen.
+- Settings opened from that menu has More under it, so its back button works.
+
 ## 2026-12-29 — Mobile consumption widget redesign
 
 - Recent tab: each day has a heading (`Today`, `Yesterday`, `Sun 27 Dec`) and one line per meter: name, a use bar (one hue, scaled per meter across the shown days) with a tick for the same day last year, the value with its unit, and the change against last year in green or red (judged by `higherIsBetter`). A meter with no use on any shown day (solar in winter) is left out and named under the list. Replaces the run-on `Electricity 12 kWh (last year 0.5) · …` subtitle.

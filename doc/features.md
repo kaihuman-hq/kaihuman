@@ -155,6 +155,7 @@
 
 | Feature | Location | Added |
 |---------|----------|-------|
+| Home button: a tap always returns to the first dashboard; a long-press opens the More links in a card over the bar | `apps/mobile/src/navigation/app-tab-bar.tsx`, `apps/mobile/src/views/home-menu.tsx` | 2026-12-30 |
 | Usage report on device: views opened, time on screen, navigation-to-first-frame and start times (route patterns only, no content), shared or copied from More → Settings → Usage report as pasteable text; nothing is sent anywhere | `apps/mobile/src/usage/`, `apps/mobile/src/views/usage-view.tsx`, `apps/mobile/app/(tabs)/more/usage.tsx` | 2026-12-29 |
 | Quick todo to a project: ＋ → Todo shows project chips (every `.todos.md`, last used selected) and New project, which creates the file beside the last project used | `apps/mobile/src/views/project-picker.tsx`, `packages/formats/src/project-todos.ts` | 2026-12-29 |
 | Tasks view grouped by due (overdue, today, tomorrow, later) like the console board, with a due sheet offering Tomorrow, Day after tomorrow, Next Saturday, Next Monday or any date; replaces Ideas in the bottom bar (Ideas is now in More) | `/tasks` (bottom bar) | 2026-11-13 |

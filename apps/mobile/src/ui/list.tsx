@@ -274,7 +274,7 @@ function SwipeButtons({
 /** Category colour of a row's leading icon; one mapping so every screen's tiles match. */
 export type IconTone = 'accent' | 'neutral' | 'info' | 'success' | 'warning' | 'danger';
 
-function toneColors(c: Palette, tone: IconTone): { fill: string; glyph: string } {
+export function toneColors(c: Palette, tone: IconTone): { fill: string; glyph: string } {
   // Quiet tinted tiles: the hue marks the category, the fill stays out of the way.
   if (tone === 'accent') return { fill: c.accentSoft, glyph: c.onAccentSoft };
   if (tone === 'neutral') return { fill: c.fill, glyph: c.secondaryLabel };

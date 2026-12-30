@@ -1,6 +1,7 @@
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
 import { Pressable, View, type ViewStyle } from 'react-native';
 import Animated, { type SharedValue, useAnimatedStyle } from 'react-native-reanimated';
+import { requestHome } from '../screens/dashboards.js';
 import { type DesignPlatform, type Palette, useTheme } from '../theme/theme.js';
 import { Glass } from '../ui/glass.js';
 import { haptics, Icon, Text } from '../ui/index.js';
@@ -37,6 +38,10 @@ export interface AppTabBarProps extends BottomTabBarProps {
   menuOpen: boolean;
   onToggleMenu: () => void;
   onCloseMenu: () => void;
+  /** The More links over the home disc; long-press Home opens them. */
+  homeMenuOpen: boolean;
+  onOpenHomeMenu: () => void;
+  onCloseHomeMenu: () => void;
   /** Long-press ＋: run the last quick action without opening the menu. */
   onRepeatLast: () => void;
   /** Quick menu progress (0 closed … 1 open); the ＋ hides while the menu's own ＋ is travelling. */
@@ -63,6 +68,9 @@ export function AppTabBar({
   menuOpen,
   onToggleMenu,
   onCloseMenu,
+  homeMenuOpen,
+  onOpenHomeMenu,
+  onCloseHomeMenu,
   onRepeatLast,
   menuProgress,
   searchActive,
@@ -74,6 +82,11 @@ export function AppTabBar({
   const homeIndex = state.routes.findIndex((r) => r.name === HOME);
   const home = state.routes[homeIndex];
   const homeFocused = state.index === homeIndex && !menuOpen && !searchActive;
+
+  const closeMenus = () => {
+    if (menuOpen) onCloseMenu();
+    if (homeMenuOpen) onCloseHomeMenu();
+  };
 
   return (
     <View
@@ -96,9 +109,16 @@ export function AppTabBar({
                 accessibilityRole="tab"
                 accessibilityState={{ selected: homeFocused }}
                 accessibilityLabel={descriptors[home.key]?.options.title ?? 'Today'}
+                accessibilityHint="Long-press opens the More menu"
                 onPress={() => {
-                  if (menuOpen) onCloseMenu();
+                  closeMenus();
+                  requestHome();
                   navigateToTab(home.key);
+                }}
+                onLongPress={() => {
+                  haptics.medium();
+                  if (menuOpen) onCloseMenu();
+                  onOpenHomeMenu();
                 }}
                 style={fill}
               >
@@ -117,7 +137,7 @@ export function AppTabBar({
               accessibilityLabel="Search"
               accessibilityState={{ selected: searchActive }}
               onPress={() => {
-                if (menuOpen) onCloseMenu();
+                closeMenus();
                 onOpenSearch();
               }}
               style={{
@@ -137,8 +157,14 @@ export function AppTabBar({
           <PlusButton
             open={menuOpen}
             progress={menuProgress}
-            onPress={onToggleMenu}
-            onLongPress={onRepeatLast}
+            onPress={() => {
+              if (homeMenuOpen) onCloseHomeMenu();
+              onToggleMenu();
+            }}
+            onLongPress={() => {
+              if (homeMenuOpen) onCloseHomeMenu();
+              onRepeatLast();
+            }}
           />
         </View>
       ) : null}

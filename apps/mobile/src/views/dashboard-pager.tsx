@@ -16,6 +16,7 @@ import { useEnsureFeeds, useFeedSnapshot } from '../files/use-feeds.js';
 import { MENU_BUTTON_SPACE } from '../navigation/menu-button.js';
 import {
   type DashboardPage,
+  homeRequests,
   lastDashboardId,
   rememberDashboard,
   type TileFile,
@@ -43,6 +44,7 @@ import { type Glance, glanceOf } from './tiles/glance/index.js';
 import { SquareTile, TILE_GAP, tileSide } from './tiles/square/square-tile.js';
 import { tileRoute, UnsupportedTile } from './tiles/summary-tile.js';
 import { useLiveNow } from './tiles/use-live-now.js';
+import { useSignalValue } from './use-signal.js';
 
 export { DASHBOARD_LINKS } from './dashboard-view.js';
 
@@ -446,6 +448,14 @@ export function DashboardPager({
   const startEditing = useCallback(() => setEditing(true), []);
   const editProps = useMemo(() => (editor ? { pages: items, editor } : undefined), [items, editor]);
   const canEdit = editor !== undefined && !loading;
+  const home = useSignalValue(homeRequests);
+  const [seenHome, setSeenHome] = useState(home);
+  // Set while rendering, so the list below remounts on the first dashboard and never on the old one.
+  if (seenHome !== home) {
+    setSeenHome(home);
+    setCurrentId(null);
+    setEditing(false);
+  }
   const found = items.findIndex((p) => p.id === currentId);
   const index = found < 0 ? 0 : found;
   const current = items[index] as DashboardPage;
@@ -557,8 +567,10 @@ export function DashboardPager({
         <SyncStatusBanner />
       </View>
       <FlatList
-        // Remounting on resize or first real data places the list at the remembered page.
-        key={`${width}:${pages.length > 0}`}
+        // Remounting on resize or first real data places the list at the remembered page; on Home, at
+        // the top of the first one. A scroll call would be lost: the pager can be hidden behind the
+        // screen Home was pressed on.
+        key={`${width}:${pages.length > 0}:${seenHome}`}
         ref={list}
         data={slots}
         horizontal
