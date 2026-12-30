@@ -4,6 +4,7 @@ import {
   parseDashboardConfig,
   resolveDashboards,
 } from '@kaihuman/core';
+import { signal } from '@preact/signals';
 import { tileKindForPath } from '../components/widgets/tile-controllers.js';
 import type { ContentFiles } from './file-editor-screen.js';
 
@@ -35,6 +36,15 @@ export const rememberDashboard = (id: string): void => {
   } catch {
     // A preference is not worth failing a swipe over.
   }
+};
+
+/** Counts Home presses; a mounted pager returns to its first dashboard on each one. */
+export const homeRequests = signal(0);
+
+/** Home means the first dashboard, also for a pager that only mounts after this. */
+export const requestHome = (): void => {
+  rememberDashboard('');
+  homeRequests.value += 1;
 };
 
 /**

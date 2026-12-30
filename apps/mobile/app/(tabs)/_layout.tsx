@@ -1,5 +1,6 @@
 import { useRouter, useSegments } from 'expo-router';
 import { Tabs } from 'expo-router/js-tabs';
+import { useState } from 'react';
 import { View } from 'react-native';
 import { useSharedValue } from 'react-native-reanimated';
 import { AppTabBar, tabBarHeight } from '../../src/navigation/app-tab-bar.js';
@@ -7,6 +8,7 @@ import { MenuButton } from '../../src/navigation/menu-button.js';
 import { useTheme } from '../../src/theme/theme.js';
 import { DockInsetContext } from '../../src/ui/dock-inset.js';
 import { useInsets } from '../../src/ui/insets.js';
+import { HomeMenu } from '../../src/views/home-menu.js';
 import { QuickMenu } from '../../src/views/quick-menu.js';
 import { useQuickMenu } from '../../src/views/use-quick-menu.js';
 
@@ -24,6 +26,7 @@ export default function TabsLayout() {
   const quick = useQuickMenu((href) => router.push(href as never));
   // One progress drives the sheet, the travelling ＋ and the tab bar ＋'s hand-over.
   const menuProgress = useSharedValue(0);
+  const [homeMenuOpen, setHomeMenuOpen] = useState(false);
 
   return (
     <View style={{ flex: 1 }}>
@@ -38,9 +41,18 @@ export default function TabsLayout() {
           tabBar={(props) => (
             <AppTabBar
               {...props}
+              // Switching to the tab keeps the screen last pushed in it (and does nothing when the
+              // tab is already focused), so also pop its stack to the dashboard.
+              navigateToTab={(key) => {
+                props.navigateToTab(key);
+                router.dismissTo('/dashboard');
+              }}
               menuOpen={quick.open}
               onToggleMenu={quick.toggle}
               onCloseMenu={quick.close}
+              homeMenuOpen={homeMenuOpen}
+              onOpenHomeMenu={() => setHomeMenuOpen(true)}
+              onCloseHomeMenu={() => setHomeMenuOpen(false)}
               onRepeatLast={quick.repeatLast}
               menuProgress={menuProgress}
               searchActive={false}
@@ -64,6 +76,12 @@ export default function TabsLayout() {
       <QuickMenu
         {...quick.menu}
         progress={menuProgress}
+        bottomOffset={tabBarHeight(platform, insets.bottom)}
+      />
+      <HomeMenu
+        open={homeMenuOpen}
+        onClose={() => setHomeMenuOpen(false)}
+        onNavigate={(href) => router.push(href as never, { withAnchor: true })}
         bottomOffset={tabBarHeight(platform, insets.bottom)}
       />
     </View>

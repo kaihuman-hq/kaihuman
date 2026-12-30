@@ -1,5 +1,6 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { homeRequests } from '../screens/dashboards.js';
 import { AppTabBar, type AppTabBarProps } from './app-tab-bar.js';
 
 afterEach(cleanup);
@@ -28,6 +29,9 @@ const renderBar = (over: Partial<AppTabBarProps> = {}) => {
     onToggleMenu: vi.fn(),
     onCloseMenu: vi.fn(),
     onRepeatLast: vi.fn(),
+    homeMenuOpen: false,
+    onOpenHomeMenu: vi.fn(),
+    onCloseHomeMenu: vi.fn(),
     ...over,
   } as unknown as AppTabBarProps;
   render(<AppTabBar {...props} />);
@@ -97,5 +101,28 @@ describe('AppTabBar', () => {
     longPress(screen.getByTestId('tab-plus'));
     expect(p.onRepeatLast).toHaveBeenCalledOnce();
     expect(p.onToggleMenu).not.toHaveBeenCalled();
+  });
+
+  it('asks for the first dashboard on every Home tap, also when Home is focused', () => {
+    const p = renderBar();
+    const before = homeRequests.value;
+    fireEvent.click(screen.getByTestId('tab-dashboard'));
+    expect(homeRequests.value).toBe(before + 1);
+    expect(p.navigateToTab).toHaveBeenCalledWith('dashboard-k');
+  });
+
+  it('opens the More links on a long-press of Home, without going home', () => {
+    const p = renderBar({ menuOpen: true });
+    longPress(screen.getByTestId('tab-dashboard'));
+    expect(p.onOpenHomeMenu).toHaveBeenCalledOnce();
+    expect(p.onCloseMenu).toHaveBeenCalledOnce();
+    expect(p.navigateToTab).not.toHaveBeenCalled();
+  });
+
+  it('closes the home menu from Home, search and ＋', () => {
+    const p = renderBar({ homeMenuOpen: true });
+    for (const id of ['tab-dashboard', 'search-pill', 'tab-plus'])
+      fireEvent.click(screen.getByTestId(id));
+    expect(p.onCloseHomeMenu).toHaveBeenCalledTimes(3);
   });
 });

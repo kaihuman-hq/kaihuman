@@ -3,9 +3,11 @@ import { useTheme } from '../theme/theme.js';
 import type { IconName, IconTone } from '../ui/index.js';
 import { ListRow, Screen, Section, Text } from '../ui/index.js';
 
-interface WorkspaceLink {
+export interface WorkspaceLink {
   href: string;
   title: string;
+  /** Label where a full title does not fit, as in the home menu's four columns. */
+  short?: string;
   subtitle: string;
   icon: IconName;
   tone: IconTone;
@@ -13,7 +15,7 @@ interface WorkspaceLink {
 
 // One tone per concept across screens: Knowledge green as in Capture, Wiki accent as its page
 // rows, Files blue as its folders.
-const WORKSPACE: readonly WorkspaceLink[] = [
+export const WORKSPACE: readonly WorkspaceLink[] = [
   {
     // The bottom bar keeps only Home, search and ＋; Board moved here with Ideas.
     href: '/board',
@@ -95,6 +97,7 @@ const WORKSPACE: readonly WorkspaceLink[] = [
   {
     href: '/repos',
     title: 'Repositories',
+    short: 'Repos',
     subtitle: 'Choose the knowledge base',
     icon: 'repos',
     tone: 'neutral',
