@@ -6,9 +6,10 @@ export const swipeTranslation = { value: 0 };
 
 // Native modules cannot load in jsdom; these stand-ins keep the markup observable.
 vi.mock('expo-symbols', () => ({
-  SymbolView: ({ name, accessibilityLabel, accessible }: Record<string, any>) =>
+  SymbolView: ({ name, accessibilityLabel, accessible, tintColor }: Record<string, any>) =>
     createElement('span', {
       'data-testid': `icon-${name.web}`,
+      'data-tint': tintColor,
       'aria-label': accessible ? accessibilityLabel : undefined,
       'aria-hidden': accessible ? undefined : true,
     }),

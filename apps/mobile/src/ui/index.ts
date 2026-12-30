@@ -46,6 +46,7 @@ export {
 } from './motion.js';
 export { Screen, type ScreenProps, ScreenTitle } from './screen.js';
 export { SegmentedControl, type SegmentedControlProps } from './segmented.js';
+export { Switch, type SwitchProps } from './switch.js';
 export { Text, type TextProps, type TextTone } from './text.js';
 export { TextField, type TextFieldProps } from './text-field.js';
 export { useKeyboardVisible } from './use-keyboard.js';

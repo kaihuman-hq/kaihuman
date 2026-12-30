@@ -215,11 +215,11 @@ function revealOrder(actions: readonly SwipeAction[], side: 'leading' | 'trailin
 function actionColors(c: Palette, action: SwipeAction, index: number, ios: boolean) {
   if (action.destructive) return { fill: c.danger, text: c.onDanger };
   if (action.color) return { fill: action.color, text: c.onStatus };
-  // Material 3 uses tonal containers; iOS uses solid fills, one hue per extra action.
+  // Material 3 uses tonal containers; iOS uses solid fills, the extra action neutral next to blue.
   if (!ios) return { fill: c.accentSoft, text: c.onAccentSoft };
   return index === 0
     ? { fill: c.accentFill, text: c.onAccentFill }
-    : { fill: c.info, text: c.onStatus };
+    : { fill: c.tabOn, text: c.label };
 }
 
 function SwipeButtons({
@@ -278,7 +278,8 @@ export function toneColors(c: Palette, tone: IconTone): { fill: string; glyph: s
   // Quiet tinted tiles: the hue marks the category, the fill stays out of the way.
   if (tone === 'accent') return { fill: c.accentSoft, glyph: c.onAccentSoft };
   if (tone === 'neutral') return { fill: c.fill, glyph: c.secondaryLabel };
-  return { fill: `${c[tone]}26`, glyph: c[tone] };
+  if (tone === 'info') return { fill: c.accentSoft, glyph: c.onAccentSoft };
+  return { fill: c[`${tone}Soft`], glyph: c[tone] };
 }
 
 /** Buzzes once when a drag crosses into (or back out of) full-swipe range. Renders nothing. */
@@ -496,7 +497,12 @@ export function ListRow({
   const theme = useTheme();
   const { colors, spacing, metrics } = theme;
   const ios = theme.platform === 'ios';
-  const tone = iconTone ? toneColors(colors, iconTone) : undefined;
+  // Disabled rows go neutral, as disabled buttons do; fading them made the text unreadable.
+  const tone = disabled
+    ? { fill: colors.fill, glyph: colors.tertiaryLabel }
+    : iconTone
+      ? toneColors(colors, iconTone)
+      : undefined;
   const iconBackground = tone ? tone.fill : tileFill;
   const iconColor = tone
     ? ios
@@ -505,7 +511,7 @@ export function ListRow({
         ? colors.accent
         : iconTone === 'neutral'
           ? colors.secondaryLabel
-          : tone.fill
+          : tone.glyph
     : tileGlyph;
   const hasActions = (swipeActions?.length ?? 0) > 0;
   const interactive = Boolean(onPress || onLongPress || hasActions) && !disabled;
@@ -570,7 +576,6 @@ export function ListRow({
         minHeight: metrics.rowHeight,
         paddingLeft: metrics.screenMargin,
         backgroundColor: pressed && ios ? colors.pressed : 'transparent',
-        opacity: disabled ? 0.4 : 1,
         justifyContent: 'center',
       }}
     >
@@ -586,11 +591,15 @@ export function ListRow({
       >
         {lead ?? iconNode}
         <View style={{ flex: 1 }}>
-          <Text tone={destructive ? 'danger' : 'primary'} numberOfLines={2}>
+          <Text tone={disabled ? 'tertiary' : destructive ? 'danger' : 'primary'} numberOfLines={2}>
             {title}
           </Text>
           {subtitle ? (
-            <Text variant={ios ? 'footnote' : 'subheadline'} tone="secondary" numberOfLines={2}>
+            <Text
+              variant={ios ? 'footnote' : 'subheadline'}
+              tone={disabled ? 'tertiary' : 'secondary'}
+              numberOfLines={2}
+            >
               {subtitle}
             </Text>
           ) : null}

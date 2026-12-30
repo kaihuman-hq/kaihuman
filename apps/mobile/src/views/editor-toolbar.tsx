@@ -42,10 +42,9 @@ function ToolButton({
         alignItems: 'center',
         justifyContent: 'center',
         backgroundColor: pressed ? colors.surface : 'transparent',
-        opacity: disabled ? 0.35 : 1,
       })}
     >
-      <Icon name={icon} size={19} color={colors.label} />
+      <Icon name={icon} size={19} color={disabled ? colors.control : colors.label} />
     </Pressable>
   );
 }

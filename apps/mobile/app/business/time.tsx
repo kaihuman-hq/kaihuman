@@ -2,6 +2,7 @@ import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback } from 'react';
 import { ActivityIndicator, ScrollView } from 'react-native';
 import { useBusiness } from '../../src/business/use-business.js';
+import { useTheme } from '../../src/theme/theme.js';
 import { BusinessTimeSheet } from '../../src/views/business-time-sheet.js';
 
 /** `/business/time?client=&project=&fromTimer=1`: the log-time sheet; `fromTimer` stops the timer. */
@@ -12,6 +13,7 @@ export default function BusinessTime() {
     fromTimer?: string;
   }>();
   const router = useRouter();
+  const { colors } = useTheme();
   const { state, now, today, act } = useBusiness();
   const dismiss = useCallback(
     () => (router.canGoBack() ? router.back() : router.replace('/business' as never)),
@@ -39,7 +41,7 @@ export default function BusinessTime() {
             }}
           />
         ) : (
-          <ActivityIndicator style={{ padding: 24 }} />
+          <ActivityIndicator color={colors.secondaryLabel} style={{ padding: 24 }} />
         )}
       </ScrollView>
     </>

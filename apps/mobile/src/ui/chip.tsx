@@ -85,13 +85,12 @@ export function Badge(props: BadgeProps) {
   const { colors, spacing, shape } = useTheme();
   const { tone = 'accent' } = props;
   const text = 'count' in props ? String(props.count) : props.label;
-  // Status colours are 6-digit hex, so an alpha suffix gives a matching translucent tint.
   const scheme = {
     accent: { bg: colors.accentSoft, fg: colors.onAccentSoft },
     neutral: { bg: colors.fill, fg: colors.secondaryLabel },
-    danger: { bg: `${colors.danger}26`, fg: colors.danger },
-    success: { bg: `${colors.success}26`, fg: colors.success },
-    warning: { bg: `${colors.warning}26`, fg: colors.warning },
+    danger: { bg: colors.dangerSoft, fg: colors.danger },
+    success: { bg: colors.successSoft, fg: colors.success },
+    warning: { bg: colors.warningSoft, fg: colors.warning },
   }[tone];
   return (
     <View

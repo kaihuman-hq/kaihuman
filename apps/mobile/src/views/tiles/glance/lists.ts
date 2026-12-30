@@ -80,8 +80,8 @@ export function todosGlance({ path, now, filter }: GlanceInput, view: TodosView)
     viz: {
       kind: 'segments',
       parts: [
-        { value: open, tone: 'info' },
-        { value: doing, tone: 'accent' },
+        { value: open, tone: 'label' },
+        { value: doing, tone: 'info' },
         { value: overdue, tone: 'warning' },
         { value: done, tone: 'muted' },
       ],

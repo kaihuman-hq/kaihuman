@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { Switch, View } from 'react-native';
+import { View } from 'react-native';
 import type { NotificationSettings } from '../notifications/planner.js';
 import { useTheme } from '../theme/theme.js';
-import { Button, Chip, ListRow, Screen, Section, Text } from '../ui/index.js';
+import { Button, Chip, ListRow, Screen, Section, Switch, Text } from '../ui/index.js';
 
 const MORNING_TIMES = ['07:00', '08:00', '09:00', '10:00'] as const;
 const MINUTES_BEFORE = [5, 15, 30, 60] as const;
@@ -28,16 +28,11 @@ export function NotificationsView({
   onToggleEnabled,
   onOpenSettings,
 }: NotificationsViewProps) {
-  const { spacing, colors } = useTheme();
+  const { spacing } = useTheme();
   const [denied, setDenied] = useState(false);
 
   const toggle = (label: string, value: boolean, onValueChange: (v: boolean) => void) => (
-    <Switch
-      accessibilityLabel={label}
-      value={value}
-      onValueChange={onValueChange}
-      trackColor={{ true: colors.accentFill }}
-    />
+    <Switch accessibilityLabel={label} value={value} onValueChange={onValueChange} />
   );
   const chips = <T extends string | number>(
     values: readonly T[],

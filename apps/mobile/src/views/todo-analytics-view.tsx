@@ -42,7 +42,7 @@ function Bar({ fraction }: { fraction: number }) {
         flex: 1,
         height: 8,
         borderRadius: 4,
-        backgroundColor: colors.fill,
+        backgroundColor: colors.track,
         overflow: 'hidden',
       }}
     >
@@ -59,7 +59,7 @@ function Bar({ fraction }: { fraction: number }) {
 }
 
 export function TodoAnalyticsView({ controller }: { controller: TodoAnalyticsController }) {
-  const { spacing } = useTheme();
+  const { colors, spacing } = useTheme();
   const [loaded, setLoaded] = useState(controller.hasLoaded);
   const [, setVersion] = useState(0);
   const [error, setError] = useState<string | null>(null);
@@ -90,7 +90,7 @@ export function TodoAnalyticsView({ controller }: { controller: TodoAnalyticsCon
     return (
       <Screen title="Todo analytics" scroll={false}>
         <View style={{ paddingVertical: spacing.xxl, alignItems: 'center' }}>
-          <ActivityIndicator accessibilityLabel="Loading analytics" />
+          <ActivityIndicator color={colors.secondaryLabel} accessibilityLabel="Loading analytics" />
         </View>
       </Screen>
     );

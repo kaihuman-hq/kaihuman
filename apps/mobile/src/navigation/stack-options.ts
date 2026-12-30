@@ -10,8 +10,8 @@ export function useStackScreenOptions(): NativeStackNavigationOptions {
     contentStyle: { backgroundColor: colors.background },
     headerStyle: { backgroundColor: colors.background },
     headerTintColor: colors.accent,
-    // Unset, the native stack takes this from the navigation theme, which is always light here: in
-    // dark mode iOS 26 then drew light grey glass behind the bar buttons and hid their text.
+    // iOS 26 draws the glass behind the bar buttons in this style. The navigation theme carries the
+    // scheme too; set here so a stack outside the provider never gets light glass in dark mode.
     headerUserInterfaceStyle: scheme,
     headerTitleStyle: { color: colors.label, fontFamily: fontFamily.system },
     headerShadowVisible: false,

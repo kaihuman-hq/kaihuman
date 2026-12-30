@@ -239,7 +239,7 @@ function Dot({ on }: { on: boolean }) {
   return (
     <Animated.View
       style={[
-        { height: 7, borderRadius: 4, backgroundColor: on ? colors.label : colors.fill },
+        { height: 7, borderRadius: 4, backgroundColor: on ? colors.label : colors.control },
         style,
       ]}
     />
@@ -297,8 +297,7 @@ function DashboardMenu({
             left: 0,
             right: 0,
             bottom: 0,
-            backgroundColor: colors.shadow,
-            opacity: 0.4,
+            backgroundColor: colors.scrim,
           }}
         />
         <View

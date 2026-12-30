@@ -75,8 +75,8 @@ describe('todosGlance', () => {
     expect(g.viz).toMatchObject({
       kind: 'segments',
       parts: [
+        { value: 1, tone: 'label' },
         { value: 1, tone: 'info' },
-        { value: 1, tone: 'accent' },
         { value: 1, tone: 'warning' },
         { value: 1, tone: 'muted' },
       ],

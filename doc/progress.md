@@ -1,5 +1,13 @@
 # Progress
 
+## 2026-12-30 — Mobile colours and contrast, every view
+
+- Every text, icon and chart mark on about 75 mobile views and states now meets WCAG AA (4.5:1 text, 3:1 icons and marks), light and dark, in the iOS and the Android look, and every colour comes from the theme. `scripts/contrast-audit.cjs` measures it in the web preview.
+- Fixed: Android row icons (More, Settings, Business, Files) were drawn in the tile's faint fill at 1.3:1. Dashboard tiles drew data in lime, 1.6:1 in light mode; data is blue now, as in the detail views, and lime stays with the ＋. The selected segment was 1.1:1 on its track and now looks like a selected chip. Stock and consumption charts used fixed bright hues that washed out in light mode; they take the scheme's `series` and status colours. Page dots, quiet bars, empty meters, overdue badges and disabled rows are stronger.
+- One `Switch` (`src/ui/switch.tsx`) replaces four switches in the system colours and one in blue. The date picker and loading spinners take the app's colours.
+- The router now gets a navigation theme with the app palette (`useNavigationTheme`). It fell back to the library's light theme before, also in dark mode.
+- Home-screen widgets keep their own palette and are not part of this change.
+
 ## 2026-12-30 — Mobile Save button contrast in dark mode
 
 - The Save / Add / Cancel buttons in the iOS navigation bar were grey text on light grey glass in dark mode. iOS 26 draws that glass itself, in the bar's own light or dark style. The native stack takes the style from the navigation theme, which the app never set, so every bar was drawn as light.

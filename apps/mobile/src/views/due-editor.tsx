@@ -1,7 +1,7 @@
 import type { TodoDue, TodoRepeat } from '@kaihuman/formats';
 import PickerModule, { type DateTimePickerEvent } from '@react-native-community/datetimepicker';
 import { type ComponentType, useState } from 'react';
-import { Switch, View } from 'react-native';
+import { View } from 'react-native';
 import {
   DUE_PRESETS,
   dateFromDue,
@@ -10,7 +10,7 @@ import {
   dueSummary,
 } from '../screens/todo-due.js';
 import { useTheme } from '../theme/theme.js';
-import { Button, Chip, Text } from '../ui/index.js';
+import { Button, Chip, Switch, Text } from '../ui/index.js';
 import { RepeatEditor } from './repeat-editor.js';
 
 type Picking = 'date' | 'time' | null;
@@ -20,6 +20,9 @@ interface PickerProps {
   mode: 'date' | 'time';
   display: 'default' | 'inline' | 'spinner';
   is24Hour: boolean;
+  /** iOS: selection colour and light or dark drawing. */
+  accentColor: string;
+  themeVariant: 'light' | 'dark';
   testID: string;
   onChange: (event: DateTimePickerEvent, date?: Date) => void;
 }
@@ -50,7 +53,7 @@ export function DueEditor({
   dateOnly?: boolean;
   now?: Date;
 }) {
-  const { spacing, platform } = useTheme();
+  const { colors, scheme, spacing, platform } = useTheme();
   const [picking, setPicking] = useState<Picking>(null);
   const current = dateFromDue(value, now);
   const ios = platform === 'ios';
@@ -140,6 +143,8 @@ export function DueEditor({
           value={current}
           mode={picking}
           is24Hour
+          accentColor={colors.accent}
+          themeVariant={scheme}
           display={ios ? (picking === 'date' ? 'inline' : 'spinner') : 'default'}
           onChange={onPick}
         />

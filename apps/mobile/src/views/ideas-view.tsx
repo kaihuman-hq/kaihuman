@@ -77,7 +77,7 @@ function ErrorBanner({ error }: { error: string | null }) {
         alignItems: 'flex-start',
         padding: spacing.md,
         borderRadius: shape.md,
-        backgroundColor: `${colors.danger}1F`,
+        backgroundColor: colors.dangerSoft,
       }}
     >
       <Icon name="warning" size={17} color={colors.danger} />

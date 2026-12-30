@@ -116,8 +116,7 @@ function BarChart({ view, selected, onSelect }: ChartProps) {
           <View
             style={{
               height: `${Math.max(2, (p.work / view.maxHours) * 100)}%`,
-              backgroundColor: colors.accent,
-              opacity: selected === null || selected === i ? 1 : 0.45,
+              backgroundColor: selected === null || selected === i ? colors.accent : colors.control,
               borderRadius: 3,
             }}
           />
