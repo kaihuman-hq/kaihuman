@@ -9,6 +9,7 @@ import {
 } from '../business/forms.js';
 import { invoiceRows, money } from '../business/summary.js';
 import { useTheme } from '../theme/theme.js';
+import { dayText } from '../ui/format.js';
 import { Button, EmptyState, haptics, Text, TextField } from '../ui/index.js';
 import { INVOICE_STATE_LABEL } from './business-view.js';
 
@@ -38,7 +39,11 @@ export function BusinessPaymentSheet({
       <EmptyState
         icon="wallet"
         title="Invoice not found"
-        message={`No issued invoice ${invoice}.`}
+        message={
+          invoice
+            ? `There is no issued invoice ${invoice}.`
+            : 'Open an invoice in Business and record the payment there.'
+        }
         action={{ label: 'Close', onPress: onClose }}
       />
     );
@@ -79,7 +84,7 @@ export function BusinessPaymentSheet({
       <View style={{ gap: spacing.xxs }}>
         <Text variant="title3">{`${invoice} · ${clientName}`}</Text>
         <Text variant="footnote" tone="secondary" testID="business-payment-summary">
-          {`${INVOICE_STATE_LABEL[row.status.state]} · ${money(row.gross, row.currency)} gross · ${money(open, row.currency)} open${row.dueDate ? ` · due ${row.dueDate}` : ''}`}
+          {`${INVOICE_STATE_LABEL[row.status.state]} · ${money(row.gross, row.currency)} gross · ${money(open, row.currency)} open${row.dueDate ? ` · due ${dayText(row.dueDate, new Date())}` : ''}`}
         </Text>
       </View>
       <TextField

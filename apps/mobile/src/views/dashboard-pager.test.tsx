@@ -3,7 +3,7 @@ import { act, cleanup, fireEvent, render, screen, within } from '@testing-librar
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as controllers from '../components/widgets/tile-controllers.js';
 import { type DashboardPage, loadDashboards, requestHome } from '../screens/dashboards.js';
-import type { ContentFiles } from '../screens/file-editor-screen.js';
+import { type ContentFiles, githubContentFiles } from '../screens/file-editor-screen.js';
 import { DashboardPager } from './dashboard-pager.js';
 import { patchFile } from './use-dashboard-pages.js';
 
@@ -117,6 +117,27 @@ describe('DashboardPager with the demo seed', () => {
     const habit = within(grid).getByTestId('square-.kh/health.habit.csv');
     expect(within(habit).getByTestId('viz-days')).toBeTruthy();
     expect(screen.queryByTestId('tile-todos')).toBeNull();
+  });
+
+  it('counts the open todos of every todo file on the Board tile', async () => {
+    vi.spyOn(githubContentFiles, 'tree').mockReturnValue([
+      { path: '.kh/a.todos.md', type: 'blob' },
+      { path: '.kh/b.todos.md', type: 'blob' },
+    ] as never);
+    vi.spyOn(githubContentFiles, 'read').mockImplementation(async (path) =>
+      path === '.kh/a.todos.md' ? '- [ ] one\n- [ ] two\n' : '- [ ] three\n',
+    );
+    await setup();
+    // The tile only got its own file and said 0 whatever was open.
+    const board = screen.getByTestId(/^square-.*\.board-overview\.json$/);
+    expect(await within(board).findByText('3')).toBeTruthy();
+  });
+
+  it('says what wants attention under the title', async () => {
+    await setup();
+    expect(screen.getAllByTestId('dashboard-summary')[0]?.textContent).toMatch(
+      /overdue|behind|running/,
+    );
   });
 
   it('has no shortcut row on page 1', async () => {

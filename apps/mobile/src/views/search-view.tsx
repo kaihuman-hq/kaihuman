@@ -314,8 +314,8 @@ export function SearchView({
           ) : (
             <EmptyState
               icon="search"
-              title="Search todos, ideas, wiki, files…"
-              message="Everything cached on this device is searched, even offline."
+              title="Search everything"
+              message="Todos, ideas, wiki pages and files cached on this device, even offline."
             />
           )
         ) : groups.length === 0 ? (

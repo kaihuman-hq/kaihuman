@@ -24,6 +24,7 @@ import {
 import type { Glance, GlanceInput } from './types.js';
 
 export { tileTitle } from './name.js';
+export { dashboardSummary } from './summary.js';
 export type * from './types.js';
 
 /** The square tile for a presented file; null for kinds that are not glance tiles (palette settings live in More → Settings). */

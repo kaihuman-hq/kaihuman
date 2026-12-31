@@ -54,7 +54,6 @@ describe('habitGlance', () => {
     expect(g).toMatchObject({
       title: 'Meditate',
       icon: 'flag',
-      tint: 'orange',
       hero: '2',
       unit: 'days',
     });
@@ -157,7 +156,6 @@ describe('consumptionGlance', () => {
     expect(g).toMatchObject({
       title: 'Coffee',
       icon: 'gauge',
-      tint: 'yellow',
       hero: '3',
       unit: '/ 4',
     });
@@ -199,7 +197,7 @@ describe('consumptionGlance', () => {
 
   it('meter variant: use hero, delta vs last year, spark and reading field', () => {
     const g = consumptionGlance(input('power.consumption.csv', POWER), consumptionView(POWER, now));
-    expect(g).toMatchObject({ tint: 'blue', hero: '8', unit: 'kWh', label: 'last reading' });
+    expect(g).toMatchObject({ hero: '8', unit: 'kWh', label: 'last reading' });
     expect(g.delta).toEqual({ text: '▼ 33.3%', tone: 'success' });
     expect(g.viz?.kind).toBe('spark');
     expect(open(g)).toMatchObject({
@@ -232,7 +230,6 @@ describe('collectionGlance', () => {
   it('latest value, change and spark', () => {
     expect(g).toMatchObject({
       icon: 'table',
-      tint: 'olive',
       hero: '79.2',
       unit: 'kg',
       label: '3 rows',
@@ -296,7 +293,6 @@ describe('stocksGlance', () => {
     const g = stocksGlance(input('p.stocks.csv', csv), stocksView(csv, now));
     expect(g).toMatchObject({
       icon: 'chartLine',
-      tint: 'green',
       hero: '48.2k',
       label: '+8,200 profit',
     });
@@ -329,7 +325,7 @@ describe('budgetGlance', () => {
   const g = budgetGlance(input('budget.budget.csv', csv), budgetView(csv));
 
   it('month spending, category segments and legend', () => {
-    expect(g).toMatchObject({ icon: 'wallet', tint: 'green', hero: '940', label: 'spent · Nov' });
+    expect(g).toMatchObject({ icon: 'wallet', hero: '940', label: 'spent · Nov' });
     expect(g.viz).toEqual({
       kind: 'segments',
       parts: [

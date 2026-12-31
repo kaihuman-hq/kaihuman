@@ -183,6 +183,18 @@ export const forecastChart = (
   };
 };
 
+/** `M12/2026` -> `Dec 2026`, `W5/2026` -> `Week 5, 2026`; a year stays as it is. */
+export const periodLabel = (label: string): string => {
+  const m = /^([MW])(\d+)\/(\d{4})$/.exec(label);
+  if (!m) return label;
+  return m[1] === 'M'
+    ? new Date(Number(m[3]), Number(m[2]) - 1, 1).toLocaleDateString('en-US', {
+        month: 'short',
+        year: 'numeric',
+      })
+    : `Week ${m[2]}, ${m[3]}`;
+};
+
 export interface ForecastRow {
   label: string;
   value: number;
@@ -198,7 +210,7 @@ export const forecastRows = (
   invested: number,
 ): ForecastRow[] =>
   (forecast?.forecastPoints ?? []).map((f) => ({
-    label: f.relativeLabel,
+    label: periodLabel(f.relativeLabel),
     value: f.value,
     vsCurrent: f.value - latestValue,
     profit: f.value - invested,
@@ -231,7 +243,7 @@ export const periodRows = (points: readonly PeriodPoint[]): PeriodRow[] =>
     .map((p, i) => {
       const prev = i > 0 ? (points[i - 1] as PeriodPoint) : null;
       return {
-        label: p.relativeLabel,
+        label: periodLabel(p.relativeLabel),
         value: p.value,
         invest: p.invest,
         profit: p.profit,

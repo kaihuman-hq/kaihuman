@@ -87,7 +87,7 @@ export function CsvDataTable({ content, delimiter }: { content: string; delimite
 
   const cell = (text: string, key: number, head: boolean, suffix = '') => (
     <View key={key} style={{ width: CELL_WIDTH, paddingHorizontal: spacing.sm }}>
-      <Text variant="footnote" weight={head ? '600' : '400'} mono={!head} numberOfLines={2}>
+      <Text variant="footnote" weight={head ? '600' : '400'} numeric={!head} numberOfLines={2}>
         {text + suffix}
       </Text>
     </View>
@@ -234,7 +234,7 @@ export function CsvDataTable({ content, delimiter }: { content: string; delimite
                 <Text variant="footnote" tone="secondary">
                   {h}
                 </Text>
-                <Text mono>{fullText(detail[i])}</Text>
+                <Text numeric>{fullText(detail[i])}</Text>
               </View>
             ))}
           </ScrollView>

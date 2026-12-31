@@ -27,8 +27,8 @@ const webStocks =
 describe('Stocks tile', () => {
   it('renders a web-written file instead of an empty tile', () => {
     render(<Stocks view={stocksView(webStocks)} ctx={ctx(webStocks)} />);
-    expect(screen.getAllByText('6400.00').length).toBeGreaterThan(0);
-    expect(screen.getByText('M2/2025')).toBeTruthy();
+    expect(screen.getAllByText('6,400.00').length).toBeGreaterThan(0);
+    expect(screen.getByText('Feb 2025')).toBeTruthy();
     expect(screen.queryByText('No stock data.')).toBeNull();
   });
 

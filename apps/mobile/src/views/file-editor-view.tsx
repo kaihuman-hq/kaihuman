@@ -168,7 +168,6 @@ export function FileBrowserView({
           title={e.name}
           subtitle={countLabel(controller.list(e.path).length)}
           icon="folder"
-          iconTone="info"
           accessory="chevron"
           onPress={() => go(() => controller.enter(e.path))}
         />
@@ -453,11 +452,13 @@ export function FileEditorView({
     if (next) commit(next.text, next.selection);
   };
 
-  const pathLabel = (
-    <Text variant="footnote" tone="secondary" mono numberOfLines={2} testID="editor-path">
-      {path}
+  // The navigation header carries the file name; only the folder adds to it.
+  const folder = path.slice(0, path.lastIndexOf('/'));
+  const pathLabel = folder ? (
+    <Text variant="footnote" tone="secondary" numberOfLines={2} testID="editor-path">
+      {`In ${folder}`}
     </Text>
-  );
+  ) : null;
 
   if (state.status === 'locked') {
     return (

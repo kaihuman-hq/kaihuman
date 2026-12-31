@@ -10,16 +10,23 @@ import {
   Badge,
   EmptyState,
   haptics,
-  Icon,
   ListRow,
   Screen,
   Section,
   SegmentedControl,
   Text,
 } from '../ui/index.js';
+import { CheckMark } from './check-mark.js';
 import { DueSheet } from './due-sheet.js';
 
 type TaskView = (typeof TASK_VIEW_OPTIONS)[number]['value'];
+
+const EMPTY: Record<TaskView, { title: string; message: string }> = {
+  today: { title: 'Nothing due today', message: 'Todos show here on the day they are due.' },
+  week: { title: 'A clear week', message: 'Nothing is due in the next seven days.' },
+  inbox: { title: 'Inbox is empty', message: 'Quick todos without a project land here.' },
+  completed: { title: 'Nothing completed yet', message: 'Todos you finish show here.' },
+} as Record<TaskView, { title: string; message: string }>;
 
 /** The console's /tasks view: smart views, tasks grouped by due bucket, one-tap reschedule. */
 export function TasksView({
@@ -107,10 +114,10 @@ export function TasksView({
             <ActivityIndicator color={colors.secondaryLabel} accessibilityLabel="Loading tasks" />
           </View>
         ) : sections.length === 0 ? (
-          <EmptyState icon="check" title="No tasks" message="Nothing here." />
+          <EmptyState icon="check" {...EMPTY[view]} />
         ) : (
           sections.map((s) => (
-            <Section key={s.bucket} header={`${s.label} · ${s.entries.length}`}>
+            <Section key={s.bucket} header={s.label} count={s.entries.length}>
               {s.entries.map((e) => {
                 const done = e.item.status === 'done';
                 const badge = dueBadge(e.item, new Date(now));
@@ -123,22 +130,25 @@ export function TasksView({
                     // Tapping the row is the shortest path to rescheduling; finished tasks stay put.
                     onPress={done ? undefined : () => setDueFor(e)}
                     meta={badge ? <Badge tone={badge.tone} label={badge.label} /> : undefined}
-                    accessory={
-                      done ? undefined : (
+                    lead={
+                      done ? (
+                        <CheckMark status={e.item.status} />
+                      ) : (
                         <Pressable
                           testID={`task-done-${e.itemIndex}`}
                           accessibilityRole="button"
                           accessibilityLabel={`Complete: ${e.item.text}`}
                           hitSlop={8}
                           onPress={() => void complete(e)}
-                          style={{
-                            width: metrics.hitTarget,
+                          style={({ pressed }) => ({
+                            width: 29,
                             height: metrics.hitTarget,
                             alignItems: 'center',
                             justifyContent: 'center',
-                          }}
+                            opacity: pressed ? 0.5 : 1,
+                          })}
                         >
-                          <Icon name="check" size={20} color={colors.onAccentSoft} />
+                          <CheckMark status={e.item.status} />
                         </Pressable>
                       )
                     }

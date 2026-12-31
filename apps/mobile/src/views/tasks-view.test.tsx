@@ -46,7 +46,8 @@ describe('TasksView', () => {
     const f = files(`- [ ] pay rent\n  ::due:: ${today}\n`);
     const controller = new KanbanBoardController(f);
     render(<TasksView controller={controller} />);
-    await waitFor(() => expect(screen.getByText(/^Today · 1/)).toBeTruthy());
+    await waitFor(() => expect(screen.getByTestId('task-0')).toBeTruthy());
+    expect(screen.getByText('Today', { selector: '[role=heading]' })).toBeTruthy();
     fireEvent.click(screen.getByTestId('task-0'));
     fireEvent.click(screen.getByTestId('due-tomorrow'));
     await waitFor(() => expect(f.write).toHaveBeenCalled());

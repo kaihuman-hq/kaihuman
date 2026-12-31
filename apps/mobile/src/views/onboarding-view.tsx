@@ -128,6 +128,7 @@ export function OnboardingView({
       {repos.length > SEARCH_THRESHOLD ? (
         <TextField
           label="Search repositories"
+          variant="search"
           value={query}
           onChangeText={setQuery}
           returnKeyType="search"

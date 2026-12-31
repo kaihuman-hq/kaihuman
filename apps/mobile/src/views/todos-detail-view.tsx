@@ -11,7 +11,6 @@ import { deleteTodoAt, type TodoSegment, todoSegments } from '../screens/todo-se
 import { useTheme } from '../theme/theme.js';
 import {
   Badge,
-  Divider,
   FadeInView,
   haptics,
   Icon,
@@ -29,13 +28,13 @@ export const UNDO_MS = 600;
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-/** "Mon" within the coming week, "Nov 20" beyond; fixed English names so it never depends on locale data. */
+/** "Mon" within the coming week, "20 Nov" beyond; fixed English names so it never depends on locale data. */
 const dueChip = (date: string, now: Date): string => {
   const [y, m, d] = date.split('-').map(Number) as [number, number, number];
   const day = new Date(y, m - 1, d);
   const start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const days = Math.round((day.getTime() - start.getTime()) / 86_400_000);
-  return days >= 0 && days < 7 ? (WEEKDAYS[day.getDay()] as string) : `${MONTHS[m - 1]} ${d}`;
+  return days >= 0 && days < 7 ? (WEEKDAYS[day.getDay()] as string) : `${d} ${MONTHS[m - 1]}`;
 };
 
 export interface TodosDetailViewProps {
@@ -209,7 +208,6 @@ export function TodosDetailView({ path, content, now, onWrite, onOpenTodo }: Tod
 
   const renderRow = (row: TodoRow): ReactNode => (
     <View key={row.id}>
-      <Divider />
       <TodoItemRow
         row={row}
         now={now}
@@ -255,9 +253,9 @@ export function TodosDetailView({ path, content, now, onWrite, onOpenTodo }: Tod
           </EmptyLine>
         ) : segment === 'today' ? (
           <>
-            {section('OVERDUE', today.overdue)}
-            {section('TODAY', today.due)}
-            {section('IN PROGRESS', today.inProgress)}
+            {section('Overdue', today.overdue)}
+            {section('Today', today.due)}
+            {section('In progress', today.inProgress)}
           </>
         ) : (
           segments[segment].map(renderRow)

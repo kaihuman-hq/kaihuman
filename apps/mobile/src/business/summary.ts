@@ -11,6 +11,7 @@ import {
   type Slug,
   type TimeEntry,
 } from '@kaihuman/formats/business';
+import { dayText } from '../ui/format.js';
 import { weekStart } from './dates.js';
 
 export const STAGE_LABEL: Record<ClientStage, string> = {
@@ -137,14 +138,15 @@ const CONTRACT_TITLE = { renewal: 'Renewal due', notice: 'Notice deadline', end:
  */
 export const attentionItems = (repo: BusinessRepo, today: string): AttentionItem[] => {
   const nameOf = (slug: Slug) => repo.clients.find((c) => c.slug === slug)?.name ?? slug;
+  const day = (iso: string) => dayText(iso, new Date(`${today}T00:00`));
   const items: AttentionItem[] = [];
   for (const r of receivables(invoiceRows(repo, today))) {
     if (r.status.state !== 'overdue') continue;
     items.push({
       key: `overdue:${r.number}`,
       tone: 'warning',
-      title: `${r.number} from ${nameOf(r.client)} is overdue`,
-      detail: `${money(r.status.open, r.currency)} open${r.dueDate ? `, due ${r.dueDate}` : ''}`,
+      title: `Overdue: ${nameOf(r.client)}`,
+      detail: `${r.number}, ${money(r.status.open, r.currency)}${r.dueDate ? `, due ${day(r.dueDate)}` : ''}`,
       target: { kind: 'invoice', number: r.number },
     });
   }
@@ -153,7 +155,7 @@ export const attentionItems = (repo: BusinessRepo, today: string): AttentionItem
       key: `retainer:${project.client}/${project.slug}`,
       tone: date < today ? 'warning' : 'todo',
       title: `Retainer ${project.name} for ${nameOf(project.client)}`,
-      detail: hasDraft ? `Draft ready, issue by ${date}` : `Bill by ${date}`,
+      detail: hasDraft ? `Draft ready, issue by ${day(date)}` : `Bill by ${day(date)}`,
       target: { kind: 'client', slug: project.client },
     });
   }
@@ -162,7 +164,7 @@ export const attentionItems = (repo: BusinessRepo, today: string): AttentionItem
       key: `contract:${r.contract.id}:${r.what}`,
       tone: 'todo',
       title: `${CONTRACT_TITLE[r.what]}: ${r.contract.title}`,
-      detail: `${nameOf(r.contract.client)}, ${r.date}`,
+      detail: `${nameOf(r.contract.client)}, ${day(r.date)}`,
       target: { kind: 'client', slug: r.contract.client },
     });
   }

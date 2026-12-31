@@ -102,7 +102,9 @@ Format: size / line height · weight · letter spacing. Values are exact.
 - `allowFontScaling` stays on (the default). Sizes come only from the `type` variants, never hard-coded.
 - `largeTitle`, `title1`, `title2` and `title3` set `maxFontSizeMultiplier={1.6}` so headings do not outgrow their bars. Body and smaller variants scale to the system maximum.
 - At 200% text size, layouts wrap and never truncate. Rows grow past `rowHeight`. `numberOfLines` is allowed only on decorative or duplicated text.
-- Stat tile numbers (mono) wrap onto a second line rather than shrinking.
+- Figures use Inter with tabular digits: `Text` with `numeric`. `mono` is only for paths, code and YAML.
+- Dates are day first and short (`16 Nov`, the year only when it is another one), amounts are grouped (`22,591.00`): `src/ui/format.ts`.
+- Stat tile numbers wrap onto a second line rather than shrinking.
 
 ## 5. Iconography
 
@@ -113,6 +115,8 @@ Format: size / line height · weight · letter spacing. Values are exact.
 - Icons are decorative unless they are the only content of a control. Decorative icons are hidden from accessibility. A control whose only content is an icon gets an `accessibilityLabel`.
 - The name map is `IconDef` entries in `src/ui/icon.tsx`, the single vocabulary for icons. Examples: `home` (`house` / `home`), `board` (`square.grid.2x2` / `view_kanban`), `repos` (`externaldrive` / `database`), `signOut` (`rectangle.portrait.and.arrow.right` / `logout`).
 - Open conflict: `icon.tsx` names most icons with their SF `.fill` variant as the default, so unselected controls would be filled. The rule above (outline for unselected, fill for selected) needs the map split into outline and fill names before the tab bar ships. See §14.2.
+
+- Row and tile icons are neutral (`fill` box, `secondaryLabel` glyph). A tint means a state (overdue, destructive), never a category.
 
 ## 6. Shape, spacing and metrics
 
@@ -148,7 +152,10 @@ Format: size / line height · weight · letter spacing. Values are exact.
 | `rowHeight` | 44 | 56 | Minimum list row height. Rows grow with Dynamic Type |
 | `buttonHeight` | 50 | 48 | Large button height |
 | `screenMargin` | 16 | 16 | Horizontal screen margin |
+| `cardInset` | 18 | 18 | Padding inside a card: its title, rows and fields share this left edge. Android rows outside a card use `screenMargin` |
 | `separatorInset` | 16 | 0 | Leading inset of row hairlines. Android rows are full width |
+
+Search fields are `TextField variant="search"`: a pill with the glyph, the label only read out. Badges go under a row's title (`meta`), not beside it. There are no hairlines between rows. The four screens under More have the round Back button where a tab root has its menu button.
 
 Small buttons draw at 32 and extend their hit area to `hitTarget` with `hitSlop`. Medium buttons use `hitTarget` as their height.
 
@@ -300,7 +307,7 @@ Built on `theme.ts` and `useTheme()`. All 14 primitives below exist in `src/ui/`
 | `Badge` | Counts and short status labels. `caption1` on `accentSoft` or a status colour |
 | `EmptyState` | A screen or section with no data. Icon at `28`, one line of `title3`, one `body` line, one primary `Button` |
 | `Card` | A grouped block that is not a list. `surface` with `lg` radius on iOS; `surface` with no elevation on Android |
-| `StatTile` | A single number with a `caption2` label. Value in mono |
+| `StatTile` | A single number with a `caption2` label. Value with `numeric` |
 | `Fab` | Android only: the primary create action on list screens. Renders nothing on iOS |
 
 Legacy `src/views/primitives.tsx` and `src/theme/tokens.ts` were deleted on 2026-11-06 once every screen used `src/ui/`.
@@ -324,11 +331,11 @@ Follow-up session. One bullet per screen. Each screen uses only `src/ui/` primit
 
 - **Login** (`app/login.tsx`, `src/views/login-view.tsx`): no header. Logo, one filled `Button` for GitHub sign-in (official GitHub mark via `react-native-svg`, `GithubMark`, coloured with the label), one line of helper text.
 - **Onboarding** (`app/onboarding.tsx`, `src/views/onboarding-view.tsx`): no header, no swipe back. Shown after sign-in when no repo is selected. Explanation, confirm `Card` (preselected plausible repo), searchable `Section` of `ListRow`s with `Badge` Private/Public, `EmptyState` for none/loading, error `Card` with retry. Routing rules live in `src/navigation/start-route.ts`.
-- **Dashboard** (`app/dashboard.tsx`, `src/views/dashboard-view.tsx`, `tile-view.tsx`): Today tab. Tiles become `Card` and `StatTile`. Numbers in mono.
+- **Dashboard** (`app/dashboard.tsx`, `src/views/dashboard-view.tsx`, `tile-view.tsx`): Today tab. Tiles become `Card` and `StatTile`. Numbers with `numeric`.
 - **Board** (`app/board.tsx`, `src/views/kanban-view.tsx`): Board tab. Large title, `SegmentedControl` for status filter, `Chip` for tags, FAB on Android.
 - **Capture** (new `app/(tabs)/(capture)/capture.tsx`): Launcher `Section` with five `ListRow`s (Todo, Note, Log, Idea, Knowledge), each pushing its `quick-*` sheet.
 - **Ideas** (`app/(tabs)/ideas/index.tsx`, detail `app/(tabs)/ideas/[slug].tsx`, `src/views/ideas-view.tsx`): Ideas tab; detail is pushed. `ListRow` list, `EmptyState`, FAB on Android.
-- **Analytics** (`app/analytics.tsx`, `src/views/todo-analytics-view.tsx`): Pushed detail. `StatTile` row for velocity and totals, mono numbers, no coloured chart without a label.
+- **Analytics** (`app/analytics.tsx`, `src/views/todo-analytics-view.tsx`): Pushed detail. `StatTile` row for velocity and totals, tabular numbers, no coloured chart without a label.
 - **Wiki** (`app/wiki/index.tsx`, page `app/wiki/[...page].tsx`, `src/views/wiki-view.tsx`): Pushed list; each page is pushed again. `[[wikilinks]]` styled with `accent`, backlinks in a `Section`.
 - **Knowledge** (`app/knowledge.tsx`, `src/views/knowledge-view.tsx`): Pushed detail. Inbox as `ListRow`s with `Badge` counts.
 - **Files** (`app/files/index.tsx`): Pushed detail. Tree as `ListRow`s with `folder` and `files` icons, paths in mono.

@@ -1,6 +1,6 @@
 import { View } from 'react-native';
 import { useTheme } from '../theme/theme.js';
-import type { IconName, IconTone } from '../ui/index.js';
+import type { IconName } from '../ui/index.js';
 import { ListRow, Screen, Section, Text } from '../ui/index.js';
 
 export interface WorkspaceLink {
@@ -10,11 +10,9 @@ export interface WorkspaceLink {
   short?: string;
   subtitle: string;
   icon: IconName;
-  tone: IconTone;
 }
 
-// One tone per concept across screens: Knowledge green as in Capture, Wiki accent as its page
-// rows, Files blue as its folders.
+// Icons are neutral on purpose: a hue here would only decorate, and colour elsewhere means a state.
 export const WORKSPACE: readonly WorkspaceLink[] = [
   {
     // The bottom bar keeps only Home, search and ＋; Board moved here with Ideas.
@@ -22,77 +20,66 @@ export const WORKSPACE: readonly WorkspaceLink[] = [
     title: 'Board',
     subtitle: 'Todos, streams and boards',
     icon: 'board',
-    tone: 'info',
   },
   {
     href: '/ideas',
     title: 'Ideas',
     subtitle: 'Seeds, status and activity',
     icon: 'ideas',
-    tone: 'accent',
   },
   {
     href: '/braindumps',
     title: 'Braindumps',
     subtitle: 'Dumped thoughts, newest first',
     icon: 'note',
-    tone: 'neutral',
   },
   {
     href: '/analytics',
     title: 'Analytics',
     subtitle: 'Todo velocity and totals',
     icon: 'analytics',
-    tone: 'warning',
   },
   {
     href: '/business',
     title: 'Business',
     subtitle: 'Clients, time, invoices',
     icon: 'wallet',
-    tone: 'info',
   },
   {
     href: '/weekly-review',
     title: 'Weekly review',
     subtitle: 'Your week, written to logs/',
-    icon: 'analytics',
-    tone: 'accent',
+    icon: 'calendar',
   },
   {
     href: '/scan',
     title: 'Scan',
     subtitle: 'Receipt, ticket or meter to an entry',
     icon: 'capture',
-    tone: 'success',
   },
   {
     href: '/wiki',
     title: 'Wiki',
     subtitle: 'Pages and backlinks',
     icon: 'wiki',
-    tone: 'accent',
   },
   {
     href: '/knowledge',
     title: 'Knowledge',
     subtitle: 'Inbox and topics',
     icon: 'knowledge',
-    tone: 'success',
   },
   {
     href: '/files',
     title: 'Files',
     subtitle: 'Browse and edit the repository',
     icon: 'files',
-    tone: 'info',
   },
   {
     href: '/more/settings',
     title: 'Settings',
     subtitle: 'Command palette and notifications',
     icon: 'settings',
-    tone: 'neutral',
   },
   {
     href: '/repos',
@@ -100,7 +87,6 @@ export const WORKSPACE: readonly WorkspaceLink[] = [
     short: 'Repos',
     subtitle: 'Choose the knowledge base',
     icon: 'repos',
-    tone: 'neutral',
   },
 ];
 
@@ -140,6 +126,8 @@ export function MoreView({ onNavigate, onSignOut, version, account, repo }: More
             gap: spacing.md,
             padding: spacing.lg,
             borderRadius: theme.shape.lg,
+            borderWidth: 1,
+            borderColor: colors.edge,
             backgroundColor: colors.surface,
           }}
         >
@@ -165,7 +153,7 @@ export function MoreView({ onNavigate, onSignOut, version, account, repo }: More
               </Text>
             ) : null}
             {repo ? (
-              <Text variant="footnote" tone="secondary" mono>
+              <Text variant="footnote" tone="secondary">
                 {repo}
               </Text>
             ) : null}
@@ -180,7 +168,6 @@ export function MoreView({ onNavigate, onSignOut, version, account, repo }: More
             title={l.title}
             subtitle={l.subtitle}
             icon={l.icon}
-            iconTone={l.tone}
             accessory="chevron"
             onPress={() => onNavigate(l.href)}
           />
@@ -199,7 +186,7 @@ export function MoreView({ onNavigate, onSignOut, version, account, repo }: More
       <Text
         variant="footnote"
         tone="secondary"
-        mono
+        numeric
         align="center"
         style={{ paddingTop: spacing.sm }}
       >

@@ -29,7 +29,7 @@ describe('Stocks charts', () => {
     expect(screen.getByTestId('stocks-bars')).toBeTruthy();
     expect(screen.getByText('Invest')).toBeTruthy();
     expect(screen.getAllByText('Profit').length).toBeGreaterThan(1);
-    expect(screen.getByText('M3/2026')).toBeTruthy();
+    expect(screen.getByText('Mar 2026')).toBeTruthy();
   });
 
   it('draws the value line and the change chart', () => {
@@ -46,13 +46,13 @@ describe('Stocks charts', () => {
     press('Forecast');
     expect(screen.getByTestId('stocks-forecast')).toBeTruthy();
     expect(screen.getAllByTestId(/^forecast-/)).toHaveLength(6);
-    expect(screen.getByText('M12/2026')).toBeTruthy();
+    expect(screen.getByText('Dec 2026')).toBeTruthy();
     expect(
       screen.getByText(/Linear trend · 6 periods remaining · R² = 0\.\d\d · lookback 24mo/),
     ).toBeTruthy();
     expect(screen.getByText('Projected year-end')).toBeTruthy();
-    expect(screen.getByText(/^Avg month growth$/)).toBeTruthy();
-    expect(screen.getByText(/^\+150 · \+\d+\.\d%$/)).toBeTruthy();
+    expect(screen.getByText(/^Average per month$/)).toBeTruthy();
+    expect(screen.getByText('+150')).toBeTruthy();
   });
 
   it('switches the period and says when there is too little data to forecast', () => {
@@ -76,11 +76,11 @@ describe('Stocks period list', () => {
   it('shows each period on three lines with the change in money and percent', () => {
     setup();
     expect(screen.getByText('Latest months')).toBeTruthy();
-    const row = screen.getByTestId('period-M5/2026');
+    const row = screen.getByTestId('period-May 2026');
     const text = row.textContent ?? '';
-    expect(text).toContain('M5/2026');
-    expect(text).toContain('1600.00');
-    expect(text).toContain('Invested1300.00');
+    expect(text).toContain('May 2026');
+    expect(text).toContain('1,600.00');
+    expect(text).toContain('Invested1,300.00');
     expect(text).toContain('+200.00');
     expect(text).toContain('Profit+300.00');
     expect(text).toContain('▲ 14.3%');
@@ -88,7 +88,7 @@ describe('Stocks period list', () => {
 
   it('marks the oldest period as having no previous one', () => {
     setup();
-    const text = screen.getByTestId('period-M1/2026').textContent ?? '';
+    const text = screen.getByTestId('period-Jan 2026').textContent ?? '';
     expect(text).toContain('–');
     expect(text).toContain('first');
   });

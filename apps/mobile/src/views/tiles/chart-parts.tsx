@@ -1,6 +1,8 @@
-import { View } from 'react-native';
+import { useState } from 'react';
+import { type LayoutChangeEvent, View } from 'react-native';
 import { Circle, G, Line, Path, Rect, Svg, Text as SvgText } from 'react-native-svg';
 import { useTheme } from '../../theme/theme.js';
+import { sparkPath } from './square/mini-viz.js';
 
 /** Fixed drawing space; the SVG scales to the card width through its viewBox. */
 const W = 320;
@@ -50,7 +52,7 @@ const range = (series: readonly LineSeries[], zero: boolean): [number, number] =
 
 /** Multi-series line/area chart on a shared index axis. Pure SVG, no interaction. */
 export function LineChart({ label, series, xLabels, zeroLine, testID }: LineChartProps) {
-  const { colors } = useTheme();
+  const { colors, fontFamily } = useTheme();
   const n = Math.max(xLabels.length, ...series.map((s) => s.values.length), 1);
   const [lo, hi] = range(
     series,
@@ -108,13 +110,13 @@ export function LineChart({ label, series, xLabels, zeroLine, testID }: LineChar
                 x2={W - PAD.right}
                 y2={gy}
                 stroke={colors.separator}
-                strokeWidth={0.6}
-                strokeDasharray="3 3"
+                strokeWidth={1}
               />
               <SvgText
                 x={PAD.left - 4}
                 y={gy + 3}
-                fontSize={9}
+                fontSize={10}
+                fontFamily={fontFamily.system}
                 textAnchor="end"
                 fill={colors.secondaryLabel}
               >
@@ -140,7 +142,8 @@ export function LineChart({ label, series, xLabels, zeroLine, testID }: LineChar
               key={i}
               x={x(i)}
               y={H - 6}
-              fontSize={9}
+              fontSize={10}
+              fontFamily={fontFamily.system}
               textAnchor="middle"
               fill={colors.secondaryLabel}
             >
@@ -173,6 +176,34 @@ export function LineChart({ label, series, xLabels, zeroLine, testID }: LineChar
   );
 }
 
+const TREND_HEIGHT = 56;
+
+/**
+ * A small line over the series' own range. Bars from zero drew a weight of 78 to 80 kg as a flat
+ * wall; here the change is what shows, and the figures beside it carry the scale.
+ */
+export function TrendLine({ label, values }: { label: string; values: readonly number[] }) {
+  const { colors } = useTheme();
+  const [width, setWidth] = useState(280);
+  const line = sparkPath(values, width, TREND_HEIGHT, 4);
+  const [cx, cy] = line.split(/[ML]/).pop()?.split(' ').map(Number) ?? [];
+  return (
+    <View
+      accessible
+      accessibilityRole="image"
+      accessibilityLabel={label}
+      onLayout={(e: LayoutChangeEvent) => setWidth(Math.round(e.nativeEvent.layout.width))}
+    >
+      <Svg width={width} height={TREND_HEIGHT}>
+        <Path d={line} fill="none" stroke={colors.accent} strokeWidth={2} strokeLinejoin="round" />
+        {cx !== undefined && cy !== undefined ? (
+          <Circle cx={cx} cy={cy} r={3.5} fill={colors.accent} />
+        ) : null}
+      </Svg>
+    </View>
+  );
+}
+
 /** A coloured key: line sample + text, optionally tappable by the caller. */
 export function Swatch({ color }: { color: string }) {
   return <View style={{ width: 14, height: 3, borderRadius: 2, backgroundColor: color }} />;
@@ -196,7 +227,7 @@ export function GroupedBars({
   colors: readonly string[];
   testID?: string;
 }) {
-  const { colors } = useTheme();
+  const { colors, fontFamily } = useTheme();
   const hi = Math.max(1, ...groups.flatMap((g) => g.values));
   const slot = CW / Math.max(groups.length, 1);
   const bars = Math.max(barColors.length, 1);
@@ -215,13 +246,13 @@ export function GroupedBars({
                 x2={W - PAD.right}
                 y2={gy}
                 stroke={colors.separator}
-                strokeWidth={0.6}
-                strokeDasharray="3 3"
+                strokeWidth={1}
               />
               <SvgText
                 x={PAD.left - 4}
                 y={gy + 3}
-                fontSize={9}
+                fontSize={10}
+                fontFamily={fontFamily.system}
                 textAnchor="end"
                 fill={colors.secondaryLabel}
               >
@@ -252,7 +283,8 @@ export function GroupedBars({
                 <SvgText
                   x={x0 + (barW * bars) / 2}
                   y={H - 6}
-                  fontSize={9}
+                  fontSize={10}
+                  fontFamily={fontFamily.system}
                   textAnchor="middle"
                   fill={colors.secondaryLabel}
                 >

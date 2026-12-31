@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { BraindumpsScreenController } from '../screens/braindumps-screen.js';
 import { useFocusRefresh, useSyncRevision } from '../sync/hooks.js';
+import { dateTimeText } from '../ui/format.js';
 import { EmptyState, ListRow, Screen, Section } from '../ui/index.js';
 
 /** Braindump list with a "New braindump" row on top (a Fab would be missing on iOS). */
@@ -40,13 +41,7 @@ export function BraindumpsView({
   return (
     <Screen>
       <Section>
-        <ListRow
-          testID="braindump-new"
-          title="New braindump"
-          icon="add"
-          iconTone="accent"
-          onPress={onNew}
-        />
+        <ListRow testID="braindump-new" title="New braindump" icon="add" onPress={onNew} />
       </Section>
       {!loaded ? null : items.length === 0 ? (
         <EmptyState
@@ -66,9 +61,8 @@ export function BraindumpsView({
             <ListRow
               key={i.path}
               title={i.title}
-              subtitle={new Date(i.createdAt).toLocaleString()}
+              subtitle={dateTimeText(i.createdAt, new Date())}
               icon="note"
-              iconTone="neutral"
               accessory="chevron"
               onPress={() => onOpen(i.path)}
             />

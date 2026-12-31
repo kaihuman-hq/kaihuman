@@ -29,6 +29,7 @@ import {
   type TripRow,
 } from '../../components/widgets/travel-tile.js';
 import { useTheme } from '../../theme/theme.js';
+import { dayRangeText, dayText } from '../../ui/format.js';
 import { Badge, Button, Chip, haptics, Text, TextField } from '../../ui/index.js';
 import type { AddFormProps, Ctx } from './bodies.js';
 import { EmptyLine, Err, FormButtons, ItemRow, Rows } from './parts.js';
@@ -38,6 +39,18 @@ const TRIP_TONE: Record<TripRow['status'], 'success' | 'accent' | 'neutral'> = {
   current: 'success',
   upcoming: 'accent',
   past: 'neutral',
+};
+
+const TRIP_LABEL: Record<TripRow['status'], string> = {
+  current: 'Under way',
+  upcoming: 'Upcoming',
+  past: 'Past',
+};
+
+/** `2026-11-16 – 2026-11-21` as people write it; anything else (`No dates`) as it is. */
+const rangeText = (range: string, now: Date): string => {
+  const [start = '', end] = range.split(' – ');
+  return end ? dayRangeText(start, end, now) : dayText(start, now);
 };
 
 export function TripAddForm({ ctx, onDone }: AddFormProps) {
@@ -119,7 +132,7 @@ export function Travel({ view, ctx }: { view: TravelView; ctx: Ctx }) {
             gap: spacing.xxs,
           }}
         >
-          <Text variant="caption2" weight="600" style={{ textTransform: 'uppercase' }}>
+          <Text variant="footnote" tone="secondary">
             Next trip
           </Text>
           <Text variant="title3">{view.next.name}</Text>
@@ -142,7 +155,7 @@ export function Travel({ view, ctx }: { view: TravelView; ctx: Ctx }) {
               label={`Edit trip ${t.name}`}
               subtitle={[
                 t.destination,
-                t.dateRange,
+                rangeText(t.dateRange, ctx.now),
                 `${t.steps} ${t.steps === 1 ? 'step' : 'steps'}`,
               ]
                 .filter(Boolean)
@@ -152,13 +165,11 @@ export function Travel({ view, ctx }: { view: TravelView; ctx: Ctx }) {
                 { label: 'Edit trip', onPress: () => setEditing(t.id) },
                 { label: 'Delete trip', destructive: true, onPress: () => askDelete(t) },
               ]}
+              meta={<Badge tone={TRIP_TONE[t.status]} label={TRIP_LABEL[t.status]} />}
               trailing={
-                <View style={{ alignItems: 'flex-end', gap: spacing.xxs }}>
-                  <Text variant="subheadline" mono>
-                    {t.costLabel}
-                  </Text>
-                  <Badge tone={TRIP_TONE[t.status]} label={t.status} />
-                </View>
+                <Text variant="subheadline" numeric>
+                  {t.costLabel}
+                </Text>
               }
             />
           ))}
@@ -305,7 +316,7 @@ export function TripSheet({
         onFields={(custom) => patch({ custom })}
       />
 
-      <Text variant="footnote" tone="secondary" weight="600" style={{ textTransform: 'uppercase' }}>
+      <Text variant="subheadline" weight="600">
         Steps
       </Text>
       {draft.steps.length === 0 ? <EmptyLine>No steps yet.</EmptyLine> : null}
@@ -380,7 +391,7 @@ function StepEditor({
         onPress={onToggle}
         trailing={
           'cost' in step ? (
-            <Text variant="subheadline" mono>
+            <Text variant="subheadline" numeric>
               {money(step.cost, currency)}
             </Text>
           ) : undefined

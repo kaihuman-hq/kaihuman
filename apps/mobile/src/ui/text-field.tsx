@@ -31,6 +31,8 @@ export interface TextFieldProps {
   onBlur?: () => void;
   /** Shows a one-tap clear button while the field has text. */
   clearable?: boolean;
+  /** `search`: a pill with a magnifier and a clear button; the label is read out, not drawn. */
+  variant?: 'field' | 'search';
   testID?: string;
 }
 
@@ -51,27 +53,30 @@ export function TextField({
   autoFocus,
   onFocus,
   onBlur,
-  clearable,
+  clearable: clearableProp,
+  variant = 'field',
   testID,
 }: TextFieldProps) {
   const theme = useTheme();
   const { colors, spacing, shape, metrics } = theme;
   const ios = theme.platform === 'ios';
   const [focused, setFocused] = useState(false);
+  const search = variant === 'search';
+  const clearable = clearableProp || search;
 
   const input = (
     <TextInput
       accessibilityLabel={label}
       value={value}
       onChangeText={onChangeText}
-      placeholder={placeholder}
+      placeholder={placeholder ?? (search ? label : undefined)}
       placeholderTextColor={colors.tertiaryLabel}
       secureTextEntry={secureTextEntry}
       multiline={multiline}
       autoCapitalize={autoCapitalize}
       autoCorrect={false}
       keyboardType={keyboardType}
-      returnKeyType={returnKeyType}
+      returnKeyType={returnKeyType ?? (search ? 'search' : undefined)}
       onSubmitEditing={onSubmitEditing}
       submitBehavior={keepFocusOnSubmit ? 'submit' : undefined}
       autoFocus={autoFocus}
@@ -92,7 +97,7 @@ export function TextField({
           flex: clearable ? 1 : undefined,
           color: colors.label,
           fontFamily: theme.fontFamily.system,
-          paddingVertical: ios ? spacing.sm + 2 : spacing.xs,
+          paddingVertical: ios || search ? spacing.sm + 2 : spacing.xs,
           minHeight: multiline ? 120 : undefined,
           textAlignVertical: multiline ? 'top' : 'center',
           outlineWidth: 0,
@@ -125,16 +130,38 @@ export function TextField({
 
   const indicator = error ? colors.danger : focused ? colors.accent : colors.secondaryLabel;
 
+  if (search) {
+    return (
+      <View
+        style={{
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: spacing.sm,
+          minHeight: metrics.hitTarget,
+          paddingHorizontal: spacing.lg,
+          borderRadius: shape.pill,
+          backgroundColor: colors.surface,
+          borderWidth: 1,
+          borderColor: focused ? colors.accent : colors.control,
+        }}
+      >
+        <Icon name="search" size={17} color={colors.tertiaryLabel} />
+        <View style={{ flex: 1 }}>{field}</View>
+      </View>
+    );
+  }
+
   return (
-    <View style={{ gap: spacing.xs }}>
+    <View style={{ gap: spacing.xs + 2 }}>
       {ios ? (
         <>
-          <Text variant="footnote" tone="secondary" style={{ paddingHorizontal: spacing.xs }}>
+          <Text variant="footnote" weight="500" tone="secondary">
             {label}
           </Text>
           <View
             style={{
-              backgroundColor: colors.fill,
+              // The edge already marks the field; a grey fill on top of it looked disabled.
+              backgroundColor: colors.surface,
               borderRadius: shape.md,
               paddingHorizontal: spacing.md,
               minHeight: metrics.hitTarget,
@@ -169,11 +196,11 @@ export function TextField({
         </View>
       )}
       {error ? (
-        <Text variant="footnote" tone="danger" style={{ paddingHorizontal: spacing.xs }}>
+        <Text variant="footnote" tone="danger">
           {error}
         </Text>
       ) : helper ? (
-        <Text variant="footnote" tone="secondary" style={{ paddingHorizontal: spacing.xs }}>
+        <Text variant="footnote" tone="secondary">
           {helper}
         </Text>
       ) : null}

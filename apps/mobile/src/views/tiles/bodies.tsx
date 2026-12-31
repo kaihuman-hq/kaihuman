@@ -99,26 +99,20 @@ export function Events({ rows, ctx }: { rows: EventRow[]; ctx: Ctx }) {
                         backgroundColor: soon ? colors.accentSoft : colors.fill,
                       }}
                     >
-                      <Text
-                        variant="title3"
-                        weight="700"
-                        mono
-                        style={{ fontVariant: ['tabular-nums'] }}
-                      >
+                      <Text variant="title3" weight="700" numeric>
                         {day}
                       </Text>
                       <Text variant="caption2" tone="secondary" weight="600">
-                        {weekday.toUpperCase()}
+                        {weekday}
                       </Text>
                     </View>
                   }
                   trailing={
                     <Text
                       variant="footnote"
-                      mono
+                      numeric
                       weight={soon ? '600' : '400'}
                       tone={soon ? 'accent' : 'secondary'}
-                      style={{ fontVariant: ['tabular-nums'] }}
                     >
                       {countdown}
                     </Text>

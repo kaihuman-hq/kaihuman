@@ -270,7 +270,7 @@ describe('SearchView', () => {
 
   it('shows a hint with nothing typed and no recents', () => {
     render(<SearchView {...props({ query: '', groups: [], recents: [] })} />);
-    expect(screen.getByText('Search todos, ideas, wiki, files…')).toBeTruthy();
+    expect(screen.getByText('Search everything')).toBeTruthy();
   });
 
   it('shows the no-results state', () => {

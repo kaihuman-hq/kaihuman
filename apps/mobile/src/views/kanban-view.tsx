@@ -120,7 +120,7 @@ function BoardFile({ paths }: { paths: readonly string[] }) {
     <View testID="board-file" accessible accessibilityLabel={`Board file: ${label}`}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.xs }}>
         <Icon name="note" size={14} color={colors.secondaryLabel} />
-        <Text variant="footnote" mono tone="secondary" numberOfLines={1} style={{ flex: 1 }}>
+        <Text variant="footnote" tone="secondary" numberOfLines={1} style={{ flex: 1 }}>
           {label}
         </Text>
       </View>
@@ -340,7 +340,8 @@ export function KanbanView({
   const filterCount = activeOptionCount(options, view, tag) + (search.trim() ? 1 : 0);
   const statusOptions = TODO_STATUSES.map((s) => ({
     value: s,
-    label: `${SEGMENT[s]} ${columns[s].length}`,
+    // "Rejected 1" does not fit a quarter of a phone's width; its column header has the count.
+    label: s === 'rejected' ? SEGMENT[s] : `${SEGMENT[s]} ${columns[s].length}`,
   }));
 
   let body: React.ReactNode;
@@ -584,6 +585,7 @@ export function KanbanView({
           <View style={{ gap: spacing.sm }}>
             <TextField
               label="Search todos"
+              variant="search"
               testID="board-search"
               placeholder="Text, tag or milestone"
               value={search}

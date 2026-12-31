@@ -66,10 +66,10 @@ describe('groupByDay', () => {
     const groups = groupByDay(entries, new Date(2026, 10, 9, 12, 0, 0));
     expect(groups.map((g) => g.title)).toEqual([
       'Yesterday',
-      'Thu, Nov 5, 2026',
-      'Tue, Oct 20, 2026',
-      'Tue, Sep 15, 2026',
-      'Wed, Oct 1, 2025',
+      'Thu 5 Nov',
+      'Tue 20 Oct',
+      'Tue 15 Sep',
+      'Wed 1 Oct 2025',
     ]);
     expect(groupByDay(entries, new Date(2026, 10, 8, 12))[0]?.title).toBe('Today');
     expect(groups[0]?.day).toBe('2026-11-08');

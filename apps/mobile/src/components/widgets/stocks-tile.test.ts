@@ -124,11 +124,11 @@ describe('stocks period rows', () => {
   it('lists periods newest first with the change against the previous one', () => {
     const rows = periodRows(view?.periods.monthly ?? []);
     expect(rows.map((r) => r.label)).toEqual([
-      'M5/2026',
-      'M4/2026',
-      'M3/2026',
-      'M2/2026',
-      'M1/2026',
+      'May 2026',
+      'Apr 2026',
+      'Mar 2026',
+      'Feb 2026',
+      'Jan 2026',
     ]);
     expect(rows[0]).toMatchObject({ value: 1600, invest: 1300, profit: 300, change: 200 });
     expect(rows[0]?.changePct).toBeCloseTo(14.29, 2);

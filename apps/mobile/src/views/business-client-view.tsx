@@ -4,6 +4,7 @@ import { ActivityIndicator, View } from 'react-native';
 import type { BusinessState } from '../business/load.js';
 import { clientDetail, hoursText, money, STAGE_LABEL } from '../business/summary.js';
 import { useTheme } from '../theme/theme.js';
+import { dayText } from '../ui/format.js';
 import {
   Button,
   Chip,
@@ -159,10 +160,10 @@ export function BusinessClientView(props: BusinessClientViewProps) {
                 key={r.number}
                 testID={`business-client-invoice-${r.number}`}
                 title={r.number}
-                subtitle={`${INVOICE_STATE_LABEL[r.status.state]} · ${r.issueDate}${payable ? ' · tap to record a payment' : ''}`}
+                subtitle={`${INVOICE_STATE_LABEL[r.status.state]} · ${dayText(r.issueDate, new Date())}`}
                 value={money(payable ? r.status.open : r.gross, r.currency)}
                 icon="wallet"
-                iconTone={r.status.state === 'overdue' ? 'danger' : payable ? 'info' : 'success'}
+                iconTone={r.status.state === 'overdue' ? 'danger' : payable ? 'neutral' : 'success'}
                 accessory={payable ? 'chevron' : 'none'}
                 {...(payable ? { onPress: () => props.onOpenInvoice(r.number) } : {})}
               />
@@ -176,10 +177,9 @@ export function BusinessClientView(props: BusinessClientViewProps) {
             <ListRow
               key={t.id}
               title={t.note}
-              subtitle={`${t.date}${t.project ? ` · ${t.project}` : ''}${t.invoice ? ` · billed ${t.invoice}` : ''}`}
+              subtitle={`${dayText(t.date, new Date())}${t.project ? ` · ${t.project}` : ''}${t.invoice ? ` · billed ${t.invoice}` : ''}`}
               value={hoursText(t.minutes)}
               icon="clock"
-              iconTone="neutral"
             />
           ))}
         </Section>
@@ -192,7 +192,6 @@ export function BusinessClientView(props: BusinessClientViewProps) {
               testID={`business-client-file-${f.kind}`}
               title={FILE_TITLE[f.kind]}
               icon={FILE_ICON[f.kind]}
-              iconTone="info"
               accessory="chevron"
               onPress={() => props.onOpenFile(f.path)}
             />

@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import { useSharedValue } from 'react-native-reanimated';
 import { AppTabBar, tabBarHeight } from '../../src/navigation/app-tab-bar.js';
-import { MenuButton } from '../../src/navigation/menu-button.js';
+import { MenuBackButton, MenuButton, menuBackFallback } from '../../src/navigation/menu-button.js';
 import { useTheme } from '../../src/theme/theme.js';
 import { DockInsetContext } from '../../src/ui/dock-inset.js';
 import { useInsets } from '../../src/ui/insets.js';
@@ -73,6 +73,14 @@ export default function TabsLayout() {
         </Tabs>
       </DockInsetContext.Provider>
       {isRoot ? <MenuButton top={insets.top} onPress={() => router.push('/more')} /> : null}
+      {segments[1] === 'more' ? (
+        <MenuBackButton
+          top={insets.top}
+          onPress={() =>
+            router.canGoBack() ? router.back() : router.replace(menuBackFallback(segments))
+          }
+        />
+      ) : null}
       <QuickMenu
         {...quick.menu}
         progress={menuProgress}

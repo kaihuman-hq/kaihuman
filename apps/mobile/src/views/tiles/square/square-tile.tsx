@@ -6,7 +6,7 @@ import { useTheme } from '../../../theme/theme.js';
 import { haptics, Icon, Text } from '../../../ui/index.js';
 import type { Glance, QuickAction } from '../glance/types.js';
 import { MiniViz, VIZ_HEIGHT } from './mini-viz.js';
-import { tintColors, toneColor } from './tone.js';
+import { toneColor } from './tone.js';
 
 /** README decision 1: 2 columns, 13 pt gutters (174 pt tiles on a 393 pt screen). */
 export const TILE_GAP = 13;
@@ -46,10 +46,10 @@ function QuickButton({
   const { colors } = theme;
   const stop = action.icon === 'stop';
   const done = action.kind === 'tap' && action.done === true;
-  // An unticked check waits in a neutral ring; ticked, it fills like the ＋ buttons.
-  const muted = stop || (action.icon === 'check' && !done);
-  const bg = muted ? colors.fill : colors.accentFill;
-  const fg = muted ? colors.label : colors.onAccentFill;
+  // Neutral until it reports something: five filled discs on a page outshone the figures. Only a
+  // ticked check fills.
+  const bg = done ? colors.accentFill : colors.fill;
+  const fg = done ? colors.onAccentFill : colors.label;
   return (
     <Pressable
       testID="tile-quick-action"
@@ -115,28 +115,26 @@ function Hero({ glance }: { glance: Glance }) {
   const { colors } = theme;
   if (glance.counts) {
     return (
-      <View testID="tile-counts" style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 14 }}>
-        {glance.counts.map((c, i) => (
-          <View
-            key={c.label}
-            style={
-              i === (glance.counts?.length ?? 0) - 1
-                ? { marginLeft: 'auto', alignItems: 'flex-end' }
-                : undefined
-            }
-          >
+      <View
+        testID="tile-counts"
+        style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 4 }}
+      >
+        {glance.counts.map((c) => (
+          <View key={c.label}>
             <Text
-              mono
+              numeric
               style={{
-                fontSize: i === 2 ? 24 : 34,
-                lineHeight: 38,
+                fontSize: 28,
+                lineHeight: 34,
                 fontWeight: '600',
-                color: toneColor(theme, c.tone),
+                letterSpacing: -0.4,
+                // A zero is not news, so it keeps quiet whatever its tone.
+                color: c.value === 0 ? colors.tertiaryLabel : toneColor(theme, c.tone),
               }}
             >
               {c.value}
             </Text>
-            <Text variant="footnote" tone="secondary">
+            <Text variant="caption1" tone="secondary" numberOfLines={1}>
               {c.label}
             </Text>
           </View>
@@ -162,10 +160,11 @@ function Hero({ glance }: { glance: Glance }) {
       <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 3 }}>
         <Text
           testID="tile-hero"
-          mono
+          numeric
           numberOfLines={1}
           style={{
-            fontSize: 34,
+            // `12:16:09` has to fit a tile; at full size the seconds were cut.
+            fontSize: glance.hero.length > 6 ? 28 : 34,
             lineHeight: 40,
             fontWeight: '600',
             letterSpacing: -1,
@@ -176,7 +175,7 @@ function Hero({ glance }: { glance: Glance }) {
           {glance.hero}
         </Text>
         {glance.unit ? (
-          <Text variant="subheadline" tone="secondary" mono numberOfLines={1}>
+          <Text variant="subheadline" tone="secondary" numeric numberOfLines={1}>
             {glance.unit}
           </Text>
         ) : null}
@@ -247,7 +246,6 @@ export function SquareTile({
 }: SquareTileProps) {
   const theme = useTheme();
   const { colors, scheme, platform } = theme;
-  const tint = tintColors(theme, glance.tint);
   const [error, setError] = useState<string | null>(null);
 
   const runAction = (action: QuickAction) => {
@@ -317,10 +315,10 @@ export function SquareTile({
                 borderRadius: 8,
                 alignItems: 'center',
                 justifyContent: 'center',
-                backgroundColor: tint.bg,
+                backgroundColor: colors.fill,
               }}
             >
-              <Icon name={glance.icon} size={14} color={tint.fg} />
+              <Icon name={glance.icon} size={14} color={colors.secondaryLabel} />
             </View>
             {/* Two lines, so "Quit smoking" or "Work birthdays" is never cut to "Quit sm…". */}
             <Text

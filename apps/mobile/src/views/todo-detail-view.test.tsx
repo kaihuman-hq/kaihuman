@@ -144,7 +144,7 @@ describe('TodoDetailView recurring todos', () => {
     await waitFor(() => screen.getByTestId('todo-status'));
     fireEvent.click(screen.getByText('Done'));
     await waitFor(() =>
-      expect(screen.getByTestId('todo-notice').textContent).toBe('Done. Next due Jan 3, 2099'),
+      expect(screen.getByTestId('todo-notice').textContent).toBe('Done. Next due 3 Jan 2099'),
     );
     expect(items(f)[0]).toMatchObject({ status: 'backlog', dueDate: '2099-01-03' });
   });

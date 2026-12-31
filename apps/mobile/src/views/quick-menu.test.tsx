@@ -12,7 +12,6 @@ const coffee: QuickMenuAction = {
   path: 'c.consumption.csv',
   label: 'Coffee +1',
   icon: 'gauge',
-  tint: 'orange',
 };
 const expense: QuickMenuAction = {
   kind: 'field',
@@ -21,7 +20,6 @@ const expense: QuickMenuAction = {
   href: '/quick-entry?path=b.budget.csv',
   label: 'Expense',
   icon: 'wallet',
-  tint: 'green',
 };
 
 const fakeProgress = () => {

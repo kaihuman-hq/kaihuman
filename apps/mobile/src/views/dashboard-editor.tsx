@@ -230,7 +230,7 @@ function EditRow({
           <Text variant="body" numberOfLines={1}>
             {title}
           </Text>
-          <Text variant="caption2" mono tone="secondary" numberOfLines={1}>
+          <Text variant="caption2" tone="secondary" numberOfLines={1}>
             {nameOf(path)}
           </Text>
         </View>
@@ -376,7 +376,7 @@ function TileSettingsSheet({
     >
       {path ? (
         <>
-          <Text variant="footnote" mono tone="secondary">
+          <Text variant="footnote" tone="secondary">
             {path}
           </Text>
           {others.length > 0 ? (

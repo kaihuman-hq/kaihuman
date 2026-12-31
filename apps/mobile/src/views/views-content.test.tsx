@@ -172,7 +172,7 @@ describe('tiles', () => {
   it('events: grouped by month with a day block and a countdown', () => {
     renderTile('events');
     expect(screen.getByTestId('events-month-November')).toBeTruthy();
-    expect(screen.getAllByText('MON').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Mon').length).toBeGreaterThan(0);
     expect(screen.getAllByText('in 4 days').length).toBeGreaterThan(0);
     expect(screen.getByText('Team Offsite')).toBeTruthy();
   });

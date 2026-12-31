@@ -18,7 +18,7 @@ import {
   Text,
   TextField,
 } from '../ui/index.js';
-import { type WikiBlock, wikiBlocks, withoutTitleHeading } from './wiki-blocks.js';
+import { codeSpans, type WikiBlock, wikiBlocks, withoutTitleHeading } from './wiki-blocks.js';
 
 const HEADING_VARIANT: Record<1 | 2 | 3, TextVariant> = { 1: 'title2', 2: 'title3', 3: 'headline' };
 
@@ -30,11 +30,18 @@ function Inlines({
   inlines: readonly WikiSegment[];
   onOpen: (path: string) => void;
 }) {
-  const { colors } = useTheme();
+  const { colors, fontFamily } = useTheme();
   return inlines.map((seg, i) => {
     if (seg.type === 'text')
-      // biome-ignore lint/suspicious/noArrayIndexKey: inlines are positional and static
-      return <RNText key={i}>{seg.text}</RNText>;
+      return codeSpans(seg.text).map((span, j) => (
+        <RNText
+          // biome-ignore lint/suspicious/noArrayIndexKey: inlines are positional and static
+          key={`${i}-${j}`}
+          style={span.code ? { fontFamily: fontFamily.mono, backgroundColor: colors.fill } : null}
+        >
+          {span.text}
+        </RNText>
+      ));
     const target = seg.path;
     return target ? (
       <RNText
@@ -232,7 +239,6 @@ export function WikiPageView({
               key={b.path}
               title={b.title}
               icon="wiki"
-              iconTone="accent"
               accessory="chevron"
               onPress={() => openPage(router, b.path)}
             />
@@ -284,9 +290,10 @@ export function WikiView({ controller }: { controller: WikiScreenController }) {
     <Screen>
       <TextField
         label="Search pages"
+        variant="search"
         value={query}
         onChangeText={setQuery}
-        placeholder="Title or tag"
+        placeholder="Search title or tag"
         returnKeyType="search"
       />
       {tags.length > 0 ? (
@@ -355,7 +362,6 @@ export function WikiView({ controller }: { controller: WikiScreenController }) {
               title={p.title}
               subtitle={p.tags.length ? p.tags.map((t) => `#${t}`).join('  ') : undefined}
               icon="wiki"
-              iconTone="accent"
               accessory="chevron"
               onPress={() => openPage(router, p.path)}
             />

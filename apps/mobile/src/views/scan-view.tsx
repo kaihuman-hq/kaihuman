@@ -88,20 +88,21 @@ export function ScanView({
       keyboard
       syncStatus={false}
       footer={
-        <Button
-          label="Save"
-          fullWidth
-          disabled={!entry}
-          loading={busy}
-          onPress={() => void save()}
-          testID="scan-save"
-        />
+        entry ? (
+          <Button
+            label="Save"
+            fullWidth
+            loading={busy}
+            onPress={() => void save()}
+            testID="scan-save"
+          />
+        ) : undefined
       }
     >
       <Button
         label="Scan document"
         icon="capture"
-        variant="tinted"
+        variant={entry ? 'tinted' : 'filled'}
         onPress={() => void scan()}
         testID="scan-camera"
       />
@@ -115,17 +116,20 @@ export function ScanView({
       />
       <TextField
         label="Recognised text"
+        placeholder="Scan a page, or type what it says"
         value={text}
         onChangeText={setText}
         multiline
         testID="scan-text"
       />
-      <Button
-        label="Read again"
-        variant="tinted"
-        disabled={!text.trim() || busy}
-        onPress={() => void parse(text, kind)}
-      />
+      {text.trim() ? (
+        <Button
+          label="Read again"
+          variant="tinted"
+          disabled={busy}
+          onPress={() => void parse(text, kind)}
+        />
+      ) : null}
       {entry ? <Text variant="headline">{describeScanEntry(entry)}</Text> : null}
       {status ? <Text tone={status.ok ? 'success' : 'danger'}>{status.text}</Text> : null}
     </Screen>

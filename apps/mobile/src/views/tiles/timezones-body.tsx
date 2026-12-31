@@ -32,6 +32,7 @@ export function ZoneAddForm({ ctx, onDone }: AddFormProps) {
         value={query}
         onChangeText={setQuery}
         autoFocus
+        variant="search"
       />
       {query.trim() && choices.length === 0 ? <EmptyLine>No matching zones.</EmptyLine> : null}
       <Rows>
@@ -72,7 +73,7 @@ export function Clocks({ clocks: initial, ctx }: { clocks: WorldClock[]; ctx: Ct
   return (
     <>
       <View style={{ gap: 2 }}>
-        <Text variant="largeTitle" mono style={{ fontVariant: ['tabular-nums'] }}>
+        <Text variant="largeTitle" numeric>
           {local.time}
         </Text>
         <Text variant="subheadline" tone="secondary">
@@ -85,10 +86,10 @@ export function Clocks({ clocks: initial, ctx }: { clocks: WorldClock[]; ctx: Ct
           accessibilityLabel={`Day ${year.dayOfYear} of ${year.daysInYear}, ${year.daysLeft} days left`}
           style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}
         >
-          <Text variant="footnote" mono style={{ fontVariant: ['tabular-nums'] }}>
+          <Text variant="footnote" numeric>
             {`Day ${year.dayOfYear} of ${year.daysInYear}`}
           </Text>
-          <Text variant="footnote" mono tone="secondary" style={{ fontVariant: ['tabular-nums'] }}>
+          <Text variant="footnote" numeric tone="secondary">
             {`${year.daysLeft} ${year.daysLeft === 1 ? 'day' : 'days'} left · ${year.percent}%`}
           </Text>
         </View>
@@ -119,12 +120,7 @@ export function Clocks({ clocks: initial, ctx }: { clocks: WorldClock[]; ctx: Ct
                 trailing={
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                     {rel.night ? <Icon name="moon" size={14} color={colors.tertiaryLabel} /> : null}
-                    <Text
-                      variant="title3"
-                      mono
-                      tone={rel.night ? 'secondary' : 'primary'}
-                      style={{ fontVariant: ['tabular-nums'] }}
-                    >
+                    <Text variant="title3" numeric tone={rel.night ? 'secondary' : 'primary'}>
                       {c.time}
                     </Text>
                   </View>

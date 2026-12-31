@@ -23,7 +23,7 @@ export function Card({ children, title, icon, accessory, onPress, padding }: Car
     ({
       backgroundColor: pressed && ios ? colors.surfaceElevated : colors.surface,
       borderRadius: shape.lg,
-      padding: padding ?? spacing.xl - 6,
+      padding: padding ?? theme.metrics.cardInset,
       gap: spacing.sm,
       overflow: 'visible',
       // Both schemes get the hairline edge (dark tone alone barely parted card from background); light adds a soft lift.

@@ -5,6 +5,7 @@ import { ActivityIndicator, ScrollView, View } from 'react-native';
 import type { IdeaStatusFilter, IdeasScreenController } from '../screens/ideas-screen.js';
 import { useFocusRefresh, useSyncRevision } from '../sync/hooks.js';
 import { useTheme } from '../theme/theme.js';
+import { dayText } from '../ui/format.js';
 import {
   Badge,
   type BadgeTone,
@@ -105,7 +106,8 @@ export function IdeaDetailView({
 }) {
   const theme = useTheme();
   const { spacing } = theme;
-  const pad = theme.platform === 'ios' ? spacing.md : theme.metrics.screenMargin;
+  const { cardInset, screenMargin } = theme.metrics;
+  const pad = theme.platform === 'ios' ? cardInset : screenMargin;
   const { error, setError, rerender, run } = useRunner();
   // Optimistic edits (and rollbacks) show before the save settles.
   useEffect(() => controller.subscribe(rerender), [controller, rerender]);
@@ -171,27 +173,34 @@ export function IdeaDetailView({
         <Text variant="title1" accessibilityRole="header">
           {idea.title}
         </Text>
-        <View style={{ flexDirection: 'row', gap: spacing.sm, alignItems: 'center' }}>
-          <Badge label={label(idea.status)} tone={STATUS_TONE[idea.status]} />
-          <Text variant="footnote" tone="secondary">
-            {`${label(entry.activity.level)} activity${idea.product ? ` · ${idea.product}` : ''}`}
-          </Text>
-        </View>
-        {idea.summary ? <Text tone="secondary">{idea.summary}</Text> : null}
+        {idea.summary ? <Text>{idea.summary}</Text> : null}
+        <Text variant="footnote" tone="secondary">
+          {`${label(entry.activity.level)} activity${idea.product ? `, ${idea.product}` : ''}`}
+        </Text>
       </View>
       <ErrorBanner error={error} />
       <Section header="Status">
-        {STATUSES.map((s) => (
-          <ListRow
-            key={s}
-            title={label(s)}
-            testID={`status-${s}`}
-            accessory={idea.status === s ? 'check' : 'none'}
-            onPress={
-              idea.status === s ? undefined : () => void run(() => controller.setStatus(slug, s))
-            }
-          />
-        ))}
+        <View
+          style={{
+            flexDirection: 'row',
+            flexWrap: 'wrap',
+            gap: spacing.sm,
+            paddingHorizontal: pad,
+            paddingVertical: spacing.md,
+          }}
+        >
+          {STATUSES.map((s) => (
+            <Chip
+              key={s}
+              label={label(s)}
+              testID={`status-${s}`}
+              selected={idea.status === s}
+              onPress={() => {
+                if (idea.status !== s) void run(() => controller.setStatus(slug, s));
+              }}
+            />
+          ))}
+        </View>
       </Section>
       <Section header="Add to log">
         <View style={{ padding: pad, gap: spacing.md }}>
@@ -217,7 +226,11 @@ export function IdeaDetailView({
       {idea.log.length > 0 ? (
         <Section header="Log">
           {idea.log.slice(0, 8).map((l) => (
-            <ListRow key={`${l.at}-${l.text}`} title={l.text} subtitle={l.at} />
+            <ListRow
+              key={`${l.at}-${l.text}`}
+              title={l.text}
+              subtitle={dayText(l.at, new Date())}
+            />
           ))}
         </Section>
       ) : null}
@@ -230,7 +243,7 @@ export function IdeasView({ controller }: { controller: IdeasScreenController })
   const router = useRouter();
   const ios = theme.platform === 'ios';
   const { colors, spacing } = theme;
-  const pad = ios ? spacing.md : theme.metrics.screenMargin;
+  const pad = ios ? theme.metrics.cardInset : theme.metrics.screenMargin;
   const { error, setError, rerender, run } = useRunner();
   // Optimistic edits (and rollbacks) show before the save settles.
   useEffect(() => controller.subscribe(rerender), [controller, rerender]);
@@ -341,7 +354,7 @@ export function IdeasView({ controller }: { controller: IdeasScreenController })
     </Section>
   ) : ios ? (
     <Section>
-      <ListRow title="New idea" icon="add" iconTone="accent" onPress={() => setComposing(true)} />
+      <ListRow title="New idea" icon="add" onPress={() => setComposing(true)} />
     </Section>
   ) : null;
 
@@ -350,9 +363,10 @@ export function IdeasView({ controller }: { controller: IdeasScreenController })
       <Screen title="Ideas" summary="Seeds, status and activity." keyboard>
         <TextField
           label="Search ideas"
+          variant="search"
           value={query}
           onChangeText={setQuery}
-          placeholder="Title, summary or log"
+          placeholder="Search title, summary or log"
           returnKeyType="search"
         />
         <ScrollView
@@ -418,20 +432,16 @@ export function IdeasView({ controller }: { controller: IdeasScreenController })
               <ListRow
                 key={e.slug}
                 title={e.idea.title}
-                subtitle={`${label(e.activity.level)} activity${e.idea.product ? ` · ${e.idea.product}` : ''}`}
-                icon="ideas"
-                iconTone="accent"
-                accessory={
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
+                meta={
+                  <>
                     <Badge label={label(e.idea.status)} tone={STATUS_TONE[e.idea.status]} />
-                    <Icon
-                      name="chevronRight"
-                      size={14}
-                      color={colors.tertiaryLabel}
-                      weight="semibold"
-                    />
-                  </View>
+                    <Text variant="footnote" tone="secondary" numberOfLines={1}>
+                      {`${label(e.activity.level)} activity${e.idea.product ? `, ${e.idea.product}` : ''}`}
+                    </Text>
+                  </>
                 }
+                icon="ideas"
+                accessory="chevron"
                 onPress={() => router.push(ideaHref(e.slug) as never)}
                 swipeActions={actionsFor(e.slug, e.idea.status)}
               />

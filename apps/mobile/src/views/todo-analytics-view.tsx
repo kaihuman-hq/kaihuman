@@ -172,13 +172,13 @@ export function TodoAnalyticsView({ controller }: { controller: TodoAnalyticsCon
                     style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}
                   >
                     <View style={{ width: 40 }}>
-                      <Text variant="caption1" tone="secondary" mono>
+                      <Text variant="caption1" tone="secondary" numeric>
                         {weekShort(p.week)}
                       </Text>
                     </View>
                     <Bar fraction={p.count / peak} />
                     <View style={{ width: 28 }}>
-                      <Text variant="footnote" mono align="right">
+                      <Text variant="footnote" numeric align="right">
                         {String(p.count)}
                       </Text>
                     </View>

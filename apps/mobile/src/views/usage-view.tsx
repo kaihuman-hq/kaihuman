@@ -34,13 +34,12 @@ export function UsageView({ log, context, onShare, onCopy, onReset }: UsageViewP
   return (
     <Screen title="Usage report">
       <Section footer="Collected on this device only and never sent anywhere. View names are route patterns: no titles, file names or ids.">
-        <ListRow title="App starts" value={String(log.starts)} icon="play" iconTone="success" />
+        <ListRow title="App starts" value={String(log.starts)} icon="play" />
         <ListRow
           title="Start to first screen"
           subtitle="Median"
           value={formatMs(startMedian)}
           icon="timer"
-          iconTone="accent"
         />
         <ListRow title="Time in the app" value={formatDuration(shown)} icon="clock" />
       </Section>
@@ -51,7 +50,7 @@ export function UsageView({ log, context, onShare, onCopy, onReset }: UsageViewP
               key={key}
               testID={`usage-row-${key}`}
               title={key}
-              subtitle={`${stats.opens} opens${stats.shownMs ? ` · ${formatDuration(stats.shownMs)} on screen` : ''}`}
+              subtitle={`${stats.opens} ${stats.opens === 1 ? 'open' : 'opens'}${stats.shownMs ? ` · ${formatDuration(stats.shownMs)} on screen` : ''}`}
               value={formatMs(percentile(stats.frame, 50))}
             />
           ))

@@ -1,5 +1,13 @@
 # Progress
 
+## 2026-12-31 — Mobile design pass, every view
+
+- Went through all 75 mobile views and states in light and dark, iOS and Android look, and aligned them: one left edge per card, search pills, neutral icons, badges under the title, no rules between rows, sentence case, figures in Inter with tabular digits, short day-first dates and grouped amounts (`src/ui/format.ts`).
+- Dashboard: the line under the title says what wants attention ("1 todo overdue and a timer running.") instead of the tile count.
+- Fixed: the Board tile always said 0 open, because it only got its own file; it reads every todo file now. More, Settings, Notifications, Command palette and Usage had no back button. Segments cut their labels ("Next 7 D…", "Mont…").
+- Tasks use the same round check as Streams; an idea's status is a row of chips; long blocks of equal statistics became short lists; habit history opens at the newest week; metrics show a trend line; palette defaults sit behind one button; inline code in notes and wiki pages is drawn as code.
+- `scripts/contrast-audit.cjs` now opens the kanban board (its step clicked the heading before).
+
 ## 2026-12-30 — Mobile colours and contrast, every view
 
 - Every text, icon and chart mark on about 75 mobile views and states now meets WCAG AA (4.5:1 text, 3:1 icons and marks), light and dark, in the iOS and the Android look, and every colour comes from the theme. `scripts/contrast-audit.cjs` measures it in the web preview.

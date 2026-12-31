@@ -118,7 +118,7 @@ function logDocs(path: string, text: string): SearchDoc[] {
     id: `log:${path}#${i}`,
     kind: 'log' as const,
     title: entry.description,
-    subtitle: entry.timestamp,
+    subtitle: entry.timestamp.slice(0, 16),
     keywords: entry.tags.join(' '),
     date: entry.timestamp,
     path,

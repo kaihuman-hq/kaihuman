@@ -79,7 +79,10 @@ export function SegmentedControl<T extends string>({
                   },
             ]}
           >
-            {!ios && selected ? <Icon name="check" size={16} color={colors.onAccentSoft} /> : null}
+            {/* With four options the check took the room of the label ("Mont…"); the fill stays. */}
+            {!ios && selected && options.length < 4 ? (
+              <Icon name="check" size={16} color={colors.onAccentSoft} />
+            ) : null}
             <Text
               variant="footnote"
               weight={ios ? (selected ? '600' : '500') : '500'}

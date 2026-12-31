@@ -25,7 +25,7 @@ const contentOf = (apply: ReturnType<typeof vi.fn>) =>
 describe('Budget', () => {
   it('shows balance, accounts and recent transactions', () => {
     render(<Budget ctx={ctx()} />);
-    expect(screen.getByText('1987.50', { selector: '*' })).toBeTruthy();
+    expect(screen.getByText('1,987.50', { selector: '*' })).toBeTruthy();
     expect(screen.getByLabelText('Account Cash')).toBeTruthy();
     expect(screen.getByText('Lunch')).toBeTruthy();
   });

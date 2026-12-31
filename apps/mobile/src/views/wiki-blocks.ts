@@ -47,6 +47,18 @@ function dropPrefix(line: Inline[], n: number): Inline[] {
 
 const firstText = (line: Inline[]) => (line[0]?.type === 'text' ? line[0].text : '');
 
+/** Splits a run of text at its `inline code`, without the backticks. */
+export function codeSpans(text: string): { text: string; code: boolean }[] {
+  return text
+    .split(/(`[^`]+`)/)
+    .filter(Boolean)
+    .map((part) =>
+      part.length > 2 && part.startsWith('`') && part.endsWith('`')
+        ? { text: part.slice(1, -1), code: true }
+        : { text: part, code: false },
+    );
+}
+
 /** Minimal Markdown block parser for the wiki reader: headings, lists, quotes, code, paragraphs. */
 export function wikiBlocks(segments: readonly WikiSegment[]): WikiBlock[] {
   const blocks: WikiBlock[] = [];

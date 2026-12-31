@@ -16,7 +16,10 @@ export interface TextProps {
   tone?: TextTone;
   /** Explicit colour, for text on custom backgrounds; wins over `tone`. */
   color?: string;
+  /** Paths, code and YAML only; figures use `numeric`. */
   mono?: boolean;
+  /** Equal-width digits, so figures line up in columns and do not jump while they count. */
+  numeric?: boolean;
   weight?: TextStyle['fontWeight'];
   align?: TextStyle['textAlign'];
   numberOfLines?: number;
@@ -34,6 +37,7 @@ export function Text({
   tone = 'primary',
   color,
   mono,
+  numeric,
   weight,
   align,
   numberOfLines,
@@ -65,6 +69,7 @@ export function Text({
           color: color ?? tones[tone],
           fontFamily: mono ? theme.fontFamily.mono : theme.fontFamily.system,
         },
+        numeric ? { fontVariant: ['tabular-nums'] } : null,
         weight ? { fontWeight: weight } : null,
         align ? { textAlign: align } : null,
         style,
