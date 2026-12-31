@@ -78,7 +78,7 @@ function Heatmap({
                     height: CELL,
                     borderRadius: 3,
                     opacity: d.future ? 0.3 : 1,
-                    backgroundColor: d.reached ? colors.accent : colors.fill,
+                    backgroundColor: d.reached ? colors.accent : colors.track,
                     borderWidth: selected === d.date || d.isToday ? 2 : 0,
                     borderColor: selected === d.date ? colors.label : colors.accent,
                   }}
@@ -152,7 +152,7 @@ export function Habit({ view, ctx }: { view: HabitView; ctx: Ctx }) {
                 borderRadius: 16,
                 alignItems: 'center',
                 justifyContent: 'center',
-                backgroundColor: d.reached ? colors.accentFill : colors.fill,
+                backgroundColor: d.reached ? colors.accentFill : colors.track,
                 borderWidth: d.isToday && !d.reached ? 2 : 0,
                 borderColor: colors.accent,
               }}
@@ -238,7 +238,7 @@ function MonthList({ months }: { months: readonly HabitMonth[] }) {
           >
             {m.label}
           </Text>
-          <View style={{ flex: 1, height: 6, borderRadius: 3, backgroundColor: colors.fill }}>
+          <View style={{ flex: 1, height: 6, borderRadius: 3, backgroundColor: colors.track }}>
             <View
               style={{
                 width: `${m.rate * 100}%`,

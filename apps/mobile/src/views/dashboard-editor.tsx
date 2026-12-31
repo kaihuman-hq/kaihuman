@@ -85,8 +85,7 @@ export function Sheet({
             left: 0,
             right: 0,
             bottom: 0,
-            backgroundColor: colors.shadow,
-            opacity: 0.4,
+            backgroundColor: colors.scrim,
           }}
         />
         <View

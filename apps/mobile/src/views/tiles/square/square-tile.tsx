@@ -6,7 +6,7 @@ import { useTheme } from '../../../theme/theme.js';
 import { haptics, Icon, Text } from '../../../ui/index.js';
 import type { Glance, QuickAction } from '../glance/types.js';
 import { MiniViz, VIZ_HEIGHT } from './mini-viz.js';
-import { tintColors, toneColor, withAlpha } from './tone.js';
+import { tintColors, toneColor } from './tone.js';
 
 /** README decision 1: 2 columns, 13 pt gutters (174 pt tiles on a 393 pt screen). */
 export const TILE_GAP = 13;
@@ -294,10 +294,8 @@ export function SquareTile({
         width: size,
         height: size,
         borderRadius: 24,
-        backgroundColor: glance.attention
-          ? withAlpha(colors.danger, scheme === 'dark' ? 0.22 : 0.12)
-          : colors.surface,
-        ...(glance.attention && { borderWidth: 1, borderColor: withAlpha(colors.danger, 0.5) }),
+        backgroundColor: glance.attention ? colors.dangerSoft : colors.surface,
+        ...(glance.attention && { borderWidth: 1, borderColor: colors.danger }),
         ...shadow,
       }}
     >

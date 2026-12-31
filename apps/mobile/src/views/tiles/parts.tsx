@@ -246,7 +246,7 @@ export function Meter({ value, label, mark }: { value: number; label: string; ma
       accessibilityRole="progressbar"
       accessibilityLabel={label}
       accessibilityValue={{ min: 0, max: 100, now: Math.round(pct * 100) }}
-      style={{ height: 6, borderRadius: 3, backgroundColor: colors.fill, overflow: 'hidden' }}
+      style={{ height: 6, borderRadius: 3, backgroundColor: colors.track, overflow: 'hidden' }}
     >
       <View
         style={{

@@ -111,7 +111,7 @@ describe('Consumption tile', () => {
     press('Compare');
     expect(screen.getByTestId('compare-chart')).toBeTruthy();
     press('Year 2025');
-    expect(screen.getByRole('button', { name: 'Year 2026' }).style.opacity).toBe('0.35');
+    expect(screen.getByText('2026').style.color).not.toBe(screen.getByText('2025').style.color);
     press('Avg / day');
     expect(screen.getByText(/^Avg per day/)).toBeTruthy();
   });

@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Pressable, Switch, View } from 'react-native';
+import { ActivityIndicator, Pressable, View } from 'react-native';
 import {
   BOARD_SCOPES,
   BOARD_TOGGLES,
@@ -11,7 +11,15 @@ import {
 } from '../../components/widgets/board-overview-tile.js';
 import { type ContentFiles, githubContentFiles } from '../../screens/file-editor-screen.js';
 import { useTheme } from '../../theme/theme.js';
-import { Badge, Button, haptics, SegmentedControl, Text, TextField } from '../../ui/index.js';
+import {
+  Badge,
+  Button,
+  haptics,
+  SegmentedControl,
+  Switch,
+  Text,
+  TextField,
+} from '../../ui/index.js';
 import type { Ctx } from './bodies.js';
 import { EmptyLine } from './parts.js';
 import { TileSheet } from './tile-sheet.js';

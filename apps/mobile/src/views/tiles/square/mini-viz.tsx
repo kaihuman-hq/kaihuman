@@ -3,7 +3,7 @@ import { Circle, Path, Svg } from 'react-native-svg';
 import { useTheme } from '../../../theme/theme.js';
 import { haptics, Icon, Text } from '../../../ui/index.js';
 import type { GlanceViz } from '../glance/types.js';
-import { toneColor, vizAccent } from './tone.js';
+import { toneColor } from './tone.js';
 
 /** README anatomy: every visual fits in 40 pt so tiles share baselines. */
 export const VIZ_HEIGHT = 40;
@@ -26,7 +26,6 @@ export function sparkPath(values: readonly number[], w: number, h: number, pad =
 
 function Days({ days }: Extract<GlanceViz, { kind: 'days' }>) {
   const theme = useTheme();
-  const on = vizAccent(theme);
   return (
     <View testID="viz-days" style={{ gap: 3 }}>
       <View style={{ flexDirection: 'row', gap: 4 }}>
@@ -38,7 +37,7 @@ function Days({ days }: Extract<GlanceViz, { kind: 'days' }>) {
               flex: 1,
               height: 22,
               borderRadius: 6,
-              backgroundColor: d.on ? on : theme.colors.fill,
+              backgroundColor: d.on ? theme.colors.accent : theme.colors.track,
               borderWidth: d.today ? 2 : 0,
               borderColor: theme.colors.label,
             }}
@@ -51,7 +50,7 @@ function Days({ days }: Extract<GlanceViz, { kind: 'days' }>) {
             // biome-ignore lint/suspicious/noArrayIndexKey: labels are positional
             key={i}
             variant="caption2"
-            tone="tertiary"
+            tone="secondary"
             align="center"
             style={{ flex: 1, fontSize: 8, lineHeight: 10 }}
           >
@@ -78,7 +77,7 @@ function Bars({ values, labels, accent }: Extract<GlanceViz, { kind: 'bars' }>) 
               flex: 1,
               height: Math.max(4, (v / max) * barArea),
               borderRadius: 4,
-              backgroundColor: i === accent ? vizAccent(theme) : theme.colors.fill,
+              backgroundColor: i === accent ? theme.colors.accent : theme.colors.control,
             }}
           />
         ))}
@@ -140,7 +139,8 @@ function Segments({ parts, legend }: Extract<GlanceViz, { kind: 'segments' }>) {
           borderRadius: 4,
           overflow: 'hidden',
           gap: 2,
-          backgroundColor: theme.colors.fill,
+          // The gaps between shares show the card; only an empty bar is a track.
+          backgroundColor: total > 0 ? theme.colors.surface : theme.colors.track,
         }}
       >
         {total > 0
@@ -191,7 +191,7 @@ function Pills({ total, filled }: Extract<GlanceViz, { kind: 'pills' }>) {
             flex: 1,
             height: 26,
             borderRadius: 9,
-            backgroundColor: i < filled ? vizAccent(theme) : theme.colors.fill,
+            backgroundColor: i < filled ? theme.colors.accent : theme.colors.track,
           }}
         />
       ))}

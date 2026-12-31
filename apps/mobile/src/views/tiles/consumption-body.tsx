@@ -148,17 +148,6 @@ const MODES = [
   { value: 'avg', label: 'Avg / day' },
 ] as const;
 
-// Same palette as the web compare chart so a year keeps its colour across devices.
-const YEAR_COLORS = [
-  '#60a5fa',
-  '#4ade80',
-  '#f59e0b',
-  '#f87171',
-  '#a78bfa',
-  '#34d399',
-  '#fb923c',
-  '#e879f9',
-];
 const MONTH_INITIALS = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
 
 export function Consumption({ view, ctx }: { view: ConsumptionView; ctx: Ctx }) {
@@ -387,7 +376,7 @@ const DIFF_WIDTH = 50;
 function UseBar({ share, tick }: { share: number; tick: number | null }) {
   const { colors } = useTheme();
   return (
-    <View style={{ flex: 1, height: 6, borderRadius: 3, backgroundColor: colors.fill }}>
+    <View style={{ flex: 1, height: 6, borderRadius: 3, backgroundColor: colors.track }}>
       {share > 0 ? (
         <View
           style={{
@@ -675,6 +664,7 @@ function Monthly({
 }
 
 function Compare({ model, metricKey }: { model: ConsumptionModel; metricKey: string }) {
+  const { colors } = useTheme();
   const [mode, setMode] = useState<CompareMode>('cumulative');
   const [active, setActive] = useState<ReadonlySet<number>>(() => new Set(model.years));
   const unit = model.data.columns.find((c) => c.key === metricKey)?.unit ?? '';
@@ -687,7 +677,7 @@ function Compare({ model, metricKey }: { model: ConsumptionModel; metricKey: str
       ? [
           {
             key: String(s.year),
-            color: YEAR_COLORS[i % YEAR_COLORS.length] as string,
+            color: colors.series[i % colors.series.length] as string,
             values: s.values,
             dots: true,
           },
@@ -711,7 +701,7 @@ function Compare({ model, metricKey }: { model: ConsumptionModel; metricKey: str
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
         {model.years.map((y, i) => {
           const on = visible.has(y);
-          const color = YEAR_COLORS[i % YEAR_COLORS.length] as string;
+          const color = colors.series[i % colors.series.length] as string;
           return (
             <Pressable
               key={y}
@@ -725,11 +715,10 @@ function Compare({ model, metricKey }: { model: ConsumptionModel; metricKey: str
                 gap: 6,
                 minHeight: 32,
                 paddingHorizontal: 6,
-                opacity: on ? 1 : 0.35,
               }}
             >
-              <Swatch color={color} />
-              <Text variant="footnote" mono>
+              <Swatch color={on ? color : colors.track} />
+              <Text variant="footnote" mono tone={on ? 'primary' : 'tertiary'}>
                 {String(y)}
               </Text>
             </Pressable>

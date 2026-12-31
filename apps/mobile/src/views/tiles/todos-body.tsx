@@ -1,6 +1,6 @@
 import type { TodoDue, TodoRepeat, TodoStatus } from '@kaihuman/formats';
 import { type ReactNode, useState } from 'react';
-import { Modal, Pressable, ScrollView, Share, Switch, View } from 'react-native';
+import { Modal, Pressable, ScrollView, Share, View } from 'react-native';
 import {
   addMilestoneTo,
   addTodoTask,
@@ -31,6 +31,7 @@ import {
   haptics,
   Icon,
   KeyboardLift,
+  Switch,
   Text,
   TextField,
 } from '../../ui/index.js';

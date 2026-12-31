@@ -42,10 +42,6 @@ const CHARTS: readonly { value: StockChart; label: string }[] = [
   { value: 'forecast', label: 'Forecast' },
 ];
 
-// Forecast is amber on the web too; the rest follow the theme.
-const FORECAST = '#f59e0b';
-const POSITIVE = '#4ade80';
-
 function Legend({ items }: { items: readonly { label: string; color: string }[] }) {
   return (
     <View style={{ flexDirection: 'row', gap: 16 }}>
@@ -78,7 +74,7 @@ function Charts({
   if (points.length === 0) return <EmptyLine>No data for this period.</EmptyLine>;
   if (chart === 'bars') {
     const groups = barGroups(points);
-    const palette = [colors.secondaryLabel, colors.accent, POSITIVE];
+    const palette = [colors.secondaryLabel, colors.accent, colors.success];
     return (
       <View style={{ gap: 8 }}>
         <Legend
@@ -135,7 +131,7 @@ function Charts({
       <Legend
         items={[
           { label: 'Value', color: colors.accent },
-          { label: 'Forecast', color: FORECAST },
+          { label: 'Forecast', color: colors.warning },
         ]}
       />
       <LineChart
@@ -144,7 +140,7 @@ function Charts({
         xLabels={axisLabels(data.labels)}
         series={[
           { key: 'value', color: colors.accent, values: data.history },
-          { key: 'forecast', color: FORECAST, values: data.projected, dashed: true },
+          { key: 'forecast', color: colors.warning, values: data.projected, dashed: true },
         ]}
       />
       {rows.length > 0 ? (

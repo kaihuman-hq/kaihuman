@@ -66,11 +66,35 @@ export interface Palette {
   tabOn: string;
   pane: string;
   scrim: string;
+  /** Empty part of a meter, an empty day cell. */
+  track: string;
+  /** Opaque tints behind a status glyph or label of the same hue, so the pair reads on any ground. */
+  successSoft: string;
+  warningSoft: string;
+  dangerSoft: string;
+  /** Fourth category hue next to the status colours (icon tiles only). */
+  purple: string;
+  purpleSoft: string;
+  /**
+   * Data series in fixed order (a year, a budget category). Neighbours stay apart for colour-blind
+   * readers, and each is at least 3:1 on `surface`. Blue first, the hue single-series charts use.
+   */
+  series: readonly [string, string, string, string, string, string, string, string];
 }
 
 const fromBrand = (
   t: typeof tokens.light | typeof tokens.dark,
-  extra: Pick<Palette, 'onStatus' | 'onDanger' | 'pressed' | 'shadow'>,
+  extra: Pick<
+    Palette,
+    | 'onStatus'
+    | 'onDanger'
+    | 'pressed'
+    | 'shadow'
+    | 'successSoft'
+    | 'dangerSoft'
+    | 'purpleSoft'
+    | 'series'
+  >,
 ): Palette => ({
   background: t.bg,
   surface: t.card,
@@ -100,6 +124,9 @@ const fromBrand = (
   tabOn: t.tabOn,
   pane: t.pane,
   scrim: t.scrim,
+  track: t.ringLo,
+  warningSoft: t.warnBg,
+  purple: t.merged,
   ...extra,
 });
 
@@ -108,6 +135,19 @@ const light = fromBrand(tokens.light, {
   onDanger: '#FFFFFF',
   pressed: 'rgba(12,13,12,0.06)',
   shadow: '#000000',
+  successSoft: '#e4f2ea',
+  dangerSoft: '#fbeaea',
+  purpleSoft: '#f1eafb',
+  series: [
+    tokens.light.acc,
+    '#c26a00',
+    '#c2408f',
+    '#7d7a12',
+    '#0b7f9e',
+    tokens.light.bad,
+    tokens.light.merged,
+    '#128a4b',
+  ],
 });
 
 const dark = fromBrand(tokens.dark, {
@@ -115,6 +155,19 @@ const dark = fromBrand(tokens.dark, {
   onDanger: brand.ink,
   pressed: 'rgba(255,255,255,0.08)',
   shadow: '#000000',
+  successSoft: '#21382a',
+  dangerSoft: '#472a29',
+  purpleSoft: '#372c4a',
+  series: [
+    tokens.dark.acc,
+    '#cf8226',
+    '#d76fae',
+    '#a19b36',
+    '#2fa3be',
+    '#ea6a65',
+    '#a57bf0',
+    '#45ad6a',
+  ],
 });
 
 export type TextVariant =

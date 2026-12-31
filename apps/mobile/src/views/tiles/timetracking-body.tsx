@@ -69,14 +69,13 @@ function TimeLine({
         {title}
       </Text>
       <View style={{ flex: 1, height: 10, justifyContent: 'center' }}>
-        <View style={{ height: 6, borderRadius: 3, backgroundColor: colors.fill }}>
+        <View style={{ height: 6, borderRadius: 3, backgroundColor: colors.track }}>
           <View
             style={{
               width: pct(minutes),
               height: 6,
               borderRadius: 3,
               backgroundColor: colors.accent,
-              opacity: current ? 0.55 : 1,
             }}
           />
         </View>

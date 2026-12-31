@@ -2,12 +2,13 @@
 // TaskManager.defineTask to have run at module scope.
 import '../src/sync/background.js';
 import { authStore, githubProfileStore } from '@kaihuman/core';
-import { Stack, useRouter, useSegments } from 'expo-router';
+import { Stack, ThemeProvider, useRouter, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { Platform, View } from 'react-native';
 import { closeButtonHeaderRight } from '../src/navigation/close-button.js';
 import { DetailTabBar, showsDetailTabBar } from '../src/navigation/detail-tab-bar.js';
+import { useNavigationTheme } from '../src/navigation/navigation-theme.js';
 import { useStackScreenOptions } from '../src/navigation/stack-options.js';
 import { guardRedirect } from '../src/navigation/start-route.js';
 import { webBackOptions as webBack } from '../src/navigation/web-back-button.js';
@@ -41,6 +42,14 @@ const QUICK_ROUTES = [
 export { RouteErrorBoundary as ErrorBoundary };
 
 export default function RootLayout() {
+  return (
+    <ThemeProvider value={useNavigationTheme()}>
+      <AppStack />
+    </ThemeProvider>
+  );
+}
+
+function AppStack() {
   const router = useRouter();
   const options = useStackScreenOptions();
   const { platform } = useTheme();

@@ -270,7 +270,7 @@ function StreamCard({
             style={{
               height: 4,
               borderRadius: 2,
-              backgroundColor: colors.fill,
+              backgroundColor: colors.track,
               overflow: 'hidden',
             }}
           >

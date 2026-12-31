@@ -68,8 +68,8 @@ export function SegmentedControl<T extends string>({
                 ? {
                     height: 28,
                     borderRadius: 999,
-                    // UIKit lifts the dark-mode thumb to a light grey; the elevated surface vanishes on the track.
-                    backgroundColor: selected ? colors.tabOn : 'transparent',
+                    // Selected looks like a selected chip; a neutral thumb was 1.1:1 on the track.
+                    backgroundColor: selected ? colors.accentSoft : 'transparent',
                   }
                 : {
                     height: 40,
@@ -83,7 +83,7 @@ export function SegmentedControl<T extends string>({
             <Text
               variant="footnote"
               weight={ios ? (selected ? '600' : '500') : '500'}
-              color={!ios && selected ? colors.onAccentSoft : colors.label}
+              color={selected ? colors.onAccentSoft : colors.label}
               numberOfLines={1}
             >
               {option.label}

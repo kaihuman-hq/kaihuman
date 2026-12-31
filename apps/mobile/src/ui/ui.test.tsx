@@ -2,6 +2,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { HeaderShownContext } from 'expo-router/react-navigation';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { makeTheme } from '../theme/theme.js';
 import {
   BackButton,
   Badge,
@@ -351,6 +352,45 @@ describe.each(bothPlatforms)('on %s design', (platform) => {
   it('Divider renders', () => {
     const { container } = render(<Divider inset={16} />);
     expect(container.firstChild).toBeTruthy();
+  });
+});
+
+describe('contrast of selected, disabled and tinted controls', () => {
+  const rgb = (hex: string) =>
+    `rgb(${[1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16)).join(', ')})`;
+
+  // Android has no tile behind the glyph; it was drawn in the tile's faint fill and vanished.
+  it.each(['light', 'dark'] as const)('draws Android row icons in the glyph colour, %s', (s) => {
+    setPlatform('android');
+    setScheme(s);
+    render(<ListRow title="Scan" icon="add" iconTone="success" />);
+    expect(screen.getByTestId('icon-add').dataset.tint).toBe(
+      makeTheme(s, 'android').colors.success,
+    );
+  });
+
+  it.each(bothPlatforms)('marks the selected segment like a selected chip on %s', (platform) => {
+    setPlatform(platform);
+    setScheme('dark');
+    const c = makeTheme('dark', platform).colors;
+    const options = [
+      { value: 'a', label: 'Days' },
+      { value: 'b', label: 'Weeks' },
+    ] as const;
+    render(<SegmentedControl options={options} value="a" onChange={() => {}} />);
+    expect(screen.getByRole('button', { name: 'Days' }).style.backgroundColor).toBe(
+      rgb(c.accentSoft),
+    );
+    expect(screen.getByText('Days').style.color).toBe(rgb(c.onAccentSoft));
+    expect(screen.getByText('Weeks').style.color).toBe(rgb(c.label));
+  });
+
+  it('keeps a disabled row readable instead of fading it', () => {
+    setPlatform('ios');
+    setScheme('light');
+    render(<ListRow title="Sync now" subtitle="Syncing" disabled onPress={() => {}} />);
+    const c = makeTheme('light', 'ios').colors;
+    expect(screen.getByText('Syncing').style.color).toBe(rgb(c.tertiaryLabel));
   });
 });
 

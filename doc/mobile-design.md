@@ -23,15 +23,14 @@ The console (`apps/console`) is a mono "terminal" Life OS: JetBrains Mono, neon 
 
 | Element | Console | Mobile |
 | --- | --- | --- |
-| Accent | Neon green | Volt `#E6FF4A` (dark), Olive `#4F5E00` (light text, icons, links, selected tab) |
-| Surfaces | Near-black panels | Ink-tinted near-black (`#0B0C0A`, `#1B1C19`, `#262723`) |
-| Primary button | Accent fill | Volt fill with Ink text (dark). Ink fill with Volt text (light, logo inverted) |
+| Accent | Neon green | Blue for selection, links and data; Volt `#E6FF4A` only for the one action per region |
+| Surfaces | Near-black panels | Neutral graphite (`#191919`, `#232323`), light paper (`#f7f7f6`, `#ffffff`) |
+| Primary button | Accent fill | Volt fill with Ink text, light and dark |
 | Typeface | JetBrains Mono everywhere | System font for UI and body. Mono only for data (below) |
 
 Rules:
 
-- Volt is the only accent. Status colours are separate (§3).
-- Light mode: Volt on white is unreadable, so text and icon tint is Olive.
+- Volt marks an action or something new, never data or selection. Status colours are separate (§3).
 - Mono is for data only: numbers in stat tiles, file paths, code, timestamps. It is the terminal nod. Body and UI text never use it.
 - Voice: sentence case in UI, short, direct verbs ("Capture", "Add todo"). Lowercase is fine for user content, which is shown as typed. No exclamation marks. No jargon.
 
@@ -39,63 +38,36 @@ Rules:
 
 ### 3.1 Palette tokens
 
-Values are exact. `†` marks a value inherited from the iOS palette by the spread in `theme.ts` (`androidLight = { ...iosLight, ... }`, `androidDark = { ...iosDark, ... }`).
+One palette for iOS and Android, from the brand tokens (`src/theme/tokens.ts`, graphite and lime). `theme.ts` holds the exact values; this table says what each is for.
 
-| Token | iOS light | iOS dark | Android light | Android dark | Use |
-| --- | --- | --- | --- | --- | --- |
-| `background` | `#F3F3EF` | `#0B0C0A` | `#FBFBF2` | `#12130F` | Screen background. Grouped background on iOS |
-| `surface` | `#FFFFFF` | `#1B1C19` | `#F0F1E6` | `#1E1F1A` | Cards, list sections, sheets |
-| `surfaceElevated` | `#FFFFFF` | `#262723` | `#FFFFFF` | `#292A24` | Menus, pressed rows, chips, raised items on `surface` |
-| `fill` | `rgba(118,118,128,0.12)` | `rgba(120,120,128,0.24)` | `#E4E4DA` | `#33352E` | Text field and segmented track backgrounds, neutral chips |
-| `separator` | `rgba(60,60,67,0.29)` | `rgba(84,84,88,0.65)` | `#C6C8B8` | `#45483C` | Hairlines between rows, dividers |
-| `label` | `#0C0D0C` | `#F4F5EF` | `#1B1C17` | `#E4E3DB` | Primary text |
-| `secondaryLabel` | `rgba(60,60,67,0.76)` | `rgba(235,235,245,0.62)` | `#46483C` | `#C6C8B8` | Supporting text, metadata |
-| `tertiaryLabel` | `rgba(60,60,67,0.3)` | `rgba(235,235,245,0.32)` | `#6A6C60` | `#8F9284` | Placeholder and disabled text only |
-| `accent` | `#4F5E00` | `#E6FF4A` | `#4F5E00`† | `#E6FF4A`† | Tint for text, icons, links, selected tab |
-| `accentFill` | `#0C0D0C` | `#E6FF4A` | `#0C0D0C`† | `#E6FF4A`† | Filled buttons, FAB |
-| `onAccentFill` | `#E6FF4A` | `#0C0D0C` | `#E6FF4A`† | `#2C3400` | Text and icons on `accentFill` |
-| `accentSoft` | `rgba(79,94,0,0.12)` | `rgba(230,255,74,0.16)` | `#DCEB8C` | `#414C00` | Tinted buttons, selected chips, badges |
-| `onAccentSoft` | `#4F5E00` | `#E6FF4A` | `#181E00` | `#E6FF4A` | Text and icons on `accentSoft` |
-| `success` | `#248A3D` | `#32D74B` | `#248A3D`† | `#32D74B`† | Saved, done |
-| `warning` | `#B25000` | `#FFD60A` | `#B25000`† | `#FFD60A`† | Attention, stale data |
-| `danger` | `#D70015` | `#FF453A` | `#D70015`† | `#FF453A`† | Errors, destructive actions |
-| `info` | `#0071A4` | `#64D2FF` | `#0071A4`† | `#64D2FF`† | In progress, informational |
-| `pressed` | `rgba(0,0,0,0.06)` | `rgba(255,255,255,0.08)` | `rgba(79,94,0,0.12)` | `rgba(230,255,74,0.12)` | iOS pressed overlay. Android ripple colour |
-
-Notes:
-
-- Android status colours are the iOS values (`†`). Material 3 tonal status colours are not generated yet (§14).
-- On Android, `accent` and `accentFill` keep the iOS values, so Android light uses Olive text and Ink fills, as on iOS.
+| Token | Light | Dark | Use |
+| --- | --- | --- | --- |
+| `background` | `#f7f7f6` | `#191919` | Screens and navigation bars |
+| `surface` | `#ffffff` | `#232323` | Cards, list sections, sheets |
+| `fill` | `#efefed` | `#3a3a3a` | Text fields, segmented track, neutral chips |
+| `label` / `secondaryLabel` / `tertiaryLabel` | `#191919` / `#3d3d3d` / `#666664` | `#f4f4f4` / `#cfcfcf` / `#a6a6a6` | Text; tertiary for hints, placeholders, disabled |
+| `accent` | `#2563c7` | `#72a7f7` | Links, icons, selection, single-series data |
+| `accentSoft` + `onAccentSoft` | `#e9f0fc` + `#2459b3` | `#1d2a40` + `#9cc0ff` | Selected chip and segment, tinted button, badge, icon tile |
+| `cta` + `onCta` | `#E6FF4A` + `#0C0D0C` | same | The one action per region (＋, filled button). Never data, never selection |
+| `success` / `warning` / `danger` | `#107539` / `#8d4400` / `#c62a2a` | `#63ca84` / `#f2b966` / `#ff8580` | Status text and glyphs |
+| `successSoft` / `warningSoft` / `dangerSoft` | `#e4f2ea` / `#ffe8b6` / `#fbeaea` | `#21382a` / `#523709` / `#472a29` | Opaque ground for the same hue: badges, icon tiles, banners |
+| `control` | `#8a8a88` | `#7a7a7a` | Field edges, switch off, bars that are not highlighted, page dots |
+| `track` | `#d6d6d4` | `#3a3a3a` | Empty part of a meter, empty day cell |
+| `series` | 8 hues | 8 hues | Years, budget categories: fixed order, checked for colour-blind neighbours |
 
 ### 3.2 Contrast
 
-Ratios computed from the exact values above (WCAG relative luminance). Body text needs 4.5:1. Large text and icons need 3:1.
+Text and placeholders are at least 4.5:1, icons, chart marks and control edges at least 3:1, disabled text included.
 
-| Pair | Ratio | Verdict |
-| --- | --- | --- |
-| Volt `#E6FF4A` on Ink `#0C0D0C` | 17.4:1 | Pass. Filled-button text, brand |
-| Olive `#4F5E00` on white | 7.16:1 | Pass. Light accent text |
-| Olive on Android light `background` `#FBFBF2` | 6.88:1 | Pass |
-| `label` on iOS dark `background` (`#F4F5EF` on `#0B0C0A`) | 17.9:1 | Pass |
-| `label` on Android dark `background` (`#E4E3DB` on `#12130F`) | 14.5:1 | Pass |
-| `label` on Android light `background` (`#1B1C17` on `#FBFBF2`) | 16.5:1 | Pass |
-| `onAccentFill` `#2C3400` on Android dark `accent` Volt | 11.7:1 | Pass |
-| Volt on Android dark `accentSoft` `#414C00` | 8.3:1 | Pass |
-| `onAccentSoft` `#181E00` on Android light `accentSoft` `#DCEB8C` | 13.3:1 | Pass |
-| `secondaryLabel` on iOS dark `background` | 6.7:1 | Pass |
-| `secondaryLabel` on Android dark `surface` | 9.8:1 | Pass |
-| `secondaryLabel` on Android light `surface` | 8.2:1 | Pass |
-| `secondaryLabel` on iOS light `white` | ≈5.1:1 | Pass |
-| `tertiaryLabel` on Android dark `background` | 5.9:1 | Pass |
-| `tertiaryLabel` on Android light `background` | ≈5.0:1 | Pass |
-| `tertiaryLabel` on iOS dark `background` | 2.6:1 | **Fails** (placeholder and disabled only) |
-| `tertiaryLabel` on iOS light `white` | 1.7:1 | **Fails** (placeholder and disabled only) |
+- `src/theme/contrast.test.ts` checks every token pair, and fails on a raw colour, an alpha suffix on a theme colour, or the system `Switch` in a view.
+- `scripts/contrast-audit.cjs` measures what is on screen: export the web build, then `node scripts/contrast-audit.cjs [outDir]` visits about 75 views and states in demo mode, both platforms, light and dark (about 3 minutes).
+- What iOS draws itself (Liquid Glass, native headers) needs a device or the `Mobile screenshots` job. `useNavigationTheme` and `headerUserInterfaceStyle` give those parts the app's scheme.
 
 ### 3.3 Usage rules
 
 - `label` carries all information the user needs to act on.
 - `secondaryLabel` is for supporting text: subtitles, metadata, timestamps. It must never be the only carrier of meaning.
-- `tertiaryLabel` is for placeholders and disabled controls only. It never carries information.
+- `tertiaryLabel` is for hints, placeholders and disabled controls. Disabled rows and buttons use it instead of opacity, which would push text below 4.5:1.
 - Never convey state by colour alone. Pair `success`, `warning`, `danger` and `info` with an icon or text.
 - `accentSoft` backgrounds always take `onAccentSoft` text, never `label`.
 
@@ -380,8 +352,8 @@ Follow-up session. One bullet per screen. Each screen uses only `src/ui/` primit
 
 ### 14.2 Known gaps
 
-1. **Label contrast.** Fixed for `secondaryLabel` (iOS light `rgba(60,60,67,0.76)`, ≈5.1:1) and Android light `tertiaryLabel` (`#6A6C60`, ≈5.0:1). iOS `tertiaryLabel` stays below 4.5:1 (2.6:1 dark, 1.7:1 light). It is for placeholder and disabled text only, matching Apple, so the §3.3 rules govern it.
-2. **Android status colours are iOS values.** `success`, `warning`, `danger` and `info` on Android come from the iOS palette through the spread in `theme.ts`. Generating Material 3 tonal status colours is a follow-up.
+1. **Label contrast.** Closed 2026-12-30: every label, `tertiaryLabel` included, is at least 4.5:1 (§3.2).
+2. **Android status colours.** Closed 2026-12-30: both platforms share the brand palette (§3.1).
 3. **Icon outline and fill.** `src/ui/icon.tsx` uses the SF `.fill` variant as the default for most names. §5 requires outline for unselected controls and fill for selected tabs. Still open: split the map into outline and fill names.
 4. **Open question: detail routes.**
 
