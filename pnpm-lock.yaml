@@ -381,6 +381,24 @@ importers:
         specifier: ^4.3.5
         version: 4.3.5
 
+  apps/mcp-worker:
+    dependencies:
+      '@cloudflare/workers-oauth-provider':
+        specifier: ^1.5.0
+        version: 1.5.0
+      '@kaihuman/core':
+        specifier: workspace:*
+        version: link:../../packages/core
+      '@kaihuman/formats':
+        specifier: workspace:*
+        version: link:../../packages/formats
+      '@modelcontextprotocol/sdk':
+        specifier: ^1.32.2
+        version: 1.32.2(supports-color@8.1.1)(zod@4.6.7)
+      zod:
+        specifier: ^4.6.6
+        version: 4.6.7
+
   apps/mobile:
     dependencies:
       '@kaihuman/core':
@@ -1797,6 +1815,9 @@ packages:
     engines: {node: '>=16'}
     cpu: [x64]
     os: [win32]
+
+  '@cloudflare/workers-oauth-provider@1.5.0':
+    resolution: {integrity: sha512-XkvUdpCCW0sOPw7r/G4K9b4A0/Sngutp6fAhBa6syfSkch6wczzIXDyHDEq6Mzm+6SQja2Qt/kThPvZ0bDkWRw==}
 
   '@crxjs/vite-plugin@2.0.0-beta.33':
     resolution: {integrity: sha512-sSVKX6d4LBfScK6QZ9Qqs94LZ25uY0yTxoe4EOVqQfYvxb7AhnVo/YCvzeT113BRzhFA3IBCmAhTUASXS2aPKw==}
@@ -9967,6 +9988,8 @@ snapshots:
 
   '@cloudflare/workerd-windows-64@1.20261006.1':
     optional: true
+
+  '@cloudflare/workers-oauth-provider@1.5.0': {}
 
   '@crxjs/vite-plugin@2.0.0-beta.33(supports-color@8.1.1)':
     dependencies:

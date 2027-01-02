@@ -143,6 +143,13 @@
 | Named pinned-tab groups (save/load/update/rename/reorder/delete via `.kh/browser.pinnedtabs.json`) | popup → Pinned Tabs | 2026-09-09 |
 | Pinned tabs sync (save/restore Chrome pinned tabs via `.kh/browser.pinnedtabs.json`) | popup → Pinned Tabs | 2026-09-03 |
 
+## Hosted MCP connector (`apps/mcp-worker`)
+
+| Feature | Location | Added |
+|---------|----------|-------|
+| Connector for Claude and other agents: 39 tools to read and change every widget kind, create widgets and place them on dashboards; each change is one commit | `https://mcp.kaihuman.com/mcp` | 2027-01-02 |
+| Sign-in with GitHub, a consent page per client and one chosen repository per connection | `https://mcp.kaihuman.com/authorize` | 2027-01-02 |
+
 ## Knowledge base MCP server (`apps/kb-mcp`)
 
 | Feature | Location | Added |

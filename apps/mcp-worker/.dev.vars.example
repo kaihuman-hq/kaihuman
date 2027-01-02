@@ -1,0 +1,5 @@
+PUBLIC_ORIGIN=http://localhost:8789
+GITHUB_CLIENT_ID=
+GITHUB_CLIENT_SECRET=
+# Optional: https://github.com/apps/<app>/installations/new
+GITHUB_INSTALL_URL=

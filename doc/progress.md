@@ -1,5 +1,12 @@
 # Progress
 
+## 2027-01-02 — Hosted MCP connector for widgets
+
+- New `apps/mcp-worker` (`https://mcp.kaihuman.com/mcp`): a remote MCP server for Claude and other agents with 39 tools over every widget kind: todos, action log, events, vacations, trips, habits, time, budget, portfolio, meters, data collections, bookmarks, read later, prompts, commands, world clocks, feeds, board overview and palette entries; plus creating widgets and placing them on dashboards.
+- Sign-in with OAuth through a GitHub App; the user picks one repository. Each change is one commit, and is applied again to the new text when another device saved first.
+- Bookmarks, budget and data-collection edits are small copies in the worker, because their logic lives in `packages/ui`, not in `packages/formats`.
+- Not live yet: needs the GitHub App, the KV namespace id and the secrets (`apps/mcp-worker/README.md`). The deploy workflow fails until the id is set.
+
 ## 2026-12-31 — Mobile design pass, every view
 
 - Went through all 75 mobile views and states in light and dark, iOS and Android look, and aligned them: one left edge per card, search pills, neutral icons, badges under the title, no rules between rows, sentence case, figures in Inter with tabular digits, short day-first dates and grouped amounts (`src/ui/format.ts`).

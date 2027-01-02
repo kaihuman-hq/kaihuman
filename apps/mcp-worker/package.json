@@ -1,0 +1,24 @@
+{
+  "name": "@kaihuman/mcp-worker",
+  "version": "0.1.0",
+  "license": "AGPL-3.0-only",
+  "private": true,
+  "description": "Hosted MCP connector: lets Claude and other agents read and change kaihuman widgets",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "check-types": "tsc --noEmit",
+    "lint": "biome check .",
+    "format": "biome check --write .",
+    "fix": "biome check --write --unsafe .",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@cloudflare/workers-oauth-provider": "^1.5.0",
+    "@kaihuman/core": "workspace:*",
+    "@kaihuman/formats": "workspace:*",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.6"
+  }
+}

@@ -315,6 +315,17 @@ PDF**. In the print dialog choose "Save as PDF", turn off the browser's headers 
 Safari and Firefox support `@page` margin boxes less well. Problems (unknown client, missing image,
 a field narro rejects) are listed with their field instead of the preview.
 
+## Widget connector (`apps/mcp-worker`)
+
+A hosted MCP server that lets Claude and other agents change widgets. In Claude: Settings →
+Connectors → Add custom connector → `https://mcp.kaihuman.com/mcp`. In Claude Code:
+
+```sh
+claude mcp add --transport http kaihuman https://mcp.kaihuman.com/mcp
+```
+
+Tools, limits and set-up: `apps/mcp-worker/README.md`.
+
 ## Knowledge base MCP server (`apps/kb-mcp`)
 
 A stdio MCP server that exposes a repo's `.kh/` knowledge base (falls back to `.lifeos/`) to Claude

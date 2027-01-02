@@ -1,0 +1,63 @@
+name: "[PROD] Deploy MCP worker"
+
+# Deploys apps/mcp-worker (mcp.kaihuman.com) to Cloudflare Workers.
+# GITHUB_CLIENT_ID / GITHUB_CLIENT_SECRET and the KV namespace are set up by the owner
+# (apps/mcp-worker/README.md, "Set up production"); until then this deploy fails.
+# The worker bundles @kaihuman/formats and the dashboard models of @kaihuman/core.
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "apps/mcp-worker/**"
+      - "packages/formats/**"
+      - "packages/core/src/models/**"
+      - ".github/workflows/deploy-mcp-worker.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-mcp-worker
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    # Only main deploys. The secrets live in the production environment (owner step M-4).
+    if: github.ref == 'refs/heads/main'
+    environment: production
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        name: Install pnpm
+        with:
+          run_install: false
+
+      - name: Install Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: "pnpm"
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Check and test
+        working-directory: apps/mcp-worker
+        run: |
+          pnpm run lint
+          pnpm run check-types
+          pnpm run test
+
+      - name: Deploy
+        working-directory: apps/mcp-worker
+        run: pnpm exec wrangler deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
