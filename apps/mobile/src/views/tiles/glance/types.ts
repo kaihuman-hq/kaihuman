@@ -22,9 +22,6 @@ export type GlanceTone =
   | 'cat3'
   | 'cat4';
 
-/** Icon-chip tint family per tile (the soft square behind the icon). */
-export type GlanceTint = 'olive' | 'orange' | 'blue' | 'red' | 'green' | 'purple' | 'yellow';
-
 export type GlanceViz =
   /** 7 cells, oldest first; the last one is today. */
   | { kind: 'days'; days: { label: string; on: boolean; today: boolean }[] }
@@ -88,11 +85,10 @@ export interface Glance {
   /** Header name: the file's humanised base name ("Meditate", "Coffee"). */
   title: string;
   icon: IconName;
-  tint: GlanceTint;
   /** Small line above the hero, e.g. "Deep work" with a live dot when `live`. */
   eyebrow?: string;
   live?: boolean;
-  /** Mono hero; empty when `counts` replaces it (todos). */
+  /** The big figure; empty when `counts` replaces it (todos). */
   hero: string;
   /** Small unit after the hero ("days", "kg", "/ 4"). */
   unit?: string;

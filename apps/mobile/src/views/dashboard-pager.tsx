@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { focusFilter } from '../adapters/focus-filter.js';
+import { boardOverviewView } from '../components/widgets/board-overview-tile.js';
 import { presentTile, type TileView } from '../components/widgets/tile-controllers.js';
 import { useEnsureFeeds, useFeedSnapshot } from '../files/use-feeds.js';
 import { MENU_BUTTON_SPACE } from '../navigation/menu-button.js';
@@ -21,6 +22,7 @@ import {
   rememberDashboard,
   type TileFile,
 } from '../screens/dashboards.js';
+import { githubContentFiles } from '../screens/file-editor-screen.js';
 import { SyncIndicator } from '../sync/sync-indicator.js';
 import { SyncStatusBanner } from '../sync/sync-status-banner.js';
 import { useTheme } from '../theme/theme.js';
@@ -40,7 +42,8 @@ import { Animated } from '../ui/motion.js';
 import { type DashboardEditor, DashboardsSheet, EditTiles } from './dashboard-editor.js';
 import { Skeleton } from './dashboard-view.js';
 import { jumpSlot, pageAtOffset, pageOfSlot, slotOf } from './pager-loop.js';
-import { type Glance, glanceOf } from './tiles/glance/index.js';
+import { useTodoFiles } from './tiles/board-overview-body.js';
+import { dashboardSummary, type Glance, glanceOf } from './tiles/glance/index.js';
 import { SquareTile, TILE_GAP, tileSide } from './tiles/square/square-tile.js';
 import { tileRoute, UnsupportedTile } from './tiles/summary-tile.js';
 import { useLiveNow } from './tiles/use-live-now.js';
@@ -113,9 +116,15 @@ const Page = memo(function Page({
   const insets = useInsets();
   // RSS tiles count unread items from fetched feeds, so fetch them here and redraw on arrival.
   useFeedSnapshot();
+  const hasBoard = page.files.some((f) => f.path.toLowerCase().endsWith('.board-overview.json'));
+  const todoFiles = useTodoFiles(hasBoard ? githubContentFiles : null, page.files);
   const shown: Shown[] = page.files.map((f) => {
     try {
-      return { ...f, tile: presentTile(f.path, f.content, now) };
+      const tile = presentTile(f.path, f.content, now);
+      // A board counts todos in other files, which the presenter for one file cannot see.
+      return tile?.kind === 'boardoverview' && todoFiles
+        ? { ...f, tile: { ...tile, view: boardOverviewView(f.content, todoFiles, now) } }
+        : { ...f, tile };
     } catch (e) {
       return { ...f, failed: errorMessage(e) };
     }
@@ -255,7 +264,7 @@ function Dots({ count, index }: { count: number; index: number }) {
       accessible
       accessibilityLabel={`Page ${index + 1} of ${count}`}
       testID="dashboard-dots"
-      style={{ flexDirection: 'row', gap: 5, paddingTop: spacing.xs }}
+      style={{ flexDirection: 'row', gap: 5, paddingTop: spacing.md, paddingBottom: spacing.xs }}
     >
       {Array.from({ length: count }, (_, i) => (
         // biome-ignore lint/suspicious/noArrayIndexKey: dots are positional
@@ -304,11 +313,11 @@ function DashboardMenu({
           testID="dashboard-menu"
           accessibilityViewIsModal
           style={{
-            backgroundColor: colors.surfaceElevated,
+            backgroundColor: colors.surface,
             borderTopLeftRadius: shape.lg,
             borderTopRightRadius: shape.lg,
             paddingTop: spacing.sm,
-            paddingHorizontal: spacing.lg,
+            paddingHorizontal: metrics.screenMargin,
             paddingBottom: insets.bottom + spacing.md,
           }}
         >
@@ -364,8 +373,6 @@ function DashboardMenu({
                 flexDirection: 'row',
                 alignItems: 'center',
                 gap: spacing.md,
-                borderTopWidth: 1,
-                borderTopColor: colors.separator,
                 backgroundColor: pressed && platform === 'ios' ? colors.fill : 'transparent',
               })}
             >
@@ -413,6 +420,7 @@ export function DashboardPager({
 }: DashboardPagerProps) {
   // `now` only seeds: the load time alone left clock tiles and the date line frozen between loads.
   const now = useLiveNow(loadedAt);
+  const focus = useSignalValue(focusFilter);
   const { colors, spacing, metrics } = useTheme();
   const insets = useInsets();
   const dockInset = useDockInset();
@@ -458,6 +466,24 @@ export function DashboardPager({
   const found = items.findIndex((p) => p.id === currentId);
   const index = found < 0 ? 0 : found;
   const current = items[index] as DashboardPage;
+  const summary = useMemo(
+    () =>
+      dashboardSummary(
+        current.files.flatMap((f) => {
+          try {
+            const tile = presentTile(f.path, f.content, now);
+            const glance =
+              tile && glanceOf({ path: f.path, content: f.content, now, filter: focus }, tile);
+            return glance ? [glance] : [];
+          } catch {
+            // The tile itself reports what is wrong with its file.
+            return [];
+          }
+        }),
+        current.files.length,
+      ),
+    [current.files, now, focus],
+  );
 
   const settle = useCallback(
     (i: number) => {
@@ -559,8 +585,8 @@ export function DashboardPager({
             marginVertical: spacing.sm,
           }}
         />
-        <Text variant="body" tone="secondary">
-          {current.files.length === 1 ? '1 tile' : `${current.files.length} tiles`}
+        <Text variant="body" tone="secondary" testID="dashboard-summary">
+          {summary}
         </Text>
         <Dots count={items.length} index={index} />
         <SyncStatusBanner />

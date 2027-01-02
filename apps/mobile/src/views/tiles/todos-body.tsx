@@ -23,6 +23,7 @@ import {
 } from '../../components/widgets/todos-tile.js';
 import { dueBadge, retargetRepeat } from '../../screens/todo-due.js';
 import { useTheme } from '../../theme/theme.js';
+import { dayText } from '../../ui/format.js';
 import {
   Badge,
   Button,
@@ -315,7 +316,7 @@ function MilestoneSheet({
                 variant="footnote"
                 tone={m.dueDate && m.dueDate < today ? 'danger' : 'secondary'}
               >
-                {m.dueDate ?? 'No date'}
+                {m.dueDate ? dayText(m.dueDate, ctx.now) : 'No date'}
               </Text>
             </View>
             <Button
@@ -418,7 +419,7 @@ function MilestonePickSheet({
       {view.milestones.map((m) => (
         <Button
           key={m.id}
-          label={m.dueDate ? `${m.name} (${m.dueDate})` : m.name}
+          label={m.dueDate ? `${m.name} (${dayText(m.dueDate, ctx.now)})` : m.name}
           variant={row.milestoneId === m.id ? 'filled' : 'tinted'}
           fullWidth
           onPress={() => pick(m.id)}
@@ -576,7 +577,7 @@ export function TodoAddForm({ ctx, onDone }: AddFormProps) {
 }
 
 export function Todos({ view: initial, ctx }: { view: TodosView; ctx: Ctx }) {
-  const { colors, spacing } = useTheme();
+  const { colors } = useTheme();
   const [tag, setTag] = useState<string | null>(null);
   const [showAll, setShowAll] = useState(false);
   const [open, setOpen] = useState<Open>(null);
@@ -657,9 +658,9 @@ export function Todos({ view: initial, ctx }: { view: TodosView; ctx: Ctx }) {
             return (
               <ItemRow
                 key={r.id}
-                trailing={
+                meta={
                   due || r.prompt ? (
-                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.xs }}>
+                    <>
                       {r.prompt ? (
                         <Icon
                           name="prompt"
@@ -677,7 +678,7 @@ export function Todos({ view: initial, ctx }: { view: TodosView; ctx: Ctx }) {
                         />
                       ) : null}
                       {due ? <Badge tone={due.tone} label={due.label} /> : null}
-                    </View>
+                    </>
                   ) : undefined
                 }
                 testID={`todo-${r.index}`}

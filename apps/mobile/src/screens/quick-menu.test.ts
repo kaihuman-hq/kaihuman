@@ -25,7 +25,6 @@ const TOMORROW = new Date(2026, 10, 11, 9, 0, 0);
 const glance = (action?: QuickAction): Glance => ({
   title: 'X',
   icon: 'gauge',
-  tint: 'orange',
   hero: '1',
   label: 'x',
   ...(action && { action }),
@@ -66,7 +65,6 @@ describe('trackActions', () => {
         path: 'a.consumption.csv',
         label: 'Coffee +1',
         icon: 'gauge',
-        tint: 'orange',
       },
       {
         kind: 'field',
@@ -75,7 +73,6 @@ describe('trackActions', () => {
         href: '/quick-entry?path=b.budget.csv',
         label: 'Expense',
         icon: 'gauge',
-        tint: 'orange',
       },
     ]);
   });

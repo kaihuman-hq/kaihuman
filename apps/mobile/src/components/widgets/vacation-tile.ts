@@ -11,6 +11,7 @@ import {
   toAmount,
 } from '@kaihuman/formats';
 
+import { figure } from '../../ui/format.js';
 import type { TileResult } from './tile-controllers.js';
 
 export interface DestinationRow {
@@ -44,7 +45,7 @@ export const vacationView = (content: string): VacationView => {
       name: d.name || 'Untitled destination',
       status: d.status,
       ...(d.rating !== undefined ? { rating: d.rating } : {}),
-      ...(d.price !== undefined ? { priceLabel: `${d.price.toFixed(2)} ${doc.currency}` } : {}),
+      ...(d.price !== undefined ? { priceLabel: `${figure(d.price)} ${doc.currency}` } : {}),
       ...(destinationMapsLink(d) ? { mapsUrl: destinationMapsLink(d) as string } : {}),
     }),
   );

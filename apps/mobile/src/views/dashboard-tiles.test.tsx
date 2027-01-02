@@ -37,10 +37,10 @@ const longPress = (el: HTMLElement) => {
 };
 
 describe('tile headings', () => {
-  it('shows a friendly name with the file name as a caption', () => {
+  it('shows a friendly name and no file name when nothing can open the file', () => {
     const { f } = renderTile('.bookmarks.json');
     expect(screen.getByRole('heading', { name: 'Bookmarks' })).toBeTruthy();
-    expect(screen.getByText(f.path.slice(f.path.lastIndexOf('/') + 1))).toBeTruthy();
+    expect(screen.queryByText(f.path.slice(f.path.lastIndexOf('/') + 1))).toBeNull();
     expect(screen.queryByTestId('tile-file-link')).toBeNull();
   });
 

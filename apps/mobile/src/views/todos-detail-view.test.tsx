@@ -48,7 +48,7 @@ describe('TodosDetailView', () => {
 
   it('groups Today into overdue, today and in progress', () => {
     mount();
-    for (const h of ['OVERDUE', 'TODAY', 'IN PROGRESS']) expect(screen.getByText(h)).toBeTruthy();
+    for (const h of ['Overdue', 'Today', 'In progress']) expect(screen.getByText(h)).toBeTruthy();
     expect(screen.queryByText('plain')).toBeNull();
   });
 
@@ -66,7 +66,7 @@ describe('TodosDetailView', () => {
 
   it('shows a due chip and a tag chip', () => {
     mount();
-    expect(screen.getByText('Nov 8')).toBeTruthy();
+    expect(screen.getByText('8 Nov')).toBeTruthy();
     expect(screen.getByText('Tue')).toBeTruthy();
     segment('Open 4');
     expect(screen.getByText('#home')).toBeTruthy();

@@ -18,6 +18,7 @@ import {
   tripCost,
 } from '@kaihuman/formats';
 
+import { figure } from '../../ui/format.js';
 import type { TileResult } from './tile-controllers.js';
 
 const ok = (content: string): TileResult => ({ ok: true, content });
@@ -54,7 +55,7 @@ export interface TravelView {
 export const travelView = (content: string, now: Date): TravelView => {
   const doc = parseTravel(content);
   const today = isoLocalDay(now);
-  const label = (n: number) => `${n.toFixed(2)} ${doc.currency}`;
+  const label = (n: number) => `${figure(n)} ${doc.currency}`;
   const trips = sortTrips(doc.trips).map((trip): TripRow => {
     const { start, end } = trip;
     const last = end ?? start;

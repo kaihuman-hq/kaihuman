@@ -15,6 +15,7 @@ import {
   timerMinutes,
 } from '../business/summary.js';
 import { useTheme } from '../theme/theme.js';
+import { dayText } from '../ui/format.js';
 import {
   Button,
   Card,
@@ -207,11 +208,11 @@ export function BusinessView(props: BusinessViewProps) {
             <ListRow
               key={r.number}
               testID={`business-invoice-${r.number}`}
-              title={`${r.number} · ${nameOf(r.client)}`}
-              subtitle={`${INVOICE_STATE_LABEL[r.status.state]}${r.dueDate ? `, due ${r.dueDate}` : ''}`}
+              title={nameOf(r.client)}
+              subtitle={`${r.number}, ${INVOICE_STATE_LABEL[r.status.state].toLowerCase()}${r.dueDate ? `, due ${dayText(r.dueDate, now)}` : ''}`}
               value={money(r.status.open, r.currency)}
               icon="wallet"
-              iconTone={r.status.state === 'overdue' ? 'danger' : 'info'}
+              iconTone={r.status.state === 'overdue' ? 'danger' : 'neutral'}
               accessory="chevron"
               onPress={() => props.onOpenInvoice(r.number)}
             />
@@ -239,7 +240,6 @@ export function BusinessView(props: BusinessViewProps) {
                 .filter(Boolean)
                 .join(' · ')}
               icon="repos"
-              iconTone={c.stage === 'active' ? 'success' : 'neutral'}
               accessory="chevron"
               onPress={() => props.onOpenClient(c.slug)}
             />

@@ -65,10 +65,10 @@ export interface DueBadge {
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const pad2 = (n: number) => String(n).padStart(2, '0');
 
-/** "Nov 8"; `year` adds ", 2026". Fixed English names: the label must not depend on device locale data. */
+/** "8 Nov", day first as everywhere in the app; `year` adds " 2026". Fixed English names: the label must not depend on device locale data. */
 const shortDate = (date: string, year = false): string => {
   const [y, m, d] = date.split('-').map(Number) as [number, number, number];
-  return `${MONTHS[m - 1]} ${d}${year ? `, ${y}` : ''}`;
+  return `${d} ${MONTHS[m - 1]}${year ? ` ${y}` : ''}`;
 };
 
 /** Local calendar date of `now` plus `days`; built from y/m/d so DST shifts cannot skip a day. */

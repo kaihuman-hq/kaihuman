@@ -25,13 +25,14 @@ import {
   consumptionColumns,
 } from '../../components/widgets/tile-controllers.js';
 import { useTheme } from '../../theme/theme.js';
+import { figure } from '../../ui/format.js';
 import { Button, Chip, haptics, SegmentedControl, Text, TextField } from '../../ui/index.js';
 import type { AddFormProps, Ctx } from './bodies.js';
 import { LineChart, Swatch } from './chart-parts.js';
+import { ListHeader } from './list-header.js';
 import { EmptyLine, FormButtons, ItemRow, Meter, type RowAction, Rows } from './parts.js';
 
-const fmt = (n: number) =>
-  Math.abs(n - Math.round(n)) < 0.05 ? String(Math.round(n)) : n.toFixed(1);
+const fmt = (n: number) => (Math.abs(n - Math.round(n)) < 0.05 ? figure(n, 0) : figure(n, 1));
 
 const ADD_WHAT = [
   { value: 'reading', label: 'Reading' },
@@ -272,27 +273,6 @@ type Tone = 'success' | 'danger' | 'tertiary';
 const judged = (good: boolean | null): Tone =>
   good === null ? 'tertiary' : good ? 'success' : 'danger';
 
-/** Small uppercase heading over a list, with an optional right-hand column title. */
-function ListHeader({ left, right }: { left: string; right?: string }) {
-  return (
-    <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-      <Text variant="caption2" tone="secondary" weight="600" style={{ textTransform: 'uppercase' }}>
-        {left}
-      </Text>
-      {right ? (
-        <Text
-          variant="caption2"
-          tone="tertiary"
-          weight="600"
-          style={{ textTransform: 'uppercase' }}
-        >
-          {right}
-        </Text>
-      ) : null}
-    </View>
-  );
-}
-
 /** Where the year's use stands against the target, given how much of the year has gone. */
 const pace = (m: ConsumptionMeter, gone: number): { text: string; tone: Tone } | null => {
   if (m.targetProgress === null) return null;
@@ -328,7 +308,7 @@ function MeterSummary({
         actions={actions}
         trailing={
           <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 4 }}>
-            <Text variant="title3" mono>
+            <Text variant="title3" numeric>
               {fmt(m.yearUse)}
             </Text>
             {m.unit ? (
@@ -415,20 +395,20 @@ function CellLine({ cell: c, compare }: { cell: RecentCell; compare: boolean }) 
       <UseBar share={c.share} tick={c.lastYearShare} />
       <Text
         variant="footnote"
-        mono
+        numeric
         tone={c.use === null ? 'tertiary' : 'primary'}
         numberOfLines={1}
-        style={{ width: VALUE_WIDTH, textAlign: 'right', fontVariant: ['tabular-nums'] }}
+        style={{ width: VALUE_WIDTH, textAlign: 'right' }}
       >
         {c.use === null ? '–' : withUnit(fmt(c.use), c.unit)}
       </Text>
       {compare ? (
         <Text
           variant="footnote"
-          mono
+          numeric
           tone={judged(c.good)}
           numberOfLines={1}
-          style={{ width: DIFF_WIDTH, textAlign: 'right', fontVariant: ['tabular-nums'] }}
+          style={{ width: DIFF_WIDTH, textAlign: 'right' }}
         >
           {c.diff === null ? '–' : signedFmt(c.diff)}
         </Text>
@@ -528,26 +508,22 @@ function YearItem({
             <Text variant="footnote" tone="secondary" numberOfLines={1} style={{ flex: 1 }}>
               {m.title}
             </Text>
-            <Text
-              variant="footnote"
-              mono
-              style={{ width: 88, textAlign: 'right', fontVariant: ['tabular-nums'] }}
-            >
+            <Text variant="footnote" numeric style={{ width: 88, textAlign: 'right' }}>
               {withUnit(fmt(y.total[m.key] ?? 0), m.unit)}
             </Text>
             <Text
               variant="footnote"
-              mono
+              numeric
               tone="secondary"
-              style={{ width: 52, textAlign: 'right', fontVariant: ['tabular-nums'] }}
+              style={{ width: 52, textAlign: 'right' }}
             >
               {`${fmt(perDay)}/d`}
             </Text>
             <Text
               variant="footnote"
-              mono
+              numeric
               tone={judged(good)}
-              style={{ width: 44, textAlign: 'right', fontVariant: ['tabular-nums'] }}
+              style={{ width: 44, textAlign: 'right' }}
             >
               {change === null ? '–' : `${change > 0 ? '+' : ''}${change.toFixed(0)}%`}
             </Text>
@@ -580,7 +556,6 @@ function Monthly({
   metricKey: string;
   now: Date;
 }) {
-  const { colors } = useTheme();
   const [picked, setPicked] = useState<number | null>(null);
   const year = picked ?? model.years[model.years.length - 1] ?? now.getFullYear();
   const unit = model.data.columns.find((c) => c.key === metricKey)?.unit ?? '';
@@ -596,7 +571,7 @@ function Monthly({
       </ScrollView>
       <View style={{ flexDirection: 'row', gap: 8, paddingTop: 4 }}>
         <Text variant="caption2" tone="secondary" weight="600" style={{ flex: 1 }}>
-          MONTH
+          Month
         </Text>
         <Text
           variant="caption2"
@@ -604,7 +579,7 @@ function Monthly({
           weight="600"
           style={{ width: 84, textAlign: 'right' }}
         >
-          {`TOTAL${unit ? ` (${unit})` : ''}`}
+          {`Total${unit ? ` (${unit})` : ''}`}
         </Text>
         <Text
           variant="caption2"
@@ -612,7 +587,7 @@ function Monthly({
           weight="600"
           style={{ width: 64, textAlign: 'right' }}
         >
-          {`VS ${year - 1}`}
+          {`vs ${year - 1}`}
         </Text>
       </View>
       {rows.map((r) => (
@@ -630,8 +605,6 @@ function Monthly({
             alignItems: 'center',
             gap: 8,
             paddingVertical: 6,
-            borderTopWidth: 1,
-            borderTopColor: colors.separator,
           }}
         >
           <View style={{ flex: 1 }}>
@@ -642,18 +615,14 @@ function Monthly({
               </Text>
             ) : null}
           </View>
-          <Text
-            variant="subheadline"
-            mono
-            style={{ width: 84, textAlign: 'right', fontVariant: ['tabular-nums'] }}
-          >
+          <Text variant="subheadline" numeric style={{ width: 84, textAlign: 'right' }}>
             {r.total === null ? '–' : formatReading(r.total)}
           </Text>
           <Text
             variant="subheadline"
-            mono
+            numeric
             tone={r.good === null ? 'secondary' : r.good ? 'success' : 'danger'}
-            style={{ width: 64, textAlign: 'right', fontVariant: ['tabular-nums'] }}
+            style={{ width: 64, textAlign: 'right' }}
           >
             {r.change === null ? '–' : `${r.change > 0 ? '+' : ''}${r.change.toFixed(1)}%`}
           </Text>
@@ -718,7 +687,7 @@ function Compare({ model, metricKey }: { model: ConsumptionModel; metricKey: str
               }}
             >
               <Swatch color={on ? color : colors.track} />
-              <Text variant="footnote" mono tone={on ? 'primary' : 'tertiary'}>
+              <Text variant="footnote" numeric tone={on ? 'primary' : 'tertiary'}>
                 {String(y)}
               </Text>
             </Pressable>

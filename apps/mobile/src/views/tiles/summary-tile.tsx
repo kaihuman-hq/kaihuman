@@ -60,7 +60,7 @@ export function SummaryTile({
           </Text>
         </View>
         <View>
-          <Text variant="title1" mono numberOfLines={1}>
+          <Text variant="title1" numeric numberOfLines={1}>
             {stat}
           </Text>
           <Text variant="footnote" tone="secondary" numberOfLines={1}>
@@ -84,7 +84,7 @@ export function SummaryTile({
           </Text>
         ))}
         <SeeAll title={meta.title} onPress={onSeeAll} />
-        <Text variant="caption2" mono tone="secondary" numberOfLines={1}>
+        <Text variant="caption2" numeric tone="secondary" numberOfLines={1}>
           {nameOf(path)}
         </Text>
       </View>
@@ -98,7 +98,7 @@ export function UnsupportedTile({ path, onOpen }: { path: string; onOpen: () => 
   return (
     <Card>
       <View testID="tile-unsupported" style={{ gap: spacing.sm }}>
-        <Text variant="subheadline" mono numberOfLines={1}>
+        <Text variant="subheadline" numeric numberOfLines={1}>
           {nameOf(path)}
         </Text>
         <Text variant="footnote" tone="secondary">

@@ -14,7 +14,6 @@ import { gutter, radius } from '../theme/tokens.js';
 import { haptics, Icon, Text } from '../ui/index.js';
 import { useInsets } from '../ui/insets.js';
 import { CARD_GAP, CLOSE_MS, cardPose, OPEN_SPRING, PLUS_TURN_DEG } from './quick-menu-motion.js';
-import { tintColors } from './tiles/square/tone.js';
 
 export interface QuickMenuProps {
   open: boolean;
@@ -210,8 +209,7 @@ function Group({ title, children }: { title: string; children: ReactNode }) {
 }
 
 function Chip({ action, size }: { action: QuickMenuAction; size: number }) {
-  const theme = useTheme();
-  const { fg, bg } = tintColors(theme, action.tint);
+  const { colors } = useTheme();
   return (
     <View
       style={{
@@ -220,10 +218,10 @@ function Chip({ action, size }: { action: QuickMenuAction; size: number }) {
         borderRadius: size * 0.3,
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundColor: bg,
+        backgroundColor: colors.fill,
       }}
     >
-      <Icon name={action.icon} size={size * 0.45} color={fg} />
+      <Icon name={action.icon} size={size * 0.45} color={colors.label} />
     </View>
   );
 }

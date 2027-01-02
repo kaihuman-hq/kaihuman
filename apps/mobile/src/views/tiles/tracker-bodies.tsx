@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
+import { useRef, useState } from 'react';
+import { Pressable, ScrollView, type ScrollViewInstance, View } from 'react-native';
 import {
   bestStreak,
   type HabitDay,
@@ -9,6 +9,7 @@ import {
   toggleHabitDay,
 } from '../../components/widgets/tile-controllers.js';
 import { useTheme } from '../../theme/theme.js';
+import { dayText } from '../../ui/format.js';
 import { Button, haptics, Icon, Text } from '../../ui/index.js';
 import type { Ctx } from './bodies.js';
 
@@ -37,10 +38,14 @@ function Heatmap({
   onSelect: (d: HabitDay) => void;
 }) {
   const { colors } = useTheme();
+  const scroll = useRef<ScrollViewInstance>(null);
   const done = view.weeks.flat().filter((d) => d.reached).length;
   return (
     <ScrollView
+      ref={scroll}
       horizontal
+      // Today sits at the right end; opening on the oldest weeks hid it.
+      onContentSizeChange={() => scroll.current?.scrollToEnd({ animated: false })}
       showsHorizontalScrollIndicator={false}
       contentContainerStyle={{ flexGrow: 1, justifyContent: 'center' }}
     >
@@ -108,16 +113,11 @@ export function Habit({ view, ctx }: { view: HabitView; ctx: Ctx }) {
   return (
     <>
       <View accessible accessibilityLabel={`Streak ${view.currentStreak} days, best ${best}`}>
-        <Text
-          variant="caption2"
-          tone="secondary"
-          weight="600"
-          style={{ textTransform: 'uppercase' }}
-        >
+        <Text variant="subheadline" tone="secondary">
           Streak
         </Text>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>
-          <Text variant="largeTitle" mono style={{ fontVariant: ['tabular-nums'] }}>
+          <Text variant="largeTitle" numeric>
             {String(view.currentStreak)}
           </Text>
           <Text variant="headline" tone="secondary">
@@ -179,7 +179,7 @@ export function Habit({ view, ctx }: { view: HabitView; ctx: Ctx }) {
       {selected ? (
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
           <View style={{ flex: 1 }}>
-            <Text variant="subheadline">{`${selected.date}: ${selected.reached ? 'done' : 'not done'}`}</Text>
+            <Text variant="subheadline">{`${dayText(selected.date, ctx.now)}: ${selected.reached ? 'done' : 'not done'}`}</Text>
           </View>
           <Button
             variant="tinted"
@@ -248,16 +248,12 @@ function MonthList({ months }: { months: readonly HabitMonth[] }) {
               }}
             />
           </View>
-          <Text
-            variant="footnote"
-            mono
-            style={{ width: 52, textAlign: 'right', fontVariant: ['tabular-nums'] }}
-          >
+          <Text variant="footnote" numeric style={{ width: 52, textAlign: 'right' }}>
             {`${m.done}/${m.days}`}
           </Text>
           <Text
             variant="footnote"
-            mono
+            numeric
             tone={
               m.change === null || m.change === 0 ? 'tertiary' : m.change > 0 ? 'success' : 'danger'
             }

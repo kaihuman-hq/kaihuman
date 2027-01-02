@@ -19,7 +19,7 @@ import {
 } from '../../components/widgets/palette-settings-tile.js';
 import { moveItem } from '../../components/widgets/travel-tile.js';
 import { useTheme } from '../../theme/theme.js';
-import { Badge, Button, haptics, Icon, Text, TextField } from '../../ui/index.js';
+import { Badge, Button, Chip, haptics, Icon, Text, TextField } from '../../ui/index.js';
 import type { Ctx } from './bodies.js';
 import { EmptyLine, Err, ItemRow, Rows } from './parts.js';
 import { confirmDestructive, TileSheet } from './tile-sheet.js';
@@ -35,6 +35,8 @@ const SECTIONS: readonly { section: PaletteSection; rows: keyof PaletteSettingsV
 export function PaletteSettings({ view, ctx }: { view: PaletteSettingsView; ctx: Ctx }) {
   const { colors, spacing } = useTheme();
   const [editing, setEditing] = useState<Editing | null>(null);
+  // The section whose removed defaults are on show; twenty Restore buttons at once drowned the list.
+  const [restoring, setRestoring] = useState<PaletteSection | null>(null);
   const run = (result: ReturnType<typeof removePaletteEntry>) => {
     if (ctx.apply(result)) haptics.success();
   };
@@ -62,12 +64,7 @@ export function PaletteSettings({ view, ctx }: { view: PaletteSettingsView; ctx:
         const defaults = editable ? missingDefaults(ctx.content, section) : [];
         return (
           <View key={section} style={{ gap: spacing.sm }}>
-            <Text
-              variant="footnote"
-              tone="secondary"
-              weight="600"
-              style={{ textTransform: 'uppercase' }}
-            >
+            <Text variant="subheadline" weight="600" accessibilityRole="header">
               {meta.title}
             </Text>
             {list.length > 0 ? (
@@ -90,11 +87,9 @@ export function PaletteSettings({ view, ctx }: { view: PaletteSettingsView; ctx:
                     trailing={
                       r.problem ? (
                         <Badge tone="danger" label="Problem" />
-                      ) : (
-                        <Badge
-                          tone={r.enabled ? 'success' : 'neutral'}
-                          label={r.enabled ? 'On' : 'Off'}
-                        />
+                      ) : r.enabled ? undefined : (
+                        // Being on is the normal case; only the exception gets a badge.
+                        <Badge tone="neutral" label="Off" />
                       )
                     }
                     onPress={editable ? () => setEditing({ section, index }) : undefined}
@@ -147,12 +142,30 @@ export function PaletteSettings({ view, ctx }: { view: PaletteSettingsView; ctx:
                   variant="tinted"
                   onPress={() => setEditing({ section, index: null })}
                 />
-                {defaults.map((d) => (
+                {defaults.length > 0 ? (
                   <Button
-                    key={d.url}
-                    label={`Restore ${d.name}`}
+                    label={
+                      restoring === section
+                        ? 'Hide defaults'
+                        : `Restore a default (${defaults.length})`
+                    }
+                    accessibilityLabel={`${restoring === section ? 'Hide' : 'Show'} default ${meta.title.toLowerCase()} to restore`}
                     size="small"
                     variant="plain"
+                    testID={`palette-restore-${section}`}
+                    onPress={() => setRestoring(restoring === section ? null : section)}
+                  />
+                ) : null}
+              </View>
+            ) : null}
+            {editable && restoring === section && defaults.length > 0 ? (
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
+                {defaults.map((d) => (
+                  <Chip
+                    key={d.url}
+                    label={d.name}
+                    icon="add"
+                    accessibilityLabel={`Restore ${d.name}`}
                     onPress={() => run(addDefaultEntry(ctx.content, section, d))}
                   />
                 ))}
@@ -305,7 +318,7 @@ function EntrySheet({
         />
       ) : null}
 
-      <Text variant="footnote" tone="secondary" weight="600" style={{ textTransform: 'uppercase' }}>
+      <Text variant="subheadline" weight="600">
         Parameters
       </Text>
       {draft.params.map((param, i) => (

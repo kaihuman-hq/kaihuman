@@ -385,6 +385,21 @@ describe('contrast of selected, disabled and tinted controls', () => {
     expect(screen.getByText('Weeks').style.color).toBe(rgb(c.label));
   });
 
+  it('drops the Android check when four segments share the width, so no label is cut', () => {
+    setPlatform('android');
+    const four = ['Recent', 'Years', 'Monthly', 'Compare'].map((label) => ({
+      value: label,
+      label,
+    }));
+    const { rerender } = render(
+      <SegmentedControl options={four} value="Monthly" onChange={() => {}} />,
+    );
+    const button = () => screen.getByRole('button', { name: 'Monthly' });
+    expect(button().children).toHaveLength(1);
+    rerender(<SegmentedControl options={four.slice(1)} value="Monthly" onChange={() => {}} />);
+    expect(button().children).toHaveLength(2);
+  });
+
   it('keeps a disabled row readable instead of fading it', () => {
     setPlatform('ios');
     setScheme('light');

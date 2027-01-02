@@ -52,7 +52,7 @@ function Days({ days }: Extract<GlanceViz, { kind: 'days' }>) {
             variant="caption2"
             tone="secondary"
             align="center"
-            style={{ flex: 1, fontSize: 8, lineHeight: 10 }}
+            style={{ flex: 1, fontSize: 10, lineHeight: 12 }}
           >
             {d.label}
           </Text>
@@ -65,7 +65,7 @@ function Days({ days }: Extract<GlanceViz, { kind: 'days' }>) {
 function Bars({ values, labels, accent }: Extract<GlanceViz, { kind: 'bars' }>) {
   const theme = useTheme();
   const max = Math.max(1, ...values);
-  const barArea = labels ? 26 : VIZ_HEIGHT - 8;
+  const barArea = labels ? 25 : VIZ_HEIGHT - 8;
   return (
     <View testID="viz-bars" style={{ gap: 3 }}>
       <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 5, height: barArea }}>
@@ -92,7 +92,7 @@ function Bars({ values, labels, accent }: Extract<GlanceViz, { kind: 'bars' }>) 
               tone="secondary"
               align="center"
               numberOfLines={1}
-              style={{ flex: 1, fontSize: 8, lineHeight: 10 }}
+              style={{ flex: 1, fontSize: 10, lineHeight: 12 }}
             >
               {l}
             </Text>
@@ -266,7 +266,7 @@ function Rows({ rows }: Extract<GlanceViz, { kind: 'rows' }>) {
           <Text variant="footnote" tone="secondary" numberOfLines={1} style={{ flexShrink: 1 }}>
             {r.left}
           </Text>
-          <Text variant="footnote" mono>
+          <Text variant="footnote" numeric>
             {r.right}
           </Text>
         </View>
@@ -279,7 +279,7 @@ function TextViz({ title, caption, time }: Extract<GlanceViz, { kind: 'text' }>)
   return (
     <View testID="viz-text">
       {time ? (
-        <Text variant="caption2" mono tone="secondary">
+        <Text variant="caption2" numeric tone="secondary">
           {time}
         </Text>
       ) : null}

@@ -55,7 +55,8 @@ describe('PaletteSettings view', () => {
     expect(screen.getByText('Tools')).toBeTruthy();
     expect(screen.getAllByRole('alert')[0]?.textContent).toContain('Broken');
     expect(screen.getByText('Search logs')).toBeTruthy();
-    expect(screen.getAllByText('On').length).toBe(3);
+    // Being on is the normal state; only an engine that is off says so.
+    expect(screen.queryByText('On')).toBeNull();
     expect(screen.getByText('Problem')).toBeTruthy();
   });
 
@@ -151,6 +152,9 @@ describe('PaletteSettings editing', () => {
 
   it('restores a removed default', () => {
     const apply = setup(JSON.stringify({ searchEngines: [], assistants: [], tools: [] }));
+    fireEvent.click(
+      screen.getAllByRole('button', { name: /^Show default .* to restore/ })[0] as HTMLElement,
+    );
     fireEvent.click(screen.getAllByRole('button', { name: /^Restore / })[0] as HTMLElement);
     expect(written(apply).searchEngines.length).toBe(1);
   });

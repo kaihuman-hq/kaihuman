@@ -10,9 +10,10 @@ import {
 
 export const TASK_VIEWS: readonly TaskSmartView[] = ['today', 'week', 'inbox', 'completed'];
 
+// Four segments share a phone's width, where "Next 7 Days" was cut to "Next 7 D…".
 export const TASK_VIEW_OPTIONS = TASK_VIEWS.map((id) => ({
   value: id,
-  label: TASK_SMART_LABELS[id],
+  label: id === 'week' ? '7 days' : id === 'completed' ? 'Done' : TASK_SMART_LABELS[id],
 }));
 
 /** One row, addressed by file path and index for writes (valid until the next write). */

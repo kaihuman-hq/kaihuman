@@ -8,8 +8,10 @@ import {
   parseTagInput,
 } from '../../components/widgets/tile-controllers.js';
 import { useTheme } from '../../theme/theme.js';
+import { dayText } from '../../ui/format.js';
 import { Button, Chip, haptics, Icon, SegmentedControl, Text, TextField } from '../../ui/index.js';
 import type { AddFormProps, Ctx } from './bodies.js';
+import { ListHeader } from './list-header.js';
 import { EmptyLine, FormButtons, ItemRow, Rows, Stat, StatRow } from './parts.js';
 
 const RECENT = 5;
@@ -70,6 +72,10 @@ export function ActionLogAddForm({ ctx, onDone }: AddFormProps) {
   );
 }
 
+/** `2026-11-05 09:30` -> `5 Nov, 09:30`. */
+const logTime = (stamp: string, now: Date): string =>
+  `${dayText(stamp, now)}, ${stamp.slice(11, 16)}`;
+
 function LogPane({ ctx }: { ctx: Ctx }) {
   const [query, setQuery] = useState('');
   const [tag, setTag] = useState<string | undefined>();
@@ -85,13 +91,7 @@ function LogPane({ ctx }: { ctx: Ctx }) {
         <Stat label="This month" value={String(stats.month)} />
         <Stat label="Total" value={String(stats.total)} />
       </StatRow>
-      <TextField
-        label="Search log"
-        value={query}
-        onChangeText={setQuery}
-        autoCapitalize="none"
-        returnKeyType="search"
-      />
+      <TextField label="Search log" value={query} onChangeText={setQuery} variant="search" />
       {list.tags.length > 0 ? (
         <ScrollView horizontal showsHorizontalScrollIndicator={false}>
           <View style={{ flexDirection: 'row', gap: 8 }}>
@@ -115,7 +115,7 @@ function LogPane({ ctx }: { ctx: Ctx }) {
             <ItemRow
               key={`${e.timestamp}-${e.description}`}
               title={e.description}
-              subtitle={e.timestamp}
+              subtitle={logTime(e.timestamp, ctx.now)}
               leading={<Icon name="check" size={18} color={colors.success} />}
             />
           ))}
@@ -139,15 +139,12 @@ function ReportPane({ ctx }: { ctx: Ctx }) {
   const { colors, shape } = useTheme();
   return (
     <>
-      <Text variant="footnote" tone="secondary" weight="600">
-        Last 12 months
-      </Text>
+      <ListHeader left="Last 12 months" />
       <Rows>
         {report.months.map((m) => (
           <ItemRow
             key={m.month}
             title={m.month}
-            subtitle={undefined}
             trailing={
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                 <View
@@ -158,7 +155,7 @@ function ReportPane({ ctx }: { ctx: Ctx }) {
                     backgroundColor: colors.accentFill,
                   }}
                 />
-                <Text variant="body" mono style={{ fontVariant: ['tabular-nums'] }}>
+                <Text variant="body" numeric>
                   {String(m.count)}
                 </Text>
               </View>
@@ -166,9 +163,7 @@ function ReportPane({ ctx }: { ctx: Ctx }) {
           />
         ))}
       </Rows>
-      <Text variant="footnote" tone="secondary" weight="600">
-        Top tags
-      </Text>
+      <ListHeader left="Top tags" />
       {report.topTags.length === 0 ? (
         <EmptyLine>No tags yet.</EmptyLine>
       ) : (
@@ -178,7 +173,7 @@ function ReportPane({ ctx }: { ctx: Ctx }) {
               key={t.tag}
               title={`#${t.tag}`}
               trailing={
-                <Text variant="body" mono style={{ fontVariant: ['tabular-nums'] }}>
+                <Text variant="body" numeric>
                   {String(t.count)}
                 </Text>
               }

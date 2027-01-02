@@ -1,5 +1,5 @@
 import type { SyncNowResult } from '../sync/hooks.js';
-import type { IconName, IconTone } from '../ui/index.js';
+import type { IconName } from '../ui/index.js';
 import { ListRow, Screen, Section } from '../ui/index.js';
 
 interface SettingsLink {
@@ -7,7 +7,6 @@ interface SettingsLink {
   title: string;
   subtitle: string;
   icon: IconName;
-  tone: IconTone;
   testID: string;
 }
 
@@ -17,7 +16,6 @@ const LINKS: readonly SettingsLink[] = [
     title: 'Command palette',
     subtitle: 'Search engines, assistants and tools',
     icon: 'terminal',
-    tone: 'accent',
     testID: 'settings-palette',
   },
   {
@@ -25,7 +23,6 @@ const LINKS: readonly SettingsLink[] = [
     title: 'Notifications',
     subtitle: 'Reminders for due todos and milestones',
     icon: 'clock',
-    tone: 'danger',
     testID: 'settings-notifications',
   },
   {
@@ -33,7 +30,6 @@ const LINKS: readonly SettingsLink[] = [
     title: 'Usage report',
     subtitle: 'Views opened and render times, kept on this device',
     icon: 'gauge',
-    tone: 'accent',
     testID: 'settings-usage',
   },
 ];
@@ -65,7 +61,6 @@ export function SettingsView({
           title="Sync now"
           subtitle={syncSubtitle(sync)}
           icon="refresh"
-          iconTone="success"
           disabled={sync.running}
           onPress={sync.syncNow}
         />
@@ -78,7 +73,6 @@ export function SettingsView({
             title={l.title}
             subtitle={l.subtitle}
             icon={l.icon}
-            iconTone={l.tone}
             accessory="chevron"
             onPress={() => onNavigate(l.href)}
           />

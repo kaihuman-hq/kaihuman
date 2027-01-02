@@ -29,10 +29,16 @@ const BOARD_HREF = '/board';
 
 const TODO_FILE = /\.todos\.md$/i;
 
-/** Reads every `.todos.md` in the repository; null while loading. */
-function useTodoFiles(files: ContentFiles): { path: string; content: string }[] | null {
+/** Reads every `.todos.md` in the repository; null while loading, or without `files`. */
+export function useTodoFiles(
+  files: ContentFiles | null,
+  /** Reads again when this changes, e.g. the page's files after a write. */
+  revision?: unknown,
+): { path: string; content: string }[] | null {
   const [loaded, setLoaded] = useState<{ path: string; content: string }[] | null>(null);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `revision` asks for a fresh read
   useEffect(() => {
+    if (!files) return;
     let live = true;
     const paths = files
       .tree()
@@ -51,7 +57,7 @@ function useTodoFiles(files: ContentFiles): { path: string; content: string }[] 
     return () => {
       live = false;
     };
-  }, [files]);
+  }, [files, revision]);
   return loaded;
 }
 
@@ -124,7 +130,7 @@ export function BoardOverview({
               <Text variant="subheadline" weight="600" style={{ flex: 1 }}>
                 {c.label}
               </Text>
-              <Text variant="subheadline" mono tone="secondary">
+              <Text variant="subheadline" numeric tone="secondary">
                 {c.count}
               </Text>
             </View>
@@ -149,10 +155,11 @@ export function BoardOverview({
       <View style={{ flexDirection: 'row', gap: spacing.sm }}>
         <Button label="Open board" icon="board" size="medium" onPress={openBoard} />
         <Button
-          label="Board settings"
+          label="Settings"
+          accessibilityLabel="Board settings"
           icon="settings"
           size="medium"
-          variant="tinted"
+          variant="plain"
           onPress={() => setSettings(true)}
         />
       </View>
@@ -222,7 +229,7 @@ export function BoardSettingsSheet({
         </View>
       }
     >
-      <Text variant="footnote" tone="secondary" weight="600" style={{ textTransform: 'uppercase' }}>
+      <Text variant="subheadline" weight="600">
         Visible columns
       </Text>
       {BOARD_TOGGLES.map(({ key, label }) => (
@@ -237,7 +244,7 @@ export function BoardSettingsSheet({
           />
         </View>
       ))}
-      <Text variant="footnote" tone="secondary" weight="600" style={{ textTransform: 'uppercase' }}>
+      <Text variant="subheadline" weight="600">
         Scope
       </Text>
       <SegmentedControl

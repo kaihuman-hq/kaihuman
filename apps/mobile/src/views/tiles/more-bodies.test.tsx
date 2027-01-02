@@ -244,7 +244,7 @@ describe('Travel', () => {
     expect(screen.getByLabelText('Next trip, Rome, 12 days')).toBeTruthy();
     expect(screen.getByText('In 12 days')).toBeTruthy();
     expect(screen.getByTestId('trip-soon')).toBeTruthy();
-    expect(screen.getByText('upcoming')).toBeTruthy();
+    expect(screen.getByText('Upcoming')).toBeTruthy();
   });
 
   it('adds a trip from the form', () => {

@@ -3,7 +3,6 @@ import { ActionSheetIOS, Alert, Platform, Pressable, View } from 'react-native';
 import { useTheme } from '../../theme/theme.js';
 import {
   Button,
-  Divider,
   Icon,
   type IconName,
   MotionItem,
@@ -50,17 +49,14 @@ function showActions(title: string, actions: readonly RowAction[]) {
   ]);
 }
 
-/** Hairline-separated rows that sit directly on the card surface. */
+/** Rows that sit directly on the card surface; space parts them, not rules. */
 export function Rows({ children }: { children?: ReactNode }) {
   const rows = Children.toArray(children);
   return (
     <MotionList>
       {rows.map((row, i) => (
         // Rows keep their own key so a removed one animates out instead of the last.
-        <MotionItem key={isValidElement(row) && row.key != null ? row.key : i}>
-          {i > 0 ? <Divider /> : null}
-          {row}
-        </MotionItem>
+        <MotionItem key={isValidElement(row) && row.key != null ? row.key : i}>{row}</MotionItem>
       ))}
     </MotionList>
   );
@@ -69,11 +65,12 @@ export function Rows({ children }: { children?: ReactNode }) {
 export interface ItemRowProps {
   title: string;
   subtitle?: string;
+  /** Badges or tags under the text, where they cannot squeeze the title. */
+  meta?: ReactNode;
   leading?: ReactNode;
   trailing?: ReactNode;
   /** Strike through and mute the title (finished items). */
   done?: boolean;
-  mono?: boolean;
   onPress?: () => void;
   actions?: readonly RowAction[];
   /** Also reveal `actions` by swiping (native only); long press stays as the fallback. */
@@ -90,6 +87,7 @@ export interface ItemRowProps {
 export function ItemRow({
   title,
   subtitle,
+  meta,
   leading,
   trailing,
   done,
@@ -120,7 +118,7 @@ export function ItemRow({
       {leading}
       <View style={{ flex: 1 }}>
         <Text
-          variant={ios ? 'body' : 'body'}
+          variant="body"
           tone={done ? 'secondary' : 'primary'}
           style={done ? { textDecorationLine: 'line-through' } : undefined}
         >
@@ -130,6 +128,18 @@ export function ItemRow({
           <Text variant={ios ? 'footnote' : 'subheadline'} tone="secondary">
             {subtitle}
           </Text>
+        ) : null}
+        {meta ? (
+          <View
+            style={{
+              flexDirection: 'row',
+              flexWrap: 'wrap',
+              gap: spacing.xs + 2,
+              marginTop: spacing.xs,
+            }}
+          >
+            {meta}
+          </View>
         ) : null}
       </View>
       {trailing}
@@ -188,7 +198,7 @@ export function CheckCircle({ on }: { on: boolean }) {
   );
 }
 
-/** A number on a soft tile: mono value, small label. */
+/** A figure under its label. No box of its own: the card already is one. */
 export function Stat({
   label,
   value,
@@ -200,28 +210,25 @@ export function Stat({
   unit?: string;
   tone?: 'primary' | 'success' | 'danger';
 }) {
-  const { colors, spacing, shape } = useTheme();
+  const { spacing } = useTheme();
   return (
     <View
       accessible
       accessibilityLabel={`${label}, ${value}${unit ? ` ${unit}` : ''}`}
       style={{
         flex: 1,
-        minWidth: 128,
-        backgroundColor: colors.fill,
-        borderRadius: shape.md,
-        padding: spacing.md,
+        minWidth: 96,
         gap: spacing.xxs,
       }}
     >
-      <Text variant="caption2" tone="secondary" weight="600" style={{ textTransform: 'uppercase' }}>
+      <Text variant="footnote" tone="secondary">
         {label}
       </Text>
-      <Text variant="title3" mono tone={tone} style={{ fontVariant: ['tabular-nums'] }}>
+      <Text variant="title3" numeric tone={tone}>
         {value}
       </Text>
       {unit ? (
-        <Text variant="caption2" tone="secondary">
+        <Text variant="footnote" tone="secondary">
           {unit}
         </Text>
       ) : null}
@@ -232,7 +239,45 @@ export function Stat({
 export function StatRow({ children }: { children: ReactNode }) {
   const { spacing } = useTheme();
   return (
-    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>{children}</View>
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.lg }}>{children}</View>
+  );
+}
+
+export interface Fact {
+  label: string;
+  value: string;
+  note?: string;
+  tone?: 'primary' | 'success' | 'danger';
+}
+
+/** Many figures of equal rank as label and value lines, which read faster than a wall of tiles. */
+export function Facts({ items }: { items: readonly Fact[] }) {
+  const { spacing } = useTheme();
+  return (
+    <View style={{ gap: spacing.sm }}>
+      {items.map((f) => (
+        <View
+          key={f.label}
+          accessible
+          accessibilityLabel={`${f.label}, ${f.value}${f.note ? `, ${f.note}` : ''}`}
+          style={{ flexDirection: 'row', alignItems: 'baseline', gap: spacing.md }}
+        >
+          <Text variant="subheadline" tone="secondary" style={{ flex: 1 }}>
+            {f.label}
+          </Text>
+          <View style={{ alignItems: 'flex-end' }}>
+            <Text variant="subheadline" weight="600" numeric tone={f.tone ?? 'primary'}>
+              {f.value}
+            </Text>
+            {f.note ? (
+              <Text variant="footnote" numeric tone="secondary">
+                {f.note}
+              </Text>
+            ) : null}
+          </View>
+        </View>
+      ))}
+    </View>
   );
 }
 
@@ -445,12 +490,12 @@ export const TileIcon = ({ name }: { name: IconName }) => {
         width: 32,
         height: 32,
         borderRadius: shape.sm,
-        backgroundColor: colors.accentSoft,
+        backgroundColor: colors.fill,
         alignItems: 'center',
         justifyContent: 'center',
       }}
     >
-      <Icon name={name} size={18} color={colors.onAccentSoft} />
+      <Icon name={name} size={18} color={colors.secondaryLabel} />
     </View>
   );
 };

@@ -28,14 +28,7 @@ export function ScreenTitle({ children }: { children: ReactNode }) {
   );
 }
 
-/** `December · Good morning`: the small meta line over a tab's title. */
-export function heroMeta(now = new Date()): string {
-  const h = now.getHours();
-  const greeting = h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
-  return `${now.toLocaleDateString(undefined, { month: 'long' })} · ${greeting}`;
-}
-
-/** Brand header of a tab root: meta line, large title, a short rule, one-line summary. */
+/** Brand header of a tab root: large title, a short rule, one-line summary; a meta line only when it says something. */
 export function ScreenHero({
   title,
   eyebrow,
@@ -50,9 +43,11 @@ export function ScreenHero({
   const { colors } = useTheme();
   return (
     <View testID="screen-hero" style={{ gap: 6, paddingBottom: 8 }}>
-      <Text variant="subheadline" tone="secondary">
-        {eyebrow ?? heroMeta()}
-      </Text>
+      {eyebrow ? (
+        <Text variant="subheadline" tone="secondary">
+          {eyebrow}
+        </Text>
+      ) : null}
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
         <Text accessibilityRole="header" variant="largeTitle" style={{ flex: 1 }}>
           {title}
@@ -81,7 +76,7 @@ export interface ScreenProps {
   children?: ReactNode;
   scroll?: boolean;
   title?: string;
-  /** Tab roots: the meta line (default `Month · greeting`), summary line and a right-hand control. */
+  /** Tab roots: an optional meta line, the summary line and a right-hand control. */
   eyebrow?: string;
   summary?: string;
   trailing?: ReactNode;

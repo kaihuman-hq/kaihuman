@@ -83,7 +83,7 @@ describe('Consumption tile', () => {
   it('marks how far the year has gone on a meter with a target', () => {
     setup();
     expect(screen.getAllByTestId('meter-mark')).toHaveLength(1);
-    expect(screen.getByText(/% of 1200 m³$/)).toBeTruthy();
+    expect(screen.getByText(/% of 1,200 m³$/)).toBeTruthy();
     expect(screen.getByText(/pace · \d+% of 2026$/)).toBeTruthy();
   });
 
@@ -99,9 +99,9 @@ describe('Consumption tile', () => {
     setup();
     press('Monthly');
     expect(screen.getAllByTestId(/^month-/)).toHaveLength(12);
-    expect(screen.getByText('VS 2025')).toBeTruthy();
+    expect(screen.getByText('vs 2025')).toBeTruthy();
     press('2025');
-    expect(screen.getByText('VS 2024')).toBeTruthy();
+    expect(screen.getByText('vs 2024')).toBeTruthy();
     fireEvent.click(screen.getAllByRole('button', { name: 'Power' }).at(-1) as HTMLElement);
     expect(screen.getByTestId('month-1').getAttribute('aria-label')).toContain('Jan');
   });

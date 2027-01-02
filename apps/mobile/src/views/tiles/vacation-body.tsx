@@ -60,6 +60,8 @@ export function DestinationAddForm({ ctx, onDone }: AddFormProps) {
 const subtitle = (d: DestinationRow) =>
   [d.rating ? `${'★'.repeat(d.rating)}` : undefined, d.priceLabel].filter(Boolean).join(' · ');
 
+const sentence = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
 export function Vacation({ view }: { view: VacationView; ctx: Ctx }) {
   const { spacing } = useTheme();
   const [status, setStatus] = useState<DestinationStatus | undefined>();
@@ -82,7 +84,7 @@ export function Vacation({ view }: { view: VacationView; ctx: Ctx }) {
           {DESTINATION_STATUSES.map((s) => (
             <Chip
               key={s}
-              label={`${s} ${view.counts.find((c) => c.status === s)?.count ?? 0}`}
+              label={`${sentence(s)} ${view.counts.find((c) => c.status === s)?.count ?? 0}`}
               selected={status === s}
               onPress={() => setStatus(s)}
             />
@@ -102,7 +104,7 @@ export function Vacation({ view }: { view: VacationView; ctx: Ctx }) {
               subtitle={subtitle(d)}
               trailing={
                 <View style={{ alignItems: 'flex-end', gap: spacing.xxs }}>
-                  <Badge tone={TONE[d.status]} label={d.status} />
+                  <Badge tone={TONE[d.status]} label={sentence(d.status)} />
                   {d.mapsUrl ? (
                     <Button
                       label="Map"

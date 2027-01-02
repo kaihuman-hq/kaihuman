@@ -76,13 +76,7 @@ export function Templates({ ctx, kind }: { ctx: Ctx; kind: Kind }) {
   const rows = sortByUsage(view.rows, usage, (r) => usageKey(ctx.path, r.title));
   return (
     <>
-      <TextField
-        label={`Search ${kind}s`}
-        value={query}
-        onChangeText={setQuery}
-        autoCapitalize="none"
-        returnKeyType="search"
-      />
+      <TextField label={`Search ${kind}s`} value={query} onChangeText={setQuery} variant="search" />
       {view.tags.length > 0 ? (
         <ScrollView horizontal showsHorizontalScrollIndicator={false}>
           <View style={{ flexDirection: 'row', gap: 8 }}>
@@ -153,8 +147,11 @@ function TemplateItem({ row, usageId }: { row: TemplateRow; usageId: string }) {
         <View style={{ flex: 1 }}>
           <ItemRow
             title={row.title}
-            subtitle={
-              row.parameters.length > 0 ? `Needs ${row.parameters.join(', ')}` : 'No parameters'
+            {...(row.parameters.length > 0 && { subtitle: `Needs ${row.parameters.join(', ')}` })}
+            meta={
+              row.tags.length > 0
+                ? row.tags.map((t) => <Badge key={t} tone="neutral" label={t} />)
+                : undefined
             }
             expanded={open}
             trailing={
@@ -163,9 +160,7 @@ function TemplateItem({ row, usageId }: { row: TemplateRow; usageId: string }) {
                   <Text variant="footnote" tone="secondary">
                     Copied
                   </Text>
-                ) : (
-                  row.tags.slice(0, 2).map((t) => <Badge key={t} tone="neutral" label={t} />)
-                )}
+                ) : null}
                 <Icon
                   name={open ? 'chevronDown' : 'chevronRight'}
                   size={14}
@@ -192,7 +187,11 @@ function TemplateItem({ row, usageId }: { row: TemplateRow; usageId: string }) {
             opacity: pressed ? 0.5 : 1,
           })}
         >
-          <Icon name={copied ? 'check' : 'copy'} size={20} color={colors.accent} />
+          <Icon
+            name={copied ? 'check' : 'copy'}
+            size={20}
+            color={copied ? colors.success : colors.secondaryLabel}
+          />
         </Pressable>
       </View>
       {open ? (

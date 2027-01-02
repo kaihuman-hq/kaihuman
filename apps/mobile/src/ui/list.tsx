@@ -103,7 +103,7 @@ export function Section({ header, count, footer, animated = false, children }: S
             paddingTop: spacing.sm,
           }}
         >
-          {header}
+          {count === undefined ? header : `${header} · ${count}`}
         </Text>
       ) : null}
       <View
@@ -115,6 +115,8 @@ export function Section({ header, count, footer, animated = false, children }: S
                 overflow: 'hidden',
                 borderWidth: 1,
                 borderColor: colors.edge,
+                // Air above the first and below the last row; rows alone sat tight on the edge.
+                paddingVertical: spacing.xs + 2,
               }
             : undefined
         }
@@ -125,9 +127,9 @@ export function Section({ header, count, footer, animated = false, children }: S
               flexDirection: 'row',
               alignItems: 'center',
               gap: spacing.sm,
-              paddingHorizontal: spacing.lg,
-              paddingTop: spacing.lg,
-              paddingBottom: spacing.sm,
+              paddingHorizontal: metrics.cardInset,
+              paddingTop: spacing.sm + 2,
+              paddingBottom: spacing.xs,
             }}
           >
             <Text variant="headline" accessibilityRole="header" style={{ flex: 1 }}>
@@ -177,7 +179,7 @@ export function Section({ header, count, footer, animated = false, children }: S
           variant="footnote"
           tone="secondary"
           style={{
-            paddingHorizontal: ios ? spacing.lg : metrics.screenMargin,
+            paddingHorizontal: ios ? metrics.cardInset : metrics.screenMargin,
             paddingTop: spacing.xs + 2,
           }}
         >
@@ -271,11 +273,10 @@ function SwipeButtons({
   );
 }
 
-/** Category colour of a row's leading icon; one mapping so every screen's tiles match. */
+/** Colour of a row's leading icon. Neutral unless the hue says something (overdue, done, selected). */
 export type IconTone = 'accent' | 'neutral' | 'info' | 'success' | 'warning' | 'danger';
 
 export function toneColors(c: Palette, tone: IconTone): { fill: string; glyph: string } {
-  // Quiet tinted tiles: the hue marks the category, the fill stays out of the way.
   if (tone === 'accent') return { fill: c.accentSoft, glyph: c.onAccentSoft };
   if (tone === 'neutral') return { fill: c.fill, glyph: c.secondaryLabel };
   if (tone === 'info') return { fill: c.accentSoft, glyph: c.onAccentSoft };
@@ -440,7 +441,7 @@ export interface ListRowProps {
   iconTone?: IconTone;
   /** iOS: tile fill. Android: ignored (glyph stays neutral). */
   iconBackground?: string;
-  /** Glyph colour; defaults to white on a custom tile, accent-on-fill otherwise. */
+  /** Glyph colour; defaults to white on a custom tile, neutral otherwise. */
   iconColor?: string;
   accessory?: 'chevron' | 'check' | 'none' | ReactNode;
   onPress?: () => void;
@@ -497,6 +498,8 @@ export function ListRow({
   const theme = useTheme();
   const { colors, spacing, metrics } = theme;
   const ios = theme.platform === 'ios';
+  // Android rows run edge to edge, so there the screen margin is the text line.
+  const inset = ios ? metrics.cardInset : metrics.screenMargin;
   // Disabled rows go neutral, as disabled buttons do; fading them made the text unreadable.
   const tone = disabled
     ? { fill: colors.fill, glyph: colors.tertiaryLabel }
@@ -541,7 +544,7 @@ export function ListRow({
           width: ICON_TILE,
           height: ICON_TILE,
           borderRadius: 9,
-          backgroundColor: iconBackground ?? colors.accentSoft,
+          backgroundColor: iconBackground ?? colors.fill,
           alignItems: 'center',
           justifyContent: 'center',
         }}
@@ -549,7 +552,7 @@ export function ListRow({
         <Icon
           name={icon}
           size={17}
-          color={iconColor ?? (iconBackground ? colors.onStatus : colors.onAccentSoft)}
+          color={iconColor ?? (iconBackground ? colors.onStatus : colors.secondaryLabel)}
         />
       </View>
     ) : (
@@ -574,7 +577,7 @@ export function ListRow({
     <View
       style={{
         minHeight: metrics.rowHeight,
-        paddingLeft: metrics.screenMargin,
+        paddingLeft: inset,
         backgroundColor: pressed && ios ? colors.pressed : 'transparent',
         justifyContent: 'center',
       }}
@@ -585,7 +588,7 @@ export function ListRow({
           alignItems: 'center',
           gap: ICON_GAP,
           paddingVertical: subtitle || meta ? spacing.sm + 2 : spacing.sm,
-          paddingRight: metrics.screenMargin,
+          paddingRight: inset,
           minHeight: metrics.rowHeight,
         }}
       >
@@ -608,7 +611,8 @@ export function ListRow({
               style={{
                 flexDirection: 'row',
                 alignItems: 'center',
-                gap: spacing.sm,
+                flexWrap: 'wrap',
+                gap: spacing.xs + 2,
                 alignSelf: 'flex-start',
                 marginTop: spacing.xs,
               }}

@@ -7,7 +7,7 @@ import { Screen } from './screen.js';
 afterEach(cleanup);
 
 describe('Screen hero', () => {
-  it('draws meta line, title and summary under the tabs', () => {
+  it('draws title and summary under the tabs, with no filler meta line', () => {
     render(
       <DockInsetContext.Provider value={140}>
         <Screen title="Ideas" summary="Seeds and status.">
@@ -18,7 +18,7 @@ describe('Screen hero', () => {
     expect(screen.getByTestId('screen-hero')).toBeTruthy();
     expect(screen.getByText('Ideas')).toBeTruthy();
     expect(screen.getByText('Seeds and status.')).toBeTruthy();
-    expect(screen.getByText(/ · Good /)).toBeTruthy();
+    expect(screen.queryByText(/Good (morning|afternoon|evening)/)).toBeNull();
   });
 
   it('draws no hero outside the tabs', () => {

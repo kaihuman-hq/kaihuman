@@ -29,7 +29,7 @@ describe('Vacation', () => {
     render(<Vacation view={vacationView(file)} ctx={ctx(file)} />);
     expect(screen.getByText('2026-07-01')).toBeTruthy();
     expect(screen.getByTestId('destination-a')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: /^idea/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^Idea/ }));
     expect(screen.queryByTestId('destination-a')).toBeNull();
     expect(screen.getByTestId('destination-b')).toBeTruthy();
   });

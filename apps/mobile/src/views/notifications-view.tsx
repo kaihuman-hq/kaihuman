@@ -28,7 +28,7 @@ export function NotificationsView({
   onToggleEnabled,
   onOpenSettings,
 }: NotificationsViewProps) {
-  const { spacing } = useTheme();
+  const { spacing, metrics, platform } = useTheme();
   const [denied, setDenied] = useState(false);
 
   const toggle = (label: string, value: boolean, onValueChange: (v: boolean) => void) => (
@@ -40,7 +40,15 @@ export function NotificationsView({
     label: (v: T) => string,
     pick: (v: T) => void,
   ) => (
-    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, padding: spacing.md }}>
+    <View
+      style={{
+        flexDirection: 'row',
+        flexWrap: 'wrap',
+        gap: spacing.sm,
+        paddingHorizontal: platform === 'ios' ? metrics.cardInset : metrics.screenMargin,
+        paddingVertical: spacing.md,
+      }}
+    >
       {values.map((v) => (
         <Chip key={String(v)} label={label(v)} selected={v === selected} onPress={() => pick(v)} />
       ))}
@@ -55,7 +63,6 @@ export function NotificationsView({
           title="Reminders"
           subtitle="Due dates and milestones"
           icon="clock"
-          iconTone="danger"
           accessory={toggle('Reminders', settings.enabled, (on) => {
             setDenied(false);
             void onToggleEnabled(on).then((r) => setDenied(r === 'denied'));

@@ -1,8 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import { tokenizeWikiLinks } from '../screens/wiki-screen.js';
-import { wikiBlocks, withoutTitleHeading } from './wiki-blocks.js';
+import { codeSpans, wikiBlocks, withoutTitleHeading } from './wiki-blocks.js';
 
 const blocks = (md: string) => wikiBlocks(tokenizeWikiLinks(md));
+
+describe('codeSpans', () => {
+  it('takes inline code out of its backticks and leaves a lone backtick alone', () => {
+    expect(codeSpans('Run `kh sync` now')).toEqual([
+      { text: 'Run ', code: false },
+      { text: 'kh sync', code: true },
+      { text: ' now', code: false },
+    ]);
+    expect(codeSpans('a ` b')).toEqual([{ text: 'a ` b', code: false }]);
+  });
+});
 
 describe('wikiBlocks', () => {
   it('parses headings, bullets, quotes, code and paragraphs', () => {

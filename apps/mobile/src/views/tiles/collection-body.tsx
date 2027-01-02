@@ -6,12 +6,12 @@ import {
   type CollectionFilter,
   collectionDetail,
 } from '../../components/widgets/collection-tile.js';
-import { useTheme } from '../../theme/theme.js';
+import { dayText, plainFigure as num } from '../../ui/format.js';
 import { haptics, SegmentedControl, Text, TextField } from '../../ui/index.js';
 import type { AddFormProps, Ctx } from './bodies.js';
+import { TrendLine } from './chart-parts.js';
+import { ListHeader } from './list-header.js';
 import { EmptyLine, FormButtons, ItemRow } from './parts.js';
-
-const num = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(2));
 
 const FILTERS: readonly { value: CollectionFilter; label: string }[] = [
   { value: 'ALL', label: 'All' },
@@ -19,8 +19,6 @@ const FILTERS: readonly { value: CollectionFilter; label: string }[] = [
   { value: '12M', label: '12M' },
   { value: 'YTD', label: 'YTD' },
 ];
-
-const BAR_AREA = 48;
 
 /** Whether the file has columns an entry can be typed into. */
 export const collectionHasInputs = (content: string, now: Date) =>
@@ -67,7 +65,6 @@ export function CollectionAddForm({ ctx, onDone }: AddFormProps) {
 }
 
 export function Collection({ ctx }: { ctx: Ctx }) {
-  const { colors } = useTheme();
   const [filter, setFilter] = useState<CollectionFilter>('ALL');
   const detail = useMemo(
     () => collectionDetail(ctx.content, ctx.now, filter),
@@ -86,31 +83,17 @@ export function Collection({ ctx }: { ctx: Ctx }) {
             <View key={s.column} style={{ gap: 6 }}>
               <ItemRow
                 title={s.column}
-                subtitle={`${num(s.min)} to ${num(s.max)}, avg ${num(s.average)}`}
+                subtitle={`${num(s.min)} to ${num(s.max)}, average ${num(s.average)}`}
                 trailing={
-                  <Text variant="title3" mono style={{ fontVariant: ['tabular-nums'] }}>
+                  <Text variant="title3" numeric>
                     {`${num(s.latest)} ${s.unit}`.trim()}
                   </Text>
                 }
               />
-              <View
-                accessibilityLabel={`${s.column} recent values`}
-                style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 3, height: BAR_AREA }}
-              >
-                {s.bars.map((b, i) => (
-                  <View
-                    // biome-ignore lint/suspicious/noArrayIndexKey: bars are positional and never reorder
-                    key={i}
-                    accessibilityLabel={`${s.column} ${b.label}: ${num(b.value)}`}
-                    style={{
-                      flex: 1,
-                      height: Math.max(2, b.fraction * BAR_AREA),
-                      borderRadius: 2,
-                      backgroundColor: colors.accentFill,
-                    }}
-                  />
-                ))}
-              </View>
+              <TrendLine
+                label={`${s.column} recent values: ${s.bars.map((b) => num(b.value)).join(', ')}`}
+                values={s.bars.map((b) => b.value)}
+              />
             </View>
           ))}
         </View>
@@ -118,14 +101,7 @@ export function Collection({ ctx }: { ctx: Ctx }) {
 
       {detail.recent.length > 0 ? (
         <View style={{ gap: 4 }}>
-          <Text
-            variant="footnote"
-            tone="secondary"
-            weight="600"
-            style={{ textTransform: 'uppercase' }}
-          >
-            Recent
-          </Text>
+          <ListHeader left="Recent" />
           <View style={{ flexDirection: 'row', gap: 8 }}>
             {detail.columns.map((c) => (
               <View key={c.name} style={{ flex: 1 }}>
@@ -144,7 +120,7 @@ export function Collection({ ctx }: { ctx: Ctx }) {
               {detail.columns.map((c, ci) => (
                 <View key={c.name} style={{ flex: 1 }}>
                   <Text variant="footnote" numberOfLines={1}>
-                    {(row[ci] ?? '').slice(0, c.type.includes('date') ? 10 : undefined)}
+                    {c.type.includes('date') ? dayText(row[ci] ?? '', ctx.now) : (row[ci] ?? '')}
                   </Text>
                 </View>
               ))}

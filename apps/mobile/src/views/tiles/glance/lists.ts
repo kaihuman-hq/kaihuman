@@ -64,7 +64,6 @@ export function todosGlance({ path, now, filter }: GlanceInput, view: TodosView)
   return {
     title: tileTitle(path, 'Todos'),
     icon: 'todo',
-    tint: 'olive',
     hero: '',
     counts: [
       { value: rows.filter((r) => r.status === 'backlog').length, label: 'open', tone: 'label' },
@@ -96,7 +95,7 @@ export function todosGlance({ path, now, filter }: GlanceInput, view: TodosView)
 }
 
 export function eventsGlance({ path, now }: GlanceInput, view: EventRow[]): Glance {
-  const base = { icon: 'calendar', tint: 'red' } as const;
+  const base = { icon: 'calendar' } as const;
   const action = { kind: 'open', icon: 'add', label: 'Add event', href: addHref(path) } as const;
   const next = view[0];
   if (!next)
@@ -125,7 +124,6 @@ export function logGlance({ path, content, now }: GlanceInput, view: ActionLogVi
   return {
     title: tileTitle(path, 'Log'),
     icon: 'list',
-    tint: 'purple',
     hero: String(entries.length),
     label: 'entries today',
     ...(last && {
@@ -146,7 +144,6 @@ export function clocksGlance(_input: GlanceInput, view: WorldClock[]): Glance {
   return {
     title: 'Clocks',
     icon: 'globe',
-    tint: 'blue',
     hero: first?.time ?? '--:--',
     label: first
       ? `${first.cities[0] ?? cityOf(first.name)} · ${first.date.split(',')[0]}`
@@ -163,7 +160,6 @@ export function readLaterGlance(_input: GlanceInput, view: ReadLaterView): Glanc
   return {
     title: 'Read later',
     icon: 'bookmark',
-    tint: 'purple',
     hero: String(view.unread.length),
     // The file carries no reading times, so there is no "~2h" estimate.
     label: 'unread',
@@ -190,7 +186,6 @@ export function bookmarksGlance({ path, now }: GlanceInput, view: BookmarksView)
   return {
     title: tileTitle(path, 'Bookmarks'),
     icon: 'star',
-    tint: 'blue',
     hero: String(list.length),
     label: `saved · ${week} this week`,
     ...(labels.length > 0 && { viz: { kind: 'chips', labels } as const }),
@@ -209,13 +204,12 @@ export function bookmarksGlance({ path, now }: GlanceInput, view: BookmarksView)
 const templatesGlance = (
   { path }: GlanceInput,
   view: TemplatesView,
-  base: Pick<Glance, 'icon' | 'tint'> & { fallback: string; label: string; mono: boolean },
+  base: Pick<Glance, 'icon'> & { fallback: string; label: string; mono: boolean },
 ): Glance => {
   const top = view.rows[0];
   return {
     title: tileTitle(path, base.fallback),
     icon: base.icon,
-    tint: base.tint,
     hero: String(view.rows.length),
     label: base.label,
     ...(top && {
@@ -232,7 +226,6 @@ const templatesGlance = (
 export const promptsGlance = (input: GlanceInput, view: TemplatesView): Glance =>
   templatesGlance(input, view, {
     icon: 'prompt',
-    tint: 'purple',
     fallback: 'Prompts',
     label: 'templates',
     mono: false,
@@ -241,7 +234,6 @@ export const promptsGlance = (input: GlanceInput, view: TemplatesView): Glance =
 export const commandsGlance = (input: GlanceInput, view: TemplatesView): Glance =>
   templatesGlance(input, view, {
     icon: 'terminal',
-    tint: 'olive',
     fallback: 'Commands',
     label: 'snippets',
     mono: true,
@@ -278,7 +270,6 @@ export function rssGlance({ now }: GlanceInput, view: RssView): Glance {
   return {
     title: 'Feeds',
     icon: 'rss',
-    tint: 'orange',
     hero: String(view.unreadCount),
     label: 'unread',
     viz: { kind: 'rows', rows },
@@ -292,7 +283,7 @@ const shortDay = (iso: string): string => {
 };
 
 export function travelGlance({ path }: GlanceInput, view: TravelView): Glance {
-  const base = { title: tileTitle(path, 'Travel'), icon: 'travel', tint: 'blue' } as const;
+  const base = { title: tileTitle(path, 'Travel'), icon: 'travel' } as const;
   const action = { kind: 'open', icon: 'add', label: 'Add trip', href: addHref(path) } as const;
   const next = view.next;
   if (!next) return { ...base, hero: String(view.trips.length), label: 'trips', action };
@@ -320,7 +311,6 @@ export function vacationGlance({ path }: GlanceInput, view: VacationView): Glanc
   return {
     title: tileTitle(path, 'Vacation'),
     icon: 'travel',
-    tint: 'blue',
     hero: String(n),
     label: n === 1 ? 'destination' : 'destinations',
     ...(view.window && {
@@ -346,7 +336,6 @@ export function boardGlance(_input: GlanceInput, view: BoardOverviewView): Glanc
   return {
     title: 'Board',
     icon: 'board',
-    tint: 'olive',
     hero: String(open),
     label: 'open',
     ...(view.overdueCount > 0 && {

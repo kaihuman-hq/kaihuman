@@ -12,16 +12,7 @@ import {
   type TileResult,
 } from '../components/widgets/tile-controllers.js';
 import { useTheme } from '../theme/theme.js';
-import {
-  Badge,
-  Chip,
-  Divider,
-  haptics,
-  MotionItem,
-  SwipeReveal,
-  Text,
-  TextField,
-} from '../ui/index.js';
+import { Badge, Chip, haptics, MotionItem, SwipeReveal, Text, TextField } from '../ui/index.js';
 import { Err, QuickAdd } from './tiles/parts.js';
 
 export interface ActionLogFullProps {
@@ -96,7 +87,7 @@ export function ActionLogFull({ content, now, onWrite, autoFocus }: ActionLogFul
         </Pressable>
       ) : null}
       <Err error={error} />
-      <TextField label="Search log" value={query} onChangeText={setQuery} returnKeyType="search" />
+      <TextField label="Search log" value={query} onChangeText={setQuery} variant="search" />
       {list.tags.length > 0 ? (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
           {list.tags.map((t) => (
@@ -124,14 +115,16 @@ export function ActionLogFull({ content, now, onWrite, autoFocus }: ActionLogFul
         }
         renderSectionHeader={({ section }) => (
           <View style={{ backgroundColor: colors.background, paddingVertical: spacing.xs }}>
-            <Text variant="footnote" weight="600" tone="secondary" accessibilityRole="header">
+            <Text variant="headline" accessibilityRole="header">
               {section.title}
             </Text>
           </View>
         )}
-        renderItem={({ item }) => (
+        renderItem={({ item, index, section }) => (
           <MotionItem>
             <Row
+              first={index === 0}
+              last={index === section.entries.length - 1}
               entry={item}
               onEdit={() => startEdit(item)}
               onDelete={() => {
@@ -139,7 +132,6 @@ export function ActionLogFull({ content, now, onWrite, autoFocus }: ActionLogFul
                 apply(deleteAction(content, item));
               }}
             />
-            <Divider />
           </MotionItem>
         )}
       />
@@ -149,52 +141,69 @@ export function ActionLogFull({ content, now, onWrite, autoFocus }: ActionLogFul
 
 function Row({
   entry,
+  first,
+  last,
   onEdit,
   onDelete,
 }: {
   entry: ActionLogEntry;
+  /** The ends of a day carry the card's corners. */
+  first: boolean;
+  last: boolean;
   onEdit: () => void;
   onDelete: () => void;
 }) {
-  const { spacing, metrics } = useTheme();
+  const { spacing, metrics, shape } = useTheme();
   const title = stripTags(entry.description);
   return (
-    <SwipeReveal
-      actions={[
-        { label: 'Edit', icon: 'edit', onPress: onEdit },
-        { label: 'Delete', icon: 'trash', destructive: true, onPress: onDelete },
-      ]}
-      fullSwipe
-      testID={`log-${entry.timestamp}-swipeable`}
+    <View
+      style={{
+        overflow: 'hidden',
+        borderTopLeftRadius: first ? shape.lg : 0,
+        borderTopRightRadius: first ? shape.lg : 0,
+        borderBottomLeftRadius: last ? shape.lg : 0,
+        borderBottomRightRadius: last ? shape.lg : 0,
+        marginBottom: last ? spacing.sm : 0,
+      }}
     >
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={`${title}, ${entryTime(entry.timestamp)}`}
-        accessibilityHint="Swipe for edit and delete"
-        onPress={onEdit}
-        testID={`log-${entry.timestamp}`}
-        style={{
-          minHeight: metrics.hitTarget,
-          flexDirection: 'row',
-          alignItems: 'flex-start',
-          gap: spacing.md,
-          paddingVertical: spacing.sm,
-        }}
+      <SwipeReveal
+        actions={[
+          { label: 'Edit', icon: 'edit', onPress: onEdit },
+          { label: 'Delete', icon: 'trash', destructive: true, onPress: onDelete },
+        ]}
+        fullSwipe
+        testID={`log-${entry.timestamp}-swipeable`}
       >
-        <Text variant="footnote" mono tone="secondary" style={{ width: 44, paddingTop: 2 }}>
-          {entryTime(entry.timestamp)}
-        </Text>
-        <View style={{ flex: 1, gap: spacing.xs }}>
-          <Text variant="body">{title}</Text>
-          {entry.tags.length > 0 ? (
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs }}>
-              {entry.tags.map((t) => (
-                <Badge key={t} label={`#${t}`} />
-              ))}
-            </View>
-          ) : null}
-        </View>
-      </Pressable>
-    </SwipeReveal>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`${title}, ${entryTime(entry.timestamp)}`}
+          accessibilityHint="Swipe for edit and delete"
+          onPress={onEdit}
+          testID={`log-${entry.timestamp}`}
+          style={{
+            minHeight: metrics.hitTarget,
+            flexDirection: 'row',
+            alignItems: 'flex-start',
+            gap: spacing.md,
+            paddingVertical: spacing.sm + 2,
+            paddingHorizontal: metrics.cardInset,
+          }}
+        >
+          <Text variant="footnote" numeric tone="secondary" style={{ width: 44, paddingTop: 2 }}>
+            {entryTime(entry.timestamp)}
+          </Text>
+          <View style={{ flex: 1, gap: spacing.xs }}>
+            <Text variant="body">{title}</Text>
+            {entry.tags.length > 0 ? (
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs }}>
+                {entry.tags.map((t) => (
+                  <Badge key={t} tone="neutral" label={`#${t}`} />
+                ))}
+              </View>
+            ) : null}
+          </View>
+        </Pressable>
+      </SwipeReveal>
+    </View>
   );
 }

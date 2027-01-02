@@ -93,19 +93,10 @@ function TimeLine({
           />
         ) : null}
       </View>
-      <Text
-        variant="footnote"
-        mono
-        style={{ width: 64, textAlign: 'right', fontVariant: ['tabular-nums'] }}
-      >
+      <Text variant="footnote" numeric style={{ width: 64, textAlign: 'right' }}>
         {hours(minutes)}
       </Text>
-      <Text
-        variant="footnote"
-        mono
-        tone="tertiary"
-        style={{ width: 64, textAlign: 'right', fontVariant: ['tabular-nums'] }}
-      >
+      <Text variant="footnote" numeric tone="tertiary" style={{ width: 64, textAlign: 'right' }}>
         {current
           ? 'so far'
           : minutes === 0
@@ -144,7 +135,7 @@ export function Timer({ view, ctx }: { view: TimerView; ctx: Ctx }) {
   return (
     <>
       <View style={{ gap: 2 }}>
-        <Text variant="largeTitle" mono style={{ fontVariant: ['tabular-nums'] }}>
+        <Text variant="largeTitle" numeric>
           {running ? formatElapsed(view.elapsedSeconds) : '0:00:00'}
         </Text>
         <Text variant="subheadline" tone="secondary">

@@ -2,7 +2,7 @@ import { getCoreStorage } from '@kaihuman/core';
 import { localDate } from '@kaihuman/formats';
 import type { TileResult } from '../components/widgets/tile-controllers.js';
 import type { IconName } from '../ui/index.js';
-import type { Glance, GlanceTint } from '../views/tiles/glance/types.js';
+import type { Glance } from '../views/tiles/glance/types.js';
 import type { TileFile } from './dashboards.js';
 import type { ContentFiles } from './file-editor-screen.js';
 
@@ -18,7 +18,6 @@ interface ActionLook {
   id: string;
   label: string;
   icon: IconName;
-  tint: GlanceTint;
 }
 
 export type QuickMenuAction =
@@ -29,28 +28,22 @@ export type QuickMenuAction =
   /** Opens the one-field sheet for the tile's file. */
   | (ActionLook & { kind: 'field'; path: string; href: string });
 
-const capture = (
-  kind: CaptureKind,
-  label: string,
-  icon: IconName,
-  tint: GlanceTint,
-): QuickMenuAction => ({
+const capture = (kind: CaptureKind, label: string, icon: IconName): QuickMenuAction => ({
   kind: 'capture',
   id: `capture:${kind}`,
   capture: kind,
   label,
   icon,
-  tint,
   href: `/quick-${kind}`,
 });
 
 export const CAPTURE_ACTIONS: readonly QuickMenuAction[] = [
-  capture('todo', 'Todo', 'check', 'olive'),
-  capture('note', 'Note', 'note', 'blue'),
-  capture('log', 'Log', 'edit', 'purple'),
-  capture('idea', 'Idea', 'ideas', 'orange'),
-  capture('knowledge', 'Knowledge', 'knowledge', 'blue'),
-  capture('braindump', 'Braindump', 'prompt', 'purple'),
+  capture('todo', 'Todo', 'check'),
+  capture('note', 'Note', 'note'),
+  capture('log', 'Log', 'edit'),
+  capture('idea', 'Idea', 'ideas'),
+  capture('knowledge', 'Knowledge', 'knowledge'),
+  capture('braindump', 'Braindump', 'prompt'),
 ];
 
 export const quickEntryHref = (path: string): string =>
@@ -71,7 +64,7 @@ export function trackActions(
     const glance = file.content ? glanceFor(file) : null;
     const action = glance?.action;
     if (!glance || !action) return [];
-    const look = { label: action.label, icon: glance.icon, tint: glance.tint };
+    const look = { label: action.label, icon: glance.icon };
     if (action.kind === 'tap')
       return [{ ...look, kind: 'tap', id: `tap:${file.path}`, path: file.path }];
     if (action.kind === 'field' || (action.kind === 'open' && action.track)) {

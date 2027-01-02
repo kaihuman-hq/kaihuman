@@ -127,7 +127,7 @@ describe('dueBadge', () => {
 
   it('labels overdue, today and upcoming with tones', () => {
     expect(dueBadge(item({ dueDate: '2026-11-08' }), NOW)).toEqual({
-      label: 'Overdue · Nov 8',
+      label: 'Overdue · 8 Nov',
       tone: 'danger',
     });
     expect(dueBadge(item({ dueDate: '2026-11-10' }), NOW)).toEqual({
@@ -143,7 +143,7 @@ describe('dueBadge', () => {
       tone: 'neutral',
     });
     expect(dueBadge(item({ dueDate: '2026-11-20', dueTime: '09:00' }), NOW)).toEqual({
-      label: 'Nov 20 09:00',
+      label: '20 Nov 09:00',
       tone: 'neutral',
     });
   });
@@ -158,8 +158,8 @@ describe('dueBadge', () => {
 describe('dueSummary', () => {
   it('describes the current due for the picker button', () => {
     expect(dueSummary(undefined)).toBe('No due date');
-    expect(dueSummary({ date: '2026-11-12' })).toBe('Nov 12, 2026');
-    expect(dueSummary({ date: '2026-11-12', time: '09:00' })).toBe('Nov 12, 2026 at 09:00');
+    expect(dueSummary({ date: '2026-11-12' })).toBe('12 Nov 2026');
+    expect(dueSummary({ date: '2026-11-12', time: '09:00' })).toBe('12 Nov 2026 at 09:00');
   });
 });
 
@@ -336,7 +336,7 @@ describe('recurring todos on data', () => {
 
   it('marks the badge of a recurring todo with its rule', () => {
     const [a, b] = data.items as [TodoItem, TodoItem];
-    expect(dueBadge(a, NOW)).toEqual({ label: 'Nov 12', tone: 'neutral', repeat: 'Weekly on Thu' });
+    expect(dueBadge(a, NOW)).toEqual({ label: '12 Nov', tone: 'neutral', repeat: 'Weekly on Thu' });
     expect(dueBadge({ ...b, dueDate: DUE }, NOW)).not.toHaveProperty('repeat');
   });
 
@@ -363,9 +363,9 @@ describe('recurring todos on data', () => {
 
   it('announces the next due when completing a recurring todo only', () => {
     const [a, b] = data.items as [TodoItem, TodoItem];
-    expect(completionNotice(a, NOW)).toBe('Done. Next due Nov 19, 2026');
+    expect(completionNotice(a, NOW)).toBe('Done. Next due 19 Nov 2026');
     expect(completionNotice({ ...a, dueTime: '08:00' }, NOW)).toBe(
-      'Done. Next due Nov 19, 2026 at 08:00',
+      'Done. Next due 19 Nov 2026 at 08:00',
     );
     expect(completionNotice(b, NOW)).toBeUndefined();
   });

@@ -75,7 +75,6 @@ export function habitGlance(input: GlanceInput, view: HabitView): Glance {
   return {
     title,
     icon: 'flag',
-    tint: 'orange',
     hero: String(view.currentStreak),
     unit: 'days',
     label:
@@ -125,7 +124,6 @@ export function timerGlance(input: GlanceInput, view: TimerView): Glance {
   const base = {
     title: tileTitle(input.path, 'Time'),
     icon: 'timer' as const,
-    tint: 'blue' as const,
     viz: { kind: 'bars' as const, values, accent: 6 },
   };
   if (view.state === 'running') {
@@ -173,7 +171,7 @@ export function consumptionGlance(input: GlanceInput, view: ConsumptionView): Gl
     track: true,
   } as const;
   if (!meter) {
-    return { title, icon: 'gauge', tint: 'blue', hero: '--', label: 'no readings', action };
+    return { title, icon: 'gauge', hero: '--', label: 'no readings', action };
   }
   const today = localDate(input.now);
   const latest = view.recent[0];
@@ -185,7 +183,6 @@ export function consumptionGlance(input: GlanceInput, view: ConsumptionView): Gl
     return {
       title,
       icon: 'gauge',
-      tint: 'yellow',
       hero: formatReading(count),
       unit: target ? `/ ${target}` : undefined,
       label: `${meter.unit.trim() || 'today'}${meter.unit.trim() ? ' today' : ''}${
@@ -214,7 +211,6 @@ export function consumptionGlance(input: GlanceInput, view: ConsumptionView): Gl
   return {
     title,
     icon: 'gauge',
-    tint: 'blue',
     hero: formatReading(hero),
     unit: meter.unit || undefined,
     label: use !== null || meter.lastPeriodUse !== null ? 'last reading' : 'this year',
@@ -230,7 +226,7 @@ export function collectionGlance(input: GlanceInput, view: DataCollectionView): 
   const title = tileTitle(input.path, 'Data');
   // A sum/avg column is the figure the file exists for, so it beats the first typed column.
   const series = view.series.find((s) => s.aggregate) ?? view.series[0];
-  const base = { title, icon: 'table' as const, tint: 'olive' as const };
+  const base = { title, icon: 'table' as const };
   // The full form (every input column) is the one way in: a one-field sheet could not fill a
   // multi-column record, and an empty file (no series yet) still needs a way to add its first row.
   const action = collectionDetail(input.content, input.now, 'ALL').inputColumns.length
@@ -265,7 +261,6 @@ export function stocksGlance(input: GlanceInput, view: StocksView | null): Glanc
   const base = {
     title: tileTitle(input.path, 'Portfolio'),
     icon: 'chartLine' as const,
-    tint: 'green' as const,
   };
   if (!view) return { ...base, hero: '--', label: 'no data' };
   const up = (view.changeVsPrev ?? view.profit) >= 0;
@@ -317,7 +312,6 @@ export function budgetGlance(input: GlanceInput, view: BudgetView): Glance {
   return {
     title: tileTitle(input.path, 'Budget'),
     icon: 'wallet',
-    tint: 'green',
     hero: compact(spent),
     label: `spent · ${MONTH_SHORT[now.getMonth()]}`,
     viz:

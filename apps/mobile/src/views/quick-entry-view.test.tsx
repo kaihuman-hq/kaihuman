@@ -9,7 +9,6 @@ const NOW = new Date(2026, 10, 10, 9, 0, 0);
 const glance = (withField = true): Glance => ({
   title: 'Budget',
   icon: 'wallet',
-  tint: 'green',
   hero: '0',
   label: 'spent',
   ...(withField && {

@@ -6,15 +6,13 @@ import {
   BUDGET_CATEGORIES,
   budgetDetail,
 } from '../../components/widgets/budget-tile.js';
+import { dayText, figure, signedFigure } from '../../ui/format.js';
 import { Chip, haptics, Text, TextField } from '../../ui/index.js';
 import type { AddFormProps, Ctx } from './bodies.js';
 import { EmptyLine, FormButtons, ItemRow, Meter, Rows, Stat, StatRow } from './parts.js';
 
-const num = (n: number) => n.toFixed(2);
-const signed = (n: number) => `${n > 0 ? '+' : ''}${n.toFixed(2)}`;
-
 const Heading = ({ children }: { children: string }) => (
-  <Text variant="footnote" tone="secondary" weight="600" style={{ textTransform: 'uppercase' }}>
+  <Text variant="subheadline" weight="600" accessibilityRole="header">
     {children}
   </Text>
 );
@@ -155,25 +153,21 @@ export function Budget({ ctx }: { ctx: Ctx }) {
   const max = Math.max(1, ...summary.categories.map((c) => c.value));
   return (
     <>
-      <View style={{ gap: 2 }} accessible accessibilityLabel={`Balance ${signed(summary.net)}`}>
-        <Heading>{account ? `Balance · ${account}` : 'Total balance'}</Heading>
-        <Text
-          variant="largeTitle"
-          mono
-          tone={summary.net < 0 ? 'danger' : 'primary'}
-          style={{ fontVariant: ['tabular-nums'] }}
-        >
-          {num(summary.net)}
+      <View
+        style={{ gap: 2 }}
+        accessible
+        accessibilityLabel={`Balance ${signedFigure(summary.net)}`}
+      >
+        <Text variant="subheadline" tone="secondary">
+          {account ? `Balance in ${account}` : 'Total balance'}
+        </Text>
+        <Text variant="largeTitle" numeric tone={summary.net < 0 ? 'danger' : 'primary'}>
+          {figure(summary.net)}
         </Text>
       </View>
       <StatRow>
-        <Stat label="Income" value={num(summary.income)} />
-        <Stat label="Spending" value={num(summary.spending)} />
-        <Stat
-          label="Net"
-          value={signed(summary.net)}
-          tone={summary.net < 0 ? 'danger' : 'success'}
-        />
+        <Stat label="Income" value={figure(summary.income)} />
+        <Stat label="Spending" value={figure(summary.spending)} />
       </StatRow>
 
       {detail.accounts.length > 1 || account ? (
@@ -184,7 +178,7 @@ export function Budget({ ctx }: { ctx: Ctx }) {
             {detail.accounts.map((a) => (
               <Chip
                 key={a.id}
-                label={`${a.id} ${signed(a.value)}`}
+                label={`${a.id} ${signedFigure(a.value)}`}
                 accessibilityLabel={`Account ${a.id}`}
                 selected={account === a.id}
                 onPress={() => setAccount(a.id)}
@@ -203,13 +197,8 @@ export function Budget({ ctx }: { ctx: Ctx }) {
                 <View style={{ flex: 1 }}>
                   <Text variant="subheadline">{c.id}</Text>
                 </View>
-                <Text
-                  variant="subheadline"
-                  mono
-                  tone="secondary"
-                  style={{ fontVariant: ['tabular-nums'] }}
-                >
-                  {num(c.value)}
+                <Text variant="subheadline" numeric tone="secondary">
+                  {figure(c.value)}
                 </Text>
               </View>
               <Meter value={c.value / max} label={`${c.id} spending`} />
@@ -228,15 +217,10 @@ export function Budget({ ctx }: { ctx: Ctx }) {
               <ItemRow
                 key={`${t.name}|${t.account}|${t.category}`}
                 title={t.name}
-                subtitle={`${t.date} · ${t.account} · ${t.category}`}
+                subtitle={`${dayText(t.date, ctx.now)} · ${t.account} · ${t.category}`}
                 trailing={
-                  <Text
-                    variant="body"
-                    mono
-                    tone={t.income ? 'success' : 'primary'}
-                    style={{ fontVariant: ['tabular-nums'] }}
-                  >
-                    {t.income ? `+${num(t.value)}` : `-${num(t.value)}`}
+                  <Text variant="body" numeric tone={t.income ? 'success' : 'primary'}>
+                    {t.income ? `+${figure(t.value)}` : `-${figure(t.value)}`}
                   </Text>
                 }
               />

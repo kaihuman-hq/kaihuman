@@ -37,6 +37,7 @@ import {
   Text,
   TextField,
 } from '../ui/index.js';
+import { CheckMark } from './check-mark.js';
 
 const PRIORITY_TONE: Record<TodoPriority, BadgeTone> = {
   high: 'neutral',
@@ -220,13 +221,14 @@ function StreamCard({
           .filter(Boolean)
           .join(' · ');
 
+  const inset = useRowInset();
   return (
     <Section animated>
       <View
         key="head"
         testID={`stream-head-${name}`}
         style={{
-          paddingHorizontal: spacing.lg,
+          paddingHorizontal: inset,
           paddingTop: spacing.lg,
           paddingBottom: spacing.md,
           gap: spacing.sm,
@@ -289,7 +291,7 @@ function StreamCard({
         </View>
       </View>
       {rows.length === 0 ? (
-        <View key="empty" style={{ paddingHorizontal: spacing.lg, paddingBottom: spacing.md }}>
+        <View key="empty" style={{ paddingHorizontal: inset, paddingBottom: spacing.md }}>
           <Text variant="subheadline" tone="secondary">
             {mode === 'active' ? 'All clear: nothing open here.' : 'Nothing closed yet.'}
           </Text>
@@ -359,6 +361,12 @@ function StreamCard({
   );
 }
 
+/** The left edge `ListRow` uses, so a list's head and foot line up with its rows. */
+function useRowInset(): number {
+  const { platform, metrics } = useTheme();
+  return platform === 'ios' ? metrics.cardInset : metrics.screenMargin;
+}
+
 /** Round check in the row's leading slot: open is a ring, in progress a filled dot, done a filled check. */
 function CheckButton({
   status,
@@ -371,7 +379,7 @@ function CheckButton({
   onPress: () => void;
   testID: string;
 }) {
-  const { colors, metrics } = useTheme();
+  const { metrics } = useTheme();
   const open = status === 'backlog' || status === 'in-progress';
   const label = open
     ? `Mark done: ${text}${status === 'in-progress' ? ' (in progress)' : ''}`
@@ -391,33 +399,7 @@ function CheckButton({
         opacity: pressed ? 0.5 : 1,
       })}
     >
-      <View
-        style={{
-          width: 24,
-          height: 24,
-          borderRadius: 12,
-          alignItems: 'center',
-          justifyContent: 'center',
-          borderWidth: open ? (status === 'in-progress' ? 2 : 1.5) : 0,
-          borderColor: status === 'in-progress' ? colors.accent : colors.control,
-          backgroundColor:
-            status === 'done'
-              ? colors.success
-              : status === 'rejected'
-                ? colors.fill
-                : 'transparent',
-        }}
-      >
-        {status === 'in-progress' ? (
-          <View
-            style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: colors.accent }}
-          />
-        ) : status === 'done' ? (
-          <Icon name="check" size={14} color={colors.onStatus} weight="semibold" />
-        ) : status === 'rejected' ? (
-          <Icon name="close" size={12} color={colors.secondaryLabel} weight="semibold" />
-        ) : null}
-      </View>
+      <CheckMark status={status} />
     </Pressable>
   );
 }
@@ -431,7 +413,8 @@ function ShowMore({
   onPress: () => void;
   testID: string;
 }) {
-  const { colors, spacing, metrics } = useTheme();
+  const { colors, metrics } = useTheme();
+  const inset = useRowInset();
   return (
     <Pressable
       testID={testID}
@@ -440,7 +423,7 @@ function ShowMore({
       style={({ pressed }) => ({
         minHeight: metrics.hitTarget,
         justifyContent: 'center',
-        paddingHorizontal: spacing.lg,
+        paddingHorizontal: inset,
         backgroundColor: pressed ? colors.pressed : 'transparent',
       })}
     >
@@ -463,6 +446,7 @@ function AddRow({
 }) {
   const theme = useTheme();
   const { colors, spacing, metrics } = theme;
+  const inset = useRowInset();
   const [draft, setDraft] = useState('');
   const submit = () => {
     const text = draft.trim();
@@ -477,10 +461,8 @@ function AddRow({
         alignItems: 'center',
         gap: 12,
         minHeight: metrics.rowHeight,
-        paddingLeft: metrics.screenMargin,
+        paddingLeft: inset,
         paddingRight: spacing.sm,
-        borderTopWidth: 1,
-        borderTopColor: colors.separator,
       }}
     >
       <View style={{ width: 29, alignItems: 'center' }}>

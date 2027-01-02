@@ -1,6 +1,6 @@
 import { openBrowserAsync } from 'expo-web-browser';
 import { useState } from 'react';
-import { View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import {
   addBookmarkEntry,
   type Bookmark,
@@ -14,7 +14,7 @@ import {
   setBookmarkPinned,
 } from '../../components/widgets/tile-controllers.js';
 import { useTheme } from '../../theme/theme.js';
-import { Button, Chip, haptics, Icon, Text, TextField } from '../../ui/index.js';
+import { Button, Chip, haptics, Icon, TextField } from '../../ui/index.js';
 import type { AddFormProps, Ctx } from './bodies.js';
 import { EmptyLine, FormButtons, ItemRow, Rows } from './parts.js';
 
@@ -34,14 +34,12 @@ const hostOf = (url: string) => {
   }
 };
 
-function Section({ label, children }: { label: string; children: React.ReactNode }) {
+/** One line of chips that scrolls sideways, so the filters never push the list off the screen. */
+function ChipLine({ children }: { children: React.ReactNode }) {
   return (
-    <View style={{ gap: 6 }}>
-      <Text variant="footnote" tone="secondary" weight="600" style={{ textTransform: 'uppercase' }}>
-        {label}
-      </Text>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{children}</View>
-    </View>
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }}>
+      <View style={{ flexDirection: 'row', gap: 8 }}>{children}</View>
+    </ScrollView>
   );
 }
 
@@ -155,7 +153,13 @@ export function Bookmarks({ initial, ctx }: { initial: BookmarksView; ctx: Ctx }
         testID={`bookmark-${b.id}`}
         title={b.title}
         subtitle={[hostOf(b.url), ...b.tags.map((t) => `#${t}`)].join(' · ')}
-        leading={<Icon name={b.pinned ? 'star' : 'bookmark'} size={20} color={colors.accent} />}
+        leading={
+          <Icon
+            name={b.pinned ? 'star' : 'bookmark'}
+            size={20}
+            color={b.pinned ? colors.accent : colors.tertiaryLabel}
+          />
+        }
         trailing={
           <Icon name="chevronRight" size={14} color={colors.tertiaryLabel} weight="semibold" />
         }
@@ -187,11 +191,11 @@ export function Bookmarks({ initial, ctx }: { initial: BookmarksView; ctx: Ctx }
         label="Search bookmarks"
         value={query}
         onChangeText={setQuery}
-        placeholder="Title or address"
-        returnKeyType="search"
+        placeholder="Search bookmarks"
+        variant="search"
       />
       {allTags.length > 0 ? (
-        <Section label="Tags">
+        <ChipLine>
           <Chip label="All" selected={!activeTag} onPress={() => setTag(undefined)} />
           {allTags.map((t) => (
             <Chip
@@ -202,9 +206,9 @@ export function Bookmarks({ initial, ctx }: { initial: BookmarksView; ctx: Ctx }
               onPress={() => setTag(activeTag === t ? undefined : t)}
             />
           ))}
-        </Section>
+        </ChipLine>
       ) : null}
-      <Section label="Sort by">
+      <ChipLine>
         {SORTS.map((s) => (
           <Chip
             key={s.value}
@@ -214,7 +218,7 @@ export function Bookmarks({ initial, ctx }: { initial: BookmarksView; ctx: Ctx }
             onPress={() => setSort(s.value)}
           />
         ))}
-      </Section>
+      </ChipLine>
       {ordered.length === 0 ? (
         <EmptyLine>{filtered ? 'No bookmarks match.' : 'No bookmarks yet.'}</EmptyLine>
       ) : (

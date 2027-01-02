@@ -16,13 +16,13 @@ import {
   type StocksView,
 } from '../../components/widgets/tile-controllers.js';
 import { useTheme } from '../../theme/theme.js';
+import { figure as num, signedFigure as signed } from '../../ui/format.js';
 import { Button, haptics, SegmentedControl, Text, TextField } from '../../ui/index.js';
 import type { AddFormProps, Ctx } from './bodies.js';
 import { GroupedBars, LineChart, Swatch } from './chart-parts.js';
-import { EmptyLine, FormButtons, ItemRow, Rows, Stat, StatRow } from './parts.js';
+import { ListHeader } from './list-header.js';
+import { EmptyLine, type Fact, Facts, FormButtons, ItemRow, Rows } from './parts.js';
 
-const num = (n: number, digits = 2) => n.toFixed(digits);
-const signed = (n: number, digits = 2) => `${n > 0 ? '+' : ''}${n.toFixed(digits)}`;
 /** Short figure for tables, as the web's `fmtNum`: `12.3k` from a thousand up. */
 const short = (v: number) =>
   Math.abs(v) >= 1000 ? `${(v / 1000).toFixed(1)}k` : String(Math.round(v));
@@ -153,10 +153,10 @@ function Charts({
               subtitle={`Profit ${signed(r.profit, 0)}`}
               trailing={
                 <View style={{ alignItems: 'flex-end' }}>
-                  <Text variant="subheadline" mono style={{ fontVariant: ['tabular-nums'] }}>
+                  <Text variant="subheadline" numeric>
                     {short(r.value)}
                   </Text>
-                  <Text variant="caption2" mono tone={r.vsCurrent >= 0 ? 'success' : 'danger'}>
+                  <Text variant="caption2" numeric tone={r.vsCurrent >= 0 ? 'success' : 'danger'}>
                     {`${r.vsCurrent >= 0 ? '+' : ''}${short(r.vsCurrent)}`}
                   </Text>
                 </View>
@@ -193,13 +193,7 @@ function Figure({
       <Text variant="footnote" tone="tertiary" style={{ minWidth: 58 }}>
         {label}
       </Text>
-      <Text
-        variant="footnote"
-        mono
-        tone={tone ?? 'secondary'}
-        numberOfLines={1}
-        style={{ fontVariant: ['tabular-nums'] }}
-      >
+      <Text variant="footnote" numeric tone={tone ?? 'secondary'} numberOfLines={1}>
         {value}
       </Text>
     </View>
@@ -245,7 +239,7 @@ function PeriodItem({ row }: { row: PeriodRow }) {
           <Text variant="subheadline" weight="600" style={{ flex: 1 }} numberOfLines={1}>
             {row.label}
           </Text>
-          <Text variant="body" mono weight="600" style={{ fontVariant: ['tabular-nums'] }}>
+          <Text variant="body" numeric weight="600">
             {num(row.value)}
           </Text>
         </View>
@@ -253,12 +247,7 @@ function PeriodItem({ row }: { row: PeriodRow }) {
           <View style={{ flex: 1 }}>
             <Figure label="Invested" value={num(row.invest)} />
           </View>
-          <Text
-            variant="footnote"
-            mono
-            tone={hasChange ? changeTone : 'tertiary'}
-            style={{ fontVariant: ['tabular-nums'] }}
-          >
+          <Text variant="footnote" numeric tone={hasChange ? changeTone : 'tertiary'}>
             {hasChange ? signed(row.change as number) : '–'}
           </Text>
         </View>
@@ -268,7 +257,7 @@ function PeriodItem({ row }: { row: PeriodRow }) {
           </View>
           <Text
             variant="footnote"
-            mono
+            numeric
             tone={pct === null ? 'tertiary' : pct >= 0 ? 'success' : 'danger'}
             style={{ fontVariant: ['tabular-nums'] }}
           >
@@ -283,24 +272,7 @@ function PeriodItem({ row }: { row: PeriodRow }) {
 function PeriodList({ rows, period }: { rows: readonly PeriodRow[]; period: StockPeriod }) {
   return (
     <View style={{ gap: 4 }}>
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-        <Text
-          variant="caption2"
-          tone="secondary"
-          weight="600"
-          style={{ textTransform: 'uppercase' }}
-        >
-          {`Latest ${PERIOD_NOUN[period]}`}
-        </Text>
-        <Text
-          variant="caption2"
-          tone="tertiary"
-          weight="600"
-          style={{ textTransform: 'uppercase' }}
-        >
-          vs previous
-        </Text>
-      </View>
+      <ListHeader left={`Latest ${PERIOD_NOUN[period]}`} right="vs previous" />
       <Rows>
         {rows.map((r) => (
           <PeriodItem key={r.label} row={r} />
@@ -365,62 +337,63 @@ export function Stocks({ view, ctx }: { view: StocksView | null; ctx: Ctx }) {
   const forecast = view.forecasts[period];
   const newest = periodRows(points);
   const shown = all ? newest : newest.slice(0, 6);
+  const tone = (n: number): Fact['tone'] => (n >= 0 ? 'success' : 'danger');
+  // Profit is already in the headline above, so it is not repeated here.
+  const facts: Fact[] = [
+    { label: 'Invested', value: num(view.invested) },
+    ...(view.changeVsPrev !== null
+      ? [
+          {
+            label: 'Since the last value',
+            value: signed(view.changeVsPrev),
+            tone: tone(view.changeVsPrev),
+          },
+        ]
+      : []),
+    {
+      label: 'All-time high',
+      value: num(view.allTimeHigh),
+      ...(view.drawdownPct < 0 && { note: `now ${num(Math.abs(view.drawdownPct), 1)}% below` }),
+    },
+    ...(view.cagr !== null
+      ? [{ label: 'Growth per year', value: `${signed(view.cagr, 1)}%`, tone: tone(view.cagr) }]
+      : []),
+    ...(forecast
+      ? [
+          {
+            label: `Average per ${period.replace('ly', '')}`,
+            value: signedShort(avgChangeAbs(points, period)),
+            note: `${signed(forecast.avgGrowthPct, 1)}%`,
+            tone: tone(forecast.avgGrowthPct),
+          },
+        ]
+      : []),
+    ...(forecast?.yearEndValue != null
+      ? [
+          {
+            label: 'Projected year-end',
+            value: num(forecast.yearEndValue, 0),
+            ...(forecast.yearEndProfit !== null && {
+              note: `profit ${num(forecast.yearEndProfit, 0)}`,
+            }),
+          },
+        ]
+      : []),
+  ];
   return (
     <>
       <View style={{ gap: 2 }}>
-        <Text
-          variant="caption2"
-          tone="secondary"
-          weight="600"
-          style={{ textTransform: 'uppercase' }}
-        >
+        <Text variant="subheadline" tone="secondary">
           Value
         </Text>
-        <Text variant="largeTitle" mono style={{ fontVariant: ['tabular-nums'] }}>
+        <Text variant="largeTitle" numeric>
           {num(view.latestValue)}
         </Text>
-        <Text
-          variant="subheadline"
-          mono
-          tone={up ? 'success' : 'danger'}
-          style={{ fontVariant: ['tabular-nums'] }}
-        >
+        <Text variant="subheadline" numeric tone={up ? 'success' : 'danger'}>
           {`${up ? '▲' : '▼'} ${signed(view.profit)} (${signed(view.profitPct, 1)}%)`}
         </Text>
       </View>
-      <StatRow>
-        <Stat label="Invested" value={num(view.invested)} />
-        <Stat label="Profit" value={signed(view.profit)} tone={up ? 'success' : 'danger'} />
-        {view.changeVsPrev !== null ? (
-          <Stat
-            label="Vs last"
-            value={signed(view.changeVsPrev)}
-            tone={view.changeVsPrev >= 0 ? 'success' : 'danger'}
-          />
-        ) : null}
-        <Stat label="All-time high" value={num(view.allTimeHigh)} />
-        <Stat label="Below peak" value={`${num(Math.abs(view.drawdownPct), 1)}%`} />
-        {view.cagr !== null ? <Stat label="CAGR" value={`${signed(view.cagr, 1)}%`} /> : null}
-        {forecast ? (
-          <Stat
-            label={`Avg ${period.replace('ly', '')} growth`}
-            value={`${signedShort(avgChangeAbs(points, period))} · ${signed(forecast.avgGrowthPct, 1)}%`}
-            tone={forecast.avgGrowthPct >= 0 ? 'success' : 'danger'}
-          />
-        ) : null}
-        {forecast?.yearEndValue != null ? (
-          <Stat
-            label={`Projected year-end`}
-            value={num(forecast.yearEndValue, 0)}
-            unit={
-              forecast.yearEndProfit !== null
-                ? `profit ${num(forecast.yearEndProfit, 0)}`
-                : undefined
-            }
-            tone={forecast.yearEndValue >= view.latestValue ? 'success' : 'danger'}
-          />
-        ) : null}
-      </StatRow>
+      <Facts items={facts} />
       <SegmentedControl
         options={PERIODS}
         value={period}

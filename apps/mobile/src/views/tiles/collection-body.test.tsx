@@ -21,16 +21,16 @@ const ctx = (apply: Ctx['apply'] = vi.fn((_r: unknown) => true)): Ctx => ({
 describe('Collection', () => {
   it('shows series, bars and recent rows', () => {
     render(<Collection ctx={ctx()} />);
-    expect(screen.getByLabelText('Weight 2026-10-20: 77')).toBeTruthy();
+    expect(screen.getByLabelText(/^Weight recent values: .*77/)).toBeTruthy();
     expect(screen.getByText('77 kg')).toBeTruthy();
-    expect(screen.getAllByText('2026-10-20').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('20 Oct').length).toBeGreaterThan(0);
   });
 
   it('applies the time filter to the stats', () => {
     render(<Collection ctx={ctx()} />);
-    expect(screen.getByText('77 to 80, avg 78.50')).toBeTruthy();
+    expect(screen.getByText('77 to 80, average 78.5')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: '12M' }));
-    expect(screen.getByText('77 to 77, avg 77')).toBeTruthy();
+    expect(screen.getByText('77 to 77, average 77')).toBeTruthy();
   });
 
   it('saves an entry with the date defaulting to today', () => {

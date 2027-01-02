@@ -13,6 +13,7 @@ import {
   pointIndexAt,
 } from '../../components/widgets/timetracking-tile.js';
 import { useTheme } from '../../theme/theme.js';
+import { dayText } from '../../ui/format.js';
 import { SegmentedControl, Text } from '../../ui/index.js';
 import { EmptyLine } from './parts.js';
 
@@ -27,7 +28,7 @@ function AxisLabels({ labels }: { labels: readonly string[] }) {
   return (
     <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
       {shown.map((i) => (
-        <Text key={labels[i]} variant="caption2" tone="secondary" mono>
+        <Text key={labels[i]} variant="caption2" tone="secondary" numeric>
           {labels[i]}
         </Text>
       ))}
@@ -157,10 +158,10 @@ export function Charts({ content }: { content: string }) {
           style={{ gap: spacing.xs }}
         >
           <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-            <Text variant="caption2" tone="secondary" mono>
+            <Text variant="caption2" tone="secondary" numeric>
               {`${formatHours(view.maxHours)} max`}
             </Text>
-            <Text variant="caption2" tone="secondary" mono>
+            <Text variant="caption2" tone="secondary" numeric>
               {`${formatHours(view.totalHours)} total`}
             </Text>
           </View>
@@ -178,11 +179,11 @@ export function Charts({ content }: { content: string }) {
                 paddingVertical: spacing.xs,
               }}
             >
-              <Text variant="caption2" tone="secondary" mono>
+              <Text variant="caption2" tone="secondary" numeric>
                 {detail.title}
               </Text>
               {detail.lines.map((l) => (
-                <Text key={l} variant="caption1" mono>
+                <Text key={l} variant="caption1" numeric>
                   {l}
                 </Text>
               ))}
@@ -193,7 +194,7 @@ export function Charts({ content }: { content: string }) {
           ) : (
             <BarChart view={view} selected={selected} onSelect={toggle} />
           )}
-          <AxisLabels labels={view.points.map((p) => p.label)} />
+          <AxisLabels labels={view.points.map((p) => dayText(p.label, new Date()))} />
           <View style={{ flexDirection: 'row', gap: spacing.md }}>
             <Text variant="caption2" style={{ color: colors.accent }}>
               Work hours

@@ -44,7 +44,7 @@ export interface TileProps {
   onAddingChange?: (open: boolean) => void;
 }
 
-/** Friendly heading and glyph per tile kind; the file name stays as a mono caption. */
+/** Friendly heading and glyph per tile kind; the file name shows only as a link to the file. */
 export const TILE_META: Record<TileKind, { title: string; icon: IconName }> = {
   todos: { title: 'Todos', icon: 'todo' },
   habit: { title: 'Habit', icon: 'flag' },
@@ -154,15 +154,11 @@ function TileCard({
                 hitSlop={8}
                 onPress={() => onOpenFile(path)}
               >
-                <Text variant="caption2" mono tone="accent" numberOfLines={1}>
+                <Text variant="footnote" tone="accent" numberOfLines={1}>
                   {nameOf(path)}
                 </Text>
               </Pressable>
-            ) : (
-              <Text variant="caption2" mono tone="secondary" numberOfLines={1}>
-                {nameOf(path)}
-              </Text>
-            )}
+            ) : null}
           </View>
           <HeaderBadge tile={tile} />
           {entry && !controlled ? (

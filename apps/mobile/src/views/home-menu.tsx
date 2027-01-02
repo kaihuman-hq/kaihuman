@@ -12,7 +12,6 @@ import { lift, useTheme } from '../theme/theme.js';
 import { gutter, radius } from '../theme/tokens.js';
 import { Icon, Text } from '../ui/index.js';
 import { useInsets } from '../ui/insets.js';
-import { toneColors } from '../ui/list.js';
 import { WORKSPACE, type WorkspaceLink } from './more-view.js';
 import { CARD_GAP, CLOSE_MS, cardPose, OPEN_SPRING } from './quick-menu-motion.js';
 
@@ -151,7 +150,6 @@ function HomeMenuCard({
 
 function HomeMenuItem({ link, onPress }: { link: WorkspaceLink; onPress: () => void }) {
   const { colors, spacing } = useTheme();
-  const { fill, glyph } = toneColors(colors, link.tone);
   return (
     <View style={{ width: '25%', alignItems: 'center', paddingHorizontal: 2 }}>
       <Pressable
@@ -168,10 +166,10 @@ function HomeMenuItem({ link, onPress }: { link: WorkspaceLink; onPress: () => v
             borderRadius: 17,
             alignItems: 'center',
             justifyContent: 'center',
-            backgroundColor: fill,
+            backgroundColor: colors.fill,
           }}
         >
-          <Icon name={link.icon} size={25} color={glyph} />
+          <Icon name={link.icon} size={25} color={colors.label} />
         </View>
         <Text variant="footnote" align="center" numberOfLines={2}>
           {link.short ?? link.title}

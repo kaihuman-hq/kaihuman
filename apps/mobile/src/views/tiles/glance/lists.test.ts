@@ -66,7 +66,7 @@ describe('todosGlance', () => {
 
   it('counts open, doing and overdue with a share bar and an add screen', () => {
     const g = todosGlance(input(path, content), todosView(content, NOW));
-    expect(g).toMatchObject({ title: 'Todos', icon: 'todo', tint: 'olive', hero: '', label: '' });
+    expect(g).toMatchObject({ title: 'Todos', icon: 'todo', hero: '', label: '' });
     expect(g.counts).toEqual([
       { value: 2, label: 'open', tone: 'label' },
       { value: 1, label: 'doing', tone: 'info' },
@@ -101,7 +101,7 @@ describe('eventsGlance', () => {
 
   it('counts down to the next event with the rest of the month', () => {
     const g = eventsGlance(input('.kh/e.events.csv', content), eventsView(content, NOW));
-    expect(g).toMatchObject({ icon: 'calendar', tint: 'red', hero: '4', unit: 'days', label: '' });
+    expect(g).toMatchObject({ icon: 'calendar', hero: '4', unit: 'days', label: '' });
     expect(g.viz).toEqual({
       kind: 'text',
       title: 'Ship party',
@@ -134,7 +134,6 @@ describe('logGlance', () => {
     expect(g).toMatchObject({
       title: 'Work log',
       icon: 'list',
-      tint: 'purple',
       hero: '2',
       label: 'entries today',
     });
@@ -168,7 +167,6 @@ describe('clocksGlance', () => {
     expect(g).toMatchObject({
       title: 'Clocks',
       icon: 'globe',
-      tint: 'blue',
       hero: '13:00',
       label: 'Berlin · Thu',
     });
@@ -195,7 +193,6 @@ describe('readLaterGlance', () => {
     expect(g).toMatchObject({
       title: 'Read later',
       icon: 'bookmark',
-      tint: 'purple',
       hero: '2',
       label: 'unread',
     });
@@ -229,7 +226,6 @@ describe('bookmarksGlance', () => {
     const g = bookmarksGlance(input('a.bookmarks.json', content), bookmarksView(content, {}, NOW));
     expect(g).toMatchObject({
       icon: 'star',
-      tint: 'blue',
       hero: '6',
       label: 'saved · 5 this week',
     });
@@ -251,7 +247,7 @@ describe('promptsGlance and commandsGlance', () => {
     '# Commands\n\n## Serve #dev\n\nStart it.\n\n```sh\nnpx serve -p {{port}} {{dir}}\n```\n';
   it('copies the first prompt', () => {
     const g = promptsGlance(input('a.prompts.md', prompts), promptsView(prompts));
-    expect(g).toMatchObject({ icon: 'prompt', tint: 'purple', hero: '2', label: 'templates' });
+    expect(g).toMatchObject({ icon: 'prompt', hero: '2', label: 'templates' });
     expect(g.viz).toEqual({
       kind: 'copy',
       label: 'Review',
@@ -261,7 +257,7 @@ describe('promptsGlance and commandsGlance', () => {
   });
   it('copies the first command in mono', () => {
     const g = commandsGlance(input('a.commands.md', commands), commandsView(commands));
-    expect(g).toMatchObject({ icon: 'terminal', tint: 'olive', hero: '1', label: 'snippets' });
+    expect(g).toMatchObject({ icon: 'terminal', hero: '1', label: 'snippets' });
     expect(g.viz).toMatchObject({ kind: 'copy', label: 'Serve', mono: true });
     expect((g.viz as { text: string }).text).toContain('npx serve');
   });
@@ -313,7 +309,7 @@ describe('rssGlance', () => {
   };
   it('shows only the unread count plus feed stats, never an item title', () => {
     const g = rssGlance(input('a.rss.json', content), rssView(content, snap, NOW));
-    expect(g).toMatchObject({ title: 'Feeds', icon: 'rss', tint: 'orange', hero: '2' });
+    expect(g).toMatchObject({ title: 'Feeds', icon: 'rss', hero: '2' });
     expect(g.label).toBe('unread');
     expect(g.viz).toEqual({
       kind: 'rows',
@@ -358,7 +354,7 @@ describe('travelGlance', () => {
   });
   it('counts down to the next trip', () => {
     const g = travelGlance(input('.kh/t.travel.json', file), travelView(file, NOW));
-    expect(g).toMatchObject({ icon: 'travel', tint: 'blue', hero: '18', unit: 'days' });
+    expect(g).toMatchObject({ icon: 'travel', hero: '18', unit: 'days' });
     expect(g.viz).toMatchObject({
       kind: 'text',
       title: 'Rome',
@@ -390,7 +386,6 @@ describe('boardGlance', () => {
     expect(g).toMatchObject({
       title: 'Board',
       icon: 'board',
-      tint: 'olive',
       hero: '3',
       label: 'open',
     });

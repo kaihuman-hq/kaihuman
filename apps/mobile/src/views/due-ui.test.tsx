@@ -77,7 +77,7 @@ describe('DueEditor', () => {
   it('shows the due, a time toggle, and clears', () => {
     const onChange = vi.fn();
     render(<DueEditor value={{ date: '2026-11-12' }} onChange={onChange} now={NOW} />);
-    expect(screen.getByText('Nov 12, 2026')).toBeTruthy();
+    expect(screen.getByText('12 Nov 2026')).toBeTruthy();
     expect(screen.getByTestId('due-time-toggle')).toBeTruthy();
     fireEvent.click(screen.getByTestId('due-clear'));
     expect(onChange).toHaveBeenCalledWith(undefined);
@@ -94,7 +94,7 @@ describe('board due badge', () => {
       write: async () => {},
     };
     render(<KanbanView controller={new KanbanBoardController(files)} />);
-    await waitFor(() => expect(screen.getByText('Overdue · Jan 2')).toBeTruthy());
+    await waitFor(() => expect(screen.getByText('Overdue · 2 Jan')).toBeTruthy());
     expect(screen.getAllByText(/Overdue/)).toHaveLength(1);
   });
 });

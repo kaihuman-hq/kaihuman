@@ -20,7 +20,7 @@ export function KnowledgeView({ controller }: { controller: KnowledgeScreenContr
   const theme = useTheme();
   const { colors, spacing } = theme;
   const ios = theme.platform === 'ios';
-  const pad = ios ? spacing.md : theme.metrics.screenMargin;
+  const pad = ios ? theme.metrics.cardInset : theme.metrics.screenMargin;
   const quiet = ios ? { iconBackground: colors.fill, iconColor: colors.secondaryLabel } : {};
   const [, setRev] = useState(0);
   const [loaded, setLoaded] = useState(() => controller.loadCached());
@@ -109,16 +109,13 @@ export function KnowledgeView({ controller }: { controller: KnowledgeScreenContr
           />
           <Button
             label="Add note"
+            size="medium"
             icon="add"
             loading={saving}
             disabled={!text.trim()}
             onPress={() => void add()}
           />
         </View>
-      </Section>
-      <Section header="Overview">
-        <ListRow title="Inbox" icon="knowledge" iconTone="accent" value={String(inbox.length)} />
-        <ListRow title="Processed" icon="check" iconTone="success" value={String(processed)} />
       </Section>
       {!loaded ? (
         <View style={{ alignItems: 'center', padding: spacing.xl, gap: spacing.sm }}>
@@ -131,10 +128,18 @@ export function KnowledgeView({ controller }: { controller: KnowledgeScreenContr
         <EmptyState
           icon="empty"
           title="Inbox is empty"
-          message="Everything captured has been processed."
+          message={
+            processed > 0
+              ? `Everything captured is processed: ${processed} so far.`
+              : 'Add a note above and it waits here for ingest.'
+          }
         />
       ) : (
-        <Section header="Waiting for ingest">
+        <Section
+          header="Waiting for ingest"
+          count={inbox.length}
+          footer={processed > 0 ? `${processed} processed so far.` : undefined}
+        >
           {inbox.map((item) => (
             <ListRow
               key={item.path}

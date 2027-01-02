@@ -15,6 +15,7 @@ import { useEnsureFeeds, useFeedSnapshot } from '../../files/use-feeds.js';
 import { useTheme } from '../../theme/theme.js';
 import { haptics, Icon, SegmentedControl, Text } from '../../ui/index.js';
 import type { AddFormProps, Ctx } from './bodies.js';
+import { ListHeader } from './list-header.js';
 import { EmptyLine, FieldAddForm, ItemRow, Rows } from './parts.js';
 
 const DAY = 86_400_000;
@@ -202,6 +203,7 @@ export function Rss({ view: initial, ctx }: { view: RssView; ctx: Ctx }) {
           ))}
         </Rows>
       )}
+      {view.feeds.length > 0 ? <ListHeader left="Feeds" /> : null}
       {view.feeds.length > 0 ? (
         <Rows>
           {view.feeds.map((f) => (

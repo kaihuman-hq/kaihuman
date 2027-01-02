@@ -1,23 +1,22 @@
 import { View } from 'react-native';
 import { Text } from '../../ui/index.js';
 
-/** Small uppercase heading over a list, with an optional right-hand column title. */
+/** Heading over a list inside a tile, with an optional right-hand column title. */
 export function ListHeader({ left, right }: { left: string; right?: string }) {
   return (
     <View
-      accessibilityRole="header"
-      style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}
+      style={{
+        flexDirection: 'row',
+        alignItems: 'baseline',
+        justifyContent: 'space-between',
+        gap: 8,
+      }}
     >
-      <Text variant="caption2" tone="secondary" weight="600" style={{ textTransform: 'uppercase' }}>
+      <Text variant="subheadline" weight="600" accessibilityRole="header">
         {left}
       </Text>
       {right ? (
-        <Text
-          variant="caption2"
-          tone="tertiary"
-          weight="600"
-          style={{ textTransform: 'uppercase' }}
-        >
+        <Text variant="footnote" tone="tertiary">
           {right}
         </Text>
       ) : null}

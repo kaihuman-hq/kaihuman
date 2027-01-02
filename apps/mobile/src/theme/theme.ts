@@ -211,7 +211,7 @@ export const fontFamily = {
     web: 'Inter, -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Inter, system-ui, sans-serif',
     default: undefined,
   }),
-  /** Brand carry-over from the console terminal look: numbers, paths, code. */
+  /** Paths, code and YAML. Figures stay in the brand face with tabular digits. */
   mono: Platform.select({
     ios: 'Menlo',
     android: 'monospace',
@@ -242,6 +242,8 @@ export interface Metrics {
   buttonHeight: number;
   /** Horizontal screen margin. */
   screenMargin: number;
+  /** Left and right inset of a card; its title and its rows start on this line. */
+  cardInset: number;
   /** Leading inset of row separators (icon + gap) on iOS. */
   separatorInset: number;
 }
@@ -282,6 +284,7 @@ const metrics: Record<DesignPlatform, Metrics> = {
     rowHeight: 52,
     buttonHeight: tokens.size.button,
     screenMargin: tokens.gutter,
+    cardInset: 18,
     separatorInset: 0,
   },
   android: {
@@ -289,6 +292,7 @@ const metrics: Record<DesignPlatform, Metrics> = {
     rowHeight: 56,
     buttonHeight: tokens.size.button,
     screenMargin: tokens.gutter,
+    cardInset: 18,
     separatorInset: 0,
   },
 };

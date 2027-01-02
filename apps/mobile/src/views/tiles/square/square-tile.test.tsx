@@ -11,7 +11,6 @@ afterEach(cleanup);
 const base: Glance = {
   title: 'Coffee',
   icon: 'gauge',
-  tint: 'yellow',
   hero: '3',
   label: 'cups today',
 };

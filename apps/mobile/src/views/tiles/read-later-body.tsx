@@ -9,8 +9,9 @@ import {
   type ReadLaterView,
 } from '../../components/widgets/tile-controllers.js';
 import { useTheme } from '../../theme/theme.js';
-import { Button, haptics, Text } from '../../ui/index.js';
+import { Button, haptics } from '../../ui/index.js';
 import type { AddFormProps, Ctx } from './bodies.js';
+import { ListHeader } from './list-header.js';
 import { CheckCircle, EmptyLine, FieldAddForm, ItemRow, Rows } from './parts.js';
 
 type Item = ReadLaterView['unread'][number];
@@ -122,14 +123,7 @@ export function ReadLater({ view, ctx }: { view: ReadLaterView; ctx: Ctx }) {
       )}
       {view.read.length > 0 ? (
         <View style={{ gap: 4 }}>
-          <Text
-            variant="footnote"
-            tone="secondary"
-            weight="600"
-            style={{ textTransform: 'uppercase' }}
-          >
-            {`Read (${view.read.length})`}
-          </Text>
+          <ListHeader left={`Read (${view.read.length})`} />
           <Rows>{view.read.map(row)}</Rows>
         </View>
       ) : null}
