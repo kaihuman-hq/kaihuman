@@ -42,6 +42,7 @@ Each app has its own chunk of documentation. The "Doc" column names that chunk's
 | `apps/browser-extension` | Preact, CRXJS, Vite | Popup, bookmarks mirror, pinned-tab groups, read later, start page, `Ctrl+Shift+K` palette | Browser extension |
 | `apps/kh`, `apps/palette-plugin` | Rust | `kh`, the agent-first CLI, and the kaihuman plugin for the magic-palette desktop palette | kh CLI and magic-palette |
 | `apps/kb-mcp` | Node, MCP SDK | stdio MCP server over the `.kh/` knowledge base in a local clone | Knowledge base MCP server |
+| `apps/mcp-worker` | Cloudflare Worker, MCP SDK | Hosted MCP connector at `https://mcp.kaihuman.com/mcp`: Claude and other agents read and change widgets | `apps/mcp-worker/README.md` |
 | `apps/landing-page-nextgen` | Astro, Tailwind | The production landing page | Landing pages |
 | `apps/landing-page` | Astro, Tailwind | The older landing page, no longer deployed | Landing pages |
 
@@ -71,6 +72,7 @@ The GitHub repository is the single source of truth. Each app talks to it in its
 - **kh and the magic-palette plugin:** work on a git clone of the repository under `$XDG_DATA_HOME/kaihuman/repos/<owner>/<name>`, fetching before reads and pushing after writes.
 - **Terminal CLI:** keeps a shallow git clone of the active repository in its config directory (`repos/<owner>/<repo>`) and syncs it before file operations.
 - **kb-mcp:** reads a local clone on disk; it never calls GitHub.
+- **mcp-worker:** reads and writes single files through the GitHub REST API, one commit per tool call, and re-applies a change when the file moved on. It stores no widget content.
 
 The console detects conflicts: when a file changed on GitHub while you had unsaved local edits, it offers "keep local" or "use remote" (`resolveConflict` in `packages/core/src/stores/github-file.store.ts`).
 

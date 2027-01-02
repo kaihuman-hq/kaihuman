@@ -25,6 +25,7 @@
 - [x] Interactive `/kb-ingest`; `/kb-lint` stale claims and research suggestions
 - [x] Wiki view: wikilinks, backlinks, tags
 - [x] MCP server over the knowledge base (`apps/kb-mcp`)
+- [x] Hosted MCP connector for widgets (`apps/mcp-worker`)
 
 ## Ideas (`doc/ideas.md`)
 

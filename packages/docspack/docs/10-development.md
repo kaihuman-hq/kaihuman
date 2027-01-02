@@ -69,6 +69,7 @@ Tests run per package with `pnpm --filter <name> test`.
 | `@kaihuman/palette` | `vitest run` | `jsdom` |
 | `@kaihuman/formats` | `vitest run` | |
 | `@kaihuman/kb-mcp` | `vitest run` | |
+| `@kaihuman/mcp-worker` | `vitest run` | in-memory GitHub and KV in `src/testing/` |
 | `@kaihuman/cli` | `cargo test` | Rust |
 | `@kaihuman/docspack` | `docspack eval` | retrieval hit rate, see below |
 

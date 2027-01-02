@@ -1,0 +1,24 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "kaihuman-mcp",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-10-01",
+  // Lets the OAuth library fetch a client's metadata document without the risk of it reaching
+  // this zone's own origins; it only accepts such clients when the flag is set.
+  "compatibility_flags": ["global_fetch_strictly_public"],
+  "routes": [{ "pattern": "mcp.kaihuman.com", "custom_domain": true }],
+  // Only the custom domain serves the worker: no *.workers.dev URL and no preview URLs.
+  "workers_dev": false,
+  "preview_urls": false,
+  // The owner creates the namespace and pastes its id here (README, "Set up"). It is not invented
+  // in the repository: deploys fail until the placeholder is replaced.
+  "kv_namespaces": [{ "binding": "OAUTH_KV", "id": "<set after wrangler kv namespace create>" }],
+  "vars": {
+    "PUBLIC_ORIGIN": "https://mcp.kaihuman.com"
+  },
+  // GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET are secrets: `wrangler secret put <name>`.
+  // `.dev.vars` overrides PUBLIC_ORIGIN in `wrangler dev`.
+  // As in auth-worker: without host and upstream_protocol, `wrangler dev` rewrites request URLs
+  // to the production host.
+  "dev": { "port": 8789, "host": "localhost:8789", "upstream_protocol": "http" }
+}
